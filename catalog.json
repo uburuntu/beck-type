@@ -1,8 +1,8 @@
 {
-  "names": ["Beck Pairwise", "Alan Pairwise", "Beck Aperture", "Beck Loupe", "Alan Twofold", "Beck Counterform", "Beck Readwell", "Pairwise"],
   "bases": {
     "inter": {
       "label": "Inter",
+      "series": "A",
       "revision": "4.001",
       "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
       "axes": {"wght": 400, "opsz": 14},
@@ -15,6 +15,7 @@
     },
     "ss3": {
       "label": "Source Sans 3",
+      "series": "B",
       "revision": "3.052",
       "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9",
       "axes": {"wght": 400},
@@ -33,9 +34,9 @@
     "slashed_zero": {"label":"Slashed zero", "glyph":"0", "sample":"O01", "positive":"0 00 010", "control":"O Q o 123"}
   },
   "passages": [
-    "I left a small parcel at 10 Oak Lane. Look for the lilac door opposite the old mill.",
+    "I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.",
     "Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.",
     "In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."
   ],
-  "controls": ["AV WAVE To Ty", "café déjà vu", "I\u0301 a\u0308 A\u030a", "modern modem rn m cl d", "office file ffi fl", "0O1Il! | 10:01"]
+  "controls": ["AV WAVE To Ty", "café déjà vu", "I\u0301 a\u0308 A\u030a", "modern modem rn m cl d", "return corner river turn", "rrn rnn rn rn r n", "office file ffi fl", "0O1Il! | 10:01"]
 }

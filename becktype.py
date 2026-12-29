@@ -16,6 +16,7 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 import uharfbuzz as hb
+import pairwise_rn
 
 ROOT = Path(__file__).resolve().parent
 CAT = json.loads((ROOT / "catalog.json").read_text(encoding="utf8"))
@@ -73,6 +74,10 @@ def code(choices):
     return "".join(str(int(choices[k])) for k in FORMS)
 
 
+def label_for(base, bits):
+    return f"Beck Pairwise {BASES[base]['series']}{bits}"
+
+
 def as_bytes(font):
     stream = io.BytesIO()
     font.save(stream)
@@ -121,6 +126,7 @@ def prepare(base):
     for table in ("STAT", "DSIG"):
         if table in font:
             del font[table]
+    pairwise_rn.install(font, base)
     raw = as_bytes(font)
     reference = hb.Font(hb.Face(raw))
     maps = {}
@@ -154,16 +160,16 @@ def prepare(base):
 
 def rename(font, base, bits):
     name = font["name"]
-    label = f"PW Lab {base.upper()} {bits}"
+    label = label_for(base, bits)
     ps = label.replace(" ", "") + "-Regular"
-    fields = {1: label, 2: "Regular", 3: f"0.100;PWL;{ps}", 4: label + " Regular",
-              5: "Version 0.100", 6: ps, 8: "Beck Type pilot",
-              10: f"Experimental Latin subset derived from {BASES[base]['label']} {BASES[base]['revision']}.",
+    fields = {1: label, 2: "Regular", 3: f"0.200;NONE;{ps}", 4: label + " Regular",
+              5: "Version 0.200", 6: ps, 8: "Beck Type",
+              10: f"Latin subset of {BASES[base]['label']} {BASES[base]['revision']} with a contextual r before n.",
               13: license_text(base), 14: "https://openfontlicense.org/"}
     name.names = [n for n in name.names if n.nameID not in {*fields, 16, 17, 18, 20, 21, 22, 25}]
     for n, value in fields.items():
         name.setName(value, n, 3, 1, 0x409)
-    font["head"].fontRevision = 0.1
+    font["head"].fontRevision = 0.2
     font["OS/2"].achVendID = "NONE"
 
 
@@ -185,6 +191,15 @@ def compile_profile(base, choices, prepared):
 
 def verify(data, reference, settings, base):
     result = hb.Font(hb.Face(data))
+    # Compare to the original letter, independently of the adapted reference.
+    # Only the r should change. Cell positions must stay identical.
+    on, off = shape(result, "modern"), shape(result, "modern", {"calt": False})
+    if (len(on) != 6 or len(off) != 6 or on[4][0] == off[4][0] or
+            on[:4] != off[:4] or on[4][1:] != off[4][1:] or on[5] != off[5]):
+        raise Fault("PAIR_CONTEXT", base=base, text="modern", enabled=on, disabled=off)
+    for control in ("modem", "river", "r n"):
+        if shape(result, control) != shape(result, control, {"calt": False}):
+            raise Fault("PAIR_CONTROL", base=base, text=control)
     for line in CASES:
         wanted = shape(reference, line, settings)
         got = shape(result, line)
@@ -215,14 +230,14 @@ def build(profile, folder):
     decoded = read_font(compressed)
     decoded.flavor = None
     verify(as_bytes(decoded), prepared[1], settings, base)
-    stem = f"PWLab-{base}-{code(choices)}"
+    stem = label_for(base, code(choices)).replace(" ", "")
     outputs = {stem + ".ttf": data, stem + ".woff2": compressed,
                base + "-OFL.txt": license_text(base).encode(), stem + ".json": json.dumps(profile, indent=2).encode()}
     return {"tags": settings, "checks": len(CASES) * 2,
             "files": [write(folder / name, content) for name, content in outputs.items()]}
 
 
-def matrix(page=None):
+def matrix(page=None, *, site=False):
     bank = {}
     count = 0
     for base in BASES:
@@ -233,10 +248,21 @@ def matrix(page=None):
             data = compile_profile(base, choices, prepared)
             count += 1
             if page:
-                bank[base][code(choices)] = base64.b64encode(data).decode()
+                bits = code(choices)
+                if site:
+                    path = f"fonts/{base}-{bits}-{hashlib.sha256(data).hexdigest()[:12]}.ttf"
+                    write(page.parent / path, data)
+                    bank[base][bits] = path
+                else:
+                    bank[base][bits] = base64.b64encode(data).decode()
     report = {"fonts": count, "cases_per_font": len(CASES), "shape_comparisons": count * len(CASES)}
     if page:
-        payload = {"catalog": CAT, "bank": bank, "licenses": {b: license_text(b) for b in BASES}}
+        payload = {"catalog": CAT, "bank": bank, "site": site,
+                   "licenses": {b: license_text(b) for b in BASES}}
+        if site:
+            write(page.parent / ".nojekyll", b"")
+            for base, text in payload["licenses"].items():
+                write(page.parent / "fonts" / f"{base}-OFL.txt", text.encode())
         template = (ROOT / "lab.html").read_text(encoding="utf8")
         page_data = json.dumps(payload, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
         report["specimen"] = write(page, template.replace("/*DATA*/null", page_data).encode())
@@ -245,7 +271,7 @@ def matrix(page=None):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("command", choices=["schema", "inspect", "plan", "build", "check", "proof"])
+    cli.add_argument("command", choices=["schema", "inspect", "plan", "build", "check", "proof", "site"])
     cli.add_argument("--profile", type=Path, default=ROOT / "examples" / "reader.json")
     cli.add_argument("--out", type=Path, default=Path("dist"))
     args = cli.parse_args()
@@ -260,6 +286,8 @@ def main():
             base, choices = validate(profile)
             report = ({"base": base, "id": code(choices), "tags": resolve(base, choices)}
                       if args.command == "plan" else build(profile, args.out))
+        elif args.command == "site":
+            report = matrix(args.out / "site" / "index.html", site=True)
         else:
             report = matrix(args.out / "pairwise.html" if args.command == "proof" else None)
         print(json.dumps({"ok": True, **report}))
