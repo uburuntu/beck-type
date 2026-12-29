@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "base": "plexmono",
+  "style": "Regular",
+  "features": ["wayline.arrows", "signal.bars", "signal.sparks", "signal.status"]
+}

@@ -55,6 +55,17 @@ After the last choice, try a fresh paragraph and see the shapes you picked for I
 
 In “modern” the r has a shorter shoulder so it leaves more room before the n. In “river” it keeps its usual outline. Both forms retain the original advance and kerning.
 
+### Combine Wayline and Signal
+
+```sh
+./beck mix wayline.arrows signal.sparks --weight 700
+./beck build --profile examples/mixer.json
+```
+
+The first command produces **Beck Pairwise M1010 Bold** with arrows and sparklines. The second builds all four features in Regular. The options in bit order are `wayline.arrows`, `signal.bars`, `signal.sparks` and `signal.status`. The [version 2 profile](examples/mixer.json) records the IDs and style. The CLI writes a TTF, WOFF2, reusable profile and license. Choose a different order and the bytes stay identical.
+
+In a program with contextual alternates enabled, type `A-->B [#######---] [1342769586] (+)`. Selected drawings appear automatically. The characters stay editable and each occupies one cell. With contextual alternates off, the original characters appear. Editors can split shaping at a style boundary. See the [composition guide](toolkit/README.md#compose-cell-features) for individual tags and source checks.
+
 ## Build the collection
 
 From the repository root, build the registered families and specimens.
@@ -92,6 +103,7 @@ uv run --locked python -m unittest discover -s tests -v
 | `diff` | Compare two uncompressed TrueType files and emit a visual HTML proof and JSON findings |
 | `list` | Discover registered families, routes, profile examples and commands |
 | `schema` | Print the JSON Schema for a family’s v1 profile |
+| `mix` | Build a Pairwise Mono profile from one or more feature IDs and an optional weight of 400 or 700 |
 | `compatibility` | Inspect one or more local TrueType sources, report conflicts by feature ID and optionally save a private offline report |
 | `inspect` | Read source metadata, features and specimen examples |
 | `plan` | Resolve the selected settings or styles without writing files |
@@ -102,7 +114,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 Use `--family` with any ID from `list` to select one project. The collection commands `check`, `proof` and `site` default to all registered families and report results under `families`. The profile commands default to Pairwise for existing workflows.
 
-For Pairwise use `--profile` to substitute a settings file saved by the demo. For example, the sample profile resolves to `1101`. The digits mean barred I, tailed l, single-storey a and slashed zero, in that order. Each digit is 1 for yes and 0 for no. The profile deliberately excludes the reader's text. The short ID is meaningful only alongside the base and this version of the catalog.
+For Pairwise use `--profile` to substitute a settings file saved by the demo. For example, the version 1 reading profile resolves to `1101`. The digits mean barred I, tailed l, single-storey a and slashed zero, in that order. Each digit is 1 for yes and 0 for no. The profile deliberately excludes the reader's text. The short ID is meaningful only alongside the base and this version of the catalog.
 
 Commands print JSON. Expected input and verification failures exit with status 1 and an error object. Bad command-line syntax uses argparse and exits with status 2. Run `plan` before `build` if inspecting changes. Builds replace matching generated filenames within the output directory. There is no publication step.
 
@@ -144,7 +156,7 @@ The [catalog](families/pairwise/catalog.json) records pinned sources, axes, posi
 
 The Python pilot subsets a Roman variable font, pins its axes, retains the layout closure and remaps Unicode entries for validated single substitutions. It compares exported glyph indices, clusters, advances and offsets with a reference that enables the corresponding features on the adapted subset before profile remapping. [The contextual r](families/pairwise/rn.py) is a separate GSUB substitution that inherits kerning from the original glyph. [Dedicated tests](tests/test_rn.py) check its drawing, exceptions, and placement against the unaltered r. The WOFF2 check decodes the compressed file before shaping. General contextual shaping, color layers, layout classes and interpolation need dedicated source-level implementations. Do not use this mapping approach for those cases.
 
-Pairwise includes basic Latin text and selected accents and symbols. Missing characters can trigger fallback. Settings can change the width of text. Browser tests do not establish rendering equivalence in every application. The pilot builds at weight 400 and pins Inter's optical size to 14.
+Pairwise reading profiles include basic Latin text and selected accents and symbols. Missing characters can trigger fallback. Settings can change the width of text. Browser tests do not establish rendering equivalence in every application. The reading pilot builds at weight 400 and pins Inter's optical size to 14.
 
 ## Sources and licensing
 
@@ -155,4 +167,4 @@ Pairwise includes basic Latin text and selected accents and symbols. Missing cha
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
-The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter or B for Source Sans 3) and the profile ID. A software license has yet to be selected.
+The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter, B for Source Sans 3, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.

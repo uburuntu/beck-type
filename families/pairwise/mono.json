@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "base": "plexmono",
+  "label": "IBM Plex Mono",
+  "series": "M",
+  "features": {
+    "wayline.arrows": {"label": "Arrows", "origin": "Wayline", "sample": "<-->"},
+    "signal.bars": {"label": "Progress bars", "origin": "Signal", "sample": "[#######---]"},
+    "signal.sparks": {"label": "Sparklines", "origin": "Signal", "sample": "[1342769586]"},
+    "signal.status": {"label": "Status marks", "origin": "Signal", "sample": "(+) (!) (-)"}
+  },
+  "lines": [
+    "input --> output <--> review ----> archive",
+    "ship --> [#######---] [1342769586] (+)",
+    "[1234567890]-->[----------](!)",
+    "cache <--> [0000000000] (-) [##########]",
+    "Сборка --> [###-------] (!) [9081726354]",
+    "(+)-->[9876543210][######----](-)",
+    "a-->b---->c<-->d",
+    "a -> b  -->!  <--->  [[1234567890]]  ((+))",
+    "(-1) [---###----] [0] [123456789] [12345678901]",
+    "plain text 0123 / 42% = a-b, (x) and [TODO]"
+  ]
+}

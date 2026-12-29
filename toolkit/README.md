@@ -42,6 +42,31 @@ assert arrows["status"] == "clear" and arrows["cell"] == 600
 
 A package can pass its own map of IDs to `(tag, samples, guard_characters)` tuples as `probes=` on [StaticFamily](static.py). Before invoking the installer the pipeline checks the exact pinned instance, the declared cell width and tags, and any unacknowledged discretionary ligature interactions. Feature tests must include a valid example and a nearby control. Update the assumptions, contract, fixture and proof together when the grammar changes.
 
+## Compose cell features
+
+[Pairwise Mono](../families/pairwise/mono.py) binds [Wayline](../families/wayline/) and [Signal](../families/signal/) to a single digest-checked Plex source. The [versioned examples](../families/pairwise/mono.json) exercise touching tokens, malformed neighbors and unchanged text. Try both styles with the CLI.
+
+```sh
+./beck inspect --family pairwise
+./beck plan --profile examples/mixer.json
+./beck mix signal.bars wayline.arrows --weight 700
+./beck build --profile dist/BeckPairwiseM1100-Bold.json
+```
+
+The [mixer](mixer.py) accepts trusted `Package(version, probes, install)` objects. Each installer gets a private static font and the selected IDs for its package, in registration order. It appends only those sets. Group features that share outlines in a single installer. Keep the registry order stable within a profile version. Use the semantic IDs in saved files. The four bits in the font name only identify profiles within the current series.
+
+```python
+from families.pairwise.mono import MIXER, SOURCE
+
+raw = SOURCE.source_bytes("Regular")
+font = MIXER.compose(raw, ["signal.status", "wayline.arrows"])
+assert font.getBestCmap()
+```
+
+By default `compose` returns a working TTFont with the selected stylistic sets off. Use the family build for licensed, renamed exports. Pairwise passes `defaults=True` so those same lookups also run through `calt`. Disable contextual alternates for literal text, or disable them and turn on individual installed sets to narrow the selection. The unmodified mix has no added lookups.
+
+The resolver rejects duplicate IDs, missing features and tag collisions. Preflight checks the source before drawing, including metrics, optional ligatures and any existing `calt` when requesting defaults. Unrelated packages can still interact through context. Always verify mixed inputs, unchanged controls and both build orders. [Composition tests](../tests/test_mixer.py) compare the full TTF, decoded web font, regenerated profile and license. A family can opt into the `mix` shorthand by implementing `mix(features, weight, out)` alongside its regular profile API.
+
 ## Review a font change
 
 Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.

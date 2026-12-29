@@ -24,9 +24,11 @@ class CellRule:
 
 def _register(font, tag, label, indices):
     gsub = font["GSUB"].table
-    params = ot.FeatureParamsStylisticSet()
-    params.Version = 0
-    params.UINameID = font["name"].addName(label, platforms=((3, 1, 1033),))
+    params = None
+    if label is not None:
+        params = ot.FeatureParamsStylisticSet()
+        params.Version = 0
+        params.UINameID = font["name"].addName(label, platforms=((3, 1, 1033),))
     record = ot.FeatureRecord()
     record.FeatureTag = tag
     record.Feature = ot.Feature()
@@ -90,3 +92,17 @@ def add_cell_feature(font, tag, label, *passes):
         lookups.append(chain.build())
     gsub.LookupList.LookupCount = len(lookups)
     _register(font, tag, label, indices)
+
+
+def default_lookups(font, tags):
+    """Share the selected sets' lookup indices with an unused calt feature."""
+    records = font["GSUB"].table.FeatureList.FeatureRecord
+    if not tags or any(r.FeatureTag == "calt" for r in records):
+        raise ValueError("Expected selected sets and an unused calt feature")
+    lookups = []
+    for tag in tags:
+        features = [r.Feature for r in records if r.FeatureTag == tag]
+        if len(features) != 1 or not features[0].LookupListIndex:
+            raise ValueError(f"Expected one installed feature for {tag}")
+        lookups.extend(features[0].LookupListIndex)
+    _register(font, "calt", None, sorted(set(lookups)))

@@ -33,7 +33,7 @@ uv run --no-project --script qa/probes/freeze.py
 
 The first run installs the inline pins in isolation. Add `--offline` after `run` to use the cache. [The probe](freeze.py) passes the same prepared Latin fonts and resolved tags to Beck and [OpenType Feature Freezer](https://pypi.org/project/opentype-feature-freezer/1.32.2/) (Apache 2.0). It checks the preferred Unicode character map and shaped examples across every profile, including the inverted tailed-l choice on Source Sans 3.
 
-The freezer can warn on unencoded variants. The comparison covers the single substitutions that Pairwise freezes. Both implementations share the original contextual r. The probe makes no claim about binary identity, font naming or arbitrary contextual feature support.
+The freezer can warn on unencoded variants. The comparison covers the single substitutions that Pairwise freezes. Both implementations share the original contextual r. The probe covers the two reading bases. The Plex mixer uses contextual rules and has its own [release checks](../README.md#compare-the-active-releases).
 
 ## Compare browser and Python shaping
 
@@ -46,7 +46,7 @@ python3 qa/probes/harfbuzz.py
 
 The npm lock pins [HarfBuzzJS](https://github.com/harfbuzz/harfbuzzjs/tree/2c6aa35a4140e067767e0e72970a553af1c9dc39) for this directory. The [browser probe](harfbuzz.py) checks the digest in each current TTF filename. Playwright supplies the fonts, JS, WASM and Python expectations from local files. Unexpected requests fail the test. The default specimens ship none of these extra dependencies.
 
-[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. It runs every Pairwise profile, both arrow settings on each Wayline weight and all eight combinations of Signal's features. A separate check exercises a UTF-16 surrogate pair. Lookup traces identify the active arrow and sparkline lookups. Their numbers depend on the build. These checks compare two builds of HarfBuzz through different bindings. Use the [raster tests](../../README.md) to inspect pixels.
+[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. It runs every Pairwise reading profile, both arrow settings on each Wayline weight and all eight combinations of Signal's features. It also shapes every [mixed line](../../families/pairwise/mono.json) in both weights across all 16 profiles. Each fixture is tested with default shaping and with `calt` explicitly on and off. A separate check exercises a UTF-16 surrogate pair. Lookup traces identify the active arrow and sparkline lookups. Their numbers depend on the build. These checks compare two builds of HarfBuzz through different bindings. Use the [raster tests](../../README.md) to inspect pixels.
 
 ## Fetch public examples explicitly
 

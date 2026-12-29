@@ -10,7 +10,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from toolkit.fonts import (Fault, ROOT, as_bytes, check_substitution, pinned,
                            read_font, rename_static, shape, woff2)
 from toolkit.proofs import validate_fitting, verify_pairs
-from . import rn
+from . import mono, rn
 
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
@@ -21,10 +21,9 @@ CASES = CAT["passages"] + CAT["controls"] + [
 ]
 
 
-def schema():
+def reader_schema():
     return {
-        "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "title": "Pairwise pilot profile", "type": "object",
+        "title": "Pairwise reading profile", "type": "object",
         "required": ["version", "base", "choices"], "additionalProperties": False,
         "properties": {
             "version": {"type": "integer", "const": 1},
@@ -37,9 +36,18 @@ def schema():
     }
 
 
+def schema():
+    return {"$schema": "https://json-schema.org/draft/2020-12/schema",
+            "title": "Beck Pairwise", "oneOf": [reader_schema(), mono.schema()]}
+
+
+def is_mix(profile):
+    return isinstance(profile, dict) and profile.get("version") == 2
+
+
 def validate(profile):
     if not isinstance(profile, dict) or set(profile) != {"version", "base", "choices"}:
-        raise Fault("PROFILE_SHAPE", required=schema()["required"])
+        raise Fault("PROFILE_SHAPE", required=reader_schema()["required"])
     if type(profile["version"]) is not int or profile["version"] != 1:
         raise Fault("PROFILE_VERSION", expected=1)
     key, choices = profile["base"], profile["choices"]
@@ -161,16 +169,20 @@ def verify(data, reference, settings, base):
 
 
 def inspect():
-    return {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"]}
+    return {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"], "mixer": mono.inspect()}
 
 
 def plan(profile):
+    if is_mix(profile):
+        return mono.plan(profile)
     base, choices = validate(profile)
     return {"base": base, "id": code(choices), "tags": resolve(base, choices),
             "source_sha256": BASES[base]["sha256"]}
 
 
 def build(profile, out):
+    if is_mix(profile):
+        return mono.build(profile, out)
     base, choices = validate(profile)
     settings = resolve(base, choices)
     prepared = prepare(base)
@@ -181,6 +193,14 @@ def build(profile, out):
                base + "-OFL.txt": license_text(base).encode(), stem + ".json": json.dumps(profile, indent=2).encode()}
     return {"tags": settings, "checks": len(CASES) * 2,
             "files": [out.add(name, content) for name, content in outputs.items()]}
+
+
+def mix(features, weight, out):
+    styles = {s["weight"]: name for name, s in mono.STYLES.items()}
+    weight = 400 if weight is None else weight
+    if weight not in styles:
+        raise Fault("WEIGHT_UNAVAILABLE", supported=list(styles))
+    return mono.build(mono.recipe(styles[weight], features), out)
 
 
 def matrix(page=None):
@@ -202,11 +222,13 @@ def matrix(page=None):
                 bank[base][bits] = page.asset(f"fonts/{base}-{bits}.ttf", data)
     report = {"fonts": count, "cases_per_font": len(CASES), "shape_comparisons": count * len(CASES),
               "fitting_pairs": pairs}
+    report["mixer"], mixer = mono.matrix(page)
     if page:
         defaults = json.loads((ROOT / "examples" / "reader.json").read_text(encoding="utf8"))
         validate(defaults)
-        payload = {"catalog": CAT, "bank": bank, "defaults": defaults,
+        payload = {"mixer": mixer, "catalog": CAT, "bank": bank, "defaults": defaults,
                    "licenses": {b: license_text(b) for b in BASES}}
+        payload["licenses"]["plexmono"] = mono.license_data().decode()
         if page.site:
             for base, text in payload["licenses"].items():
                 page.outputs.add(page.path.parent / "fonts" / f"{base}-OFL.txt", text.encode())

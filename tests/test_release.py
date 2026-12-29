@@ -1,10 +1,12 @@
 """Check the independent release gate without requiring external executables."""
+import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from qa.release import assets, failures, difference
-from toolkit.fonts import sha256
+from families import signal, wayline
+from qa.release import assets, check_mixture, difference, failures, mixer_assets, witnesses
+from toolkit.fonts import as_bytes, read_font, sha256
 
 
 class ReleaseTests(unittest.TestCase):
@@ -39,3 +41,40 @@ class ReleaseTests(unittest.TestCase):
             (site / actual).write_bytes(b"wrong")
             with self.assertRaisesRegex(ValueError, "digest"):
                 assets(site, ["stem"])
+
+    def test_mixer_rejects_wrong_slot_and_missing_weights(self):
+        with TemporaryDirectory() as tmp:
+            site = Path(tmp)
+            (site / "fonts").mkdir()
+            bank = {"Regular": {}, "Bold": {}}
+            for style, row in bank.items():
+                for i in range(16):
+                    key = f"{i:04b}"
+                    raw = (style + key).encode()
+                    row[key] = f"fonts/plexmono-{style}-{key}-{sha256(raw)[:12]}.ttf"
+                    (site / row[key]).write_bytes(raw)
+
+            def load():
+                page = "const data=" + json.dumps({"mixer": {"bank": bank}}) + ";"
+                (site / "index.html").write_text(page)
+                return mixer_assets(site)
+
+            self.assertEqual(load()["1010"]["Bold"], b"Bold1010")
+            bank["Bold"]["0101"] = bank["Regular"]["0101"]
+            with self.assertRaisesRegex(ValueError, "plexmono-Bold-0101"):
+                load()
+            del bank["Bold"]
+            with self.assertRaisesRegex(ValueError, "both weights"):
+                load()
+
+    def test_mixer_requires_installed_defaults(self):
+        source = wayline.project.source_bytes("Regular")
+        with read_font(source) as arrows, read_font(source) as marks:
+            wayline.arrows.add_arrows(arrows)
+            signal.marks.install(marks)
+            arrows_only = as_bytes(arrows)
+            reference = list(witnesses(source, arrows_only, as_bytes(marks)))
+        check_mixture(source, "Regular", "0000", reference)
+        # The table exists, but an opt-in ss06 is not an active arrow by default.
+        with self.assertRaisesRegex(RuntimeError, "Regular 1000"):
+            check_mixture(arrows_only, "Regular", "1000", reference)

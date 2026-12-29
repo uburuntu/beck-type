@@ -55,7 +55,7 @@ class CollectionTests(unittest.TestCase):
             self.args.command = "schema"
             schema = run(COLLECTION, self.args)
             example = json.loads((ROOT / family["example"]).read_text())
-            self.assertEqual(set(schema["required"]), set(example))
+            self.assertIn(set(example), [set(v["required"]) for v in schema.get("oneOf", [schema])])
             self.args.command = "plan"
             plan = run(COLLECTION, self.args)
             self.assertTrue(plan)

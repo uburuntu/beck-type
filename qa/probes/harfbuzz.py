@@ -15,22 +15,23 @@ ORIGIN = "https://beck.test/"
 sys.path.insert(0, str(ROOT))
 
 
-def bank(route):
+def page_data(route):
     # A site build retains cached files. Only exercise the current references.
     page = (SITE / route / "index.html").read_text(encoding="utf8")
     data, _ = json.JSONDecoder().raw_decode(page.partition("const data=")[2])
-    return data["bank"]
+    return data
 
 
 def reference():
     """Run inside the locked Python environment, separately from Playwright."""
     import uharfbuzz as hb
     from families import pairwise, signal, wayline
+    from families.pairwise import mono
     from toolkit.fonts import shape
 
     files = {}
 
-    def add(route, source, stem, samples, tags=(), trace=None):
+    def add(route, source, stem, samples, tags=(), trace=None, *, defaults=False):
         path = Path(route) / source
         if path.parent != Path(route) / "fonts" or path.is_absolute():
             raise ValueError(f"Invalid font URL {source}")
@@ -39,8 +40,10 @@ def reference():
             raise ValueError(f"Unexpected file or digest for {stem}: {path}")
         font = hb.Font(hb.Face(raw))
         tests = []
-        for flags in product((False, True), repeat=len(tags)):
-            settings = dict(zip(tags, flags, strict=True))
+        options = [dict(zip(tags, flags, strict=True)) for flags in product((False, True), repeat=len(tags))]
+        if defaults and tags:
+            options.append({})
+        for settings in options:
             for text in samples:
                 expected = shape(font, text, settings)
                 if any(glyph[0] == 0 for glyph in expected):
@@ -50,17 +53,27 @@ def reference():
             raise ValueError(f"Missing tests or duplicate font {path}")
         files[path.as_posix()] = {"tests": tests, "trace": trace}
 
-    profiles = bank("")
+    page = page_data("")
+    profiles = page["bank"]
     for base in pairwise.BASES:
         for bits in product("01", repeat=len(pairwise.FORMS)):
             code = "".join(bits)
             add("", profiles[base][code], f"{base}-{code}", pairwise.CASES)
 
+    # Defaults matter here. The browser preview and an installed font must
+    # agree without explicitly requesting contextual alternates.
+    mixtures = page["mixer"]["bank"]
+    for style in ("Regular", "Bold"):
+        for i in range(16):
+            code = f"{i:04b}"
+            add("", mixtures[style][code], f"plexmono-{style}-{code}", mono.LINES,
+                ("calt",), defaults=True)
+
     for route, stem in (("wayline", "BeckWayline"), ("signal", "BeckSignal"),
                         ("wayline-narrow", "BeckWaylineNarrow")):
         if route == "wayline-narrow" and not (SITE / route / "index.html").exists():
             continue
-        styles = bank(route)
+        styles = page_data(route)["bank"]
         for style in ("Regular", "Bold"):
             name = f"{stem}-{style}"
             if route == "signal":

@@ -9,9 +9,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
+import uharfbuzz as hb
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from families import collection, pairwise
-from toolkit.fonts import sha256
+from families import collection, pairwise, wayline
+from toolkit.fonts import sha256, shape
 from toolkit.static import StaticFamily
 
 
@@ -72,12 +74,92 @@ def assets(site, names):
         links = set(re.findall(r'"fonts/(' + re.escape(name) + r'-[0-9a-f]{12}\.ttf)"', html))
         if len(links) != 1:
             raise ValueError(f"Expected exactly one active asset for {name}")
-        path = site / "fonts" / links.pop()
-        data = path.read_bytes()
-        if not path.stem.endswith("-" + sha256(data)[:12]):
-            raise ValueError(f"Asset digest mismatch for {path}")
-        found[name] = data
+        found[name] = read_asset(site, name, "fonts/" + links.pop())
     return found
+
+
+def read_asset(site, stem, url):
+    if not isinstance(url, str) or not re.fullmatch(r"fonts/" + re.escape(stem) + r"-[0-9a-f]{12}\.ttf", url):
+        raise ValueError(f"Unexpected asset for {stem}: {url}")
+    raw = (site / url).read_bytes()
+    if not url.endswith(f"-{sha256(raw)[:12]}.ttf"):
+        raise ValueError(f"Asset digest mismatch for {url}")
+    return raw
+
+
+STYLES = ("Regular", "Bold")
+MIXES = tuple(f"{i:04b}" for i in range(16))
+
+
+def mixer_assets(site):
+    """Verify the actual profile-to-file mapping, including the unmodified choice."""
+    page = (site / "index.html").read_text(encoding="utf8")
+    payload, _ = json.JSONDecoder().raw_decode(page.partition("const data=")[2])
+    bank = payload["mixer"]["bank"]
+    if set(bank) != set(STYLES) or any(set(row) != set(MIXES) for row in bank.values()):
+        raise ValueError("Expected all Pairwise mono profiles in both weights")
+    return {code: {style: read_asset(site, f"plexmono-{style}-{code}", bank[style][code])
+                   for style in STYLES} for code in MIXES}
+
+
+def named_shape(font, text, settings=None):
+    # The same drawing can have different glyph IDs in different subsets.
+    return [(font.glyph_to_string(gid), *position) for gid, *position in shape(font, text, settings)]
+
+
+def witnesses(plex, arrows, signal):
+    """Measure each standalone release, independently of the mixer compiler."""
+    plex, arrows, signal = (hb.Font(hb.Face(raw)) for raw in (plex, arrows, signal))
+    controls = (("ss06", arrows), ("ss07", signal), ("ss08", signal), ("ss09", signal))
+    for text, counts in (
+        ("A-->B[#####-----][1254376589](+)", (3, 12, 12, 3)),
+        ("Я <--> Б ----> C (!)(-) [----------] [0000000000]", (9, 12, 12, 6)),
+        ("A--->B [###----] [[1234567890]] ((+)) 1<2", (0, 0, 0, 0)),
+    ):
+        original = named_shape(plex, text)
+        changes = {}
+        for (tag, ref), count in zip(controls, counts, strict=True):
+            active = named_shape(ref, text, {tag: True})
+            if len(active) != len(original):
+                raise RuntimeError(f"Standalone {tag} changed the glyph count on {text!r}")
+            delta = {i: glyph for i, glyph in enumerate(active) if glyph != original[i]}
+            if len(delta) != count or any(active[i][1:] != original[i][1:] for i in delta):
+                raise RuntimeError(f"Standalone {tag} failed its reference case {text!r}")
+            changes[tag] = delta
+        yield text, original, changes
+
+
+def check_mixture(raw, style, code, references):
+    font = hb.Font(hb.Face(raw))
+    for text, original, changes in references:
+        expected = original.copy()
+        checks = []
+        for flag, (tag, delta) in zip(code, changes.items(), strict=True):
+            alone = original.copy()
+            if flag == "1":
+                for i, glyph in delta.items():
+                    expected[i] = alone[i] = glyph
+            checks.append(({"calt": False, tag: True}, alone))
+        checks.extend([({}, expected), ({"calt": True}, expected), ({"calt": False}, original)])
+        for settings, wanted in checks:
+            if named_shape(font, text, settings) != wanted:
+                raise RuntimeError(f"Unexpected shaping for {style} {code} with {settings} on {text!r}")
+
+
+def audit_mixer(site, out, temp):
+    originals = {style + ".ttf": wayline.project.source_bytes(style) for style in STYLES}
+    source = scan(temp, originals, out / "plexmono-source.json")
+    arrows = assets(site / "wayline", ["BeckWayline-" + s for s in STYLES])
+    signal = assets(site / "signal", ["BeckSignal-" + s for s in STYLES])
+    refs = {s: list(witnesses(originals[s + ".ttf"], arrows["BeckWayline-" + s], signal["BeckSignal-" + s]))
+            for s in STYLES}
+    for code, styles in mixer_assets(site).items():
+        name = "plexmono-" + code
+        files = {style + ".ttf": raw for style, raw in styles.items()}
+        after = scan(temp, files, out / f"{name}.json")
+        for style, raw in styles.items():
+            check_mixture(raw, style, code, refs[style])
+        yield name, difference(source, after)
 
 
 def audit(site, out, temp):
@@ -115,6 +197,7 @@ def audit(site, out, temp):
             diff = compare(reference, temp / style, out / f"{family.id}-{Path(style).stem}-diff.json")
             if (diff["cmap_diff"] or any(loc.get(k) for loc in diff["locations"] for k in ("glyphs", "words"))):
                 summary["new"].append([style, "default-rendering"])
+    results.update(audit_mixer(site, out, temp))
     return results
 
 
