@@ -12,10 +12,13 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Keep the [collection](https://type.rmbk.me/) usable through its original links. Next, measure the cost of failed arrow matches and document what changes when a shaper splits a token. Use that evidence to choose the next grammar extension. T4 remains the next toolkit integration task.
+First prove that `[Plan]-->[Build]-->[Ship]` works in both Wayline widths. Then adapt blind comparisons to earlier answers. Finally take those saved preferences to another source with a reviewable migration. Preserve the four- and ten-round fittings and the version 2 mixer contract.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
+| W3 | Active | Wayline 0.3 · labeled nodes | Render bounded labels and the first single-line flowchart with predictable partial typing and plain-text fallback. |
+| P2 | Active | Adaptive preference testing | Explore spacing, width, weight, optical size, punctuation and numeral choices. Ask informative comparisons, check consistency and allow separate reading and coding profiles. Avoid clinical claims. |
+| T4 | Active | Source adapters and migrations | Bind stable feature IDs to different upstream tags. Preview a migration, preserve meaning across versions and name the unsupported combination when it fails. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
@@ -37,7 +40,6 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Acceptance check |
 |---|---|---|---|
-| T4 | Next | Source adapters and migrations | Bind stable feature IDs to different upstream tags. Preview a migration, preserve meaning across versions and name the unsupported combination when it fails. |
 | T5 | Next | Reproducible releases | Supply one reviewed release bundle with source, adapter and compiler versions, digests, licenses and generated feature documentation. Prove byte equality in clean builds. Keep publication explicit. |
 | Q3 | Next | Geometry and layout | Extend the reviewed examples to long connections and Series X. Compare cell joins, kerning, line breaks, missing glyphs, unwanted substitutions and coverage. Store approved exceptions with a reason. |
 | Q4 | Next | Raster and platform evidence | Render at 12, 14, 16, 24 and 48 px, with fractional scales and light and dark backgrounds. Verify actual installations, editor behavior and copy/paste on Linux, macOS and Windows. Publish measured support. |
@@ -50,9 +52,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Acceptance check |
 |---|---|---|---|
-| P2 | Next | Adaptive preference testing | Explore spacing, width, weight, optical size, punctuation and numeral choices. Ask informative comparisons, check consistency and allow separate reading and coding profiles. Avoid clinical claims. |
 | S2 | Next | Signal · broader data | Test different series lengths, gaps, endpoints and scales with real examples. Preserve accessible plain text. Document ambiguous input and fallback behavior. |
-| W3 | Next | Wayline 0.3 · labeled nodes | Render bounded labels and the first single-line flowchart with predictable partial typing and plain-text fallback. |
 | W4 | Next | Wayline 0.4 · junctions | Test turns and vertical joints across line heights. Record which layout decisions require an editor integration. |
 | W5 | Next | Wayline 0.5 · shared symbols | Reuse compatible Signal indicators and add timelines without stealing existing operator meanings. |
 | W6 | Next | Wayline 1.0 | Publish the grammar, a source/rendered playground and an editor compatibility matrix. Test wrapped lines and multiple shaping runs. |
