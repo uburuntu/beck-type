@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "base": "inter",
+  "choices": {
+    "barred_I": true,
+    "tailed_l": true,
+    "single_storey_a": false,
+    "slashed_zero": true
+  }
+}
