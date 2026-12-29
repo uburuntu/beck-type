@@ -1,5 +1,7 @@
 # Beck Type • Product and engineering scope
 
+**Progress through 0.2** — The first custom contextual r now ships in [Beck Pairwise](https://rmbk.me/beck-type/) on both base designs. The offline proof bundles all profiles. The hosted page loads them on demand. The original plan below records the earlier naming and design exploration. Blind comparison and native app testing remain open.
+
 **Decision proposed** — Build a toolkit for shipping a typographic idea as a tested font, an interactive specimen and a reproducible source project. Start with type designers who can edit a font but lose time connecting sources, features, tests, a website and releases. Give agents the same interface and evidence a maintainer uses.
 
 **The first success** — A designer starts with a licensed source, adds one behavior, sees it in the actual output font, inspects a failing example, fixes it and shares a working specimen. The next designer can reuse that behavior on a compatible family.
