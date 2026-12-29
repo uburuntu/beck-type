@@ -1,4 +1,5 @@
 """Keep repository instructions and copyable examples aligned with the local tree."""
+from importlib import import_module
 import re
 import unittest
 from urllib.parse import unquote, urlsplit
@@ -10,7 +11,8 @@ from toolkit.fonts import ROOT
 
 class DocumentationTests(unittest.TestCase):
     def test_local_references_and_commands(self):
-        documents = [*ROOT.glob("*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("families/*/*.md")]
+        documents = [*ROOT.glob("*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("families/*/*.md"),
+                     *ROOT.glob("qa/*.md"), *ROOT.glob("qa/probes/*.md")]
         for path in documents:
             text = path.read_text(encoding="utf8")
             prose = re.sub(r"```.*?```|`[^`\n]*`", "", text, flags=re.S)
@@ -40,5 +42,8 @@ class DocumentationTests(unittest.TestCase):
             with self.subTest(family=family.id):
                 self.assertTrue((ROOT / family.example).is_file())
                 folder = ROOT.joinpath(*family.module.split("."))
-                for name in ("__init__.py", "catalog.json", "lab.html"):
+                project = getattr(import_module(family.module), "project", None)
+                template = getattr(project, "template", folder / "lab.html").resolve()
+                self.assertTrue(template.is_relative_to(ROOT) and template.is_file(), template)
+                for name in ("__init__.py", "catalog.json"):
                     self.assertTrue((folder / name).is_file(), name)

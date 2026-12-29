@@ -1,0 +1,22 @@
+{
+  "upstream": "Inconsolata 3.001",
+  "source": "https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inconsolata",
+  "license": {
+    "file": "OFL.txt",
+    "sha256": "29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80"
+  },
+  "styles": {
+    "Regular": {
+      "weight": 400,
+      "file": "Inconsolata[wdth,wght].ttf",
+      "sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb",
+      "axes": {"wdth": 100, "wght": 400}
+    },
+    "Bold": {
+      "weight": 700,
+      "file": "Inconsolata[wdth,wght].ttf",
+      "sha256": "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb",
+      "axes": {"wdth": 100, "wght": 700}
+    }
+  }
+}

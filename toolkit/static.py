@@ -3,6 +3,7 @@ from pathlib import Path
 import json
 
 import uharfbuzz as hb
+from fontTools.varLib.instancer import instantiateVariableFont
 
 from .fonts import Fault, ROOT, as_bytes, pinned, read_font, rename_static, sha256, woff2
 from .diff import diff_fonts
@@ -12,8 +13,9 @@ from .outputs import Outputs, archive
 class StaticFamily:
     """Keep source pins, output formats and naming separate from the feature code."""
 
-    def __init__(self, module_file, *, source, feature, description, install, verify):
+    def __init__(self, module_file, *, source, feature, description, install, verify, template=None):
         self.folder = Path(module_file).resolve().parent
+        self.template = Path(template) if template else self.folder / "lab.html"
         self.id = self.folder.name
         self.vendor = ROOT / "vendor" / source
         pins = json.loads((self.vendor / "source.json").read_text(encoding="utf8"))
@@ -74,14 +76,29 @@ class StaticFamily:
             raise Fault("DEFAULT_CMAP", family=self.id, style=style)
         return self.verify(font, hb.Font(hb.Face(data)), style, reference)
 
+    def source_bytes(self, style):
+        """Read a pinned static source or freeze all axes of a variable source."""
+        spec = self.styles[style]
+        raw = pinned(self.vendor / spec["file"], spec["sha256"])
+        font = read_font(raw)
+        if "fvar" not in font and "axes" not in spec:
+            return raw
+        coordinates = spec.get("axes")
+        limits = {a.axisTag: (a.minValue, a.maxValue) for a in font["fvar"].axes} if "fvar" in font else {}
+        if (not limits or not isinstance(coordinates, dict) or coordinates.keys() != limits.keys()
+                or any(type(coordinates[tag]) not in (int, float) or not low <= coordinates[tag] <= high
+                       for tag, (low, high) in limits.items())):
+            raise Fault("SOURCE_AXES", style=style, expected=limits, actual=coordinates)
+        # Updating names sets the correct style-linking bits before the derived family is renamed.
+        return as_bytes(instantiateVariableFont(font, coordinates, inplace=True, updateFontNames=True))
+
     def compile_styles(self, styles):
         license_spec = self.catalog["license"]
         license_data = pinned(self.vendor / license_spec["file"], license_spec["sha256"])
         files = {"OFL.txt": license_data, "USAGE.txt": (self.folder / "USAGE.txt").read_bytes()}
         checks = {}
         for style in styles:
-            spec = self.styles[style]
-            original = pinned(self.vendor / spec["file"], spec["sha256"])
+            original = self.source_bytes(style)
             source = read_font(original)
             reference = hb.Font(hb.Face(original))
             font = read_font(original)
@@ -141,5 +158,5 @@ class StaticFamily:
                 page.outputs.add(page.path.parent / "fonts" / "OFL.txt", files["OFL.txt"])
             payload = {"catalog": self.inspect(), "bank": bank, "package": package,
                        "license": files["OFL.txt"].decode()}
-            report["specimen"] = page.render(self.folder / "lab.html", payload, parts=("static.js",))
+            report["specimen"] = page.render(self.template, payload, parts=("static.js",))
         return report
