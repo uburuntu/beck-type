@@ -22,6 +22,41 @@ def page_data(route):
     return data
 
 
+# Each group of characters must respond only to its own switch. Keep expected
+# responses independent of the Wayline parser so a missing lookup fails here too.
+FLOWCHARTS = (
+    ("[A]",), ("[0]",), ("[abcdefghij12]",), ("[A  B]",), ("[A]", "[B]"),
+    ("[Plan]", "-->", "[Build]", "-->", "[Ship]"),
+    ("[Build]", "<...>", "[Test 2]"), ("[5]", "==>", "[Run"),
+    ("[A]", "->", "[B]"), ("[A!]", "-->", "[B]"),
+    ("[",), ("[Plan",), ("Plan]",), ("[]",), ("[ A]",), ("[A ]",),
+    ("[abcdefghij123]",), ("[[A]]",), ("[[A]",), ("[A]]",), ("[A_B]",),
+)
+LABELS = {"[A]", "[B]", "[0]", "[5]", "[A  B]", "[Plan]", "[Build]", "[Ship]", "[Test 2]", "[abcdefghij12]"}
+LINKS = {"-->", "<...>", "==>"}
+
+
+def flow_tests(font, path, cell):
+    from toolkit.fonts import shape
+
+    for parts in FLOWCHARTS:
+        text = "".join(parts)
+        plain = shape(font, text)
+        for arrows, nodes in product((False, True), repeat=2):
+            settings = {"ss06": arrows, "ss10": nodes}
+            actual = shape(font, text, settings)
+            expected = [(arrows and part in LINKS) or (nodes and part in LABELS)
+                        for part in parts for _ in part]
+            if len(plain) != len(text) or len(actual) != len(text):
+                raise ValueError(f"Wrong cell count in {path}: {text!r} {settings}")
+            for i, (before, after) in enumerate(zip(plain, actual)):
+                if (not before[0] or not after[0] or (after[0] != before[0]) != expected[i]
+                        or before[1:] != after[1:] or after[1:] != (i, cell, 0, 0, 0)):
+                    raise ValueError(f"Flowchart mismatch in {path}: {text!r} {settings} "
+                                     f"cell {i}, expected change={expected[i]}, {before} -> {after}")
+            yield text, settings, actual
+
+
 def reference():
     """Run inside the locked Python environment, separately from Playwright."""
     import uharfbuzz as hb
@@ -49,6 +84,8 @@ def reference():
                 if any(glyph[0] == 0 for glyph in expected):
                     raise ValueError(f"Missing glyph in {path}: {text!r}")
                 tests.append((text, settings, expected))
+        if route in ("wayline", "wayline-narrow"):
+            tests.extend(flow_tests(font, path, 600 if route == "wayline" else 500))
         if not tests or path.as_posix() in files:
             raise ValueError(f"Missing tests or duplicate font {path}")
         files[path.as_posix()] = {"tests": tests, "trace": trace}

@@ -47,6 +47,7 @@ jobs:
           ./beck build --family wayline-narrow
           ./beck build --family signal
           ./beck site
+          uv run --locked --with playwright==1.62.0 --with pillow==13.0.0 python tests/node_raster.py
           ./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --require wayline.arrows --out dist/compatibility
       - name: Compare reviewed drawings and placement
         run: |

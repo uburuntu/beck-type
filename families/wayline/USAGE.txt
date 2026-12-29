@@ -1,19 +1,27 @@
-Beck Wayline 0.200
+Beck Wayline 0.300
 
 Install the TTF files for desktop use. The WOFF2 files are for the web.
 Choose Beck Wayline in your app. Enable Stylistic Set 6 (Wayline arrows)
 where you want to draw arrows. The feature is off by default.
 
+Enable Stylistic Set 10 (ss10) to frame labels like [Test 2]. Use 1 to
+12 ASCII letters and digits, with spaces allowed only inside. Each cell
+counts. This also frames array indexes like [0]. Turn ss10 off in code.
+Both arrows and frames are optional, and can be used separately.
+Automatic hinting in some apps can step the frame by a pixel.
+
 CSS
     font-family: "Beck Wayline", monospace;
-    font-feature-settings: "ss06" 1;
+    font-feature-settings: "ss06" 1, "ss10" 1;
     letter-spacing: normal;
+    text-rendering: geometricPrecision;
 
 VS Code settings.json
     "editor.fontFamily": "Beck Wayline, monospace",
-    "editor.fontLigatures": "'ss06' 1"
+    "editor.fontLigatures": "'ss06' 1, 'ss10' 1"
 
 Try typing
+    [Plan]-->[Build]-->[Ship]
     draft ....> edit ==> ship
        QA <---- edit
         A <========> B

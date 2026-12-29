@@ -106,3 +106,35 @@ def default_lookups(font, tags):
             raise ValueError(f"Expected one installed feature for {tag}")
         lookups.extend(features[0].LookupListIndex)
     _register(font, "calt", None, sorted(set(lookups)))
+
+
+def bounded_span(opening, interior, closing, maximum, *, edge=None):
+    """One contextual pass for 1..maximum cells inside two distinct delimiters.
+
+    All arguments describing cells are input-to-output glyph maps like those
+    in CellRule. An optional edge map restricts the first and last inner cell.
+    A doubled opening or closing delimiter leaves the entire candidate literal.
+    Adjacent complete spans still match. No partial open or close is drawn.
+    """
+    if (not opening or not interior or not closing or not isinstance(maximum, int)
+            or isinstance(maximum, bool) or maximum < 1
+            or set(opening) & set(closing) or (set(opening) | set(closing)) & set(interior)):
+        raise ValueError("Expected disjoint delimiters, a body map and a positive bound")
+    if edge is None:
+        edge = interior
+    if not edge or not edge.items() <= interior.items():
+        raise ValueError("Span edges must be a nonempty subset of the body map")
+    # Keep each input class disjoint. Reject edge-only exclusions in the
+    # lookahead, where their smaller class can coexist with the closing mark.
+    # Overlapping edge and interior coverage in the input would force a GSUB
+    # format 3 subtable for each length, instead of a single class-based pass.
+    excluded = [name for name in interior if name not in edge]
+    yield CellRule([opening], before=[list(opening)], ignore=True)
+    if excluded:
+        yield CellRule([opening], after=[excluded], ignore=True)
+    for length in range(1, maximum + 1):
+        cells = [opening, *([interior] * length), closing]
+        if excluded and length > 1:
+            yield CellRule(cells[:-2], after=[excluded, list(closing)], ignore=True)
+        yield CellRule(cells, after=[list(closing)], ignore=True)
+        yield CellRule(cells)

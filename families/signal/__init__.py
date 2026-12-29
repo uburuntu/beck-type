@@ -1,9 +1,8 @@
 """Opt-in charts and status symbols with one output glyph per character."""
-from itertools import product
 import re
 
 from families.cover import IDENTITY
-from toolkit.fonts import Fault, check_substitution, shape
+from toolkit.fonts import Fault, check_cell_sets
 from families.requirements import select
 from toolkit.static import StaticFamily
 from . import marks
@@ -31,27 +30,14 @@ def verify(font, result, style, source):
         raise Fault("SIGNAL_GEOMETRY", style=style, detail=str(exc)) from exc
     lines = cases()
     for text in lines:
-        original = shape(source, text)
-        if shape(result, text) != original:
-            raise Fault("DEFAULT_CHANGED", style=style, text=text)
-        # Compare each tag, then check the Cartesian product to catch interactions.
         selected = {}
         for key, tag in marks.FEATURES.items():
             expected = {}
             for match in PATTERNS[key].finditer(text):
                 sequence = marks.glyphs_for(match.group())
                 expected.update({i: font.getGlyphID(name) for i, name in enumerate(sequence, match.start())})
-            check_substitution(result, text, tag, expected, case=style, cell=marks.CELL)
             selected[tag] = expected
-        for flags in product((False, True), repeat=len(selected)):
-            settings = dict(zip(selected, flags))
-            expected = list(original)
-            for tag, enabled in settings.items():
-                if enabled:
-                    for i, gid in selected[tag].items():
-                        expected[i] = (gid, *original[i][1:])
-            if shape(result, text, settings) != expected:
-                raise Fault("SIGNAL_COMBINATION", style=style, tags=settings, text=text)
+        check_cell_sets(source, result, text, selected, case=style, cell=marks.CELL)
     return {"cases": len(lines), "combinations": 2 ** len(marks.FEATURES), **counts}
 
 

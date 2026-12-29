@@ -25,9 +25,9 @@ def verify(font, result, style, source):
 
 project = StaticFamily(
     __file__, parts=IDENTITY, source="inconsolata", template=wayline.project.template,
-    install=partial(wayline.extended.install, design=DESIGN), verify=verify,
+    install=partial(wayline.install, design=DESIGN), verify=verify,
     probes=wayline.CONNECTIONS,
-    description="Based on Inconsolata 3.001. Enable ss06 for Wayline arrows. Leave dlig off.",
+    description="Based on Inconsolata 3.001. Enable ss06 for arrows and ss10 for labels. Leave dlig off.",
     feature={**wayline.features(DESIGN), "conflicts": ["dlig"]},
 )
 schema, inspect, plan = project.schema, project.inspect, project.plan

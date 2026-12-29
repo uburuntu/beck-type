@@ -43,11 +43,11 @@ Open `dist/review/diff.html` to see the actual font at five sizes with the featu
 
 ## Wayline
 
-**Beck Wayline 0.200** draws 63 arrows in plain text. In the [live specimen](https://type.rmbk.me/wayline/), choose a direction, line style and length. Copy an arrow and paste it into the editor. Each character keeps its original cell.
+**Beck Wayline 0.300** draws labeled nodes and 63 arrows in plain text. In the [live specimen](https://type.rmbk.me/wayline/), choose a direction, line style and length. Copy an arrow and paste it into the editor. Each character keeps its original cell.
 
 Repeat a hyphen, period or equals sign two to eight times. Add a left head, a right head or both. Try `A<---B`, `A....>B` or `A<========>B`. An entire run of `< > - . = !` must spell one arrow, so `-->!` and `-->.` stay literal.
 
-Install Regular and Bold from **Download family** and enable **Stylistic Set 6** in your app. On the web use `font-feature-settings: "ss06" 1`. Arrows are opt-in. A style change or line break can interrupt a sequence. The [Wayline guide](families/wayline/README.md) covers the grammar, original drawings, setup, tests and benchmark.
+Install Regular and Bold from **Download family** and enable **Stylistic Set 6** in your app. On the web use `font-feature-settings: "ss06" 1`. For `[Plan]-->[Build]-->[Ship]` use `font-feature-settings: "ss06" 1, "ss10" 1` and `text-rendering: geometricPrecision`. Set 10 adds frames to bracketed labels of up to 12 ASCII letters, digits and internal spaces. Enable it only in diagram text. A style change or line break can interrupt a sequence. The [Wayline guide](families/wayline/README.md) covers the grammar, original drawings, setup, tests and benchmark.
 
 [**Wayline Narrow**](https://type.rmbk.me/wayline-narrow/) fits the same grammar to Inconsolata. Six characters take the space of five in Wayline Standard. Enable `ss06` and keep `dlig` off to avoid the native discretionary ligatures. Read the [design and installation notes](families/wayline-narrow/README.md).
 
@@ -159,6 +159,7 @@ python3 tests/mixer_browser.py
 python3 tests/browser_check.py
 python3 tests/wayline_browser.py
 python3 tests/arrow_raster.py
+python3 tests/node_raster.py
 python3 tests/signal_browser.py
 python3 tests/signal_raster.py
 python3 tests/diff_browser.py

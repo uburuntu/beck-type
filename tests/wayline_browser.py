@@ -113,6 +113,27 @@ def exercise(page, hosted, family="wayline", url=URL):
     assert page.locator("#tokens button").evaluate_all(
         "buttons => buttons.every(b => getComputedStyle(b).fontFeatureSettings.includes('ss06'))"
     )
+    assert page.inner_text("#flow") == "[Draft]---->[Ship]"
+    page.fill("#left-label", "Build 2")
+    page.fill("#right-label", "QA")
+    assert page.inner_text("#flow") == "[Build 2]---->[QA]"
+    if hosted:
+        page.click("#copy-arrow")
+        page.wait_for_function("document.querySelector('#copy-arrow').textContent === 'Copied'")
+        assert page.evaluate("navigator.clipboard.readText()") == "[Build 2]---->[QA]"
+    page.fill("#right-label", "Incomplete!")
+    assert page.is_visible("#frame-hint")
+    page.fill("#right-label", "QA")
+    assert not page.is_visible("#frame-hint")
+    assert "ss10" in page.inner_text("#css") and "geometricPrecision" in page.inner_text("#css")
+    rendered = page.locator("#output")
+    framed = rendered.screenshot()
+    page.locator("#nodes").press("Space")
+    assert rendered.screenshot() != framed and "ss10" not in page.inner_text("#css")
+    check_text(page, examples[0]["text"])
+    page.locator("#nodes").press("Space")
+    assert rendered.screenshot() == framed and "ss10" in page.inner_text("#vscode")
+    page.get_by_role("button", name="Arrow", exact=True).click()
     for stroke, char in [("Solid", "-"), ("Dashed", "."), ("Double", "=")]:
         page.locator("#strokes").get_by_role("button", name=stroke).click()
         for label, head, tail in [("Left", "<", ""), ("Right", "", ">"), ("Two-way", "<", ">")]:

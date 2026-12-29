@@ -1,4 +1,4 @@
-# Beck Wayline Narrow 0.200
+# Beck Wayline Narrow 0.300
 
 [Try the specimen](https://type.rmbk.me/wayline-narrow/) · [Compare arrows](https://type.rmbk.me/wayline-narrow/proofs/ss06.html) · [Install and configure](USAGE.txt)
 
@@ -6,11 +6,18 @@ Wayline Narrow draws 63 arrows in half-em cells. Choose a length, line style and
 
 Use **Stylistic Set 6** and leave **discretionary ligatures** off. Inconsolata’s optional `dlig` joins `->` and `<-` before the Wayline rules run. With both features enabled, HarfBuzz renders those native ligatures. We keep them available to anyone who wants Inconsolata’s original behavior.
 
+[Compare labeled nodes](https://type.rmbk.me/wayline-narrow/proofs/ss10.html) · Turn on `ss10` for frames, independently of arrows. Try `[Plan]-->[Build]-->[Ship]`. Use one to twelve ASCII letters or digits. Spaces count toward the limit and may occur inside the label. The bracket cells become rounded ends. Each interior character carries its own top and bottom rail. The source characters, advances and selection boundaries stay in place.
+
+`[A][B]` gives two frames. `[ A]`, `[[A]]`, `[A!]` and `[Build` stay plain. Each complete token is matched locally, so array indexes and Markdown links can also acquire frames. Enable the set only in diagram text. A boundary inside the label can interrupt shaping.
+
+Automatic hinting can shift individual rails by one pixel at small sizes in some applications. The [browser checks](../../tests/node_raster.py) use `geometricPrecision` for consistent alignment in Chromium.
+
 ```css
 .route {
   font-family: "Beck Wayline Narrow", monospace;
-  font-feature-settings: "ss06" 1, "dlig" 0;
+  font-feature-settings: "ss06" 1, "ss10" 1, "dlig" 0;
   letter-spacing: normal;
+  text-rendering: geometricPrecision;
   white-space: pre;
 }
 ```

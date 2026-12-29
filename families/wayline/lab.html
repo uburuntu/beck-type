@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wayline · Beck Type</title>
-<meta name="description" content="Draw arrows in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
+<meta name="description" content="Draw flowcharts in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
 <meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 20H37M24 7L37 20L24 33'/%3E%3C/svg%3E">
 <style>
@@ -39,7 +39,7 @@ h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;mar
 .widths a:hover{color:var(--hot)}
 .widths [aria-current]{border-color:var(--hot);color:var(--ink)}
 .narrow h1{font-size:min(6.7vw,89px);white-space:nowrap}
-.narrow .arrows,.narrow #output{font-feature-settings:"ss06" 1,"dlig" 0}
+.narrow .arrows{font-feature-settings:"ss06" 1,"dlig" 0}
 .intro p{max-width:24em;font-size:clamp(19px,1.85vw,25px);letter-spacing:-.028em;line-height:1.35;margin:24px 0 0;text-wrap:balance}
 .plate{container-type:inline-size;text-align:center;min-width:0}
 .construction{display:grid;place-items:center;height:38cqw}
@@ -93,7 +93,25 @@ output{min-width:38px}
  font:400 var(--size)/1.57 var(--mono),monospace;font-synthesis:none}
 #source{caret-color:var(--hot)}
 #source:focus-visible{outline-offset:6px}
-#output{font-feature-settings:"ss06" 1}
+#flow{font:400 var(--flow-size,5cqw)/1.55 var(--mono),monospace;white-space:pre;max-width:100%;overflow:auto}
+#output,#flow{font-feature-settings:"ss06" 1,"ss10" 1,"dlig" 0;text-rendering:geometricPrecision}
+#output[data-labels="false"]{font-feature-settings:"ss06" 1,"dlig" 0}
+#builder{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#builder .switch{gap:16px}
+#labels{display:flex;gap:5%;text-align:left;margin-bottom:4px}
+#labels label{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:14px}
+#labels input{font:400 18px/1.5 var(--regular),monospace;flex:1;min-width:0;padding:6px 2px;
+  color:var(--ink);background:none;border:none;border-bottom:1px solid var(--ink);border-radius:0;cursor:text}
+#labels input:focus-visible{outline-offset:1px}
+#frame-hint{font-size:13px;text-align:left;margin:7px 0 0}
+#flowchart{min-width:0}
+#flowchart .construction{height:clamp(80px,22cqw,135px);grid-template-columns:minmax(0,1fr)}
+#nodes-toggle{display:flex;align-items:center;gap:7px;cursor:pointer}
+#nodes{width:16px;height:16px}
+@container (max-width:440px){
+  #labels label{display:block;font-size:12px}
+  #labels input{display:block;font-size:16px;width:100%}
+}
 #source::placeholder{color:var(--dim)}
 .caption{margin:15px 0 36px;color:var(--dim);font-size:15px}
 code,kbd,.listing pre{font:400 .97em/1.55 var(--regular),monospace}
@@ -181,21 +199,35 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   <noscript>Enable JavaScript to try the editable font specimen.</noscript>
   <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
   <section class="hero wayline" aria-labelledby="title">
-    <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p>
+    <div class="intro"><h1 id="title">Wayline</h1><p>Type a flowchart in plain text. Brackets frame the words and dashes connect them.</p>
       <div class="widths" role="group" aria-label="Wayline family">
         <a id="standard" href="../wayline/" data-route="wayline/">Standard</a>
         <a id="narrow" href="../wayline-narrow/" data-route="wayline-narrow/">Narrow</a>
       </div>
     </div>
-    <div class="plate" aria-label="Arrow construction">
+    <div class="plate" aria-label="Diagram builder">
+      <div id="builder">
+        <div class="switch" role="group" aria-label="Diagram type" id="diagram-type"></div>
+        <button id="copy-arrow" data-copy="flow">Copy flowchart</button>
+      </div>
+      <div id="flowchart">
+        <div class="construction"><pre id="flow" aria-label="Flowchart"></pre></div>
+        <div id="labels">
+          <label>Left <input value="Draft" id="left-label" spellcheck="false" autocomplete="off" aria-describedby="frame-hint"></label>
+          <label>Right <input value="Ship" id="right-label" spellcheck="false" autocomplete="off" aria-describedby="frame-hint"></label>
+        </div>
+        <p id="frame-hint" role="status" hidden></p>
+      </div>
+      <div id="arrow-only" hidden>
       <div class="construction"><div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div></div>
+      </div>
       <div class="row">
         <div id="strokes" class="switch" role="group" aria-label="Line style"></div>
         <div id="tokens" class="switch" role="group" aria-label="Arrow direction"></div>
       </div>
       <div class="row">
-        <label class="length">Length <input id="length" type="range" step="1" aria-describedby="cells"><output id="cells" for="length"></output></label>
-        <button id="copy-arrow" data-copy="arrow">Copy arrow</button>
+        <label class="length">Length <input id="length" type="range" step="1" aria-describedby="cells"></label>
+        <output id="cells" for="length"></output>
       </div>
     </div>
   </section>
@@ -213,16 +245,16 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
         <textarea id="source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" placeholder="Type a line with -->" aria-describedby="tip"></textarea>
       </div>
       <div class="pane">
-        <div class="column-name"><span>Wayline arrows</span><button id="copy">Copy text</button></div>
+        <div class="column-name"><label id="nodes-toggle"><input type="checkbox" id="nodes" checked>Frame labels</label><button id="copy">Copy text</button></div>
         <pre id="output" aria-label="Rendered text" dir="ltr"></pre>
       </div>
     </div>
-    <p class="caption" id="tip">Edit the plain text to try your own route. Copying an arrow gives you the original characters.</p>
+    <p class="caption" id="tip">Try [Test 2] or [QA]. Labels accept up to 12 English letters, digits and internal spaces. Copying keeps the original text.</p>
   </section>
   <section id="use" class="guide" aria-labelledby="how">
     <div>
       <h2 id="how">Using Wayline</h2>
-      <p>Install the TTF and enable <strong>Stylistic Set 6</strong> in your app. The arrows are off by default. <span id="advice" hidden>Leave discretionary ligatures off so Inconsolata’s own ligatures don’t interrupt the arrows. For Cyrillic text, choose Standard. </span>The family download includes both weights, WOFF2 files, setup instructions and the license.</p>
+      <p>Install the TTF and enable <strong>ss06</strong> for arrows and <strong>ss10</strong> for labels. Both are off by default. The settings here follow “Frame labels”. <span id="advice" hidden>Leave discretionary ligatures off so Inconsolata’s own ligatures don’t interrupt the arrows. For Cyrillic text, choose Standard. </span>The family download includes both weights, WOFF2 files, setup instructions and the license.</p>
       <div class="weights"><button id="regular" disabled>Regular TTF</button><button id="bold" disabled>Bold TTF</button></div>
     </div>
     <div>
@@ -230,13 +262,15 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
       <div class="listing"><div><h3>VS Code settings.json</h3><pre id="vscode"></pre></div><button data-copy="vscode" aria-label="Copy VS Code settings">Copy</button></div>
     </div>
   </section>
-  <details id="rules"><summary>Which sequences form arrows?</summary>
+  <details id="rules"><summary>Which sequences form diagrams?</summary>
+    <p>Put one to twelve letters (A–Z, a–z) or digits between square brackets. Spaces count toward the limit and only work inside a label. Try <code>[Build 2]--&gt;[QA]</code>. Missing brackets, doubled brackets, punctuation and longer labels stay plain. Each complete label stands on its own.</p>
+    <p>In code or Markdown, <code>[0]</code> and <code>[link]</code> also get frames. Leave ss10 off outside diagrams.</p>
     <p>Repeat one character two to eight times. Use hyphens for a solid line, periods for dashes or equals signs for two rails. Add a <code>&lt;</code> on the left, a <code>&gt;</code> on the right or both. Try <code>&lt;---</code>, <code>....&gt;</code> or <code>&lt;====&gt;</code>.</p>
     <p>Each whole run of <code>&lt; &gt; - . = !</code> must be a single arrow. Mixed lines, extra heads and adjacent exclamation marks stay literal. Leave a space before a sentence-ending period.</p>
     <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
   </details>
   <div id="proofs" hidden><span>Compare before and after</span></div>
-  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with eleven arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
+  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with arrow components and framed letterforms drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
 <footer><span>Your text stays in this browser.</span><span><a href="../pairwise/" data-route="pairwise/" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
@@ -256,15 +290,24 @@ $('title').textContent=title;
 $('how').textContent='Using '+title;
 $('advice').hidden=!narrow;
 if(narrow) document.querySelector('.intro p').textContent=
-  'Plain-text arrows in half-em cells. Six characters fit in the space of five in Wayline Standard.';
+  'Flowcharts in half-em cells. Six characters fit in the space of five in Wayline Standard.';
 $('release').textContent=catalog.family+' '+catalog.version;
 $('upstream').textContent=catalog.upstream;
 $('upstream').href=catalog.source;
 $('license').textContent=data.license;
-const settings='"'+catalog.feature.tag+'" 1'+(disableDlig?', "dlig" 0':'');
-$('css').textContent='font-family: "'+catalog.family+'", monospace;\nfont-feature-settings: '+settings+';';
-$('vscode').textContent='"editor.fontFamily": "'+catalog.family+', monospace",\n"editor.fontLigatures": "'+
-  settings.replaceAll('"',"'")+'"';
+function configure(){
+  const enabled=$('nodes').checked;
+  output.dataset.labels=String(enabled);
+  const {arrows,nodes}=catalog.feature.tags;
+  const settings=(enabled?[arrows,nodes]:[arrows]).map(tag=>'"'+tag+'" 1').join(', ')+
+    (disableDlig?', "dlig" 0':'');
+  $('css').textContent='font-family: "'+catalog.family+'", monospace;\nfont-feature-settings: '+settings+';'+
+    (enabled?'\ntext-rendering: geometricPrecision;':'');
+  $('vscode').textContent='"editor.fontFamily": "'+catalog.family+', monospace",\n"editor.fontLigatures": "'+
+    settings.replaceAll('"',"'")+'"';
+}
+$('nodes').onchange=configure;
+configure();
 function choices(group, items, change, active){
   const buttons=items.map(item=>{
     const button=document.createElement('button');
@@ -297,7 +340,22 @@ function inspect(token){
     plot.append(cell);
   }
   $('arrow').textContent=token;
-  $('cells').textContent=token.length+' cells';
+  diagram(token);
+}
+const fields=[$('left-label'),$('right-label')];
+const limit=catalog.feature.nodes.max;
+function diagram(text){
+  const words=fields.map(field=>field.value);
+  const value='['+words[0]+']'+text+'['+words[1]+']';
+  const sample=$('flow');
+  sample.textContent=value;
+  const width=1000/catalog.feature.cell;
+  sample.style.setProperty('--flow-size','clamp(12px, '+(96*width/value.length)+'cqw, 96px)');
+  const hint=$('frame-hint');
+  const valid=words.every(word=>word.length>0 && word.length<=limit && /^[A-Za-z0-9 ]+$/.test(word) && word.trim()===word);
+  hint.textContent=valid?'':'Use 1–'+limit+' letters (A–Z), digits or internal spaces for each frame.';
+  hint.hidden=valid;
+  $('cells').textContent=($('flowchart').hidden?text.length:value.length)+' cells';
 }
 const lengthInput=$('length');
 [lengthInput.min,lengthInput.max]=catalog.feature.length;
@@ -313,6 +371,15 @@ function draw(){
 choices($('tokens'),['<--','<-->','-->'],item=>{direction=item;draw()},direction);
 choices($('strokes'),Object.keys(strokes),item=>{stroke=item;draw()},stroke);
 lengthInput.oninput=draw;
+for(const field of fields) field.oninput=()=>diagram($('arrow').textContent);
+choices($('diagram-type'),['Flowchart','Arrow'],mode=>{
+  const flow=mode==='Flowchart';
+  $('flowchart').hidden=!flow;
+  $('arrow-only').hidden=flow;
+  $('copy-arrow').dataset.copy=flow?'flow':'arrow';
+  $('copy-arrow').textContent=flow?'Copy flowchart':'Copy arrow';
+  draw();
+},'Flowchart');
 const presets=catalog.examples;
 let active=presets[0];
 function update(){

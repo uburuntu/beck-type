@@ -46,14 +46,16 @@ python3 qa/probes/harfbuzz.py
 
 The npm lock pins [HarfBuzzJS](https://github.com/harfbuzz/harfbuzzjs/tree/2c6aa35a4140e067767e0e72970a553af1c9dc39) for this directory. The [browser probe](harfbuzz.py) checks the digest in each current TTF filename. Playwright supplies the fonts, JS, WASM and Python expectations from local files. Unexpected requests fail the test. The default specimens ship none of these extra dependencies.
 
-[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. The full collection supplies 11,056 shaping comparisons across 70 TTFs. Check the `runs` and `fonts` fields in the result after changing any fixture set.
+[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. The full collection supplies 11,400 shaping comparisons across 70 TTFs. Check the `runs` and `fonts` fields in the result after changing any fixture set.
 
 | Files | Inputs per file | Comparisons |
 | --- | --- | ---: |
 | 32 four-form Pairwise fonts | 23 reading examples | 736 |
 | 32 Pairwise Mono fonts | 10 [mixed lines](../../families/pairwise/mono.json) with default shaping and explicit `calt` on and off | 960 |
-| 4 Wayline fonts across both widths | 1,086 examples with `ss06` on and off | 8,688 |
+| 4 Wayline fonts across both widths | 1,087 arrow examples with `ss06` on and off plus 21 flowchart cases with all four combinations of `ss06` and `ss10` | 9,032 |
 | 2 Signal fonts | 42 examples with all eight combinations of `ss07`, `ss08` and `ss09` | 672 |
+
+The [flowchart cases](harfbuzz.py) independently check which cells should change, with exact clusters, offsets and advances. The [frame raster test](../../tests/node_raster.py) checks ink on light and dark backgrounds at sizes from 12 to 48 px. Run `python3 tests/node_raster.py` for the specimen’s `text-rendering: geometricPrecision`. Use `--auto-hint` to investigate browser defaults separately. Chromium on Linux can move part of a rail by one pixel with the default setting.
 
 A separate check exercises a UTF-16 surrogate pair. Lookup traces identify the active arrow and sparkline lookups. Their numbers depend on the build. These checks compare two builds of HarfBuzz through different bindings. Use the [raster tests](../../README.md#test-the-specimen) to inspect pixels and the [reviewed baseline](../README.md#review-drawing-changes) to check outlines across releases.
 

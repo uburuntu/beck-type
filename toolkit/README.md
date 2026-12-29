@@ -46,7 +46,9 @@ arrows = source["features"]["wayline.arrows"]
 assert arrows["status"] == "clear" and arrows["cell"] == 600
 ```
 
-Standalone [Wayline 0.200](../families/wayline/README.md#construction) uses `wayline.connections` with 63 tokens on that same `ss06` tag. To test this larger grammar use `toolkit.compatibility.inspect_font(path, CONNECTIONS)` with `CONNECTIONS` from `families.wayline`. The CLI’s `--require wayline.arrows` checks the version 2 mixer behavior. Keep both meanings separate in profiles, tests and compatibility reports.
+Standalone [Wayline 0.300](../families/wayline/README.md#construction) uses `wayline.connections` with 63 tokens on that same `ss06` tag. To test this larger grammar use `toolkit.compatibility.inspect_font(path, CONNECTIONS)` with `CONNECTIONS` from `families.wayline`. The CLI’s `--require wayline.arrows` checks the version 2 mixer behavior. Keep both meanings separate in profiles, tests and compatibility reports.
+
+`wayline.nodes` adds a separate `ss10` contract for labels. [bounded_span](opentype.py) recognizes complete runs and replaces each cell separately. [Wayline](../families/wayline/nodes.py) supplies the brackets, interior glyphs, space handling and length limit. Use [check_cell_sets](fonts.py) to compare every combination of switches against independently expected glyphs and source positions. Signal also uses this check.
 
 A package can pass its own map of IDs to `(tag, samples, guard_characters)` tuples as `probes=` on [StaticFamily](static.py). Before invoking the installer the pipeline checks the exact pinned instance, the declared cell width and tags, and any unacknowledged discretionary ligature interactions. Feature tests must include a valid example and a nearby control. Update the assumptions, contract, fixture and proof together when the grammar changes.
 

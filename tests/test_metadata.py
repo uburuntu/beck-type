@@ -23,7 +23,7 @@ class MetadataTests(unittest.TestCase):
                 self.assertTrue(labels[0].toUnicode().strip())
 
     def test_licensed_sets_in_both_formats(self):
-        for project, tags in [(wayline.project, ("ss06",)), (signal.project, ("ss07", "ss08", "ss09"))]:
+        for project, tags in [(wayline.project, ("ss06", "ss10")), (signal.project, ("ss07", "ss08", "ss09"))]:
             with self.subTest(project=project.id):
                 files, _ = project.compile_styles(["Regular"])
                 license_data = (project.vendor / "OFL.txt").read_bytes()

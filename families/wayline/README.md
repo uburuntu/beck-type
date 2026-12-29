@@ -1,14 +1,21 @@
-# Beck Wayline 0.200
+# Beck Wayline 0.300
 
 [Try the font](https://type.rmbk.me/wayline/) · [Source pins](../../vendor/plexmono/source.json) · [Fixtures](catalog.json) · [Compare ss06](https://type.rmbk.me/wayline/proofs/ss06.html) · [Setup](USAGE.txt)
 
 Wayline draws arrows in plain text. Try a direction, line style and length in the specimen, then copy the arrow to get the original characters. Each character retains its cursor position. Install the TTF files and enable **Stylistic Set 6** on lines where arrows are useful.
 
+[Compare labeled nodes](https://type.rmbk.me/wayline/proofs/ss10.html) · Turn on `ss10` for frames, independently of arrows. Try `[Plan]-->[Build]-->[Ship]`. Use one to twelve ASCII letters or digits. Spaces count toward the limit and may occur inside the label. The bracket cells become rounded ends. Each interior character carries its own top and bottom rail. The source characters, advances and selection boundaries stay in place.
+
+`[A][B]` gives two frames. `[ A]`, `[[A]]`, `[A!]` and `[Build` stay plain. Each complete token is matched locally, so array indexes and Markdown links can also acquire frames. Enable the set only in diagram text. A boundary inside the label can interrupt shaping.
+
+Automatic hinting can shift individual rails by one pixel at small sizes in some applications. The [browser checks](../../tests/node_raster.py) use `geometricPrecision` for consistent alignment in Chromium.
+
 ```css
 .route {
   font-family: "Beck Wayline", monospace;
-  font-feature-settings: "ss06" 1;
+  font-feature-settings: "ss06" 1, "ss10" 1;
   letter-spacing: normal;
+  text-rendering: geometricPrecision;
   white-space: pre;
 }
 ```
@@ -53,11 +60,12 @@ print(report["features"]["wayline.connections"]["status"])
 ./beck build --family wayline-narrow
 uv run --locked python -m unittest tests.test_connections tests.test_arrows tests.test_narrow
 python3 tests/arrow_raster.py
+python3 tests/node_raster.py
 uv run --locked python -m toolkit.benchmark dist/BeckWayline-Regular.ttf --feature ss06 \
   --text families/wayline/long.txt --text families/wayline/misses.txt
 ```
 
-For each weight we check 1,086 text cases and 336 joins in the TTF and decoded WOFF2. An [independent recognizer](../../qa/probes/wire.py) checks glyphs and cell positions, including [all 55,986 short runs](../../tests/test_connections.py) through six characters on Regular. The [Chromium test](../../tests/arrow_raster.py) checks seams, dash gaps and both rails at 14, 16, 22 and 32 px, includes a 112.5% zoom case, and runs at device pixel ratios 1, 1.25 and 2. Real editors, OS font menus and other rasterizers still need testing.
+For each weight we check 1,087 arrow cases, 336 joins and 105 frame cases with all four combinations of `ss06` and `ss10` in the TTF and decoded WOFF2. An [independent recognizer](../../qa/probes/wire.py) checks glyphs and cell positions, including [all 55,986 short runs](../../tests/test_connections.py) through six characters on Regular. The [Chromium test](../../tests/arrow_raster.py) checks seams, dash gaps and both rails at 14, 16, 22 and 32 px, includes a 112.5% zoom case, and runs at device pixel ratios 1, 1.25 and 2. Real editors, OS font menus and other rasterizers still need testing.
 
 The [original baseline](benchmark.json) recorded enabled medians of 3.65 ms for prose and 8.43 ms for short diagrams. The table compares new runs of [0.101](benchmark-0.101.json) and [0.200](benchmark-0.200.json) on the same Linux x86-64 host, AMD EPYC 9V74, HarfBuzz 14.2.1. Each cell gives **p50 / p95 in milliseconds** for one 100,000-character run of Regular with four warmups and 40 timed calls per mode.
 

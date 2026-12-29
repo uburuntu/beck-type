@@ -89,7 +89,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;b
 .line a:first-child svg{grid-column:4;width:32px;height:32px}
 .line span{min-width:0}
 .preview{font-size:var(--size,72px);letter-spacing:-.055em;line-height:1.28;overflow-wrap:anywhere;white-space:pre-wrap}
-.arrow .preview{font-family:Arrow,monospace;font-feature-settings:"ss06" 1;letter-spacing:normal}
+.arrow .preview{font-family:Arrow,monospace;font-feature-settings:"ss06" 1,"ss10" 1;text-rendering:geometricPrecision;line-height:1.55;letter-spacing:normal}
 .chart .preview{font-family:Chart,monospace;font-feature-settings:"ss07" 1,"ss08" 1,"ss09" 1;letter-spacing:normal}
 .edition{position:absolute;top:50%;transform:translateY(-50%);right:50px;width:18%;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
 #toolkit{background:var(--black);color:var(--stock);--print:var(--acid);--sheet:var(--black);padding:clamp(60px,7vw,120px) 0}

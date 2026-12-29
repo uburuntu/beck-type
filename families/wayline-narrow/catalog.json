@@ -1,7 +1,11 @@
 {
   "family": "Beck Wayline Narrow",
-  "version": "0.200",
+  "version": "0.300",
   "examples": [
+    {
+      "name": "Flow",
+      "text": "[Plan]-->[Build]-->[Ship]"
+    },
     {
       "name": "Route",
       "text": "Porto --> Vigo ----> A Coruña\n          Vigo <--> Pontevedra"
@@ -60,6 +64,15 @@
         "a-b   ->   <!--"
       ],
       "changes": 29
+    },
+    "ss10": {
+      "label": "Wayline Narrow labels",
+      "lines": [
+        "[Plan]-->[Build]-->[Ship]",
+        "[Test 2] [QA]",
+        "[Broken [] [ A] [A!] [[B]]"
+      ],
+      "changes": 31
     }
   }
 }

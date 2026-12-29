@@ -20,6 +20,8 @@ Give comparison reports the same specimen treatment. Keep font size and origin f
 
 ## The Wayline proof
 
+Type `[Plan]-->[Build]-->[Ship]` in Flowchart. Remove a closing bracket, restore it and copy the text. Check the gap between label and frame at the cap line and descenders. The two rails should meet without steps in both widths and weights. Check [small sizes and fractional zoom](tests/node_raster.py) with `geometricPrecision`. Some editors apply their own hinting and can shift rails by a pixel.
+
 The large arrow is real text drawn with the selected weight. Keep the guides behind the stroke so they cannot create false seams. Place the ASCII source above each cell and let the reader change direction, stroke and length. Compare the same text at the same size in both panes. The source stays editable and the output stays selectable. Keep the pass-through text intact, including tabs and spaces. At narrow widths stack the panes and keep the label with each example.
 
 Check a literal non-match, every supported arrow and a run split between different font faces. Verify the clipboard and both fonts against the archive. Check horizontal scrolling, fractional zoom and low-resolution seams. The download includes activation instructions because the feature is opt-in.

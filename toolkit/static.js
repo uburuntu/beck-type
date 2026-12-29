@@ -2,10 +2,13 @@
 function staticSpecimen({data, assets, prefix, onReady, copyText}) {
   const get = id => document.getElementById(id);
   const stem = data.catalog.family.replaceAll(' ', '');
-  const buttons = new WeakSet();
+  const buttons = new WeakMap();
   async function copy(button, text) {
-    if (buttons.has(button)) return;
-    buttons.add(button);
+    const target = button.dataset.copy;
+    const previous = buttons.get(button);
+    if (previous && previous.target === target) return;
+    const stamp = {target};
+    buttons.set(button, stamp);
     const original = button.textContent;
     let ok = false;
     try {
@@ -20,8 +23,12 @@ function staticSpecimen({data, assets, prefix, onReady, copyText}) {
       try { ok = document.execCommand('copy'); }
       finally { box.remove(); button.focus({preventScroll:true}); }
     }
-    button.textContent = ok ? 'Copied' : 'Select and copy';
-    setTimeout(() => { button.textContent = original; buttons.delete(button); }, 1300);
+    function current() { return buttons.get(button) === stamp && target === button.dataset.copy; }
+    if (current()) button.textContent = ok ? 'Copied' : 'Select and copy';
+    setTimeout(() => {
+      if (current()) button.textContent = original;
+      if (buttons.get(button) === stamp) buttons.delete(button);
+    }, 1300);
   }
   get('copy').onclick = () => copy(get('copy'), copyText());
   for (const button of document.querySelectorAll('[data-copy]')) {

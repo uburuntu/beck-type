@@ -7,7 +7,7 @@ from unittest.mock import patch
 import uharfbuzz as hb
 
 from families import wayline
-from families.wayline import arrows, extended
+from families.wayline import arrows, extended, nodes
 from toolkit.fonts import Fault, as_bytes, read_font, shape
 
 narrow = import_module("families.wayline-narrow")
@@ -27,7 +27,7 @@ def feature_bindings(font):
             if system is not None:
                 result[record.ScriptTag, lang] = [
                     (records[i].FeatureTag, records[i].Feature.LookupListIndex, i == system.ReqFeatureIndex)
-                    for i in system.FeatureIndex if records[i].FeatureTag != "ss06"
+                    for i in system.FeatureIndex if records[i].FeatureTag not in ("ss06", "ss10")
                 ]
     return result
 
@@ -84,7 +84,8 @@ class NarrowTests(unittest.TestCase):
                     self.assertEqual(font["name"].getDebugName(0), base["name"].getDebugName(0))
                     self.assertEqual(bool(font["OS/2"].fsSelection & 32), style == "Bold")
                     self.assertEqual(bool(font["head"].macStyle & 1), style == "Bold")
-                    self.assertEqual(font.getGlyphOrder(), base.getGlyphOrder() + list(extended.GLYPHS))
+                    self.assertEqual(font.getGlyphOrder(), base.getGlyphOrder() + list(extended.GLYPHS)
+                                     + list(nodes.glyphs(narrow.DESIGN)))
                     self.assertEqual(font.getBestCmap(), base.getBestCmap())
                     for tag in ("GDEF", "GPOS", "STAT", "gasp", "prep", "fpgm", "cvt "):
                         self.assertEqual(font.getTableData(tag), base.getTableData(tag), tag)

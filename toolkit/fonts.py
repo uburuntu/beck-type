@@ -84,3 +84,28 @@ def check_substitution(font, text, tag, expected, *, case, cell=None):
                 or (cell is not None and before[2:] != (cell, 0, 0, 0))):
             raise Fault("SUBSTITUTION", case=case, text=text, index=index,
                         expected=wanted, actual=after, original=before, cell=cell)
+
+
+def check_cell_sets(source, result, text, substitutions, *, case, cell):
+    """Test every combination of independent, disjoint features against the source."""
+    from itertools import product
+
+    original = shape(source, text)
+    if shape(result, text) != original:
+        raise Fault("DEFAULT_CHANGED", case=case, text=text)
+    occupied = {}
+    for tag, changes in substitutions.items():
+        for index in changes:
+            if not 0 <= index < len(text) or index in occupied:
+                raise Fault("CELL_CONFLICT", tags=[occupied.get(index), tag], index=index, case=case)
+            occupied[index] = tag
+        check_substitution(result, text, tag, changes, case=case, cell=cell)
+    for flags in product((False, True), repeat=len(substitutions)):
+        settings = dict(zip(substitutions, flags))
+        expected = list(original)
+        for tag, enabled in settings.items():
+            if enabled:
+                for i, gid in substitutions[tag].items():
+                    expected[i] = (gid, *original[i][1:])
+        if shape(result, text, settings) != expected:
+            raise Fault("CELL_COMBINATION", case=case, tags=settings, text=text)
