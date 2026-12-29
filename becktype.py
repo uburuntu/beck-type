@@ -17,6 +17,7 @@ from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 import uharfbuzz as hb
 import pairwise_rn
+from toolkit.proofs import FittingError, validate_fitting, verify_pairs
 
 ROOT = Path(__file__).resolve().parent
 CAT = json.loads((ROOT / "catalog.json").read_text(encoding="utf8"))
@@ -238,32 +239,44 @@ def build(profile, folder):
 
 
 def matrix(page=None, *, site=False):
+    validate_fitting(CAT)
     bank = {}
-    count = 0
+    count = pairs = 0
     for base in BASES:
         prepared = prepare(base)
         bank[base] = {}
+        profiles = {}
         for flags in itertools.product((False, True), repeat=len(FORMS)):
             choices = dict(zip(FORMS, flags))
             data = compile_profile(base, choices, prepared)
+            profiles[code(choices)] = data
             count += 1
-            if page:
-                bits = code(choices)
+        pairs += verify_pairs(CAT, base, profiles)
+        if page:
+            for bits, data in profiles.items():
                 if site:
                     path = f"fonts/{base}-{bits}-{hashlib.sha256(data).hexdigest()[:12]}.ttf"
                     write(page.parent / path, data)
                     bank[base][bits] = path
                 else:
                     bank[base][bits] = base64.b64encode(data).decode()
-    report = {"fonts": count, "cases_per_font": len(CASES), "shape_comparisons": count * len(CASES)}
+    report = {"fonts": count, "cases_per_font": len(CASES), "shape_comparisons": count * len(CASES),
+              "fitting_pairs": pairs}
     if page:
-        payload = {"catalog": CAT, "bank": bank, "site": site,
+        defaults = json.loads((ROOT / "examples" / "reader.json").read_text(encoding="utf8"))
+        validate(defaults)
+        payload = {"catalog": CAT, "bank": bank, "site": site, "defaults": defaults,
                    "licenses": {b: license_text(b) for b in BASES}}
         if site:
             write(page.parent / ".nojekyll", b"")
             for base, text in payload["licenses"].items():
                 write(page.parent / "fonts" / f"{base}-OFL.txt", text.encode())
         template = (ROOT / "lab.html").read_text(encoding="utf8")
+        for filename in ("calibration.js", "fitting.css", "fitting.html", "fitting.js"):
+            token = f"/*{filename}*/" if not filename.endswith(".html") else f"<!--{filename}-->"
+            if template.count(token) != 1:
+                raise Fault("TEMPLATE_SLOT", slot=token)
+            template = template.replace(token, (ROOT / "toolkit" / filename).read_text(encoding="utf8"))
         page_data = json.dumps(payload, ensure_ascii=True, separators=(",", ":")).replace("<", r"\u003c")
         report["specimen"] = write(page, template.replace("/*DATA*/null", page_data).encode())
     return report
@@ -280,7 +293,7 @@ def main():
         return
     try:
         if args.command == "inspect":
-            report = {"features": FORMS, "bases": BASES}
+            report = {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"]}
         elif args.command in ("plan", "build"):
             profile = json.loads(args.profile.read_text(encoding="utf8"))
             base, choices = validate(profile)
@@ -292,7 +305,7 @@ def main():
             report = matrix(args.out / "pairwise.html" if args.command == "proof" else None)
         print(json.dumps({"ok": True, **report}))
     except (Fault, OSError, ValueError) as err:
-        reason = err.detail if isinstance(err, Fault) else {"code": type(err).__name__, "detail": str(err)}
+        reason = err.detail if isinstance(err, (Fault, FittingError)) else {"code": type(err).__name__, "detail": str(err)}
         print(json.dumps({"ok": False, "error": reason}))
         return 1
 

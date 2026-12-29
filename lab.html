@@ -3,10 +3,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Pairwise · Beck Type</title>
-<meta name="description" content="Fit a reading font to your eyes. Compare letterforms, try your own text and download a personal build of Beck Pairwise.">
+<meta name="description" content="Which looks clearer? Take a four-round blind type fitting and download your own Beck Pairwise font.">
 <meta name="theme-color" content="#f8f7f1">
 <meta property="og:title" content="Beck Pairwise · Beck Type">
-<meta property="og:description" content="A reading font with four personal choices and a contextual r. Try it in the browser.">
+<meta property="og:description" content="Four pairs of eye charts. One personalized reading font. Try Beck Pairwise in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32' fill='none' stroke='%23bc3817' stroke-width='4'%3E%3Ccircle cx='15' cy='16' r='13'/%3E%3Ccircle cx='29' cy='16' r='13'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--face:Arial;--ui:Arial;--scale:29px;color:var(--ink);background:var(--paper);font-family:var(--ui),Arial,sans-serif}
@@ -25,7 +25,7 @@ header{padding:22px 0;border-bottom:1px solid var(--ink)}
 .mast{padding:26px 0 30px;display:flex;align-items:end;justify-content:space-between;gap:12px}
 .mast>div{min-width:0}
 h1,h2,p{margin:0;font-weight:400}
-h1{font:400 clamp(36px,6.4vw,92px)/1.14 var(--face),Arial,sans-serif;letter-spacing:-.065em;margin:0;display:flex;align-items:center;gap:.24em}
+.mast h1{font:400 clamp(36px,6.4vw,92px)/1.14 var(--face),Arial,sans-serif;letter-spacing:-.065em;margin:0;display:flex;align-items:center;gap:.24em}
 a{color:inherit;text-underline-offset:3px}
 a:hover{color:var(--hot)}
 #github{text-decoration:none;font-size:14px;padding:8px 0}
@@ -40,7 +40,7 @@ html[data-compare="true"] :is(.words,.strip,#sample){font-feature-settings:"calt
 html[data-compare="false"] :is(.words,#sample){font-feature-settings:"calt" 1}
 .mast-info{max-width:310px;font-size:15px;line-height:1.45;color:var(--dim);padding-bottom:7px}
 .mast-info strong{color:var(--ink);font-weight:550}
-main{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 335px}
+.editor{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 335px}
 .showcase{min-width:0;border-right:1px solid var(--line);padding-right:32px}
 .section-title{padding:19px 0 14px;flex-wrap:wrap;min-height:60px}
 #original{border:1px solid var(--dim);border-radius:3px;padding:9px 13px;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;font-size:14px;-webkit-user-select:none}
@@ -93,7 +93,7 @@ details pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 #alert{color:var(--hot)}
 
 @media(max-width:980px){
-main{grid-template-columns:minmax(0,1fr) 293px}
+.editor{grid-template-columns:minmax(0,1fr) 293px}
 .showcase{padding-right:21px}
 aside{padding-left:18px}
 .mast-info{font-size:13px;max-width:220px}
@@ -106,8 +106,8 @@ nav{gap:14px}nav a,#github{font-size:12px}.brand{font-size:19px}
 .emblem{width:34px;height:25px}
 .mast{display:block;padding:23px 0 19px}
 .mast-info{max-width:none;padding:11px 0 0}
-h1{font-size:clamp(35px,12.5vw,74px)}
-main{display:flex;flex-direction:column}
+.mast h1{font-size:clamp(35px,12.5vw,74px)}
+.editor{display:flex;flex-direction:column}
 .showcase{display:contents}
 .optics{order:0}
 aside{padding:19px 0 0;border-top:1px solid var(--line);display:contents}
@@ -126,19 +126,39 @@ aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
 #scale{width:75px}
 }
 @media(max-width:375px){nav a:first-child{display:none}#features{gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
+nav button{font-size:14px;min-height:40px}
+nav a{display:inline-flex;align-items:center;min-height:40px}
+#manual-link,#fit-link{text-decoration:underline;text-underline-offset:4px}
+#manual-link:focus-visible,#fit-link:focus-visible{outline-offset:1px}
+footer{border-top:1px solid var(--ink)}
+.editor{border-bottom:0}
+#manual{padding-bottom:12px}
+#manual .mast h1{outline:none}
+@media(max-width:680px){
+  header{padding:9px 0}
+  nav button{font-size:13px}
+  .brand{gap:6px;white-space:nowrap;font-size:18px}
+  nav a,#github{display:none}
+}
+@media(max-height:880px) and (min-width:681px){header{padding:12px 0}}
+@media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
+/*fitting.css*/
 </style>
 <header>
-  <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
-  <nav><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
+  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
+<noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
+<main>
+<!--fitting.html-->
+<section id="manual" hidden>
 <section class="mast">
   <div>
-    <h1>Beck Pairwise</h1>
+    <h1 tabindex="-1">Beck Pairwise</h1>
   </div>
   <p class="mast-info">Pick a shape from each pair. Try your choices in a sentence and download your font.</p>
 </section>
-<noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
-<main>
+<div class="editor">
   <div class="showcase">
     <section class="optics">
       <div class="section-title"><h2 class="micro">Letter study</h2><button id="original" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/></svg>Show original</button></div>
@@ -171,22 +191,30 @@ aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
     </div>
     <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
   </aside>
+</div>
+</section>
 </main>
-<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span>Beck Pairwise &nbsp; / &nbsp; 0.2</span></footer>
+<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a href="https://github.com/uburuntu/beck-type">Beck Type on GitHub</a></span></footer>
 <details id="about">
   <summary>How Beck Pairwise works</summary>
+  <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
+  <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
   <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
-  <p>The preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
 </details>
 <details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
+/*calibration.js*/
+/*fitting.js*/
+</script>
+<script>
 const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
-const {catalog,bank}=data;
+const {catalog,bank,defaults}=data;
 const keys=Object.keys(catalog.features);
-const fields={};
+const fields=Object.create(null);
 const cache=new Map();
 const root=document.documentElement;
 for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
@@ -212,6 +240,7 @@ $('my-text').onclick=()=>{
   $('sample').focus();
 };
 function size(){
+  if($('manual').hidden) return;
   const px=$('scale').value;
   root.style.setProperty('--scale',px+'px');
   $('scale-label').textContent=px+' px';
@@ -255,6 +284,7 @@ async function load(base,id){
   return name;
 }
 function guides(){
+  if($('manual').hidden) return;
   const strip=document.querySelector('.strip');
   const line=$('baseline').getBoundingClientRect().top-strip.getBoundingClientRect().top;
   const style=getComputedStyle(strip);
@@ -269,14 +299,14 @@ async function paint(){
   const generation=revision;
   const base=$('base').value;
   const id=bits(false);
-  const [selected,normal,ui]=await Promise.all([load(base,id),load(base,bits(true)),load('inter','0000')]);
+  const [selected,normal,ui]=await Promise.all([load(base,id),load(base,bits(true)),uiFace()]);
   if(generation!==revision) return;
   root.style.setProperty('--normal',normal);
   root.dataset.compare=String(original);
   root.style.setProperty('--face',original?normal:selected);
   root.style.setProperty('--ui',ui);
   $('id').textContent=original?'Original · '+catalog.bases[base].label:'Profile '+id;
-  $('family').textContent='Beck Pairwise '+catalog.bases[base].series+id;
+  $('family').textContent=familyName(base,id);
   $('original').setAttribute('aria-pressed',String(original));
   for(const key of keys){
     const [tag,enabled]=source(key);
@@ -298,14 +328,8 @@ function update(){
     $('alert').textContent='The font could not load. Please reload the page or use the offline specimen.';
   })
 }
-const labels={
-  barred_I:['Capital I','Plain','Barred'],
-  tailed_l:['Lowercase l','Straight','Tailed'],
-  single_storey_a:['Lowercase a','Double-storey','Single-storey'],
-  slashed_zero:['Zero','Plain','Slashed']
-};
 for(const [key,entry] of Object.entries(catalog.features)){
-  const [label,left,right]=labels[key];
+  const {title:label,options:[left,right]}=entry;
   const row=document.createElement('div');
   row.className='feature';
   row.setAttribute('role','radiogroup');
@@ -319,7 +343,7 @@ for(const [key,entry] of Object.entries(catalog.features)){
     const input=document.createElement('input');
     input.name=key;input.type='radio';input.value=String(answer);
     input.setAttribute('aria-label',answer?right:left);
-    input.checked=(key!=='single_storey_a')===answer;
+    input.checked=defaults.choices[key]===answer;
     if(answer){fields[key]=input;input.dataset.choice=key}
     input.onchange=choose;
     const glyph=document.createElement('span');
@@ -338,14 +362,32 @@ function download(blob,name){
   link.href=url; link.download=name; link.click();
   setTimeout(()=>URL.revokeObjectURL(url),10000);
 }
-$('save-ttf').onclick=async ()=>{
-  const base=$('base').value, id=bits(false);
-  download(new Blob([await bytes(base,id)],{type:'font/ttf'}),'BeckPairwise'+catalog.bases[base].series+id+'.ttf');
-};
-$('save-profile').onclick=()=>{
-  const profile={version:1,base:$('base').value,choices:Object.fromEntries(keys.map(k=>[k,fields[k].checked]))};
-  download(new Blob([JSON.stringify(profile,null,2)],{type:'application/json'}),'pairwise-'+profile.base+'-'+bits(false)+'.json');
-};
+function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
+function uiFace(){return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''))}
+function choices(){return Object.fromEntries(keys.map(key=>[key,fields[key].checked]))}
+function setChoices(base,settings){
+  $('base').value=base;
+  for(const key of keys) document.getElementsByName(key)[Number(settings[key])].checked=true;
+}
+function bundle(base,settings){
+  const ordered=Object.fromEntries(keys.map(k=>[k,settings[k]]));
+  const id=keys.map(key=>Number(settings[key])).join('');
+  const name=familyName(base,id);
+  return {
+    name,id,
+    async font(){
+      const data=await bytes(base,id);
+      download(new Blob([data],{type:'font/ttf'}),name.replaceAll(' ','')+'.ttf');
+    },
+    profile(){
+      const profile={version:1,base,choices:ordered};
+      const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
+      download(file,catalog.fitting.family.replaceAll(' ','')+'-'+base+'-'+id+'.json');
+    }
+  };
+}
+$('save-ttf').onclick=()=>bundle($('base').value,choices()).font();
+$('save-profile').onclick=()=>bundle($('base').value,choices()).profile();
 $('restore').onclick=()=>$('profile-file').click();
 $('profile-file').onchange=async e=>{
   const file=e.target.files[0];
@@ -356,11 +398,7 @@ $('profile-file').onchange=async e=>{
     if(p.version!==1 || Object.keys(p).length!==3 || typeof p.base!=='string' ||
        !Object.hasOwn(catalog.bases,p.base) || Object.keys(p.choices).length!==keys.length ||
        !keys.every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
-    $('base').value=p.base;
-    for(const k of keys) {
-      const options=document.getElementsByName(k);
-      options[Number(p.choices[k])].checked=true;
-    }
+    setChoices(p.base,p.choices);
     $('alert').textContent='';
     choose();
   }catch{
@@ -368,6 +406,37 @@ $('profile-file').onchange=async e=>{
   }
   e.target.value='';
 };
-update();
+
+function screen(id){
+  for(const view of ['exam','result','manual']) $(view).hidden=view!==id;
+  $('manual-link').hidden=id!=='exam';
+  $('fit-link').hidden=id!=='manual';
+  $('brand').textContent=id==='manual'?'Beck Type':catalog.fitting.family;
+}
+function manual(base,settings){
+  screen('manual');
+  setChoices(base,settings);
+  choose();
+  document.querySelector('#manual h1').focus({preventScroll:true});
+  window.scrollTo(0,0);
+}
+const fitting=createFitting({
+  container:document.querySelector('main'),catalog,
+  async resolve(base,values){
+    const item=bundle(base,values);
+    const [face,ui]=await Promise.all([load(base,item.id),uiFace()]);
+    root.style.setProperty('--ui',ui);
+    return {...item,face};
+  },
+  show:screen,edit:manual
+});
+$('manual-link').onclick=fitting.toEditor;
+$('fit-link').onclick=()=>{
+  fitting.start($('base').value,choices());
+  $('exam-heading').focus({preventScroll:true});
+};
+setChoices(defaults.base,defaults.choices);
+if(location.hash==='#manual') manual(defaults.base,defaults.choices);
+else fitting.start(defaults.base,defaults.choices);
 </script>
 </html>

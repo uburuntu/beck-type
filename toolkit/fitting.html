@@ -1,0 +1,59 @@
+<section id="exam" aria-labelledby="exam-heading" data-mode="both" data-ready="false">
+  <div class="exam-intro">
+    <h1 id="exam-heading" tabindex="-1">Which looks clearer?</h1>
+    <p>Read down each chart. After the last pair, download your font.</p>
+  </div>
+  <div class="exam-bar">
+    <div class="exam-stage"><span id="exam-progress" aria-live="polite"></span><div aria-hidden="true" id="exam-ticks"></div></div>
+    <div class="view-switch" role="group" aria-label="View charts">
+      <button type="button" id="view-both" aria-pressed="true">Both</button>
+      <button type="button" id="view-a" aria-pressed="false">A only</button>
+      <button type="button" id="view-b" aria-pressed="false">B only</button>
+    </div>
+    <label class="base-choice"><span>Base font</span><select id="fitting-base" aria-label="Base font for calibration"></select></label>
+  </div>
+  <div class="charts" aria-live="off">
+    <div class="exam-chart" id="chart-a" role="group" aria-label="Chart A"></div>
+    <div class="exam-chart" id="chart-b" role="group" aria-label="Chart B"></div>
+    <div id="exam-status" role="status"></div>
+  </div>
+  <div class="votes">
+    <button id="vote-a" disabled>A is clearer</button>
+    <button id="vote-same" disabled>No preference</button>
+    <button id="vote-b" disabled>B is clearer</button>
+  </div>
+  <div class="exam-tools">
+    <button id="exam-back" disabled><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>Back</button>
+    <span id="exam-tip">No preference keeps your starting shape.</span>
+    <button id="exam-restart">Start over</button>
+  </div>
+</section>
+
+<section id="result" aria-labelledby="result-heading" hidden>
+  <div class="result-intro">
+    <h1 id="result-heading" tabindex="-1">Your font is ready.</h1>
+    <p id="result-family"></p>
+  </div>
+  <div class="result-grid">
+    <div class="reading-proof">
+      <p id="result-letters" aria-hidden="true"></p>
+      <p id="result-sample"></p>
+      <label>Reading size <input type="range" min="14" max="42" value="27" id="result-size"><output for="result-size" id="result-px"></output></label>
+    </div>
+    <div class="receipt">
+      <h2>Your letterforms</h2>
+      <ul id="result-answers"></ul>
+      <p class="note" id="result-ties"></p>
+      <div class="actions">
+        <button id="result-font">Download your font <span class="filetype">TTF</span></button>
+        <button id="result-profile">Save profile <span class="filetype">JSON</span></button>
+      </div>
+      <p class="note">Open the downloaded file to install the font. Save the profile to reuse your choices.</p>
+    </div>
+  </div>
+  <div class="result-tools">
+    <button id="result-review">Review last choice</button>
+    <button id="result-edit">Fine-tune manually</button>
+    <button id="result-again">Start over</button>
+  </div>
+</section>

@@ -70,9 +70,10 @@ def exercise(page, width, online):
         page.goto(TEST_URL)
     else:
         page.set_content(DEMO.read_text(encoding="utf8"))
+    page.locator("#manual-link").click()
     settle(page)
     assert page.locator("main").count() == 1
-    assert page.locator("h1").inner_text() == "Beck Pairwise"
+    assert page.get_by_role("heading", level=1).inner_text() == "Beck Pairwise"
     assert page.locator(".optics").bounding_box()["width"] > width * 0.48
     assert page.locator(".words").evaluate("e=>e.scrollWidth <= e.clientWidth+1")
     assert page.locator(".strip").evaluate("e=>e.scrollWidth <= e.clientWidth+1")

@@ -5,12 +5,31 @@
       "series": "A",
       "revision": "4.001",
       "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
-      "axes": {"wght": 400, "opsz": 14},
+      "axes": {
+        "wght": 400,
+        "opsz": 14
+      },
       "forms": {
-        "barred_I": ["cv08", true, "I.1"],
-        "tailed_l": ["cv05", true, "l.ss02"],
-        "single_storey_a": ["cv11", true, "a.1"],
-        "slashed_zero": ["zero", true, "zero.slash"]
+        "barred_I": [
+          "cv08",
+          true,
+          "I.1"
+        ],
+        "tailed_l": [
+          "cv05",
+          true,
+          "l.ss02"
+        ],
+        "single_storey_a": [
+          "cv11",
+          true,
+          "a.1"
+        ],
+        "slashed_zero": [
+          "zero",
+          true,
+          "zero.slash"
+        ]
       }
     },
     "ss3": {
@@ -18,25 +37,138 @@
       "series": "B",
       "revision": "3.052",
       "sha256": "042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9",
-      "axes": {"wght": 400},
+      "axes": {
+        "wght": 400
+      },
       "forms": {
-        "barred_I": ["cv01", true, "uniA7AE"],
-        "tailed_l": ["cv04", false, "l.a"],
-        "single_storey_a": ["cv02", true, "a.a"],
-        "slashed_zero": ["cv19", true, "zero.0s"]
+        "barred_I": [
+          "cv01",
+          true,
+          "uniA7AE"
+        ],
+        "tailed_l": [
+          "cv04",
+          false,
+          "l.a"
+        ],
+        "single_storey_a": [
+          "cv02",
+          true,
+          "a.a"
+        ],
+        "slashed_zero": [
+          "cv19",
+          true,
+          "zero.0s"
+        ]
       }
     }
   },
   "features": {
-    "barred_I": {"label":"Barred capital I", "glyph":"I", "sample":"Illini", "positive":"I Í Î Ï", "control":"l1 | ! 11"},
-    "tailed_l": {"label":"Tailed lowercase l", "glyph":"l", "sample":"lilac", "positive":"l ll élève", "control":"I1 | ! 11"},
-    "single_storey_a": {"label":"Single-storey a", "glyph":"a", "sample":"atlas", "positive":"a á à ä å", "control":"A o e g"},
-    "slashed_zero": {"label":"Slashed zero", "glyph":"0", "sample":"O01", "positive":"0 00 010", "control":"O Q o 123"}
+    "barred_I": {
+      "label": "Barred capital I",
+      "glyph": "I",
+      "sample": "Illini",
+      "positive": "I Í Î Ï",
+      "control": "l1 | ! 11",
+      "title": "Capital I",
+      "options": [
+        "Plain",
+        "Barred"
+      ]
+    },
+    "tailed_l": {
+      "label": "Tailed lowercase l",
+      "glyph": "l",
+      "sample": "lilac",
+      "positive": "l ll élève",
+      "control": "I1 | ! 11",
+      "title": "Lowercase l",
+      "options": [
+        "Straight",
+        "Tailed"
+      ]
+    },
+    "single_storey_a": {
+      "label": "Single-storey a",
+      "glyph": "a",
+      "sample": "atlas",
+      "positive": "a á à ä å",
+      "control": "A o e g",
+      "title": "Lowercase a",
+      "options": [
+        "Double-storey",
+        "Single-storey"
+      ]
+    },
+    "slashed_zero": {
+      "label": "Slashed zero",
+      "glyph": "0",
+      "sample": "O01",
+      "positive": "0 00 010",
+      "control": "O Q o 123",
+      "title": "Zero",
+      "options": [
+        "Plain",
+        "Slashed"
+      ]
+    }
   },
   "passages": [
     "I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.",
     "Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.",
     "In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."
   ],
-  "controls": ["AV WAVE To Ty", "café déjà vu", "I\u0301 a\u0308 A\u030a", "modern modem rn m cl d", "return corner river turn", "rrn rnn rn rn r n", "office file ffi fl", "0O1Il! | 10:01"]
+  "controls": [
+    "AV WAVE To Ty",
+    "café déjà vu",
+    "Í ä Å",
+    "modern modem rn m cl d",
+    "return corner river turn",
+    "rrn rnn rn rn r n",
+    "office file ffi fl",
+    "0O1Il! | 10:01"
+  ],
+  "fitting": {
+    "family": "Beck Pairwise",
+    "rounds": [
+      {
+        "key": "barred_I",
+        "lines": [
+          "I",
+          "I l 1",
+          "Iris in Italy",
+          "In May, I met Ian in Inverness."
+        ]
+      },
+      {
+        "key": "tailed_l",
+        "lines": [
+          "l",
+          "1 l I",
+          "lilac hills",
+          "A little bell rang in the hall."
+        ]
+      },
+      {
+        "key": "single_storey_a",
+        "lines": [
+          "a",
+          "o a e",
+          "paper atlas",
+          "Mara packed a map and a camera."
+        ]
+      },
+      {
+        "key": "slashed_zero",
+        "lines": [
+          "0",
+          "O 0 1",
+          "Room 204",
+          "At 10:05, Owen opened locker 30."
+        ]
+      }
+    ],
+    "sample": "I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."
+  }
 }
