@@ -12,11 +12,10 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Take saved preferences to another source with a reviewable migration. Preserve the four- and ten-round fittings and the version 2 mixer contract.
+Next, package a reproducible release for an independent designer (T5). Include a portable adapter and a saved profile. Have a second checkout rebuild the same font and verify the choices without access to the original session. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| T4 | Active | Source adapters and migrations | Bind stable feature IDs to different upstream tags. Preview a migration, preserve meaning across versions and name the unsupported combination when it fails. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
@@ -73,6 +72,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | T7 | Proven | Source compatibility | The [CLI and Python checks](tests/test_compatibility.py) distinguish occupied tags, substitutions, cluster changes, missing guards and metric conflicts. [Browser checks](tests/compatibility_browser.py) cover the offline report and optional ligatures. Static packages validate their [contracts](families/requirements.py) before drawing. |
 | W7 | Proven | Wayline on Inconsolata | The [500-unit fit](families/wayline-narrow/README.md) shares the full Wayline grammar. [Tests](tests/test_narrow.py) cover both weights in TTF and WOFF2, retained mappings and the native dlig interaction. [Raster](tests/arrow_raster.py) and [specimen checks](tests/wayline_browser.py) cover both families. |
 | Q6 | Proven | Independent quality checks | The [source audit](qa/README.md) compares current TTFs with prepared sources and checks a deliberate zero change. [Metadata tests](tests/test_metadata.py) and [independent probes](qa/probes/README.md) cover both widths, profiles, glyph placement and external cases. Use the [CI job](.github/workflows/quality.yml) for repeat runs. |
+| T4 | Proven | Source adapters and migrations | [Five pinned adapters](families/pairwise/adapters.py) map semantic IDs to tags, axes and spacing. [CLI tests](tests/test_migrate.py) exercise inverted tags, source pins and refused loss. [Browser checks](tests/transfer_browser.py) verify the live editor. [All 25,920 previews](qa/probes/transfers.py) agree across Python and JavaScript. |
 | T1 | Proven | Toolkit 0.5 · create | [Isolated scaffold tests](tests/test_scaffold.py) generate a family with a licensed source, validate both variants and run the CLI without editing the runner. [Starter](toolkit/starter.py) currently supports one alternate on IBM Plex Mono Regular. |
 | Q1 | Proven | Compare actual fonts | [Report tests](tests/test_diff.py) cover controls, changed geometry, advances and offsets. [Overlay](tests/test_overlay.py) and [release checks](tests/test_gate.py) cover scaled outlines, feature removal and metrics. [Live example](https://type.rmbk.me/signal/proofs/ss08.html). |
 | S1 | Proven | Signal 0.1 · data in text | Regular and Bold with independent progress, trend and status sets. [Grammar](families/signal/README.md) · [drawing and download checks](tests/signal_browser.py) · [raster continuity](tests/signal_raster.py). |

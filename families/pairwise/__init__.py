@@ -12,6 +12,7 @@ from toolkit.fonts import (Fault, ROOT, as_bytes, check_substitution, pinned,
                            read_font, rename_static, shape, woff2)
 from toolkit.proofs import validate_fitting, verify_pairs
 from . import charts, extended, mono, rn, studies
+from .adapters import binding, migrate, source_adapters
 
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
@@ -71,8 +72,7 @@ def validate(profile):
 
 
 def resolve(base, choices):
-    adapter = BASES[base]["forms"]
-    return {adapter[k][0]: choices[k] == adapter[k][1] for k in FORMS}
+    return binding(base).resolve(choices)
 
 
 def code(choices):
@@ -216,7 +216,8 @@ def mix(features, weight, out):
 
 
 PARTS = (*IDENTITY, "instances.js", "calibration.js", "adaptive.js", "fitting.css", "fitting.html", "fitting.js",
-         "mixer.js", "replay.css", "replay.js", HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
+         "transfer.css", "transfer.html", "transfer.js", "mixer.js", "replay.css", "replay.js",
+         HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
 
 
 def matrix(page=None):
@@ -247,6 +248,7 @@ def matrix(page=None):
         payload = {"extended": local, "mixer": mixer, "catalog": CAT, "bank": bank, "defaults": defaults,
                    "licenses": {b: license_text(b) for b in BASES}}
         payload["studies"] = charts.attach(adaptive)
+        payload["adapters"] = {k: a.to_dict() for k, a in source_adapters().items()}
         payload["licenses"]["inconsolata"] = studies.license_data("inconsolata").decode()
         payload["licenses"]["plexmono"] = mono.license_data().decode()
         if page.site:

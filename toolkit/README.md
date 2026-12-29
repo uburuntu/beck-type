@@ -52,6 +52,43 @@ Standalone [Wayline 0.300](../families/wayline/README.md#construction) uses `way
 
 A package can pass its own map of IDs to `(tag, samples, guard_characters)` tuples as `probes=` on [StaticFamily](static.py). Before invoking the installer the pipeline checks the exact pinned instance, the declared cell width and tags, and any unacknowledged discretionary ligature interactions. Feature tests must include a valid example and a nearby control. Update the assumptions, contract, fixture and proof together when the grammar changes.
 
+## Portable source adapters
+
+A profile records the meaning of a choice. A [SourceAdapter](adapters.py) binds that meaning to a pinned font. Run `./beck adapters --out dist/adapters` for five JSON examples. A different project can load one without importing Pairwise or evaluating any code from the document.
+
+```python
+import json
+from pathlib import Path
+from toolkit.adapters import SourceAdapter
+
+def load(name):
+    doc = json.loads(Path("dist/adapters", name + ".json").read_text())
+    return SourceAdapter.from_dict(doc)
+
+old, new = load("inter"), load("ss3")
+old.check_source("vendor/inter/roman.ttf")
+new.check_source("vendor/ss3/roman.ttf")
+choices = dict(old.defaults, tailed_l=True)
+preview = old.migrate(choices, new)
+assert preview["compatible"]
+assert old.resolve(choices)["cv05"] is True
+assert new.resolve(preview["choices"])["cv04"] is False
+```
+
+Version 1 documents contain `id`, `sha256`, `bindings` and optional fixed `axes` and `contextual` drawings. Each binding has a stable ID and Boolean `default`. Keep that meaning across sources. Allocate a new ID for a different meaning. Never match by list position or similar glyph names.
+
+| Kind | Required data | Resolved value |
+|---|---|---|
+| `tag` | `tag`, `active` and optional expected `glyph` | Enable the tag when the choice equals `active` |
+| `axis` | `tag` and two `values` | Coordinate for false or true |
+| `advance` | Two `values` | Change in em for false or true |
+
+`settings(choices)` returns tags, axes and an advance. The family compiler applies them, checks the actual glyphs and handles any contextual drawing. A descriptor has no code or file paths. The host supplies a trusted local source and verifies its bytes via `check_source`. Matching a digest alone cannot establish the meaning of a switch. Review a positive and a nearby unchanged example before accepting a new binding.
+
+Implement `source_adapters()` and `migrate(profile, target)` in a family package for the [CLI](cli.py). The [Pairwise registry](../families/pairwise/adapters.py) validates the input schema, checks both pins, transfers by ID and plans the resulting version. Its local choices use false as the portable default. A drawing that ships enabled upstream may therefore require a tag to switch it off. A target receives defaults for new IDs. The preview lists preserved IDs, added defaults, omitted defaults, unsupported requests and changed bindings. No shared IDs or any unsupported request blocks conversion. `MIGRATION_UNSUPPORTED` contains no migrated profile. A successful `--out DIR` writes only `profile.json`. Keep the input file separate.
+
+For a browser, include [transfer.html](transfer.html), [transfer.css](transfer.css) and [transfer.js](transfer.js). Supply the trusted adapter map, labels, feature titles and options, a resolver returning a loaded CSS font family, a comparison sample, a save callback and an apply callback. Refresh with the selected source and choices on every edit. The [cross-runtime check](../qa/probes/transfers.py) covers every input profile against every target, including identity transfers. [Browser tests](../tests/transfer_browser.py) verify that previews use real files and private text stays out of profiles.
+
 ## Compose cell features
 
 [Pairwise Mono](../families/pairwise/mono.py) binds [Wayline](../families/wayline/) and [Signal](../families/signal/) to a single digest-checked Plex source. The [versioned examples](../families/pairwise/mono.json) exercise touching tokens, malformed neighbors and unchanged text. Try both styles with the CLI.

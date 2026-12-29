@@ -37,7 +37,7 @@ def schema():
 
 
 def plan(profile):
-    from . import BASES
+    from .adapters import binding
     if not isinstance(profile, dict) or set(profile) != {"version", "base", "choices"}:
         raise Fault("PROFILE_SHAPE", required=schema()["required"])
     if type(profile["version"]) is not int or profile["version"] != 3:
@@ -46,15 +46,11 @@ def plan(profile):
         raise Fault("FEATURE_BASE", supported=["inter"], reason="The extended forms use Inter's own alternates.")
     choices = profile["choices"]
     forms = catalog()["forms"]
-    if not isinstance(choices, dict) or choices.keys() != forms.keys():
-        raise Fault("CHOICES", expected=list(forms))
-    for key in forms:
-        if type(choices[key]) is not bool:
-            raise Fault("EXPECTED_BOOLEAN", path="choices." + key)
+    source = binding("inter10")
+    tags = source.resolve(choices)
     bits = "".join(str(int(choices[k])) for k in forms)
     return {"base": "inter", "id": bits, "family": "Beck Pairwise X" + bits,
-            "tags": {tag: choices[k] == active for k, (tag, active, _) in forms.items()},
-            "source_sha256": BASES["inter"]["sha256"]}
+            "tags": tags, "source_sha256": source.sha256}
 
 
 def prepare_template():

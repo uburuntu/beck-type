@@ -144,6 +144,7 @@ footer{border-top:1px solid var(--ink)}
 @media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
 @media(max-width:900px){nav #github{display:none}}
 /*fitting.css*/
+/*transfer.css*/
 #study-controls .feature{padding-block:5px}
 #study-controls .pick span{line-height:38px;font-size:26px}
 #study-controls .metric .pick span{font:13px/38px var(--ui),Arial,sans-serif}
@@ -184,6 +185,7 @@ footer{border-top:1px solid var(--ink)}
   </div>
 </section>
 <div id="replay"></div>
+<!--transfer.html-->
 <!--mono.html-->
 <div class="editor" id="letter-editor">
   <div class="showcase">
@@ -247,6 +249,7 @@ footer{border-top:1px solid var(--ink)}
 /*calibration.js*/
 /*adaptive.js*/
 /*fitting.js*/
+/*transfer.js*/
 /*mixer.js*/
 /*replay.js*/
 /*mono.js*/
@@ -363,7 +366,16 @@ async function paint(){
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
 }
+const transfer=createTransfer({
+  panel:$('transfer'),adapters:data.adapters,
+  label:key=>catalog.bases[key].label,features:key=>study(key).features,
+  resolve:(key,values)=>load(key,bundle(key,values).id),
+  apply:(key,values)=>{setChoices(key,values);choose()},
+  save:doc=>download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),doc.id+'.json'),
+  sample:'Illiana 013469G\nmodern * "x"'
+});
 function update(){
+  transfer($('base').value,choices());
   replay.clear();
   $('alert').textContent='';
   $('save-ttf').disabled=true;
@@ -530,7 +542,8 @@ function screen(id){
 }
 function mode(mono){
   screen('manual');
-  $('letter-editor').hidden=mono;
+  $('letter-editor').hidden=$('transfer').hidden=mono;
+  if(mono) $('transfer').open=false;
   $('letters-link').setAttribute('aria-pressed',String(!mono));
   $('diagrams-link').setAttribute('aria-pressed',String(mono));
   const heading=document.querySelector('#manual h1');

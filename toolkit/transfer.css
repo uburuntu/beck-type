@@ -1,0 +1,23 @@
+#transfer{margin:0;padding:14px 0;font-size:15px}
+.transfer-grid{display:grid;grid-template-columns:4fr 5fr;gap:4%;align-items:start;padding:18px 0 14px}
+.transfer-to{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.transfer-to strong{font-weight:500}
+#transfer-target{padding:5px 1px;color:var(--hot);border-bottom:1px solid;font-weight:500}
+#transfer-preview p{margin:10px 0;text-wrap:pretty}
+#transfer-preview ul{list-style:none;padding:0}
+#transfer-preview li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+#transfer-preview code{white-space:nowrap;font-size:13px}
+#transfer-apply,#transfer-save{min-height:42px}
+#transfer-apply{background:var(--hot);color:var(--paper);padding:11px 18px;margin:5px 14px 0 0}
+#transfer-apply:enabled:hover{background:var(--ink)}
+#transfer-apply:disabled{cursor:default}
+#transfer-save{text-decoration:underline;text-underline-offset:4px;font-size:13px}
+#transfer-drawings{container-type:inline-size}
+#transfer-drawings div{border-top:1px solid var(--ink);padding:14px 0}
+#transfer-drawings span{font-size:14px}
+#transfer-drawings p{font-size:8.4cqw;line-height:1.35;margin:10px 0;white-space:pre-wrap}
+@media(max-width:780px){
+  .transfer-grid{display:block}
+  #transfer-drawings{margin-top:18px}
+  #transfer-drawings div{padding:10px 0 0}
+}

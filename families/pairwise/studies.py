@@ -24,12 +24,13 @@ CODE_SAMPLES = ('if (x == "0") return a * b;', "path['id'] = ~mask ^ 0x10", "0OI
 
 
 def metadata():
+    from .adapters import binding
     reading = extended.catalog()["forms"]
     return {
         "reading": {"series": "R", "base": "inter", "forms": reading,
-                    "keys": ["display_size", "open_spacing", *reading]},
+                    "keys": list(binding("reading").bindings)},
         "coding": {"series": "C", "base": "inconsolata", "forms": CODING,
-                   "keys": ["heavier", "wide_cells", *CODING]},
+                   "keys": list(binding("coding").bindings)},
     }
 
 
@@ -44,18 +45,22 @@ def schema():
         for study, spec in metadata().items()]}
 
 
-def _axes(study, prefix):
+def _metrics(study, prefix):
+    from .adapters import binding
     if prefix not in PREFIXES:
         raise Fault("INSTANCE_PREFIX", expected=list(PREFIXES))
-    if study == "reading":
-        return {"wght": 400, "opsz": 24 if prefix[0] == "1" else 14}
-    if study == "coding":
-        return {"wght": 550 if prefix[0] == "1" else 400, "wdth": 115 if prefix[1] == "1" else 100}
-    raise Fault("UNKNOWN_STUDY", supported=list(metadata()))
+    specs = metadata()
+    if study not in specs:
+        raise Fault("UNKNOWN_STUDY", supported=list(specs))
+    source = binding(study)
+    choices = source.defaults
+    for key, bit in zip(specs[study]["keys"], prefix):
+        choices[key] = bit == "1"
+    return source.settings(choices)
 
 
 def plan(profile):
-    from . import BASES
+    from .adapters import binding
     required = ["version", "base", "choices"]
     if not isinstance(profile, dict) or set(profile) != set(required):
         raise Fault("PROFILE_SHAPE", required=required)
@@ -68,17 +73,12 @@ def plan(profile):
         raise Fault("FEATURE_BASE", supported=[v["base"] for v in studies.values()])
     spec = studies[study]
     choices = profile["choices"]
-    if not isinstance(choices, dict) or set(choices) != set(spec["keys"]):
-        raise Fault("CHOICES", expected=spec["keys"])
-    for key in spec["keys"]:
-        if type(choices[key]) is not bool:
-            raise Fault("EXPECTED_BOOLEAN", path="choices." + key)
+    source = binding(study)
+    resolved = source.settings(choices)
     bits = "".join(str(int(choices[key])) for key in spec["keys"])
-    source = BASES[base] if study == "reading" else SOURCE["styles"]["Regular"]
     return {"study": study, "base": base, "id": bits, "family": "Beck Pairwise " + spec["series"] + bits,
-            "axes": _axes(study, bits[:2]), "spacing_em": 0.025 if choices.get("open_spacing") else 0,
-            "tags": {tag: choices[k] == active for k, (tag, active, _) in spec["forms"].items()},
-            "source_sha256": source["sha256"]}
+            "axes": resolved["axes"], "spacing_em": resolved["advance"],
+            "tags": resolved["tags"], "source_sha256": source.sha256}
 
 
 def license_data(base):
@@ -118,9 +118,9 @@ def _source(study, axes):
     return as_bytes(font), lookups
 
 
-def _space(font):
+def _space(font, em):
     """Track nonzero advances once. Keep combining marks and their anchors intact."""
-    step = round(font["head"].unitsPerEm * .025)
+    step = round(font["head"].unitsPerEm * em)
     classes = font["GDEF"].table.GlyphClassDef.classDefs
     table = font["hmtx"]
     for name, (width, bearing) in table.metrics.items():
@@ -132,7 +132,8 @@ def _space(font):
 
 def prepare_template(study, prefix, *, sources=None):
     """Share prepared axis instances within a build, never across source checks."""
-    axes = _axes(study, prefix)
+    settings = _metrics(study, prefix)
+    axes = settings["axes"]
     key = study, tuple(axes.items())
     if sources is None:
         sources = {}
@@ -141,8 +142,8 @@ def prepare_template(study, prefix, *, sources=None):
     raw, lookup = sources[key]
     font = read_font(raw)
     spec = metadata()[study]
-    if study == "reading" and prefix[1] == "1":
-        _space(font)
+    if settings["advance"]:
+        _space(font, settings["advance"])
         raw = as_bytes(font)
     marker = spec["series"] + prefix
     family = "Beck Pairwise " + marker + "0" * len(spec["forms"])

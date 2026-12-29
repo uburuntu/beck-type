@@ -35,6 +35,10 @@ The first run installs the inline pins in isolation. Add `--offline` after `run`
 
 The freezer can warn on unencoded variants. The comparison covers the single substitutions that Pairwise freezes. Both implementations share the original contextual r. This covers the 32 version 1 reading profiles. The version 2 Plex mixer uses contextual rules and has its own [release checks](../README.md#compare-the-active-releases). For version 3, the [Series X probe](../instances/README.md) compares all Inter exports from the published template.
 
+## Compare transfer previews
+
+Run `./beck site` followed by `uv run --locked python qa/probes/transfers.py` with Node on PATH. The [probe](transfers.py) verifies the embedded transfer code and source descriptors before checking all 5,184 starting profiles against all five targets. On the current catalog, Python and JavaScript agree on 7,408 compatible and 18,512 blocked previews. Run `python3 tests/transfer_browser.py` with Playwright to compare the actual profile and adapter downloads.
+
 ## Compare browser and Python shaping
 
 Use Node.js with npm and a separate Python environment with Playwright. Install Chromium with `python3 -m playwright install chromium` if needed. Set `CHROMIUM_PATH` to select an installed browser.

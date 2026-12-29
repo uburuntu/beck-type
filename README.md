@@ -86,6 +86,19 @@ Keep separate version 4 profiles for reading and coding. Each file contains only
 ./beck build --profile examples/adaptive-coding.json
 ```
 
+### Transfer your choices
+
+In [Manual settings](https://type.rmbk.me/pairwise/#manual), open **Transfer choices to another font**. Compare the two drawings and the exact OpenType switches, then choose **Use these settings**. **Save source adapter** exports a reusable description of the current source. **Save profile** records your personal choices.
+
+```sh
+./beck adapters --out dist/adapters
+./beck migrate --profile examples/reader.json --to ss3
+./beck migrate --profile examples/reader.json --to ss3 --out dist/migrated
+./beck build --profile dist/migrated/profile.json
+```
+
+Preview first by omitting `--out`. Targets are `inter`, `ss3`, `inter10`, `reading` and `coding`. For a tailed lowercase l, Inter needs `cv05` on and Source Sans 3 needs `cv04` off. The preference stays true. A transfer can omit an unavailable setting only at its declared default. Otherwise it names each unsupported choice and leaves the profile untouched. The version 2 diagram mixer uses its own feature IDs. See [portable source adapters](toolkit/README.md#portable-source-adapters) to integrate another source.
+
 ### Combine Wayline and Signal
 
 Open the [feature mixer](https://type.rmbk.me/pairwise/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.
@@ -172,6 +185,8 @@ python3 tests/cover_browser.py
 python3 tests/calibration_browser.py
 python3 tests/extended_browser.py
 python3 tests/adaptive_browser.py
+python3 tests/transfer_browser.py
+uv run --locked python qa/probes/transfers.py
 uv run --locked --with playwright==1.62.0 python qa/instances/studies.py
 python3 tests/mixer_browser.py
 python3 tests/browser_check.py

@@ -32,6 +32,10 @@ Each chart moves from a single character to a short line of text. Keep type size
 
 For fixed fittings assign each pair to sides once per session. In adaptive fittings reverse the sides on a second visit, use a fresh passage every time and let readers back up without reshuffling. Check the [rendered rows](qa/instances/studies.py) on all four metric templates. Keep the download close to the sample even for a long receipt. Balance sides across rounds and preserve them when going back. A previous choice belongs on both charts in later rounds. Keep both votes unavailable until both fonts load. After the final choice show a different passage in the selected font at an adjustable size. This is a preference exercise. No score, diagnosis or claim about reading speed belongs here.
 
+### Compare sources before applying choices
+
+Open **Transfer choices to another font** with a tailed l selected in Inter. Check the l in both loaded fonts and confirm that the switch reverses in Source Sans 3. Try transferring roomier spacing to the four-form profile. Keep the editor untouched, name the unsupported setting and hide the stale drawing. At 320 px verify that all labels, settings and controls fit.
+
 ## The Pairwise mixer
 
 The large diagram is live text in the selected file. Show the source below it with contextual alternates off. Use the same size, position and ink when toggling the original. For a private edit, keep the entire text in one shaping run and never inject markup. Check a long line, malformed tokens, all choices off, switching modes and importing profiles from either editor.

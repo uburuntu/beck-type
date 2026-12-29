@@ -9,7 +9,8 @@ from .fonts import Fault, ROOT
 from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
-COMMANDS = ("list", "dev", "new", "diff", "compatibility", "mix", "schema", "inspect", "plan", "build", "check", "proof", "site")
+COMMANDS = ("list", "dev", "new", "diff", "compatibility", "mix", "adapters", "migrate",
+            "schema", "inspect", "plan", "build", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
 
@@ -24,6 +25,9 @@ class Family:
 
 def run(families, args, *, site_index=None):
     inputs = getattr(args, "inputs", [])
+    target = getattr(args, "to", None)
+    if args.command != "migrate" and target is not None:
+        raise Fault("TARGET_UNUSED")
     port = getattr(args, "port", None)
     if port is not None and args.command != "dev":
         raise Fault("DEV_OPTION_UNUSED")
@@ -89,8 +93,8 @@ def run(families, args, *, site_index=None):
         raise Fault("FAMILY_REGISTRY")
     if args.family and args.family not in by_id:
         raise Fault("UNKNOWN_FAMILY", supported=list(by_id))
-    if args.profile is not None and args.command not in ("plan", "build"):
-        raise Fault("PROFILE_UNUSED", supported=["plan", "build"])
+    if args.profile is not None and args.command not in ("plan", "build", "migrate"):
+        raise Fault("PROFILE_UNUSED", supported=["plan", "build", "migrate"])
     if args.command == "list":
         return {"families": [asdict(f) for f in families], "commands": COMMANDS, "default": families[0].id}
     out = Outputs(args.out or Path("dist"))
@@ -117,6 +121,28 @@ def run(families, args, *, site_index=None):
         out.publish()
         return result
     package = import_module(selected.module)
+    if args.command == "adapters":
+        if not hasattr(package, "source_adapters"):
+            raise Fault("ADAPTERS_UNSUPPORTED", family=selected.id)
+        adapters = {k: a.to_dict() for k, a in package.source_adapters().items()}
+        result = {"family": selected.id, "adapters": adapters}
+        if args.out is not None:
+            result["files"] = [out.add(spec["id"] + ".json", json.dumps(spec, indent=2).encode())
+                               for spec in adapters.values()]
+            out.publish()
+        return result
+    if args.command == "migrate":
+        if not target or args.profile is None:
+            raise Fault("MIGRATION_USAGE", usage="migrate --profile FILE.json --to TARGET [--out DIR]")
+        if not hasattr(package, "migrate"):
+            raise Fault("MIGRATION_UNSUPPORTED", family=selected.id)
+        report = package.migrate(json.loads(args.profile.read_text(encoding="utf8")), target)
+        if args.out is not None:
+            if (out.folder / "profile.json").resolve() == args.profile.resolve():
+                raise Fault("MIGRATION_OVERWRITE", reason="Choose a destination separate from the source profile.")
+            report["files"] = [out.add("profile.json", json.dumps(report["profile"], indent=2).encode())]
+            out.publish()
+        return report
     if args.command == "mix":
         if getattr(args, "require", None) or not inputs:
             raise Fault("MIX_USAGE", usage="mix wayline.arrows signal.bars [--weight 700]")
@@ -142,6 +168,7 @@ def main(families, *, site_index=None):
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
     cli.add_argument("--profile", type=Path)
+    cli.add_argument("--to", help="Target adapter ID for migrate. See adapters for supported IDs.")
     cli.add_argument("--port", type=int, help="Local dev port, 0 chooses an available port")
     cli.add_argument("--out", type=Path, help="Artifact directory (default dist)")
     cli.add_argument("inputs", nargs="*", help="New family slug, mixer IDs or paths to fonts")
