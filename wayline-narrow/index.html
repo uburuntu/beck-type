@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wayline · Beck Type</title>
+<meta name="description" content="Draw arrows in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
+<meta name="theme-color" content="#fafaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 20H37M24 7L37 20L24 33'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--mono:monospace;--regular:monospace;--bold:monospace;--size:24px;color:var(--ink);background:var(--paper);font:16px/1.5 Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1220px,91vw);padding-bottom:22px}
+h1,h2,h3,p,pre{margin:0}
+a,button,input,select,textarea,summary{font:inherit;color:inherit}
+a,button{text-underline-offset:4px}
+a:hover,button:hover,summary:hover{color:var(--hot)}
+button,select,summary{cursor:pointer}
+button,select{border:0;background:transparent;padding:0}
+button{min-height:40px}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
+::selection{background:#f8cfbb;color:#261709}
+header,.brand,nav,.row,.download,.switch,.size,.tools,.column-name,footer,.weights,.listing{display:flex;align-items:center}
+header,.row,.tools,.column-name,footer,.listing{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid;gap:20px}
+.brand{font-size:23px;letter-spacing:-.055em;font-weight:bold;gap:10px;white-space:nowrap}
+.brand svg{width:41px;fill:none;stroke:var(--hot);stroke-width:3.8}
+nav{gap:clamp(18px,2.4vw,35px)}
+nav,.download,footer,.column-name,.weights,.switch,.size,select{font-size:15px}
+nav a{text-decoration:none}
+.download{gap:18px;justify-content:center;padding:10px 18px;background:var(--ink);border-radius:3px;color:var(--paper)}
+.download:hover{background:var(--hot);color:var(--paper)}
+.download svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,76px) 0}
+h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;margin-left:-.035em}
+.intro{min-width:0}
+.widths{display:flex;gap:22px;margin-top:16px;align-items:center;font-size:15px}
+.widths a{color:var(--dim);padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
+.widths a:hover{color:var(--hot)}
+.widths [aria-current]{border-color:var(--hot);color:var(--ink)}
+.narrow h1{font-size:min(6.7vw,89px);white-space:nowrap}
+.narrow .arrows,.narrow #output{font-feature-settings:"ss06" 1,"dlig" 0}
+.intro p{max-width:24em;font-size:clamp(19px,1.85vw,25px);letter-spacing:-.028em;line-height:1.35;margin:24px 0 0;text-wrap:balance}
+.plate{container-type:inline-size;text-align:center}
+#diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 32cqw/1 var(--mono),monospace;position:relative;vertical-align:top}
+.cell{grid-row:1;position:relative;height:1.18em;border-left:1px solid var(--line)}
+.cell:last-of-type{border-right:1px solid var(--line)}
+.cell span{display:block;color:var(--dim);font-size:clamp(16px,4.6cqw,25px);line-height:1}
+#arrow{position:absolute;z-index:1;bottom:0;left:0;color:var(--hot);line-height:1;user-select:text;white-space:pre}
+.arrows{font-feature-settings:"ss06" 1;font-variant-ligatures:normal;letter-spacing:normal}
+.plate .row{width:96%;margin:16px auto 0;font:14px var(--regular),monospace;color:var(--dim)}
+.switch{gap:23px}
+.switch button{border-bottom:2px solid transparent;color:var(--dim)}
+.switch button[aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
+.switch button:hover{color:var(--hot)}
+#tokens{font:18px var(--regular),monospace}
+#tokens button{padding:0 4px}
+.lab,.guide,footer{border-top:1px solid var(--ink)}
+.tools{gap:14px;flex-wrap:wrap;padding:16px 0}
+.tools .row{gap:clamp(18px,3vw,48px)}
+h2{font-size:clamp(23px,2vw,30px);line-height:1.25;letter-spacing:-.043em;font-weight:normal}
+select{padding:0 6px;height:40px}
+.size{gap:12px}
+input{width:110px;accent-color:var(--hot);cursor:pointer;margin:0}
+output{min-width:38px}
+.panes{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.pane{min-width:0}
+.pane + .pane{border-left:1px solid var(--line);padding-left:28px}
+.pane:first-child{padding-right:28px}
+.column-name{font-size:14px;color:var(--dim);min-height:52px}
+.column-name button{min-height:38px;text-decoration:underline}
+#source,#output{background:none;padding:2px 0;border:0;margin:0 0 18px;display:block;
+ width:100%;height:4.7em;resize:none;overflow:auto;tab-size:2;white-space:pre;
+ font:400 var(--size)/1.57 var(--mono),monospace;font-synthesis:none}
+#source{caret-color:var(--hot)}
+#source:focus-visible{outline-offset:6px}
+#output{font-feature-settings:"ss06" 1}
+#source::placeholder{color:var(--dim)}
+.caption{margin:15px 0 36px;color:var(--dim);font-size:15px}
+code,kbd,.listing pre{font:400 .97em/1.55 var(--regular),monospace}
+.guide{padding:35px 0 45px;display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.guide p{max-width:32em;margin:14px 0;color:var(--dim)}
+.weights{flex-wrap:wrap;gap:22px;margin-top:20px}
+.weights button,.listing button,#retry{text-decoration:underline}
+.listing{font-size:14px;gap:14px;border-bottom:1px solid var(--line);padding:4px 0 13px;align-items:baseline}
+.listing+.listing{padding-top:15px}
+.listing pre{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+h3{font-size:15px;font-weight:600}
+details{border-top:1px solid var(--line);padding:15px 0}
+summary{font-size:16px;min-height:35px;line-height:35px}
+details p{max-width:44em;margin-top:12px}
+details pre{white-space:pre-wrap;margin:20px 0;overflow-wrap:anywhere;font-size:14px}
+footer{gap:12px 24px;flex-wrap:wrap;color:var(--dim);padding:19px 0;font-size:14px}
+footer a+a{margin-left:22px}
+[hidden]{display:none!important}
+#message{padding:16px 0;color:var(--hot)}
+#retry{margin-left:10px}
+body:not(.loaded) :is(.plate,.panes){visibility:hidden}
+@media(max-width:1000px){
+  .tools .row{gap:20px}.switch{gap:16px}input{width:85px}
+  .pane + .pane{padding-left:16px}.pane:first-child{padding-right:16px}
+  .intro p{margin-top:16px}.listing{font-size:13px}
+}
+@media(max-width:800px){
+  nav a:not(.sibling){display:none}
+  .tools,.tools .row{gap:8px 15px}
+  .tools{padding:10px 0}
+  .tools h2{font-size:21px}
+  .switch,select,.size{font-size:14px}
+  .size{gap:6px}input{width:70px}
+  .guide{grid-template-columns:1fr;gap:14px}
+}
+@media(max-width:700px){
+  header{padding:12px 0;gap:8px}
+  .brand{font-size:19px;gap:5px}.brand svg{width:31px}
+  .download{font-size:14px;padding:8px 12px;gap:8px}
+  .download .long{display:none}
+  nav{gap:14px;font-size:14px}
+  .hero{display:block;padding:29px 0 15px}
+  .intro{text-align:center}
+  .widths{justify-content:center;margin-top:8px}
+  .narrow h1{font-size:min(13.8vw,81px)}
+  h1{font-size:clamp(65px,18vw,105px)}
+  .intro p{margin:10px auto 0;font-size:17px}
+  .plate{max-width:380px;margin:24px auto 0}
+  .plate .row{margin-top:6px;font-size:13px}
+  #tokens{font-size:16px}
+  .tools{display:grid;grid-template-columns:1fr auto}
+  .tools .row{display:contents}
+  #presets{grid-row:2;grid-column:1/-1;justify-content:space-between}
+  select{grid-row:1;grid-column:2;justify-self:end}
+  .size{grid-row:3;grid-column:1/-1;gap:12px}
+  .size:before{content:"Size";color:var(--dim)}
+  .size input{flex:1;min-height:30px}
+  .panes{display:block}
+  .pane + .pane{padding:0;border:0;border-top:1px solid var(--line)}
+  .pane:first-child{padding:0}
+  #source,#output{height:4.15em;margin-bottom:10px}
+  .column-name{min-height:42px;font-size:14px}
+  .caption{margin-bottom:24px;font-size:14px}
+  .guide{padding:25px 0 32px}
+  .weights{margin:0;gap:18px}
+  .listing{gap:8px}
+}
+@media(max-width:370px){
+  nav{gap:10px;font-size:13px}
+  .download{padding:8px}.download svg{display:none}
+  .brand{font-size:17px}.brand svg{width:26px}
+  .switch{gap:10px}
+}
+#proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
+#proofs a{line-height:32px}
+</style>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
+  <nav><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
+    <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
+  </nav>
+</header>
+<main>
+  <noscript>Enable JavaScript to try the editable font specimen.</noscript>
+  <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
+  <section class="hero" aria-labelledby="title">
+    <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p>
+      <div class="widths" role="group" aria-label="Wayline family">
+        <a id="standard" href="../wayline/" data-route="wayline/">Standard</a>
+        <a id="narrow" href="../wayline-narrow/" data-route="wayline-narrow/">Narrow</a>
+      </div>
+    </div>
+    <div class="plate" aria-label="Arrow construction">
+      <div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div>
+      <div class="row"><div id="tokens" class="switch" role="group" aria-label="Arrow to inspect"></div><span id="cells"></span></div>
+    </div>
+  </section>
+  <section class="lab" aria-labelledby="try">
+    <div class="tools">
+      <div class="row"><h2 id="try">Try it</h2><div id="presets" class="switch" role="group" aria-label="Examples"></div></div>
+      <div class="row">
+        <select id="style" aria-label="Weight"></select>
+        <label class="size"><input id="size" type="range" aria-label="Text size" min="12" max="40" value="24"><output for="size" id="px"></output></label>
+      </div>
+    </div>
+    <div class="panes">
+      <div class="pane">
+        <div class="column-name"><label for="source">Plain text</label><button id="reset">Reset</button></div>
+        <textarea id="source" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" wrap="off" placeholder="Type a line with -->" aria-describedby="tip"></textarea>
+      </div>
+      <div class="pane">
+        <div class="column-name"><span>Wayline arrows</span><button id="copy">Copy text</button></div>
+        <pre id="output" aria-label="Rendered text" dir="ltr"></pre>
+      </div>
+    </div>
+    <p class="caption" id="tip">Edit the plain text to try your own route. Copying an arrow gives you the original characters.</p>
+  </section>
+  <section id="use" class="guide" aria-labelledby="how">
+    <div>
+      <h2 id="how">Using Wayline</h2>
+      <p>Install the TTF and enable <strong>Stylistic Set 6</strong> in your app. The arrows are off by default. <span id="advice" hidden>Leave discretionary ligatures off so Inconsolata’s own ligatures don’t interrupt the arrows. For Cyrillic text, choose Standard. </span>The family download includes both weights, WOFF2 files, setup instructions and the license.</p>
+      <div class="weights"><button id="regular" disabled>Regular TTF</button><button id="bold" disabled>Bold TTF</button></div>
+    </div>
+    <div>
+      <div class="listing"><div><h3>CSS</h3><pre id="css"></pre></div><button data-copy="css" aria-label="Copy CSS">Copy</button></div>
+      <div class="listing"><div><h3>VS Code settings.json</h3><pre id="vscode"></pre></div><button data-copy="vscode" aria-label="Copy VS Code settings">Copy</button></div>
+    </div>
+  </section>
+  <details id="rules"><summary>Which sequences form arrows?</summary>
+    <p>Only <code>--&gt;</code>, <code>----&gt;</code> and <code>&lt;--&gt;</code> form arrows. A <code>&lt;</code>, <code>&gt;</code>, <code>-</code>, <code>=</code> or <code>!</code> immediately before or after the sequence blocks the arrow. Letters, spaces and ordinary punctuation are fine.</p>
+    <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
+  </details>
+  <div id="proofs" hidden><span>Compare before and after</span></div>
+  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with four arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
+</main>
+<footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<script>
+// The proof and the downloaded file share the same bytes, including offline.
+function specimenAssets(site) {
+  const files = new Map(), faces = new Map();
+  async function cached(cache, key, make) {
+    if (!cache.has(key)) cache.set(key, make());
+    const operation = cache.get(key);
+    try { return await operation; }
+    catch (error) {
+      if (cache.get(key) === operation) cache.delete(key);
+      throw error;
+    }
+  }
+  function bytes(source) {
+    return cached(files, source, async () => {
+      if (!site) return Uint8Array.from(atob(source), c => c.charCodeAt(0));
+      const response = await fetch(source);
+      if (!response.ok) throw new Error('File unavailable');
+      return new Uint8Array(await response.arrayBuffer());
+    });
+  }
+  function load(source, name) {
+    return cached(faces, name, async () => {
+      const face = new FontFace(name, await bytes(source));
+      await face.load();
+      document.fonts.add(face);
+      return name;
+    });
+  }
+  return {bytes, load};
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
+// Bind controls shared by specimens whose styles ship together.
+function staticSpecimen({data, assets, prefix, onReady, copyText}) {
+  const get = id => document.getElementById(id);
+  const stem = data.catalog.family.replaceAll(' ', '');
+  const buttons = new WeakSet();
+  async function copy(button, text) {
+    if (buttons.has(button)) return;
+    buttons.add(button);
+    const original = button.textContent;
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      const box = document.createElement('textarea');
+      box.value = text;
+      box.style.position = 'fixed';
+      document.body.append(box);
+      box.select();
+      try { ok = document.execCommand('copy'); }
+      finally { box.remove(); button.focus({preventScroll:true}); }
+    }
+    button.textContent = ok ? 'Copied' : 'Select and copy';
+    setTimeout(() => { button.textContent = original; buttons.delete(button); }, 1300);
+  }
+  get('copy').onclick = () => copy(get('copy'), copyText());
+  for (const button of document.querySelectorAll('[data-copy]')) {
+    button.onclick = () => copy(button, get(button.dataset.copy).textContent);
+  }
+  function problem(message, retry) {
+    get('message').hidden = false;
+    get('notice').textContent = message;
+    get('retry').onclick = () => { get('message').hidden = true; retry(); };
+  }
+  function offer(button, file, name, type) {
+    button.disabled = false;
+    button.onclick = async () => {
+      button.disabled = true;
+      try { download(new Blob([await assets.bytes(file)], {type}), name); }
+      catch { problem('Download failed.', () => button.click()); }
+      finally { button.disabled = false; }
+    };
+  }
+  async function load() {
+    try {
+      const styles = Object.entries(data.bank);
+      await Promise.all(styles.map(([style, file]) => assets.load(file, prefix + style)));
+      for (const [style, path] of styles) {
+        const id = style.toLowerCase();
+        document.documentElement.style.setProperty('--' + id, prefix + style);
+        offer(get(id), path, stem + '-' + style + '.ttf', 'font/ttf');
+      }
+      offer(get('download'), data.package, stem + '.zip', 'application/zip');
+      onReady();
+      document.body.classList.add('loaded');
+    } catch {
+      problem('Could not load ' + data.catalog.family + '.', load);
+    }
+  }
+  const proofs = get('proofs');
+  if (proofs && data.site) {
+    for (const [tag, spec] of Object.entries(data.catalog.comparisons)) {
+      const link = document.createElement('a');
+      link.textContent = spec.label;
+      link.href = 'proofs/' + tag + '.html';
+      proofs.append(link);
+    }
+    proofs.hidden = false;
+  }
+  if (!data.site) {
+    for (const link of document.querySelectorAll('[data-route]')) {
+      link.href = 'https://type.rmbk.me/' + link.dataset.route;
+    }
+  }
+  load();
+}
+
+const data={"catalog":{"family":"Beck Wayline Narrow","version":"0.100","examples":[{"name":"Route","text":"Porto --> Vigo ----> A Coru\u00f1a\n          Vigo \u003c--> Pontevedra"},{"name":"Workflow","text":"draft --> edit ----> ship\n          edit \u003c--> proof"},{"name":"Operators","text":"x-->y   x---->y   x\u003c-->y\na-b   - >   ->   \u003c!--   =>"}],"controls":["The long-term plan is ready.","a-b","- >","\u003c!--","[file](a-b.md)","-","--","---","----","->","\u003c-","\u003c--","--->","----->","\u003c---->","-->-->","\u003c--->","-->=","=-->","\u003c-->>","a \u00e0 \u00e1 0 g \u00df"],"comparisons":{"ss06":{"label":"Wayline Narrow arrows","lines":["A --> B ----> C","East \u003c--> West","a-b   ->   \u003c!--"],"changes":12}},"upstream":"Inconsolata 3.001","source":"https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inconsolata","license":{"file":"OFL.txt","sha256":"29bd0cfd0fb2a45f9b057c834a057724bae1f63b525a8ac83d3e7525706d9f80"},"styles":{"Regular":{"weight":400,"file":"Inconsolata[wdth,wght].ttf","sha256":"23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb","axes":{"wdth":100,"wght":400}},"Bold":{"weight":700,"file":"Inconsolata[wdth,wght].ttf","sha256":"23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb","axes":{"wdth":100,"wght":700}}},"feature":{"tag":"ss06","default":false,"tokens":["-->","---->","\u003c-->"],"blocked_neighbors":"\u003c>-=!","cell":500,"conflicts":["dlig"]}},"bank":{"Regular":"fonts/BeckWaylineNarrow-Regular-9ae7de8d495d.ttf","Bold":"fonts/BeckWaylineNarrow-Bold-35427f8c2941.ttf"},"package":"BeckWaylineNarrow-b3806fa52a70.zip","license":"Copyright 2006 The Inconsolata Project Authors\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","site":true};
+const $=id=>document.getElementById(id);
+const {bank,catalog}=data, assets=specimenAssets(data.site);
+const root=document.documentElement, source=$('source'), output=$('output');
+const narrow=catalog.feature.cell===500;
+const disableDlig=catalog.feature.conflicts?.includes('dlig');
+const title=catalog.family.replace(/^Beck /,'');
+document.title=catalog.family+' · Beck Type';
+document.body.classList.toggle('narrow',narrow);
+$(narrow?'narrow':'standard').setAttribute('aria-current','page');
+$('title').textContent=title;
+$('how').textContent='Using '+title;
+$('advice').hidden=!narrow;
+if(narrow) document.querySelector('.intro p').textContent=
+  'Plain-text arrows in half-em cells. Six characters fit in the space of five in Wayline Standard.';
+$('release').textContent=catalog.family+' '+catalog.version;
+$('upstream').textContent=catalog.upstream;
+$('upstream').href=catalog.source;
+$('license').textContent=data.license;
+const settings='"'+catalog.feature.tag+'" 1'+(disableDlig?', "dlig" 0':'');
+$('css').textContent='font-family: "'+catalog.family+'", monospace;\nfont-feature-settings: '+settings+';';
+$('vscode').textContent='"editor.fontFamily": "'+catalog.family+', monospace",\n"editor.fontLigatures": "'+
+  settings.replaceAll('"',"'")+'"';
+function choices(group, items, change, active){
+  const buttons=items.map(item=>{
+    const button=document.createElement('button');
+    if(group.id==='tokens') button.setAttribute('aria-label',({
+      '-->':'Short right arrow','---->':'Long right arrow','<-->':'Two-way arrow'
+    })[item]);
+    button.textContent=item;
+    button.onclick=()=>{mark(item);change(item)};
+    group.append(button);
+    return button;
+  });
+  function mark(value){
+    buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.textContent===value)));
+  }
+  mark(active);
+  change(active);
+  return mark;
+}
+function inspect(token){
+  const plot=$('diagram');
+  plot.style.setProperty('--cells',token.length);
+  plot.querySelectorAll('.cell').forEach(cell=>cell.remove());
+  for(const char of token){
+    const cell=document.createElement('div');
+    cell.className='cell';
+    cell.setAttribute('aria-hidden','true');
+    const label=document.createElement('span');
+    label.textContent=char;
+    cell.append(label);
+    plot.append(cell);
+  }
+  $('arrow').textContent=token;
+  $('cells').textContent=token.length+' cells';
+}
+choices($('tokens'),catalog.feature.tokens,inspect,'---->');
+const presets=catalog.examples;
+let active=presets[0];
+function update(){
+  output.textContent=source.value;
+  $('copy').disabled=!source.value;
+
+  output.scrollTop=source.scrollTop;
+  output.scrollLeft=source.scrollLeft;
+}
+function preset(name){
+  active=presets.find(item=>item.name===name);
+  source.value=active.text;
+  source.scrollTop=source.scrollLeft=0;
+  update();
+}
+const markPreset=choices($('presets'),presets.map(item=>item.name),preset,active.name);
+$('reset').onclick=()=>{preset(active.name);markPreset(active.name)};
+source.oninput=()=>{markPreset(presets.find(item=>item.text===source.value)?.name);update()};
+for(const [one,other] of [[source,output],[output,source]]){
+  one.onscroll=()=>{
+    if(one.scrollTop!==other.scrollTop) other.scrollTop=one.scrollTop;
+    if(one.scrollLeft!==other.scrollLeft) other.scrollLeft=one.scrollLeft;
+  };
+}
+for(const name of Object.keys(bank)) $('style').add(new Option(name,name));
+$('style').onchange=()=>root.style.setProperty('--mono','wl'+$('style').value);
+const slider=$('size');
+slider.value=Math.min(26,Math.max(14,Math.floor((source.clientWidth-5)/16)));
+slider.oninput=()=>{
+  root.style.setProperty('--size',slider.value+'px');
+  $('px').textContent=slider.value+' px';
+};
+slider.oninput();
+staticSpecimen({data,assets,prefix:'wl',onReady:()=> $('style').onchange(),copyText:()=>source.value});
+</script>
+</body>
+</html>

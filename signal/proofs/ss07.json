@@ -3,7 +3,7 @@
   "harfbuzz": "14.2.1",
   "before": {
     "name": "Beck Signal",
-    "sha256": "78ec98fb5af41a25fb1c06beaf3774014b202af168b6c95096b100847270241d",
+    "sha256": "0e43509a048ba86667d51dcaada89c515765a76c6baa7f7f2e50c3208f24af90",
     "upem": 1000,
     "metrics": {
       "ascent": 1025,
@@ -14,7 +14,7 @@
   },
   "after": {
     "name": "Beck Signal",
-    "sha256": "78ec98fb5af41a25fb1c06beaf3774014b202af168b6c95096b100847270241d",
+    "sha256": "0e43509a048ba86667d51dcaada89c515765a76c6baa7f7f2e50c3208f24af90",
     "upem": 1000,
     "metrics": {
       "ascent": 1025,
