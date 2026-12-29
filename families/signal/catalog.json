@@ -1,6 +1,6 @@
 {
   "family": "Beck Signal",
-  "version": "0.100",
+  "version": "0.101",
   "lines": [
     "Traffic  [1254376589]  [#######---]  (+)",
     "Latency  [3229534211]  [###-------]  (!)",

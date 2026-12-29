@@ -1,4 +1,4 @@
-# Beck Signal 0.100
+# Beck Signal 0.101
 
 [Draw a chart](https://type.rmbk.me/signal/) · [Setup](USAGE.txt) · [Drawings](marks.py) · [Pinned sources](../../vendor/plexmono/source.json)
 

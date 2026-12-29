@@ -1,4 +1,4 @@
-Beck Wayline 0.100
+Beck Wayline 0.101
 
 Install the TTF files for desktop use. The WOFF2 files are for the web.
 Choose Beck Wayline in your app. Enable Stylistic Set 6 (Wayline arrows)

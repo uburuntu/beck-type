@@ -1,4 +1,4 @@
-Beck Signal 0.100
+Beck Signal 0.101
 
 Install the Regular and Bold TTF files. Use the WOFF2 files on the web.
 Choose Beck Signal and enable the stylistic sets you want in your app.

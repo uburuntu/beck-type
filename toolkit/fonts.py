@@ -53,7 +53,7 @@ def rename_static(font, *, family, style, version, description, license_text):
     ps = family.replace(" ", "") + "-" + style.replace(" ", "")
     fields = {1: family, 2: style, 3: f"{version};NONE;{ps}", 4: family + " " + style,
               5: "Version " + version, 6: ps, 8: "Beck Type", 10: description,
-              13: license_text, 14: "https://openfontlicense.org/"}
+              13: license_text.rstrip(), 14: "https://openfontlicense.org/"}
     name.names = [n for n in name.names if n.nameID not in {*fields, 16, 17, 18, 20, 21, 22, 25}]
     for n, value in fields.items():
         name.setName(value, n, 3, 1, 0x409)

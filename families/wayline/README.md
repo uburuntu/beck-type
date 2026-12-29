@@ -1,4 +1,4 @@
-# Beck Wayline 0.100
+# Beck Wayline 0.101
 
 [Try the font](https://type.rmbk.me/wayline/) · [Source pins](../../vendor/plexmono/source.json) · [Fixtures](catalog.json) · [Compare ss06](https://type.rmbk.me/wayline/proofs/ss06.html) · [Glyph drawings and rules](arrows.py) · [Setup](USAGE.txt)
 

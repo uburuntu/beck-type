@@ -26,7 +26,7 @@ def _register(font, tag, label, indices):
     gsub = font["GSUB"].table
     params = ot.FeatureParamsStylisticSet()
     params.Version = 0
-    params.UINameID = font["name"].addName(label)
+    params.UINameID = font["name"].addName(label, platforms=((3, 1, 1033),))
     record = ot.FeatureRecord()
     record.FeatureTag = tag
     record.Feature = ot.Feature()

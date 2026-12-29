@@ -96,7 +96,7 @@ Commands print JSON. Expected input and verification failures exit with status 1
 
 ## Reuse the blind fitting
 
-The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. The Pairwise site resolves the reader’s choices to one of 16 prebuilt profiles per base design. The current toolkit preserves the Pairwise 0.2 binaries.
+The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. The Pairwise site resolves the reader’s choices to one of 16 prebuilt profiles per base design. Pairwise 0.201 keeps the 0.200 profiles and glyphs. The patch trims trailing whitespace in the embedded license description. Signal and Wayline 0.101 also give new stylistic sets a single Unicode label. The source OFL files remain unchanged.
 
 ## Test the specimen
 

@@ -135,7 +135,7 @@ def compile_profile(base, choices, prepared):
                     mapping = maps[tag]
                     table.cmap = {cp: mapping.get(n, n) for cp, n in table.cmap.items()}
     spec = BASES[base]
-    rename_static(font, family=label_for(base, code(choices)), style="Regular", version="0.200",
+    rename_static(font, family=label_for(base, code(choices)), style="Regular", version="0.201",
                   description=f"Latin subset of {spec['label']} {spec['revision']} with a contextual r before n.",
                   license_text=license_text(base))
     data = as_bytes(font)
