@@ -54,9 +54,19 @@ The npm lock pins [HarfBuzzJS](https://github.com/harfbuzz/harfbuzzjs/tree/2c6aa
 uv run --locked --offline python qa/probes/upstream.py --fetch
 ```
 
-Here `--offline` applies only to uv. The [probe](upstream.py) requires `--fetch` to run curl over HTTPS. It verifies each pinned SHA-256 digest before parsing and keeps all downloaded bytes in memory. Use `--only operators` or `--only markdown` to run one check.
+Here `--offline` applies only to uv. The [probe](upstream.py) requires `--fetch` to run curl over HTTPS. It verifies each pinned SHA-256 digest before parsing. Use `--only operators`, `--only markdown` or `--only sources` to run one check.
 
 - [Iosevka](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/params/ligation-set.toml) and [Fira Code](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/extras/showcases.txt) contribute 221 distinct examples. Only `-->` and `<-->` change on Wayline. All examples stay unchanged on Signal. Missing glyphs or shifts fail the check.
 - [Noto Sans Markdown 1.4.0](https://krzyzanowskim.com/notosans-markdown/) supplies a many-to-one test for the font comparison tool. Turning on `calt` changes eight glyphs into six for `**text**`. The report must group both pairs of delimiters correctly and preserve `A-->B`.
+
+## Replay the ten-font comparison
+
+```sh
+uv run --locked --offline python qa/probes/upstream.py --fetch --only sources
+```
+
+This check needs only the locked environment and curl. It adds eight fonts from a [pinned Google Fonts snapshot](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl) to the two vendored sources. The CLI reads the downloaded TTFs from a temporary directory. Open `dist/compatibility/survey/compatibility.html` or read the adjacent JSON. Both reports omit the original fonts.
+
+At the default axes, six sources pass the sampled checks for all four features. For Wayline arrows, Fira Code occupies the tag and changes the input. Source Code Pro occupies the tag alone. Cascadia Code and JetBrains Mono change the input alone. The check verifies both causes separately on each feature. Select Inconsolata to see how switching on discretionary ligatures can change an otherwise clear result. Inspect fit and script coverage separately before choosing a source.
 
 When updating a pin, review the source, notice and affected examples first. Record any changed expectation in a test. Keep the downloaded files out of the specimen and release ZIP.

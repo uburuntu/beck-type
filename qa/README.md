@@ -22,8 +22,8 @@ Review `dist/quality/summary.json` and the full reports beside it. The [audit](r
 
 ## Independent shaping
 
-Run the [probes](probes/README.md) against the installed build tools and the generated font files. The randomized diagram cases run offline. Browser parity and the independent feature freezer use isolated, pinned dependencies. The optional operator and Markdown corpus requires explicit network access. Keep third-party fixture data out of releases.
+Run the [probes](probes/README.md) against the installed build tools and the generated font files. The randomized diagram cases run offline. Browser parity and the independent feature freezer use isolated, pinned dependencies. The optional operator, Markdown and source checks require explicit network access. Keep third-party fixture data out of releases.
 
 ## Continuous checks
 
-[Font quality](../.github/workflows/quality.yml) runs on pushes to main and on pull requests. It builds the specimens and runs the unit tests, Wire Geist, the freezer, browser parity and the release audit. Download the `type-proofs` artifact for compatibility, feature comparisons and full external reports. A manual workflow run also fetches the digest-pinned operator and Markdown examples. The job has read-only repository access and never deploys a site.
+[Font quality](../.github/workflows/quality.yml) runs on pushes to main and on pull requests. It builds the specimens and runs the unit tests, Wire Geist, the freezer, browser parity and the release audit. Download the `type-proofs` artifact for compatibility, feature comparisons and full external reports. A manual workflow run also fetches the digest-pinned operator and Markdown examples and attaches the ten-font comparison in `compatibility/survey/`. The job has read-only repository access and never deploys a site.

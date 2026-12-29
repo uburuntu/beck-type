@@ -1,4 +1,4 @@
-"""Read three digest-pinned upstream fixtures in memory on explicit request."""
+"""Check digest-pinned upstream fixtures on explicit request."""
 import argparse
 from hashlib import sha256
 from io import BytesIO
@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import tomllib
 from zipfile import ZipFile
 
@@ -14,7 +15,7 @@ import uharfbuzz as hb
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from qa.probes import wire
 from toolkit.diff import diff_fonts
-from toolkit.fonts import shape
+from toolkit.fonts import ROOT, shape
 from toolkit.outputs import Outputs
 
 SOURCES = {
@@ -33,6 +34,28 @@ SOURCES = {
         "5f0c4083a61c3b7e0c6dd059ce7b8b88077af948b260f3f0635e3ca882552074",
     ),
 }
+
+
+GOOGLE_FONTS = "https://raw.githubusercontent.com/google/fonts/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/"
+CANDIDATES = {
+    "firacode/FiraCode%5Bwght%5D.ttf":
+        "9335b082b3c7850d98a64b584f3417f65355f3471278bb5eeb8c6c0e8657aeeb",
+    "cascadiacode/CascadiaCode%5Bwght%5D.ttf":
+        "30f2e14a5c389b346b1fce110c4ddcf0dc5ce8265faf5eca2ab7323f49dba590",
+    "jetbrainsmono/JetBrainsMono%5Bwght%5D.ttf":
+        "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+    "sourcecodepro/SourceCodePro%5Bwght%5D.ttf":
+        "b400fc584e10aff25d0e775ce181b4fc1c5ea1b5dc37b81aeb2084375b945790",
+    "martianmono/MartianMono%5Bwdth%2Cwght%5D.ttf":
+        "c3467843ec1c2574b05fbcfd7147c7bfbcf63ddca8fc2bcb9d117f1bfb1b22e7",
+    "robotomono/RobotoMono%5Bwght%5D.ttf":
+        "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b",
+    "googlesanscode/GoogleSansCode%5Bwght%5D.ttf":
+        "c9649573afcd966f61096b1e9c3c3115e7b54315ca2adf9839c6f8b17d5f8e1f",
+    "spacemono/SpaceMono-Regular.ttf":
+        "95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18",
+}
+SOURCES.update({key: (GOOGLE_FONTS + key, digest) for key, digest in CANDIDATES.items()})
 
 
 def fetch(key):
@@ -116,13 +139,62 @@ def check_markdown():
     return results
 
 
+def check_sources():
+    paths = [ROOT / "vendor/plexmono/IBMPlexMono-Regular.ttf",
+             ROOT / "vendor/inconsolata/Inconsolata[wdth,wght].ttf"]
+    output = ROOT / "dist/compatibility/survey"
+    with TemporaryDirectory() as temp:
+        for key in CANDIDATES:
+            path = Path(temp) / (key.split("/")[0] + ".ttf")
+            path.write_bytes(fetch(key))
+            paths.append(path)
+        report = json.loads(subprocess.check_output([
+            sys.executable, ROOT / "becktype.py", "compatibility", *paths, "--out", output,
+        ]))
+    return verify_sources(report["sources"])
+
+
+def verify_sources(sources):
+    # Pin the *reason* for each conflict. A collision in one font can mask
+    # a regression in how we detect a change in default shaping.
+    expected = {
+        "IBM Plex Mono": {},
+        "Inconsolata": {},
+        "Fira Code": {"wayline.arrows": "both", "signal.bars": "both", "signal.sparks": "tag"},
+        "Cascadia Code": {"wayline.arrows": "substitution", "signal.bars": "substitution"},
+        "JetBrains Mono": {"wayline.arrows": "substitution", "signal.bars": "substitution"},
+        "Source Code Pro": {"wayline.arrows": "tag", "signal.bars": "tag"},
+        "Martian Mono": {},
+        "Roboto Mono": {},
+        "Google Sans Code": {},
+        "Space Mono": {},
+    }
+    if len(sources) != len(expected) or {s["family"] for s in sources} != expected.keys():
+        raise ValueError("Unexpected source roster")
+    for source in sources:
+        name = source["family"]
+        features = source["features"]
+        for key in ("wayline.arrows", "signal.bars", "signal.sparks", "signal.status"):
+            f = features[key]
+            reason = expected[name].get(key)
+            want = ("conflict" if reason else "clear", reason in ("tag", "both"),
+                    reason in ("substitution", "both"))
+            got = (f["status"], bool(f["occupied"]), bool(f["substitutions"]))
+            if got != want:
+                raise ValueError(f"{name} {key}: expected (status, occupied, substitutions) {want}, got {got}")
+        arrows = features["wayline.arrows"]
+        if name == "Inconsolata" and set(arrows["dlig_changes"]) != {"-->", "---->", "<-->"}:
+            raise ValueError("Inconsolata: expected all three arrows to change with dlig")
+    return expected
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fetch", action="store_true", required=True,
                         help="Download the upstream fixtures using curl")
-    parser.add_argument("--only", choices=("operators", "markdown"))
+    parser.add_argument("--only", choices=("operators", "markdown", "sources"))
     args = parser.parse_args(argv)
-    checks = {"operators": check_operators, "markdown": check_markdown}
+    checks = {"operators": check_operators, "markdown": check_markdown, "sources": check_sources}
     print(json.dumps({key: check() for key, check in checks.items() if args.only in (None, key)}))
 
 
