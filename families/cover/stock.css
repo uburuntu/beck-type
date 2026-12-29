@@ -1,0 +1,58 @@
+/* Shared print colors. Keep the type being compared on the same paper. */
+:root{
+  --paper:#f8f7f1;--ink:#141411;--dim:#51514d;--line:#c8c7bd;
+  --blue:#2935ec;--orange:#ff672c;--acid:#d6fa53;--hot:var(--blue)
+}
+::selection{background:var(--acid);color:var(--ink)}
+header{border-bottom:0}
+header .brand{font:700 clamp(21px,2.18vw,29px)/1 Arial,sans-serif;letter-spacing:-.067em;
+  text-decoration:none;gap:.36em;white-space:nowrap}
+header .brand svg{width:1.48em;height:1.16em;fill:currentColor;stroke:none;display:block}
+nav a,nav button{letter-spacing:-.018em}
+nav .download{border-radius:100px}
+:is(.hero,.exam-intro,.result-intro,#manual .mast){
+  background:var(--coat);box-shadow:0 0 0 100vmax var(--coat);clip-path:inset(0 -100vmax)
+}
+.hero{--dim:#292820;--line:#1414116b;--hot:var(--ink)}
+.hero.wayline{--coat:var(--orange)}
+.hero.signal{--coat:var(--acid)}
+.hero .switch button:hover,.hero .widths a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero input{accent-color:var(--ink)}
+.hero button:focus-visible,.hero a:focus-visible{outline-color:var(--ink);outline-offset:1px}
+.hero+section.lab{border-top:0}
+.hero .intro p{max-width:21em;text-wrap:pretty}
+.exam-intro,.result-intro,#manual .mast{--coat:var(--blue);color:var(--paper)}
+.exam-intro p,.result-intro p{color:inherit}
+.exam-intro,.result-intro{padding-block:clamp(22px,3.6vh,52px)}
+.exam-bar{padding-top:14px}
+.result-grid{margin-top:0;border-top:0}
+.exam-chart:before{
+  background:var(--blue);color:var(--paper);border-radius:50%;width:2em;height:2em;
+  display:grid;place-items:center;line-height:1;font:400 16px/1 monospace;left:3%;top:14px
+}
+#vote-a,#vote-b,#vote-same,.actions button:not(#restore,#mono-restore){border-radius:100px}
+#vote-a,#vote-b,#result-font,#save-ttf,#mono-save{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+:is(#vote-a,#vote-b,#result-font,#save-ttf,#mono-save):enabled:hover{
+  color:var(--paper);background:var(--ink);text-decoration:none;border-color:var(--ink)
+}
+#manual .modes button{color:inherit}
+#manual .modes button[aria-pressed=true]{border-color:var(--paper)}
+#manual .modes button:focus-visible{outline:2px solid var(--paper);outline-offset:0}
+#manual .modes button:hover{text-decoration:underline;text-underline-offset:5px}
+#manual .mast h1{line-height:1.18}
+@media(max-width:900px){
+  header .brand{font-size:21px}
+  .exam-chart:before{font-size:14px}
+}
+@media(max-width:680px){
+  header .brand{font-size:20px}
+  .exam-chart:before{font-size:12px;top:9px}
+  .exam-bar{padding-top:6px}
+  .exam-intro,.result-intro{padding-block:22px}
+  #manual .mast{padding-block:21px 12px}
+}
+@media(max-width:360px){header .brand{font-size:18px}}
+@media(max-height:780px){
+  .exam-intro{padding-block:15px}
+  .exam-bar{padding-top:6px}
+}

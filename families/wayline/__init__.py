@@ -1,6 +1,7 @@
 """Wayline adds opt-in directional arrows to fixed-pitch text."""
 import re
 
+from families.cover import IDENTITY
 from toolkit.fonts import Fault, check_substitution, shape
 from toolkit.static import StaticFamily
 from . import arrows, extended
@@ -59,7 +60,7 @@ def verify(font, result, style, source):
 
 
 project = StaticFamily(
-    __file__, source="plexmono", install=extended.install, verify=verify,
+    __file__, parts=IDENTITY, source="plexmono", install=extended.install, verify=verify,
     probes=CONNECTIONS,
     description=f"Based on IBM Plex Mono 2.3. Enable {TAG} for Wayline arrows.",
     feature=features(arrows.PLEX),

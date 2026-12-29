@@ -14,8 +14,10 @@ from .outputs import Outputs, archive
 class StaticFamily:
     """Keep source pins, output formats and naming separate from the feature code."""
 
-    def __init__(self, module_file, *, source, feature, description, install, verify, template=None, probes=None):
+    def __init__(self, module_file, *, source, feature, description, install, verify, template=None, probes=None,
+                 parts=()):
         self.folder = Path(module_file).resolve().parent
+        self.parts = tuple(parts)
         self.template = Path(template) if template else self.folder / "lab.html"
         self.id = self.folder.name
         self.vendor = ROOT / "vendor" / source
@@ -176,5 +178,5 @@ class StaticFamily:
                 page.outputs.add(page.path.parent / "fonts" / "OFL.txt", files["OFL.txt"])
             payload = {"catalog": self.inspect(), "bank": bank, "package": package,
                        "license": files["OFL.txt"].decode()}
-            report["specimen"] = page.render(self.template, payload, parts=("static.js",))
+            report["specimen"] = page.render(self.template, payload, parts=("static.js", *self.parts))
         return report

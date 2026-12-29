@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Signal · Beck Type</title>
 <meta name="description" content="Draw a sparkline and copy its digits. Try the progress bars and status marks in Beck Signal, a monospaced font in Regular and Bold.">
-<meta name="theme-color" content="#fafaf7">
+<meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 31L12 15L21 25L38 8'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--regular:monospace;--bold:monospace;--mono:monospace;--size:31px;color:var(--ink);background:var(--paper);font:16px/1.5 Arial,sans-serif}
@@ -145,17 +145,18 @@ body:not(.loaded) :is(#draw,.examples){visibility:hidden}
 }
 #proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
 #proofs a{line-height:32px}
+/*stock.css*/
 </style>
 <header>
-  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
-  <nav><a data-route="" href="../">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a class="extra" href="#use">How to use</a>
+  <!--brand.html-->
+  <nav><a data-route="pairwise/" href="../pairwise/">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a class="extra" href="#use">How to use</a>
     <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
   </nav>
 </header>
 <main>
   <noscript>Enable JavaScript to load the font and edit the examples.</noscript>
   <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
-  <section class="hero" aria-labelledby="title">
+  <section class="hero signal" aria-labelledby="title">
     <div class="intro">
       <h1 id="title">Signal</h1>
       <p>A monospaced font that turns plain text into sparklines, progress bars and status marks.</p>
@@ -204,7 +205,7 @@ body:not(.loaded) :is(#draw,.examples){visibility:hidden}
     <pre id="license"></pre>
   </details>
 </main>
-<footer><span>Your text stays in this browser.</span><span><a data-route="" href="../">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<footer><span>Your text stays in this browser.</span><span><a data-route="pairwise/" href="../pairwise/">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
 /*assets.js*/
 /*static.js*/

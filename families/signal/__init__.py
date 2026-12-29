@@ -2,6 +2,7 @@
 from itertools import product
 import re
 
+from families.cover import IDENTITY
 from toolkit.fonts import Fault, check_substitution, shape
 from families.requirements import select
 from toolkit.static import StaticFamily
@@ -55,7 +56,7 @@ def verify(font, result, style, source):
 
 
 project = StaticFamily(
-    __file__, source="plexmono", install=marks.install, verify=verify,
+    __file__, parts=IDENTITY, source="plexmono", install=marks.install, verify=verify,
     probes=select(["signal." + key for key in marks.FEATURES]),
     description="Based on IBM Plex Mono 2.3. Enable ss07, ss08 or ss09 for Signal data marks.",
     feature={"tags": marks.FEATURES, "default": False, "cell": marks.CELL},

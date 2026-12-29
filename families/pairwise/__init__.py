@@ -7,6 +7,7 @@ import uharfbuzz as hb
 from fontTools import subset
 from fontTools.varLib.instancer import instantiateVariableFont
 
+from families.cover import IDENTITY
 from toolkit.fonts import (Fault, ROOT, as_bytes, check_substitution, pinned,
                            read_font, rename_static, shape, woff2)
 from toolkit.proofs import validate_fitting, verify_pairs
@@ -211,7 +212,7 @@ def mix(features, weight, out):
     return mono.build(mono.recipe(styles[weight], features), out)
 
 
-PARTS = ("instances.js", "calibration.js", "fitting.css", "fitting.html", "fitting.js",
+PARTS = (*IDENTITY, "instances.js", "calibration.js", "fitting.css", "fitting.html", "fitting.js",
          "mixer.js", "replay.css", "replay.js", HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
 
 

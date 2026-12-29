@@ -2,5 +2,11 @@
 from families import collection
 from toolkit.cli import main
 
+
+def site_index(out):
+    from families.cover import index
+    return index(out)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main(collection))
+    raise SystemExit(main(collection, site_index=site_index))

@@ -22,7 +22,7 @@ class Family:
     route: str
 
 
-def run(families, args):
+def run(families, args, *, site_index=None):
     inputs = getattr(args, "inputs", [])
     port = getattr(args, "port", None)
     if port is not None and args.command != "dev":
@@ -111,8 +111,11 @@ def run(families, args):
             except (Fault, FittingError) as exc:
                 exc.detail.setdefault("family", family.id)
                 raise
+        result = reports[selected.id] if args.family else {"families": reports}
+        if args.command == "site" and not args.family and site_index:
+            result["index"] = site_index(out)
         out.publish()
-        return reports[selected.id] if args.family else {"families": reports}
+        return result
     package = import_module(selected.module)
     if args.command == "mix":
         if getattr(args, "require", None) or not inputs:
@@ -134,7 +137,7 @@ def run(families, args):
     return report
 
 
-def main(families):
+def main(families, *, site_index=None):
     cli = argparse.ArgumentParser(description="Build and prove the Beck Type collection.")
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
@@ -152,7 +155,7 @@ def main(families):
     cli.add_argument("--require", action="append", help="Fail on an incompatible feature ID. Repeatable")
     args = cli.parse_intermixed_args()
     try:
-        result = run(families, args)
+        result = run(families, args, site_index=site_index)
         print(json.dumps(result if args.command == "schema" else {"ok": True, **result}))
     except (Fault, FittingError, OSError, ValueError) as exc:
         reason = exc.detail if isinstance(exc, (Fault, FittingError)) else {

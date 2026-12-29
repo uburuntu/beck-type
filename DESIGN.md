@@ -2,6 +2,14 @@
 
 A reader should see what changed, compare it to the original and take home the exact file. When deciding whether something belongs on the page, ask which of those actions it helps.
 
+## The collection
+
+The [cover](families/cover/index.html) is a set of three interactive prints. Repeat one shape in SVG and vary its position or phase. The two pupils follow the pointer, the arrow travels through a stack of impressions and the signal changes with the pointer’s height. Keep each image readable at rest. Respect reduced motion and never turn the page automatically. Test a swipe, both arrow keys, the previous and next buttons and the link on each print. The title, color, art and link must agree.
+
+Use cobalt for Pairwise, orange for Wayline and its narrow cut, and yellow-green for Signal. Print the collection mark in the foreground color. Reserve saturated fields for introductions and individual demonstrations. Put matched comparisons on warm paper. The [shared styles](families/cover/stock.css) travel inside the offline proofs too.
+
+In the tester, use the active family files staged during this build. Each row needs to identify its typeface after a visitor replaces the name with private text. Keep shaping runs intact and preview text out of URLs, requests and storage. Check the cover and the old fitting bookmarks with [the browser test](tests/cover_browser.py).
+
 ## Signal and the comparison reports
 
 Draw the large graph with the actual ten-digit string and the font’s sparkline set. Keep the digit controls aligned with the plotted samples. Dragging, the keyboard and plain-text editing must agree. Leave malformed input literal and identify the last valid chart. Keep the source, rendered text and copyable activation settings consistent. Test the full range of heights, every fill pattern, neighboring characters and the eight combinations of feature states.
@@ -10,7 +18,7 @@ Give comparison reports the same specimen treatment. Keep font size and origin f
 
 ## The Wayline proof
 
-The large arrow is real text drawn with the selected weight. Keep the guides behind the stroke so they cannot create false seams. Place the ASCII source above each cell and let the reader select the three supported lengths. Compare the same text at the same size in both panes. The source stays editable and the output stays selectable. Keep the pass-through text intact, including tabs and spaces. At narrow widths stack the panes and keep the label with each example.
+The large arrow is real text drawn with the selected weight. Keep the guides behind the stroke so they cannot create false seams. Place the ASCII source above each cell and let the reader change direction, stroke and length. Compare the same text at the same size in both panes. The source stays editable and the output stays selectable. Keep the pass-through text intact, including tabs and spaces. At narrow widths stack the panes and keep the label with each example.
 
 Check a literal non-match, every supported arrow and a run split between different font faces. Verify the clipboard and both fonts against the archive. Check horizontal scrolling, fractional zoom and low-resolution seams. The download includes activation instructions because the feature is opt-in.
 
@@ -30,10 +38,10 @@ For the second blind comparison, hide both names and randomize their positions. 
 
 | Repeated pattern in generated UIs | Decision for Beck Pairwise |
 |---|---|
-| An oversized marketing pitch before the tool | Open on a pair of live charts. Keep instructions short and let the reader try the font immediately. |
+| An oversized marketing pitch before the tool | Open the Pairwise route on a pair of live charts. Keep instructions short and let the reader try the font immediately. |
 | Generic settings switches | Offer the actual two forms, drawn by the selected base family. Label both choices for screen readers. In manual settings keep the choices in the same positions across base changes. |
 | Card grids, badges and arbitrary sequence numbers | Use a continuous type proof with one adjacent set of controls. Keep the cap line, x-height and baseline tied to actual font metrics. |
-| Decorative gradients, interchangeable icons and repeated accent colors | Reserve vermilion for the mark, adjustable characters and focus. Keep all specimens on the same near-white ground. |
+| Decorative gradients, interchangeable icons and repeated accent colors | Use the family’s print color for the introduction. Keep the ink and background identical for both options in each comparison. |
 | Changing colors, layout and animation during a comparison | Keep the same ink, font size, controls and test words. Change the font. Compare screenshots of an affected word and a control word. |
 | Faint small text and an invisible off state | Use high-contrast text and a filled selection against outlined alternatives. Verify focus, native keyboard operation, touch targets and control boundaries. |
 | Demo-only controls or disposable sample text | Open a real file, reload a profile, restore the reader’s input and compare the downloaded bytes with the active profile. |
@@ -54,4 +62,4 @@ These are choices for a reading tool. A gallery of independent families may need
 
 ## Wayline widths
 
-Wayline Standard and Narrow share the template, examples interface and three exact tokens. Each route previews and downloads its own named family. Preserve the visible width switch on small screens. Review the 600-unit and 500-unit cells at the same text size. The arrowhead, shaft and optical center have separate fits. Check that the five-cell diagram lines up with the text grid in each weight. The Narrow specimen must explain the effect of discretionary ligatures and give copyable settings that disable them. Check the archive, previewed bytes and source credit for each width.
+Wayline Standard and Narrow share the template, examples interface and 63 exact tokens. Each route previews and downloads its own named family. Preserve the visible width switch on small screens. Review the 600-unit and 500-unit cells at the same text size. The arrowhead, shaft and optical center have separate fits. Check that the five-cell diagram lines up with the text grid in each weight. The Narrow specimen must explain the effect of discretionary ligatures and give copyable settings that disable them. Check the archive, previewed bytes and source credit for each width.

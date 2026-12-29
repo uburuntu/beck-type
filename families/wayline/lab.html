@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wayline · Beck Type</title>
 <meta name="description" content="Draw arrows in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
-<meta name="theme-color" content="#fafaf7">
+<meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 20H37M24 7L37 20L24 33'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--mono:monospace;--regular:monospace;--bold:monospace;--size:24px;color:var(--ink);background:var(--paper);font:16px/1.5 Arial,sans-serif}
@@ -168,18 +168,19 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
 }
 #proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
 #proofs a{line-height:32px}
+/*stock.css*/
 </style>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
-  <nav><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
+  <!--brand.html-->
+  <nav><a href="../pairwise/" data-route="pairwise/" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
     <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
   </nav>
 </header>
 <main>
   <noscript>Enable JavaScript to try the editable font specimen.</noscript>
   <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
-  <section class="hero" aria-labelledby="title">
+  <section class="hero wayline" aria-labelledby="title">
     <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p>
       <div class="widths" role="group" aria-label="Wayline family">
         <a id="standard" href="../wayline/" data-route="wayline/">Standard</a>
@@ -237,7 +238,7 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   <div id="proofs" hidden><span>Compare before and after</span></div>
   <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with eleven arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
-<footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<footer><span>Your text stays in this browser.</span><span><a href="../pairwise/" data-route="pairwise/" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
 /*assets.js*/
 /*static.js*/

@@ -157,10 +157,11 @@ footer{border-top:1px solid var(--ink)}
 
 /*replay.css*/
 /*mono.css*/
+/*stock.css*/
 </style>
 <header>
-  <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link"><span>Manual </span>settings</button><button id="mixer-link"><span>Feature </span>mixer</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <!--brand.html-->
+  <nav><button id="manual-link"><span>Manual </span>settings</button><button id="mixer-link"><span>Feature </span>mixer</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="../wayline/">Wayline</a><a href="../signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
 <noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
@@ -217,7 +218,7 @@ footer{border-top:1px solid var(--ink)}
 <p class="note" id="mix-compatibility"></p>
 </section>
 </main>
-<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Wayline</a> &nbsp; · &nbsp; <a href="signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="../wayline/">Wayline</a> &nbsp; · &nbsp; <a href="../signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <details id="about">
   <summary>How Beck Pairwise works</summary>
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
@@ -247,6 +248,7 @@ const {bank,defaults,extended}=data;
 const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog}};
 const study=base=>base==='inter10'?extended.catalog:catalog;
 const keysFor=base=>Object.keys(study(base).features);
+if(!data.site) document.querySelector('.brand').href='https://type.rmbk.me/';
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
 if(!data.site) for(const link of document.querySelectorAll('.signal-link')) link.href='https://type.rmbk.me/signal/';
 const keys=Object.keys(catalog.features);
@@ -259,6 +261,7 @@ const replay=createReplay($('replay'));
 const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
   openFile:()=>$('profile-file').click()});
 for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
+if (location.hash==='#about') $('about').open=true;
 document.querySelector('a[href="#about"]').onclick=()=>{$('about').open=true};
 let passage=0, savedText=null;
 $('sample').value=catalog.passages[0];
@@ -449,7 +452,6 @@ function screen(id){
   $('manual-link').hidden=id!=='exam';
   $('mixer-link').hidden=id==='manual';
   $('fit-link').hidden=id!=='manual';
-  $('brand').textContent=id==='manual'?'Beck Type':catalog.fitting.family;
   if(id!=='manual'){
     revision++;
     diagrams.hide();
