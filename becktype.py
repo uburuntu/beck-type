@@ -107,16 +107,17 @@ def prepare(base):
     if digest != spec["sha256"]:
         raise Fault("SOURCE_CHANGED", base=base, actual=digest, expected=spec["sha256"])
     font = read_font(original)
-    instantiateVariableFont(font, spec["axes"], inplace=True)
     # Limit this pilot to Latin text. Keep all four features, layout closure and original glyph names.
     opt = subset.Options()
     opt.name_IDs = ["*"]
     opt.glyph_names = True
+    opt.notdef_outline = True
     opt.layout_features += [v[0] for v in spec["forms"].values()]
     subsetter = subset.Subsetter(options=opt)
     subsetter.populate(unicodes=[*range(32, 127), *range(160, 384), *range(768, 880),
                                 *range(8192, 8304), 8364, 8482])
     subsetter.subset(font)
+    instantiateVariableFont(font, spec["axes"], inplace=True)
     for table in ("STAT", "DSIG"):
         if table in font:
             del font[table]
