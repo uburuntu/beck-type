@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Pairwise · Beck Type</title>
-<meta name="description" content="Which looks clearer? Take a four-round blind type fitting and download your own Beck Pairwise font.">
+<meta name="description" content="Choose letterforms in a blind fitting or mix arrows, charts and status marks in a monospaced font. Download the exact font you see.">
 <meta name="theme-color" content="#f8f7f1">
 <meta property="og:title" content="Beck Pairwise · Beck Type">
 <meta property="og:description" content="Four pairs of eye charts. One personalized reading font. Try Beck Pairwise in your browser.">
@@ -298,10 +298,117 @@ footer{border-top:1px solid var(--ink)}
   .votes{padding:12px 0 4px}
 }
 
+.replay{border-top:1px solid var(--line);font-size:14px}
+.replay [hidden]{display:none!important}
+.replay-bar,.replay-result,.replay-votes{display:flex;align-items:center;gap:12px 22px}
+.replay-bar{padding:5px 0}
+.replay-note{color:var(--dim);line-height:1.45}
+.replay button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
+.replay-toggle{flex:none}
+.replay-toggle:disabled{cursor:default;color:var(--dim);text-decoration:none}
+.replay-samples{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
+.replay-samples>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6%;
+  container-type:inline-size;min-width:0;padding:24px 5%}
+.replay-samples>div+div{border-left:1px solid var(--line)}
+.replay-samples span{color:var(--hot);font-size:17px}
+.replay-samples p{margin:0;white-space:pre-wrap;font-size:clamp(16px,6.5cqw,32px);
+  font-weight:400;line-height:1.45;letter-spacing:normal;overflow-wrap:anywhere;font-synthesis:none}
+.replay-votes,.replay-result{justify-content:center;padding:15px 0}
+.replay-votes button:not([data-vote=tie]){border:1px solid var(--dim);border-radius:3px;padding:8px 20px;text-decoration:none}
+.replay-votes button:hover{border-color:var(--hot)}
+.replay-outcome{line-height:1.5}
+.replay-outcome:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+@media(max-width:680px){
+  .replay-samples{grid-template-columns:1fr}
+  .replay-samples>div{padding:14px 2%}
+  .replay-samples>div+div{border-left:0;border-top:1px solid var(--line)}
+  .replay-samples p{font-size:clamp(16px,6.5cqw,24px)}
+  .replay-bar,.replay-result{flex-direction:column;gap:6px;align-items:flex-start;padding:6px 0 12px}
+  .replay-result{padding:13px 0 2px}
+  .replay-votes{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:14px 0 2px}
+  .replay-votes [data-vote=tie]{grid-column:1/-1}
+}
+
+#mixer-link{text-decoration:underline;text-underline-offset:4px}
+#manual .mast h1{font-family:var(--ui),Arial,sans-serif;font-size:clamp(44px,5.6vw,75px)}
+#manual .mast{padding:27px 0 22px;align-items:center;gap:24px}
+#manual .modes{display:flex;gap:24px;align-items:center}
+.modes button{min-height:44px;font-size:16px;letter-spacing:-.02em;border-bottom:2px solid transparent;color:var(--dim)}
+.modes button[aria-pressed=true]{border-color:var(--hot);color:var(--ink)}
+.modes button:hover{color:var(--hot)}
+#mono-editor{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,31%,400px);border-top:1px solid var(--ink)}
+.mono-stage{min-width:0;padding-right:clamp(20px,3vw,50px);border-right:1px solid var(--line)}
+.mono-controls{min-width:0;padding:24px 0 10px clamp(20px,3vw,50px)}
+#mono-style{font-size:15px;min-height:32px}
+#mono-features{margin:16px 0 0;border-top:1px solid var(--line)}
+#mono-features label{display:flex;gap:12px;align-items:center;min-height:67px;border-bottom:1px solid var(--line);cursor:pointer}
+#mono-features input{accent-color:var(--ink);width:19px;height:19px;margin:0;cursor:pointer;flex:none}
+#mono-features small{display:block;margin-top:4px;color:var(--dim);font-size:12px}
+#mono-features span{font-size:15px;letter-spacing:-.018em}
+#mono-features code{font:18px/1.25 var(--diagram),monospace;margin-left:auto;letter-spacing:normal;white-space:pre}
+#mono-features :checked~code{color:var(--hot)}
+#mono-features label:hover span,#mono-features label:hover small{color:var(--hot)}
+.mono-paper{container-type:inline-size;position:relative}
+#mono-proof,#mono-sample{white-space:pre;overflow:auto;letter-spacing:normal;font-family:var(--diagram),monospace;font-feature-settings:normal;
+  font-synthesis:none;font-variant-ligatures:normal;tab-size:4;display:block;margin:0;width:100%}
+#mono-proof{font-size:clamp(16px,var(--fit,8.85cqw),80px);line-height:1.35;padding:.24em 0 .4em;max-height:6.6em}
+#mono-proof span{color:var(--hot)}
+#mono-error button{text-decoration:underline;min-height:40px}
+#mono-proof:focus-visible{outline:2px solid var(--hot)}
+#mono-sample{resize:vertical;background:transparent;border:none;font-size:clamp(17px,1.55vw,22px);line-height:1.45;padding:0;min-height:4.45em;font-feature-settings:"calt" 0}
+#mono-help{margin:14px 0 20px;max-width:490px}
+.mono-caption{border-top:1px solid var(--line)}
+#mono-original{border:1px solid var(--dim);border-radius:3px;padding:10px 13px;font-size:14px;min-width:132px}
+#mono-original[aria-pressed=true],#mono-save{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#mono-save:hover{background:var(--hot);border-color:var(--hot)}
+#mono-reset,#mono-restore{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#mono-restore{width:fit-content;border:0;padding:0;min-height:36px}
+#mono-error{color:var(--hot)}
+#mono-error:not(:empty){margin-top:14px}
+#mono-editor[aria-busy=true] #mono-proof{opacity:.45}
+#mix-compatibility{padding:16px 0;border-top:1px solid var(--line);margin-top:14px;max-width:none}
+@media(max-width:1000px){
+  #mono-editor{grid-template-columns:minmax(0,1fr) 300px}
+  #mono-features label{gap:8px}
+  #mono-features code{font-size:16px}
+  #mono-features span{font-size:14px}
+}
+@media(max-width:780px){
+  nav{gap:12px}
+  nav a{display:none}
+  #mono-editor{display:flex;flex-direction:column}
+  .mono-stage,.mono-controls{display:contents}
+  #mono-editor .row{order:1;padding:10px 0;border-block:1px solid var(--line)}
+  #mono-features{order:2;border:0;margin:0}
+  #mono-features label{min-height:53px;gap:12px}
+  #mono-features code{font-size:17px}
+  .mono-caption{order:3;border:0}
+  #mono-sample{order:4}
+  #mono-help{order:5;padding-bottom:16px;border-bottom:1px solid var(--line);max-width:none}
+  #mono-editor .note{order:8}
+  #mono-editor #mono-error{order:6;margin:0}
+  #mono-editor #mono-help{order:5}
+  #mono-editor .actions{order:7}
+  #manual .mast{display:flex;flex-wrap:wrap;gap:6px 16px;padding:20px 0 12px}
+  #manual .mast h1{font-size:clamp(35px,10vw,54px)}
+  #manual .modes{gap:20px}
+  .modes button{font-size:15px}
+  .replay-bar{flex-direction:row;align-items:center;padding:0;gap:14px}
+  .replay-note{font-size:12px}
+  .replay-bar:has([aria-expanded=false]:enabled) .replay-note{display:none}
+}
+@media(max-width:440px){
+  #manual-link span,#mixer-link span{display:none}
+  #manual-link,#mixer-link{text-transform:capitalize}
+  .replay-note{line-height:1.2}
+  #mono-features code{font-size:15px}
+  #mono-features label{gap:8px}
+}
+
 </style>
 <header>
   <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <nav><button id="manual-link"><span>Manual </span>settings</button><button id="mixer-link"><span>Feature </span>mixer</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
 <noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
@@ -370,9 +477,42 @@ footer{border-top:1px solid var(--ink)}
   <div>
     <h1 tabindex="-1">Beck Pairwise</h1>
   </div>
-  <p class="mast-info">Pick a shape from each pair. Try your choices in a sentence and download your font.</p>
+  <div class="modes" role="group" aria-label="Feature mixer">
+    <button id="letters-link" aria-pressed="true">Letterforms</button>
+    <button id="diagrams-link" aria-pressed="false">Diagrams</button>
+  </div>
 </section>
-<div class="editor">
+<div id="replay"></div>
+<div id="mono-editor" hidden>
+  <div class="mono-stage">
+    <div class="section-title">
+      <h2 class="micro">Font preview</h2>
+      <button id="mono-original" aria-pressed="false">Show original</button>
+    </div>
+    <div class="mono-paper">
+      <pre id="mono-proof" aria-label="Rendered text" tabindex="0"></pre>
+    </div>
+    <div class="section-title mono-caption">
+      <label for="mono-sample" class="micro">Edit the plain text</label>
+      <button id="mono-reset">Reset example</button>
+    </div>
+    <textarea id="mono-sample" rows="3" spellcheck="false" wrap="off" autocorrect="off" autocapitalize="off" aria-describedby="mono-help"></textarea>
+    <p id="mono-help" class="note">Try &lt;--&gt;, ten digits in brackets or a status mark such as (!) or (-). Each character keeps its place.</p>
+  </div>
+  <div class="mono-controls">
+    <div class="row"><span class="micro" id="mono-base"></span><select aria-label="Font weight" id="mono-style"></select></div>
+    <div id="mono-features" role="group" aria-label="Features in your font"></div>
+    <p class="note" id="mono-error" role="alert"></p>
+    <div class="actions">
+      <button id="mono-save" disabled>Download font <span class="filetype">TTF</span></button>
+      <button id="mono-profile">Save profile <span class="filetype">JSON</span></button>
+      <button id="mono-restore">Load a saved profile</button>
+    </div>
+    <p class="note"><strong id="mono-family" aria-live="polite"></strong><br><span id="mono-setup"></span></p>
+  </div>
+</div>
+
+<div class="editor" id="letter-editor">
   <div class="showcase">
     <section class="optics">
       <div class="section-title"><h2 class="micro">Letter study</h2><button id="original" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/></svg>Show original</button></div>
@@ -401,11 +541,13 @@ footer{border-top:1px solid var(--ink)}
       <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
       <button id="save-profile">Save profile <span class="filetype">JSON</span></button>
       <button id="restore">Load a saved profile</button>
-      <input id="profile-file" type="file" accept="application/json,.json" hidden>
+
     </div>
     <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
   </aside>
 </div>
+<input id="profile-file" type="file" accept="application/json,.json" hidden>
+<p class="note" id="mix-compatibility"></p>
 </section>
 </main>
 <footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Wayline</a> &nbsp; · &nbsp; <a href="signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
@@ -415,10 +557,12 @@ footer{border-top:1px solid var(--ink)}
   <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
   <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
-  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 reading combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>Under Diagrams, choose which Wayline and Signal features belong in your font. Each series M file uses IBM Plex Mono. Its four digits stand for arrows, progress bars, sparklines and status marks. A 1 includes that feature. The font uses contextual alternates to draw the selected marks by default. Some editors disable this setting or split a token into separate runs. Turn contextual alternates off to show literal characters.</p>
+  <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
 </details>
-<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
+<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
 // The proof and the downloaded file share the same bytes, including offline.
 function specimenAssets(site) {
@@ -754,9 +898,292 @@ function createFitting({container, catalog, resolve, show, edit}) {
   return {start, toEditor};
 }
 
+// Browser resolver for a finite set of prebuilt features. The recipe has no text field.
+function createMixer({catalog, bank, assets, family, alias}) {
+  const ids = Object.keys(catalog.features);
+  function resolve(input) {
+    if (!input || input.version !== 2 || input.base !== catalog.base ||
+        typeof input.style !== 'string' || !catalog.styles.includes(input.style) ||
+        !Array.isArray(input.features) || Object.keys(input).length !== 4 ||
+        input.features.some(id => !ids.includes(id)) ||
+        new Set(input.features).size !== input.features.length) {
+      throw new TypeError('Invalid mixer profile');
+    }
+    const style = input.style;
+    const features = ids.filter(id => input.features.includes(id));
+    const bits = ids.map(id => Number(features.includes(id))).join('');
+    const profile = {version:2, base:catalog.base, style, features};
+    const name = family + ' ' + catalog.series + bits;
+    const stem = name.replaceAll(' ', '') + '-' + style;
+    const source = bank[style][bits];
+    if (!source) throw new Error('Missing profile ' + bits);
+    return {
+      bits, name, profile,
+      load:() => assets.load(source, alias + style + bits),
+      async font() {
+        const bytes = await assets.bytes(source);
+        download(new Blob([bytes], {type:'font/ttf'}), stem + '.ttf');
+      },
+      save() {
+        download(new Blob([JSON.stringify(profile, null, 2)], {type:'application/json'}), stem + '.json');
+      }
+    };
+  }
+  return {ids, resolve};
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {createMixer};
+
+// Compare two already-loaded faces. The caller owns the profile and the fonts.
+// Explicit breaks keep each line the same in both samples, even for monospace tokens.
+function replayRound(pair, index, random = Math.random) {
+  const {selected, original, selectedSettings = '"calt" 1', originalSettings = '"calt" 0'} = pair;
+  const passages = pair.passages ?? (pair.mode === 'mono' ? [
+    'Dock --> Pier  (+)\nLoad  [#######---]\nTide  [1234321789]',
+    'Pine <--> Elm  (!)\nTrip  [####------]\nHill  [1587420156]',
+    'West ----> Bay (-)\nFuel  [##--------]\nWind  [2537589642]',
+  ] : [
+    'I lit the last lantern\nalong the canal at 7:00.\nA moth flew inside.',
+    'I saw a heron land\non a fallen branch\nat 6:10 this morning.',
+    'I found an old map\ndated 1904 in a box\nof travel journals.',
+  ]);
+  const text = passages[index % passages.length];
+  if (!selected || !original || typeof text !== 'string' || !text.trim()) {
+    throw new TypeError('Expected two loaded faces and a nonempty passage');
+  }
+  const profile = {face:selected, settings:selectedSettings};
+  const source = {face:original, settings:originalSettings};
+  return random() < 0.5
+    ? {text, a:profile, b:source, selected:'a'}
+    : {text, a:source, b:profile, selected:'b'};
+}
+
+function createReplay(container) {
+  container.classList.add('replay');
+  container.innerHTML = `
+    <div class="replay-bar">
+      <button type="button" class="replay-toggle" aria-expanded="false">Blind comparison</button>
+      <span class="replay-note">Compare your font with the original on fresh text.</span>
+    </div>
+    <div class="replay-panel" hidden>
+      <div class="replay-samples">
+        <div role="group" aria-label="Sample A"><span aria-hidden="true">A</span><p></p></div>
+        <div role="group" aria-label="Sample B"><span aria-hidden="true">B</span><p></p></div>
+      </div>
+      <div class="replay-votes" role="group" aria-label="Which is clearer?">
+        <button type="button" data-vote="a">A is clearer</button>
+        <button type="button" data-vote="b">B is clearer</button>
+        <button type="button" data-vote="tie">No preference</button>
+      </div>
+      <div class="replay-result" hidden>
+        <p class="replay-outcome" tabindex="-1"></p>
+        <button type="button" class="replay-retry">Try another passage</button>
+      </div>
+    </div>`;
+  const find = name => container.querySelector('.replay-' + name);
+  const toggle = find('toggle'), panel = find('panel'), note = find('note');
+  const samples = find('samples').querySelectorAll('p');
+  const votes = find('votes'), result = find('result'), outcome = find('outcome');
+  if (container.id) {
+    panel.id = container.id + '-panel';
+    toggle.setAttribute('aria-controls', panel.id);
+  }
+  const intro = note.textContent;
+  let pair, round, index = 0;
+
+  function close() {
+    panel.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.textContent = 'Blind comparison';
+    note.textContent = intro;
+    round = null;
+  }
+  function begin() {
+    round = replayRound(pair, index++);
+    samples.forEach((node, i) => {
+      const side = i === 0 ? round.a : round.b;
+      node.style.fontFamily = side.face;
+      node.style.fontFeatureSettings = side.settings;
+      node.textContent = round.text;
+    });
+    note.textContent = 'Which is clearer?';
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.textContent = 'Close comparison';
+    outcome.textContent = '';
+    result.hidden = true;
+    votes.hidden = panel.hidden = false;
+  }
+  toggle.onclick = () => panel.hidden ? begin() : close();
+  for (const button of votes.querySelectorAll('button')) {
+    button.onclick = () => {
+      if (!round || votes.hidden) return;
+      const vote = button.dataset.vote;
+      const answer = vote === 'tie' ? 'No preference.' : 'You chose ' + vote.toUpperCase() + '.';
+      const labels = round.selected === 'a' ? 'A was your font. B was the original.' : 'A was the original. B was your font.';
+      note.textContent = 'Your settings are unchanged.';
+      outcome.textContent = answer + ' ' + labels;
+      votes.hidden = true;
+      result.hidden = false;
+      outcome.focus();
+    };
+  }
+  find('retry').onclick = () => {
+    begin();
+    toggle.focus();
+  };
+  container.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !panel.hidden) {
+      close();
+      toggle.focus();
+    }
+  });
+  function clear() {
+    close();
+    pair = null;
+    toggle.disabled = true;
+  }
+  clear();
+  return {
+    clear,
+    set(options) {
+      clear();
+      pair = options;
+      toggle.disabled = Boolean(options.same);
+      if (options.same) note.textContent = 'Choose a change to compare against the original.';
+    },
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {replayRound};
+
+function createDiagramEditor({mixer, family, assets, replay, uiFace, openFile}) {
+  const {catalog, bank, defaults} = mixer;
+  const {ids, resolve} = createMixer({catalog, bank, assets, family, alias:'pwmono'});
+  const get = key => document.getElementById('mono-' + key);
+  const editor = get('editor'), style = get('style'), proof = get('proof'), sample = get('sample');
+  const original = get('original'), save = get('save'), error = get('error');
+  const checks = [];
+  let generation = 0, comparing = false;
+  get('base').textContent = catalog.label;
+  for (const key of catalog.styles) style.add(new Option(key, key));
+  for (const id of ids) {
+    const entry = catalog.features[id];
+    const row = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = id;
+    input.setAttribute('aria-label', entry.label);
+    input.onchange = () => refresh();
+    const title = document.createElement('span');
+    const detail = document.createElement('small');
+    detail.textContent = entry.origin + ' · ' + catalog.tags[id];
+    title.append(entry.label, detail);
+    const example = document.createElement('code');
+    example.setAttribute('aria-hidden', 'true');
+    example.textContent = entry.sample;
+    row.append(input, title, example);
+    checks.push(input);
+    get('features').append(row);
+  }
+  function apply(input) {
+    const {profile} = resolve(input);
+    style.value = profile.style;
+    for (const field of checks) field.checked = profile.features.includes(field.value);
+  }
+  function selection() {
+    return resolve({version:2, base:catalog.base, style:style.value,
+                    features:checks.filter(field => field.checked).map(field => field.value)});
+  }
+  function reset() {
+    // Only the example uses accent ink. User text always shapes in one uninterrupted run.
+    const rows = [['OSL ', '-->', ' CPH  ', '(+)'], ['[1342769586]', ' 9°C'], ['[#######---]', ' 70%']];
+    proof.replaceChildren();
+    for (const [i, row] of rows.entries()) {
+      if (i) proof.append('\n');
+      for (const part of row) {
+        if (part.includes(' ')) proof.append(part);
+        else {
+          const mark = document.createElement('span');
+          mark.textContent = part;
+          proof.append(mark);
+        }
+      }
+    }
+    sample.value = proof.textContent;
+    proof.style.removeProperty('--fit');
+    proof.scrollTop = proof.scrollLeft = 0;
+  }
+  sample.oninput = () => {
+    proof.textContent = sample.value;
+    let longest = 18;
+    for (const line of sample.value.split('\n')) {
+      let width = 0;
+      for (const c of line) width += c === '\t' ? 4 - width % 4 : 1;
+      longest = Math.max(longest, width);
+    }
+    proof.style.setProperty('--fit', (159.3 / longest) + 'cqw');
+  };
+  sample.onscroll = () => {
+    for (const [axis, size] of [['Top', 'Height'], ['Left', 'Width']]) {
+      const max = node => node['scroll' + size] - node['client' + size];
+      if (max(sample) > 0) proof['scroll' + axis] = max(proof) * sample['scroll' + axis] / max(sample);
+    }
+  };
+  function hide() {
+    generation++;
+    editor.hidden = true;
+    replay.clear();
+  }
+  async function refresh(showOriginal = false) {
+    const request = ++generation;
+    comparing = showOriginal;
+    const item = selection();
+    const clean = resolve({...item.profile, features:[]});
+    replay.clear();
+    error.textContent = '';
+    save.disabled = true;
+    editor.setAttribute('aria-busy', 'true');
+    try {
+      const [selected, normal, ui] = await Promise.all([item.load(), clean.load(), uiFace()]);
+      if (request !== generation) return;
+      document.documentElement.style.setProperty('--ui', ui);
+      editor.style.setProperty('--diagram', comparing ? normal : selected);
+      original.setAttribute('aria-pressed', String(comparing));
+      original.textContent = comparing ? 'Show my mix' : 'Show original';
+      get('family').textContent = item.name + ' ' + item.profile.style;
+      get('setup').textContent = item.profile.features.length
+        ? 'Keep contextual alternates on in your editor to see your selected drawings.'
+        : 'All drawings are off. This font keeps the original letterforms.';
+      replay.set({mode:'mono', selected, original:normal, same:selected === normal});
+      save.onclick = item.font;
+      save.firstChild.textContent = comparing ? 'Download my mix ' : 'Download font ';
+      save.disabled = false;
+    } catch {
+      if (request !== generation) return;
+      editor.style.removeProperty('--diagram');
+      get('family').textContent = '';
+      get('setup').textContent = '';
+      const retry = document.createElement('button');
+      retry.textContent = 'Retry';
+      retry.onclick = () => refresh();
+      error.replaceChildren('Could not load this mix. ', retry);
+    } finally {
+      if (request === generation) editor.setAttribute('aria-busy', 'false');
+    }
+  }
+  style.onchange = () => refresh();
+  original.onclick = () => refresh(!comparing);
+  get('reset').onclick = reset;
+  get('profile').onclick = () => selection().save();
+  get('restore').onclick = openFile;
+  reset();
+  apply(defaults);
+  return {apply, hide, show() {editor.hidden = false; refresh();}};
+}
+
 </script>
 <script>
-const data={"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision":"4.001","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"]}},"ss3":{"label":"Source Sans 3","series":"B","revision":"3.052","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"forms":{"barred_I":["cv01",true,"uniA7AE"],"tailed_l":["cv04",false,"l.a"],"single_storey_a":["cv02",true,"a.a"],"slashed_zero":["cv19",true,"zero.0s"]}}},"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]}},"passages":["I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.","Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.","In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."],"controls":["AV WAVE To Ty","caf\u00e9 d\u00e9j\u00e0 vu","I\u0301 a\u0308 A\u030a","modern modem rn m cl d","return corner river turn","rrn rnn rn rn r n","office file ffi fl","0O1Il! | 10:01"],"fitting":{"family":"Beck Pairwise","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]}],"sample":"I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."}},"bank":{"inter":{"0000":"fonts/inter-0000-70d53f87a32c.ttf","0001":"fonts/inter-0001-8b0a5b4eb3a4.ttf","0010":"fonts/inter-0010-a21c8907f2f3.ttf","0011":"fonts/inter-0011-148588a01a4a.ttf","0100":"fonts/inter-0100-eca2e57c2951.ttf","0101":"fonts/inter-0101-c619b1a43675.ttf","0110":"fonts/inter-0110-7809bf0c0893.ttf","0111":"fonts/inter-0111-c7e6dddd3b7b.ttf","1000":"fonts/inter-1000-eac593643e32.ttf","1001":"fonts/inter-1001-5f2a338bdf32.ttf","1010":"fonts/inter-1010-67001f33563d.ttf","1011":"fonts/inter-1011-9a8e4118b3a3.ttf","1100":"fonts/inter-1100-5e89833d77f6.ttf","1101":"fonts/inter-1101-ec28a1c39e67.ttf","1110":"fonts/inter-1110-4d7bcab7448e.ttf","1111":"fonts/inter-1111-778686b8baf7.ttf"},"ss3":{"0000":"fonts/ss3-0000-a6eb8c3d2959.ttf","0001":"fonts/ss3-0001-9e8809b2d712.ttf","0010":"fonts/ss3-0010-70243bb926bc.ttf","0011":"fonts/ss3-0011-3a78139c049c.ttf","0100":"fonts/ss3-0100-4f3aa72d5b9e.ttf","0101":"fonts/ss3-0101-bb233ad2d965.ttf","0110":"fonts/ss3-0110-1d1ac8053772.ttf","0111":"fonts/ss3-0111-cdc0d4265a4b.ttf","1000":"fonts/ss3-1000-891c0988cfd8.ttf","1001":"fonts/ss3-1001-cfc044804077.ttf","1010":"fonts/ss3-1010-53b494efb58e.ttf","1011":"fonts/ss3-1011-3677190b8ade.ttf","1100":"fonts/ss3-1100-aabf041b5b6d.ttf","1101":"fonts/ss3-1101-68ac9b01ba98.ttf","1110":"fonts/ss3-1110-3aaacfafb2fc.ttf","1111":"fonts/ss3-1111-8f0a9346c540.ttf"}},"defaults":{"version":1,"base":"inter","choices":{"barred_I":true,"tailed_l":true,"single_storey_a":false,"slashed_zero":true}},"licenses":{"inter":"Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","ss3":"Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n"},"site":true};
+const data={"mixer":{"catalog":{"version":1,"base":"plexmono","label":"IBM Plex Mono","series":"M","features":{"wayline.arrows":{"label":"Arrows","origin":"Wayline","sample":"\u003c-->"},"signal.bars":{"label":"Progress bars","origin":"Signal","sample":"[#######---]"},"signal.sparks":{"label":"Sparklines","origin":"Signal","sample":"[1342769586]"},"signal.status":{"label":"Status marks","origin":"Signal","sample":"(+) (!) (-)"}},"lines":["input --> output \u003c--> review ----> archive","ship --> [#######---] [1342769586] (+)","[1234567890]-->[----------](!)","cache \u003c--> [0000000000] (-) [##########]","\u0421\u0431\u043e\u0440\u043a\u0430 --> [###-------] (!) [9081726354]","(+)-->[9876543210][######----](-)","a-->b---->c\u003c-->d","a -> b  -->!  \u003c--->  [[1234567890]]  ((+))","(-1) [---###----] [0] [123456789] [12345678901]","plain text 0123 / 42% = a-b, (x) and [TODO]"],"styles":["Regular","Bold"],"tags":{"wayline.arrows":"ss06","signal.bars":"ss07","signal.sparks":"ss08","signal.status":"ss09"},"contracts":{"wayline.arrows":1,"signal.bars":1,"signal.sparks":1,"signal.status":1},"defaults":"calt"},"bank":{"Regular":{"0000":"fonts/plexmono-Regular-0000-796f016fb11f.ttf","0001":"fonts/plexmono-Regular-0001-13dbde405591.ttf","0010":"fonts/plexmono-Regular-0010-e97076254d26.ttf","0011":"fonts/plexmono-Regular-0011-3c49e83acd11.ttf","0100":"fonts/plexmono-Regular-0100-797f05bfc5f4.ttf","0101":"fonts/plexmono-Regular-0101-410df37d593d.ttf","0110":"fonts/plexmono-Regular-0110-0bd623e0d32a.ttf","0111":"fonts/plexmono-Regular-0111-3d429003b17b.ttf","1000":"fonts/plexmono-Regular-1000-54b68e1d9073.ttf","1001":"fonts/plexmono-Regular-1001-f2ba67c2ce91.ttf","1010":"fonts/plexmono-Regular-1010-3ba570c5cd31.ttf","1011":"fonts/plexmono-Regular-1011-efaa2f7c7ebe.ttf","1100":"fonts/plexmono-Regular-1100-550fe332f900.ttf","1101":"fonts/plexmono-Regular-1101-87c7a86d955b.ttf","1110":"fonts/plexmono-Regular-1110-ee7f62d1cd4f.ttf","1111":"fonts/plexmono-Regular-1111-456dc0444c73.ttf"},"Bold":{"0000":"fonts/plexmono-Bold-0000-be8b30e18275.ttf","0001":"fonts/plexmono-Bold-0001-64885977ccfd.ttf","0010":"fonts/plexmono-Bold-0010-355db54ce3c8.ttf","0011":"fonts/plexmono-Bold-0011-3fd3ef93458b.ttf","0100":"fonts/plexmono-Bold-0100-90a19e619827.ttf","0101":"fonts/plexmono-Bold-0101-e38de1985ab1.ttf","0110":"fonts/plexmono-Bold-0110-693299b7444b.ttf","0111":"fonts/plexmono-Bold-0111-0f6240925f93.ttf","1000":"fonts/plexmono-Bold-1000-d8cf90173696.ttf","1001":"fonts/plexmono-Bold-1001-e4553de227ea.ttf","1010":"fonts/plexmono-Bold-1010-437844c16c19.ttf","1011":"fonts/plexmono-Bold-1011-99d374daa347.ttf","1100":"fonts/plexmono-Bold-1100-38a1ec033767.ttf","1101":"fonts/plexmono-Bold-1101-da0ece52fd1a.ttf","1110":"fonts/plexmono-Bold-1110-01c1e0d4d3b3.ttf","1111":"fonts/plexmono-Bold-1111-912834cb00c3.ttf"}},"defaults":{"version":2,"base":"plexmono","style":"Regular","features":["wayline.arrows","signal.bars","signal.sparks","signal.status"]}},"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision":"4.001","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"]}},"ss3":{"label":"Source Sans 3","series":"B","revision":"3.052","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"forms":{"barred_I":["cv01",true,"uniA7AE"],"tailed_l":["cv04",false,"l.a"],"single_storey_a":["cv02",true,"a.a"],"slashed_zero":["cv19",true,"zero.0s"]}}},"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]}},"passages":["I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.","Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.","In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."],"controls":["AV WAVE To Ty","caf\u00e9 d\u00e9j\u00e0 vu","I\u0301 a\u0308 A\u030a","modern modem rn m cl d","return corner river turn","rrn rnn rn rn r n","office file ffi fl","0O1Il! | 10:01"],"fitting":{"family":"Beck Pairwise","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]}],"sample":"I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."}},"bank":{"inter":{"0000":"fonts/inter-0000-70d53f87a32c.ttf","0001":"fonts/inter-0001-8b0a5b4eb3a4.ttf","0010":"fonts/inter-0010-a21c8907f2f3.ttf","0011":"fonts/inter-0011-148588a01a4a.ttf","0100":"fonts/inter-0100-eca2e57c2951.ttf","0101":"fonts/inter-0101-c619b1a43675.ttf","0110":"fonts/inter-0110-7809bf0c0893.ttf","0111":"fonts/inter-0111-c7e6dddd3b7b.ttf","1000":"fonts/inter-1000-eac593643e32.ttf","1001":"fonts/inter-1001-5f2a338bdf32.ttf","1010":"fonts/inter-1010-67001f33563d.ttf","1011":"fonts/inter-1011-9a8e4118b3a3.ttf","1100":"fonts/inter-1100-5e89833d77f6.ttf","1101":"fonts/inter-1101-ec28a1c39e67.ttf","1110":"fonts/inter-1110-4d7bcab7448e.ttf","1111":"fonts/inter-1111-778686b8baf7.ttf"},"ss3":{"0000":"fonts/ss3-0000-a6eb8c3d2959.ttf","0001":"fonts/ss3-0001-9e8809b2d712.ttf","0010":"fonts/ss3-0010-70243bb926bc.ttf","0011":"fonts/ss3-0011-3a78139c049c.ttf","0100":"fonts/ss3-0100-4f3aa72d5b9e.ttf","0101":"fonts/ss3-0101-bb233ad2d965.ttf","0110":"fonts/ss3-0110-1d1ac8053772.ttf","0111":"fonts/ss3-0111-cdc0d4265a4b.ttf","1000":"fonts/ss3-1000-891c0988cfd8.ttf","1001":"fonts/ss3-1001-cfc044804077.ttf","1010":"fonts/ss3-1010-53b494efb58e.ttf","1011":"fonts/ss3-1011-3677190b8ade.ttf","1100":"fonts/ss3-1100-aabf041b5b6d.ttf","1101":"fonts/ss3-1101-68ac9b01ba98.ttf","1110":"fonts/ss3-1110-3aaacfafb2fc.ttf","1111":"fonts/ss3-1111-8f0a9346c540.ttf"}},"defaults":{"version":1,"base":"inter","choices":{"barred_I":true,"tailed_l":true,"single_storey_a":false,"slashed_zero":true}},"licenses":{"inter":"Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","ss3":"Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","plexmono":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n"},"site":true};
 const $=id=>document.getElementById(id);
 const {catalog,bank,defaults}=data;
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
@@ -765,6 +1192,9 @@ const keys=Object.keys(catalog.features);
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
 const root=document.documentElement;
+const replay=createReplay($('replay'));
+const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
+  openFile:()=>$('profile-file').click()});
 for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
 document.querySelector('a[href="#about"]').onclick=()=>{$('about').open=true};
 let passage=0, savedText=null;
@@ -788,7 +1218,7 @@ $('my-text').onclick=()=>{
   $('sample').focus();
 };
 function size(){
-  if($('manual').hidden) return;
+  if($('manual').hidden || $('letter-editor').hidden) return;
   const px=$('scale').value;
   root.style.setProperty('--scale',px+'px');
   $('scale-label').textContent=px+' px';
@@ -807,7 +1237,7 @@ function bits(isOriginal){
 function bytes(base,id){return assets.bytes(bank[base][id])}
 function load(base,id){return assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
-  if($('manual').hidden) return;
+  if($('manual').hidden || $('letter-editor').hidden) return;
   const strip=document.querySelector('.strip');
   const line=$('baseline').getBoundingClientRect().top-strip.getBoundingClientRect().top;
   const style=getComputedStyle(strip);
@@ -838,11 +1268,13 @@ async function paint(){
       option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
     }
   }
+  replay.set({selected,original:normal,mode:'reading'});
   size();guides();
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
 }
 function update(){
+  replay.clear();
   $('alert').textContent='';
   $('save-ttf').disabled=true;
   const requested=++revision;
@@ -906,36 +1338,66 @@ function bundle(base,settings){
 $('save-ttf').onclick=()=>bundle($('base').value,choices()).font();
 $('save-profile').onclick=()=>bundle($('base').value,choices()).profile();
 $('restore').onclick=()=>$('profile-file').click();
+let fileRequest=0;
 $('profile-file').onchange=async e=>{
   const file=e.target.files[0];
   if(!file) return;
+  const request=++fileRequest;
+  e.target.value='';
   try{
     if(file.size>16384) throw new Error('Oversized profile');
     const p=JSON.parse(await file.text());
+    if(request!==fileRequest) return;
+    if(p.version===2){
+      diagrams.apply(p);
+      mode(true);
+      return;
+    }
     if(p.version!==1 || Object.keys(p).length!==3 || typeof p.base!=='string' ||
        !Object.hasOwn(catalog.bases,p.base) || Object.keys(p.choices).length!==keys.length ||
        !keys.every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
     setChoices(p.base,p.choices);
-    $('alert').textContent='';
-    choose();
+    mode(false);
   }catch{
-    $('alert').textContent='Choose a version 1 Pairwise JSON profile saved from this study.';
+    if(request!==fileRequest) return;
+    $($('mono-editor').hidden?'alert':'mono-error').textContent='Choose a saved Pairwise profile with a supported base and valid settings.';
   }
-  e.target.value='';
 };
 
 function screen(id){
+  fileRequest++;
   for(const view of ['exam','result','manual']) $(view).hidden=view!==id;
   $('manual-link').hidden=id!=='exam';
+  $('mixer-link').hidden=id==='manual';
   $('fit-link').hidden=id!=='manual';
   $('brand').textContent=id==='manual'?'Beck Type':catalog.fitting.family;
+  if(id!=='manual'){
+    revision++;
+    diagrams.hide();
+    if(data.site && ['#mixer','#manual'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+  }
 }
-function manual(base,settings){
+function mode(mono){
   screen('manual');
-  setChoices(base,settings);
-  choose();
-  document.querySelector('#manual h1').focus({preventScroll:true});
+  $('letter-editor').hidden=mono;
+  $('letters-link').setAttribute('aria-pressed',String(!mono));
+  $('diagrams-link').setAttribute('aria-pressed',String(mono));
+  const heading=document.querySelector('#manual h1');
+  heading.textContent=mono?'Feature mixer':'Beck Pairwise';
+  $('mix-compatibility').textContent=mono
+    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your Inter or Source Sans 3 settings.'
+    : 'Arrows and charts need equal-width cells. Inter and Source Sans 3 use proportional spacing. Choose Diagrams to mix those features on IBM Plex Mono.';
+  if(mono){revision++;diagrams.show()}
+  else{diagrams.hide();choose()}
+  if(data.site) history.replaceState(null,'',mono?'#mixer':'#manual');
+  heading.focus({preventScroll:true});
   window.scrollTo(0,0);
+}
+let openDiagrams=false;
+function manual(base,settings){
+  setChoices(base,settings);
+  mode(openDiagrams);
+  openDiagrams=false;
 }
 const fitting=createFitting({
   container:document.querySelector('main'),catalog,
@@ -948,12 +1410,24 @@ const fitting=createFitting({
   show:screen,edit:manual
 });
 $('manual-link').onclick=fitting.toEditor;
+$('mixer-link').onclick=()=>{openDiagrams=true;fitting.toEditor()};
+$('letters-link').onclick=()=>mode(false);
+$('diagrams-link').onclick=()=>mode(true);
 $('fit-link').onclick=()=>{
   fitting.start($('base').value,choices());
   $('exam-heading').focus({preventScroll:true});
 };
 setChoices(defaults.base,defaults.choices);
-if(location.hash==='#manual') manual(defaults.base,defaults.choices);
+window.addEventListener('hashchange',()=>{
+  if(!['#mixer','#manual'].includes(location.hash)) return;
+  const mono=location.hash==='#mixer';
+  if($('manual').hidden){
+    openDiagrams=mono;
+    fitting.toEditor();
+  }else mode(mono);
+});
+if(location.hash==='#mixer') mode(true);
+else if(location.hash==='#manual') mode(false);
 else fitting.start(defaults.base,defaults.choices);
 </script>
 </html>
