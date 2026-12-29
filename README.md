@@ -1,6 +1,6 @@
 # Beck Type
 
-[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
+[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/) · [**Feature mixer**](https://type.rmbk.me/#mixer) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
@@ -56,6 +56,10 @@ After the last choice, try a fresh paragraph and see the shapes you picked for I
 In “modern” the r has a shorter shoulder so it leaves more room before the n. In “river” it keeps its usual outline. Both forms retain the original advance and kerning.
 
 ### Combine Wayline and Signal
+
+Open the [feature mixer](https://type.rmbk.me/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.
+
+**Letterforms** keeps the choices from the reading test. **Diagrams** works on the equal-width cells of IBM Plex Mono. Switch between the two without losing your work. Each mode can load a saved profile and reopen the appropriate editor. Use **Blind comparison** to see the selected font beside its original on unfamiliar text. The reveal leaves the settings unchanged.
 
 ```sh
 ./beck mix wayline.arrows signal.sparks --weight 700
@@ -120,15 +124,16 @@ Commands print JSON. Expected input and verification failures exit with status 1
 
 ## Reuse the blind fitting
 
-The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. The Pairwise site resolves the reader’s choices to one of 16 prebuilt profiles per base design. Pairwise 0.201 keeps the 0.200 profiles and glyphs. The patch trims trailing whitespace in the embedded license description. Signal and Wayline 0.101 also give new stylistic sets a single Unicode label. The source OFL files remain unchanged.
+The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. Pairwise serves 16 profiles for each reading design plus 16 diagram mixes in each of two weights. The hosted site loads files on demand. Its standalone HTML embeds all 64 TTFs. Pairwise 0.201 keeps the 0.200 profiles and glyphs. The patch trims trailing whitespace in the embedded license description. Signal and Wayline 0.101 also give new stylistic sets a single Unicode label. The source OFL files remain unchanged.
 
 ## Test the specimen
 
 Run the collection build above first. Use Node.js 18+ for session tests. The browser scripts use a Python environment with Playwright, Pillow and FontTools and Chromium at `/usr/bin/chromium`.
 
 ```sh
-node --test tests/calibration.test.cjs
+node --test tests/*.test.cjs
 python3 tests/calibration_browser.py
+python3 tests/mixer_browser.py
 python3 tests/browser_check.py
 python3 tests/wayline_browser.py
 python3 tests/arrow_raster.py
@@ -141,6 +146,8 @@ python3 tests/compatibility_browser.py
 The specimen browser tests block external traffic and use the offline document and a simulated subdirectory deployment. They exercise the charts, review and editor, check mobile and desktop layouts, verify profile privacy and inspect the actual TrueType downloads.
 
 ## Independent QA
+
+On Linux, `python3 tests/installed_fonts.py` checks all 64 Pairwise menu names and styles in a temporary fontconfig directory with `fc-match`. It compares Chromium pixels from four installed examples with the same files loaded directly. The test leaves the system font library untouched.
 
 See the [audit instructions](qa/README.md) for source-relative Fontspector findings and Diffenator3 checks. The [shaping probes](qa/probes/README.md) exercise randomized diagrams, Pairwise exports and client-side HarfBuzz. These tools stay outside the production dependency lock.
 

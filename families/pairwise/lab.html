@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Pairwise · Beck Type</title>
-<meta name="description" content="Which looks clearer? Take a four-round blind type fitting and download your own Beck Pairwise font.">
+<meta name="description" content="Choose letterforms in a blind fitting or mix arrows, charts and status marks in a monospaced font. Download the exact font you see.">
 <meta name="theme-color" content="#f8f7f1">
 <meta property="og:title" content="Beck Pairwise · Beck Type">
 <meta property="og:description" content="Four pairs of eye charts. One personalized reading font. Try Beck Pairwise in your browser.">
@@ -144,10 +144,12 @@ footer{border-top:1px solid var(--ink)}
 @media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
 @media(max-width:900px){nav #github{display:none}}
 /*fitting.css*/
+/*replay.css*/
+/*mono.css*/
 </style>
 <header>
   <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <nav><button id="manual-link"><span>Manual </span>settings</button><button id="mixer-link"><span>Feature </span>mixer</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
 <noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
@@ -157,9 +159,14 @@ footer{border-top:1px solid var(--ink)}
   <div>
     <h1 tabindex="-1">Beck Pairwise</h1>
   </div>
-  <p class="mast-info">Pick a shape from each pair. Try your choices in a sentence and download your font.</p>
+  <div class="modes" role="group" aria-label="Feature mixer">
+    <button id="letters-link" aria-pressed="true">Letterforms</button>
+    <button id="diagrams-link" aria-pressed="false">Diagrams</button>
+  </div>
 </section>
-<div class="editor">
+<div id="replay"></div>
+<!--mono.html-->
+<div class="editor" id="letter-editor">
   <div class="showcase">
     <section class="optics">
       <div class="section-title"><h2 class="micro">Letter study</h2><button id="original" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/></svg>Show original</button></div>
@@ -188,11 +195,13 @@ footer{border-top:1px solid var(--ink)}
       <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
       <button id="save-profile">Save profile <span class="filetype">JSON</span></button>
       <button id="restore">Load a saved profile</button>
-      <input id="profile-file" type="file" accept="application/json,.json" hidden>
+
     </div>
     <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
   </aside>
 </div>
+<input id="profile-file" type="file" accept="application/json,.json" hidden>
+<p class="note" id="mix-compatibility"></p>
 </section>
 </main>
 <footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Wayline</a> &nbsp; · &nbsp; <a href="signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
@@ -202,14 +211,19 @@ footer{border-top:1px solid var(--ink)}
   <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
   <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
-  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 reading combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>Under Diagrams, choose which Wayline and Signal features belong in your font. Each series M file uses IBM Plex Mono. Its four digits stand for arrows, progress bars, sparklines and status marks. A 1 includes that feature. The font uses contextual alternates to draw the selected marks by default. Some editors disable this setting or split a token into separate runs. Turn contextual alternates off to show literal characters.</p>
+  <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
 </details>
-<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
+<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
 /*assets.js*/
 /*calibration.js*/
 /*fitting.js*/
+/*mixer.js*/
+/*replay.js*/
+/*mono.js*/
 </script>
 <script>
 const data=/*DATA*/null;
@@ -221,6 +235,9 @@ const keys=Object.keys(catalog.features);
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
 const root=document.documentElement;
+const replay=createReplay($('replay'));
+const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
+  openFile:()=>$('profile-file').click()});
 for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
 document.querySelector('a[href="#about"]').onclick=()=>{$('about').open=true};
 let passage=0, savedText=null;
@@ -244,7 +261,7 @@ $('my-text').onclick=()=>{
   $('sample').focus();
 };
 function size(){
-  if($('manual').hidden) return;
+  if($('manual').hidden || $('letter-editor').hidden) return;
   const px=$('scale').value;
   root.style.setProperty('--scale',px+'px');
   $('scale-label').textContent=px+' px';
@@ -263,7 +280,7 @@ function bits(isOriginal){
 function bytes(base,id){return assets.bytes(bank[base][id])}
 function load(base,id){return assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
-  if($('manual').hidden) return;
+  if($('manual').hidden || $('letter-editor').hidden) return;
   const strip=document.querySelector('.strip');
   const line=$('baseline').getBoundingClientRect().top-strip.getBoundingClientRect().top;
   const style=getComputedStyle(strip);
@@ -294,11 +311,13 @@ async function paint(){
       option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
     }
   }
+  replay.set({selected,original:normal,mode:'reading'});
   size();guides();
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
 }
 function update(){
+  replay.clear();
   $('alert').textContent='';
   $('save-ttf').disabled=true;
   const requested=++revision;
@@ -362,36 +381,66 @@ function bundle(base,settings){
 $('save-ttf').onclick=()=>bundle($('base').value,choices()).font();
 $('save-profile').onclick=()=>bundle($('base').value,choices()).profile();
 $('restore').onclick=()=>$('profile-file').click();
+let fileRequest=0;
 $('profile-file').onchange=async e=>{
   const file=e.target.files[0];
   if(!file) return;
+  const request=++fileRequest;
+  e.target.value='';
   try{
     if(file.size>16384) throw new Error('Oversized profile');
     const p=JSON.parse(await file.text());
+    if(request!==fileRequest) return;
+    if(p.version===2){
+      diagrams.apply(p);
+      mode(true);
+      return;
+    }
     if(p.version!==1 || Object.keys(p).length!==3 || typeof p.base!=='string' ||
        !Object.hasOwn(catalog.bases,p.base) || Object.keys(p.choices).length!==keys.length ||
        !keys.every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
     setChoices(p.base,p.choices);
-    $('alert').textContent='';
-    choose();
+    mode(false);
   }catch{
-    $('alert').textContent='Choose a version 1 Pairwise JSON profile saved from this study.';
+    if(request!==fileRequest) return;
+    $($('mono-editor').hidden?'alert':'mono-error').textContent='Choose a saved Pairwise profile with a supported base and valid settings.';
   }
-  e.target.value='';
 };
 
 function screen(id){
+  fileRequest++;
   for(const view of ['exam','result','manual']) $(view).hidden=view!==id;
   $('manual-link').hidden=id!=='exam';
+  $('mixer-link').hidden=id==='manual';
   $('fit-link').hidden=id!=='manual';
   $('brand').textContent=id==='manual'?'Beck Type':catalog.fitting.family;
+  if(id!=='manual'){
+    revision++;
+    diagrams.hide();
+    if(data.site && ['#mixer','#manual'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+  }
 }
-function manual(base,settings){
+function mode(mono){
   screen('manual');
-  setChoices(base,settings);
-  choose();
-  document.querySelector('#manual h1').focus({preventScroll:true});
+  $('letter-editor').hidden=mono;
+  $('letters-link').setAttribute('aria-pressed',String(!mono));
+  $('diagrams-link').setAttribute('aria-pressed',String(mono));
+  const heading=document.querySelector('#manual h1');
+  heading.textContent=mono?'Feature mixer':'Beck Pairwise';
+  $('mix-compatibility').textContent=mono
+    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your Inter or Source Sans 3 settings.'
+    : 'Arrows and charts need equal-width cells. Inter and Source Sans 3 use proportional spacing. Choose Diagrams to mix those features on IBM Plex Mono.';
+  if(mono){revision++;diagrams.show()}
+  else{diagrams.hide();choose()}
+  if(data.site) history.replaceState(null,'',mono?'#mixer':'#manual');
+  heading.focus({preventScroll:true});
   window.scrollTo(0,0);
+}
+let openDiagrams=false;
+function manual(base,settings){
+  setChoices(base,settings);
+  mode(openDiagrams);
+  openDiagrams=false;
 }
 const fitting=createFitting({
   container:document.querySelector('main'),catalog,
@@ -404,12 +453,24 @@ const fitting=createFitting({
   show:screen,edit:manual
 });
 $('manual-link').onclick=fitting.toEditor;
+$('mixer-link').onclick=()=>{openDiagrams=true;fitting.toEditor()};
+$('letters-link').onclick=()=>mode(false);
+$('diagrams-link').onclick=()=>mode(true);
 $('fit-link').onclick=()=>{
   fitting.start($('base').value,choices());
   $('exam-heading').focus({preventScroll:true});
 };
 setChoices(defaults.base,defaults.choices);
-if(location.hash==='#manual') manual(defaults.base,defaults.choices);
+window.addEventListener('hashchange',()=>{
+  if(!['#mixer','#manual'].includes(location.hash)) return;
+  const mono=location.hash==='#mixer';
+  if($('manual').hidden){
+    openDiagrams=mono;
+    fitting.toEditor();
+  }else mode(mono);
+});
+if(location.hash==='#mixer') mode(true);
+else if(location.hash==='#manual') mode(false);
 else fitting.start(defaults.base,defaults.choices);
 </script>
 </html>

@@ -20,6 +20,12 @@ Each chart moves from a single character to a short line of text. Keep type size
 
 Assign the two shapes to sides once per session. Balance sides across rounds and preserve them when going back. A previous choice belongs on both charts in later rounds. Keep both votes unavailable until both fonts load. After the final choice show a different passage in the selected font at an adjustable size. This is a preference exercise. No score, diagnosis or claim about reading speed belongs here.
 
+## The Pairwise mixer
+
+The large diagram is live text in the selected file. Show the source below it with contextual alternates off. Use the same size, position and ink when toggling the original. For a private edit, keep the entire text in one shaping run and never inject markup. Check a long line, malformed tokens, all choices off, switching modes and importing profiles from either editor.
+
+For the second blind comparison, hide both names and randomize their positions. Give both sides identical passages and line breaks. Only identify the sides after the reader votes. Keep the chosen profile intact during comparison, including the download and any private text.
+
 ## Review the defaults
 
 | Repeated pattern in generated UIs | Decision for Beck Pairwise |

@@ -12,11 +12,10 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-The [mixer](toolkit/README.md#compose-cell-features) builds Wayline and Signal together. Next, give Pairwise a live editor with a second blind comparison, explain unavailable choices and verify real profile downloads against the compiler. Keep the original fitting and its saved profiles working.
+The [Pairwise mixer](https://type.rmbk.me/#mixer) combines Wayline and Signal on Plex. Next, use a longer Wayline connection to test how a feature package evolves. Keep existing profiles reproducible and compare opening a prebuilt mix with compiling one locally before multiplying the number of options.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| P1 | Active | Pairwise as the mix-and-match showcase | Compose choices from a feature catalog on two bases. Explain disabled combinations. Confirm the installed profile, reload it and compare the result blindly against the original on unfamiliar text. |
 | W2 | Next | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
 | Q2 | Next | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
 | T3 | Next | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
@@ -69,6 +68,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| P1 | Proven | Pairwise as the mix-and-match showcase | [Browser checks](tests/mixer_browser.py) exercise both editors, blind replay, reload and a byte-identical CLI rebuild. [Reading tests](tests/browser_check.py) cover both proportional bases. [Linux checks](tests/installed_fonts.py) resolve every profile and compare installed samples. Verify macOS and Windows separately under Q4. |
 | T2 | Proven | Composable feature packages | [Plex packages](families/pairwise/mono.py) install selected sets only. [Tests](tests/test_mixer.py) resolve all 24 permutations, compare both build orders in both weights and reject conflicts. [Signal subset tests](tests/test_selective.py) verify shared glyphs and the [fixtures](families/pairwise/mono.json) cover mixed tokens and controls. |
 | T7 | Proven | Source compatibility | The [CLI and Python checks](tests/test_compatibility.py) distinguish occupied tags, substitutions, cluster changes, missing guards and metric conflicts. [Browser checks](tests/compatibility_browser.py) cover the offline report and optional ligatures. Static packages validate their [contracts](families/requirements.py) before drawing. |
 | W7 | Proven | Wayline on Inconsolata | The [500-unit fit](families/wayline-narrow/README.md) shares Wayline’s three rules. [Tests](tests/test_narrow.py) cover both weights in TTF and WOFF2, retained mappings and the native dlig interaction. [Raster](tests/arrow_raster.py) and [specimen checks](tests/wayline_browser.py) cover both families. |

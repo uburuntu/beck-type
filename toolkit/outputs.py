@@ -64,11 +64,13 @@ class Specimen:
 
     def render(self, template, payload, *, parts=()):
         text = template.read_text(encoding="utf8")
-        for part in ["assets.js", *parts]:
+        for item in ["assets.js", *parts]:
+            source = item if isinstance(item, Path) else ROOT / "toolkit" / item
+            part = source.name if isinstance(item, Path) else item
             token = f"<!--{part}-->" if part.endswith(".html") else f"/*{part}*/"
             if text.count(token) != 1:
                 raise Fault("TEMPLATE_SLOT", slot=token)
-            text = text.replace(token, (ROOT / "toolkit" / part).read_text(encoding="utf8"))
+            text = text.replace(token, source.read_text(encoding="utf8"))
         if text.count("/*DATA*/null") != 1:
             raise Fault("TEMPLATE_SLOT", slot="DATA")
         data = json.dumps({**payload, "site": self.site}, ensure_ascii=True,

@@ -39,7 +39,7 @@ jobs:
       - name: Verify the toolkit
         run: |
           uv run --locked python -m unittest discover -s tests -v
-          node --test tests/calibration.test.cjs
+          node --test tests/*.test.cjs
       - name: Produce fonts and proofs
         run: |
           ./beck build --family wayline
@@ -47,6 +47,10 @@ jobs:
           ./beck build --family signal
           ./beck site
           ./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --require wayline.arrows --out dist/compatibility
+      - name: Check the Pairwise mixer, blind replay and real downloads
+        run: |
+          ./beck proof --family pairwise
+          uv run --locked --with playwright==1.62.0 python tests/mixer_browser.py
       - name: Test independent shaping and randomized diagrams
         run: |
           uv run --locked --offline python qa/probes/wire.py

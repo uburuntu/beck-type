@@ -1,6 +1,6 @@
 # Beck Type toolkit
 
-Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates combining choices across two base designs. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
+Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates letterform choices on two base designs and contextual features on a third. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
 
 ## Create a working family
 
@@ -167,5 +167,13 @@ The browser adapter loads both alternatives before accepting a vote. It uses the
 ## Verify the choices
 
 [verify_pairs](proofs.py) takes a catalog, base ID and a mapping from bit strings to font bytes. For each base, generate all combinations in the insertion order of `features`, with a shared glyph order. The check shapes all lines and the final passage with HarfBuzz. It rejects missing characters and comparisons with identical glyph sequences, including spacing-only differences. Review the actual drawings at reading sizes too. Different glyph IDs alone cannot establish that two shapes are visibly distinct.
+
+### Mix and compare in a specimen
+
+Pass shared filenames in `parts` to [Specimen.render](outputs.py) and use explicit `Path` objects for local family fragments. Each template slot must occur once. [Pairwise](../families/pairwise/__init__.py) uses both kinds of slots to produce one HTML document.
+
+[createMixer](mixer.js) binds the finite table of exports to semantic profiles. Provide a catalog with ordered features, supported styles, a base ID and a series, a bank keyed by style and bits, a family name, a unique CSS alias prefix and the [specimen asset loader](assets.js). Call `resolve(profile)` to validate and canonicalize the selection before updating controls. The result has a loaded-face promise from `load()`, a font download from `font()` and a settings export from `save()`. Fall back to a visible error and retry on a failed load. Only the latest selection may update the proof or enable the download. [The diagram editor](../families/pairwise/mono.js) shows this pattern.
+
+For a second blind comparison, include [replay.js](replay.js) and [replay.css](replay.css). Mount `const replay = createReplay(element)`. Call `replay.clear()` before a profile change, then `replay.set({selected, original, mode: "mono"})` with two loaded CSS aliases. The default reading passages exercise I, l, a, 0 and rn. Supply `passages` for other features, `selectedSettings` and `originalSettings` for different OpenType settings and `same: true` for an unchanged profile. The reveal identifies the sides. Voting never edits or serializes a preference.
 
 The static pilot stores 2^n files per base for n choices. For larger families, provide a different resolver and validation strategy. The Pairwise compiler, manual editor and v1 profile schema are family-specific. The reusable session does not depend on them.

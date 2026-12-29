@@ -203,6 +203,10 @@ def mix(features, weight, out):
     return mono.build(mono.recipe(styles[weight], features), out)
 
 
+PARTS = ("calibration.js", "fitting.css", "fitting.html", "fitting.js",
+         "mixer.js", "replay.css", "replay.js", HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
+
+
 def matrix(page=None):
     validate_fitting(CAT)
     bank = {}
@@ -232,6 +236,5 @@ def matrix(page=None):
         if page.site:
             for base, text in payload["licenses"].items():
                 page.outputs.add(page.path.parent / "fonts" / f"{base}-OFL.txt", text.encode())
-        report["specimen"] = page.render(HERE / "lab.html", payload,
-            parts=("calibration.js", "fitting.css", "fitting.html", "fitting.js"))
+        report["specimen"] = page.render(HERE / "lab.html", payload, parts=PARTS)
     return report

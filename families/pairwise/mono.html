@@ -1,0 +1,28 @@
+<div id="mono-editor" hidden>
+  <div class="mono-stage">
+    <div class="section-title">
+      <h2 class="micro">Font preview</h2>
+      <button id="mono-original" aria-pressed="false">Show original</button>
+    </div>
+    <div class="mono-paper">
+      <pre id="mono-proof" aria-label="Rendered text" tabindex="0"></pre>
+    </div>
+    <div class="section-title mono-caption">
+      <label for="mono-sample" class="micro">Edit the plain text</label>
+      <button id="mono-reset">Reset example</button>
+    </div>
+    <textarea id="mono-sample" rows="3" spellcheck="false" wrap="off" autocorrect="off" autocapitalize="off" aria-describedby="mono-help"></textarea>
+    <p id="mono-help" class="note">Try &lt;--&gt;, ten digits in brackets or a status mark such as (!) or (-). Each character keeps its place.</p>
+  </div>
+  <div class="mono-controls">
+    <div class="row"><span class="micro" id="mono-base"></span><select aria-label="Font weight" id="mono-style"></select></div>
+    <div id="mono-features" role="group" aria-label="Features in your font"></div>
+    <p class="note" id="mono-error" role="alert"></p>
+    <div class="actions">
+      <button id="mono-save" disabled>Download font <span class="filetype">TTF</span></button>
+      <button id="mono-profile">Save profile <span class="filetype">JSON</span></button>
+      <button id="mono-restore">Load a saved profile</button>
+    </div>
+    <p class="note"><strong id="mono-family" aria-live="polite"></strong><br><span id="mono-setup"></span></p>
+  </div>
+</div>

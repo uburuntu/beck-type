@@ -1,0 +1,75 @@
+#mixer-link{text-decoration:underline;text-underline-offset:4px}
+#manual .mast h1{font-family:var(--ui),Arial,sans-serif;font-size:clamp(44px,5.6vw,75px)}
+#manual .mast{padding:27px 0 22px;align-items:center;gap:24px}
+#manual .modes{display:flex;gap:24px;align-items:center}
+.modes button{min-height:44px;font-size:16px;letter-spacing:-.02em;border-bottom:2px solid transparent;color:var(--dim)}
+.modes button[aria-pressed=true]{border-color:var(--hot);color:var(--ink)}
+.modes button:hover{color:var(--hot)}
+#mono-editor{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,31%,400px);border-top:1px solid var(--ink)}
+.mono-stage{min-width:0;padding-right:clamp(20px,3vw,50px);border-right:1px solid var(--line)}
+.mono-controls{min-width:0;padding:24px 0 10px clamp(20px,3vw,50px)}
+#mono-style{font-size:15px;min-height:32px}
+#mono-features{margin:16px 0 0;border-top:1px solid var(--line)}
+#mono-features label{display:flex;gap:12px;align-items:center;min-height:67px;border-bottom:1px solid var(--line);cursor:pointer}
+#mono-features input{accent-color:var(--ink);width:19px;height:19px;margin:0;cursor:pointer;flex:none}
+#mono-features small{display:block;margin-top:4px;color:var(--dim);font-size:12px}
+#mono-features span{font-size:15px;letter-spacing:-.018em}
+#mono-features code{font:18px/1.25 var(--diagram),monospace;margin-left:auto;letter-spacing:normal;white-space:pre}
+#mono-features :checked~code{color:var(--hot)}
+#mono-features label:hover span,#mono-features label:hover small{color:var(--hot)}
+.mono-paper{container-type:inline-size;position:relative}
+#mono-proof,#mono-sample{white-space:pre;overflow:auto;letter-spacing:normal;font-family:var(--diagram),monospace;font-feature-settings:normal;
+  font-synthesis:none;font-variant-ligatures:normal;tab-size:4;display:block;margin:0;width:100%}
+#mono-proof{font-size:clamp(16px,var(--fit,8.85cqw),80px);line-height:1.35;padding:.24em 0 .4em;max-height:6.6em}
+#mono-proof span{color:var(--hot)}
+#mono-error button{text-decoration:underline;min-height:40px}
+#mono-proof:focus-visible{outline:2px solid var(--hot)}
+#mono-sample{resize:vertical;background:transparent;border:none;font-size:clamp(17px,1.55vw,22px);line-height:1.45;padding:0;min-height:4.45em;font-feature-settings:"calt" 0}
+#mono-help{margin:14px 0 20px;max-width:490px}
+.mono-caption{border-top:1px solid var(--line)}
+#mono-original{border:1px solid var(--dim);border-radius:3px;padding:10px 13px;font-size:14px;min-width:132px}
+#mono-original[aria-pressed=true],#mono-save{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+#mono-save:hover{background:var(--hot);border-color:var(--hot)}
+#mono-reset,#mono-restore{font-size:14px;text-decoration:underline;text-underline-offset:4px}
+#mono-restore{width:fit-content;border:0;padding:0;min-height:36px}
+#mono-error{color:var(--hot)}
+#mono-error:not(:empty){margin-top:14px}
+#mono-editor[aria-busy=true] #mono-proof{opacity:.45}
+#mix-compatibility{padding:16px 0;border-top:1px solid var(--line);margin-top:14px;max-width:none}
+@media(max-width:1000px){
+  #mono-editor{grid-template-columns:minmax(0,1fr) 300px}
+  #mono-features label{gap:8px}
+  #mono-features code{font-size:16px}
+  #mono-features span{font-size:14px}
+}
+@media(max-width:780px){
+  nav{gap:12px}
+  nav a{display:none}
+  #mono-editor{display:flex;flex-direction:column}
+  .mono-stage,.mono-controls{display:contents}
+  #mono-editor .row{order:1;padding:10px 0;border-block:1px solid var(--line)}
+  #mono-features{order:2;border:0;margin:0}
+  #mono-features label{min-height:53px;gap:12px}
+  #mono-features code{font-size:17px}
+  .mono-caption{order:3;border:0}
+  #mono-sample{order:4}
+  #mono-help{order:5;padding-bottom:16px;border-bottom:1px solid var(--line);max-width:none}
+  #mono-editor .note{order:8}
+  #mono-editor #mono-error{order:6;margin:0}
+  #mono-editor #mono-help{order:5}
+  #mono-editor .actions{order:7}
+  #manual .mast{display:flex;flex-wrap:wrap;gap:6px 16px;padding:20px 0 12px}
+  #manual .mast h1{font-size:clamp(35px,10vw,54px)}
+  #manual .modes{gap:20px}
+  .modes button{font-size:15px}
+  .replay-bar{flex-direction:row;align-items:center;padding:0;gap:14px}
+  .replay-note{font-size:12px}
+  .replay-bar:has([aria-expanded=false]:enabled) .replay-note{display:none}
+}
+@media(max-width:440px){
+  #manual-link span,#mixer-link span{display:none}
+  #manual-link,#mixer-link{text-transform:capitalize}
+  .replay-note{line-height:1.2}
+  #mono-features code{font-size:15px}
+  #mono-features label{gap:8px}
+}
