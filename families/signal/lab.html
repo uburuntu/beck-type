@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beck Signal · Beck Type</title>
+<meta name="description" content="Draw a sparkline and copy its digits. Try the progress bars and status marks in Beck Signal, a monospaced font in Regular and Bold.">
+<meta name="theme-color" content="#fafaf7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 31L12 15L21 25L38 8'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--regular:monospace;--bold:monospace;--mono:monospace;--size:31px;color:var(--ink);background:var(--paper);font:16px/1.5 Arial,sans-serif}
+*{box-sizing:border-box}
+body{width:min(1220px,91vw);margin:auto;padding-bottom:20px}
+h1,h2,h3,p,pre,figure{margin:0}
+a,button,input,summary,select{font:inherit;color:inherit;accent-color:var(--hot)}
+a,button{text-underline-offset:4px}
+button,select{border:0;background:none;padding:0;min-height:40px}
+button,select,input[type=range],summary{cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}
+button:hover,a:hover,summary:hover{color:var(--hot)}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+[hidden]{display:none!important}
+::selection{background:#f8cfbb;color:#261709}
+header,.brand,nav,.download,.row,.row label,.options,.links,.snippet,footer{display:flex;align-items:center}
+header,.row,.snippet,footer{justify-content:space-between}
+header{padding:18px 0;border-bottom:1px solid;gap:12px}
+.brand{font-size:23px;letter-spacing:-.055em;font-weight:bold;gap:10px;white-space:nowrap}
+.brand svg{width:41px;fill:none;stroke:var(--hot);stroke-width:3.8}
+nav{gap:clamp(18px,2.4vw,35px)}
+nav,.download,footer,.row,.options,.links{font-size:15px}
+nav a{text-decoration:none}
+.download{gap:16px;justify-content:center;padding:10px 18px;background:var(--ink);border-radius:3px;color:var(--paper)}
+.download:hover{background:var(--hot);color:var(--paper)}
+.download svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
+.hero{display:grid;grid-template-columns:40% auto;gap:6%;align-items:center;padding:clamp(36px,5vw,70px) 0}
+h1{font:400 min(11vw,146px)/1 var(--bold),monospace;letter-spacing:-.055em;margin-left:-.03em}
+.intro p{font-size:clamp(18px,1.78vw,24px);letter-spacing:-.028em;line-height:1.35;max-width:22em;text-wrap:pretty;margin-top:20px}
+figure{container-type:inline-size;min-width:0}
+#draw{position:relative;touch-action:none;user-select:none;cursor:crosshair;width:100%;padding-bottom:34px}
+#graph{position:relative;z-index:1;font:400 13.88cqw/1.4 var(--mono),monospace;
+ font-feature-settings:"ss08" 1;white-space:pre;letter-spacing:normal;color:var(--hot);pointer-events:none}
+#points{position:absolute;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));inset:0 calc(100% / 12) 0}
+.point{display:flex;justify-content:center;align-items:end;position:relative;padding-bottom:3px}
+.point:before{position:absolute;content:"";width:1px;left:50%;bottom:38px;top:8px;background:var(--line)}
+.point span{font:clamp(16px,4.2cqw,26px)/1 var(--regular),monospace}
+.point input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;pointer-events:none}
+.point:focus-within,.point:hover{color:var(--hot)}
+.point:focus-within{outline:1px solid var(--hot)}
+.point:focus-within:before,.point:hover:before{background:var(--hot)}
+figcaption{display:flex;align-items:center;justify-content:space-between;gap:14px;color:var(--dim);font-size:14px;margin-top:16px;border-top:1px solid var(--line);padding-top:6px}
+figcaption button,.links button,.snippet button,#retry,#reset{flex-shrink:0;text-decoration:underline}
+.lab,.guide,footer{border-top:1px solid var(--ink)}
+h2{font-size:clamp(24px,2.25vw,30px);letter-spacing:-.045em;line-height:1.2;font-weight:400}
+.row{gap:18px;padding:18px 0 20px}
+.options{gap:28px}
+.row label{gap:12px}
+.row select{padding-right:6px}
+.row input{width:110px}
+.row output{min-width:38px}
+.columns,.example{display:grid;grid-template-columns:24% 38% minmax(0,1fr);align-items:center}
+.columns{color:var(--dim);font-size:14px;border-bottom:1px solid var(--ink);padding:0 0 10px}
+.example{min-height:90px;border-bottom:1px solid var(--line);padding:15px 0;gap:0}
+.feature{display:grid;grid-template-columns:20px auto;grid-template-rows:auto auto;align-items:center;gap:1px 12px;
+ width:fit-content;line-height:1.3;cursor:pointer;min-height:46px}
+.feature input{width:18px;height:18px;grid-row:span 2;margin:0;cursor:pointer}
+.feature span{font-size:17px;letter-spacing:-.023em}
+.feature code{color:var(--dim);font-size:14px}
+code,.snippet pre,details pre{font:400 1em/1.5 var(--regular),monospace}
+.sample{border:0;outline-offset:1px;background:none;padding:0;min-width:0;width:92%;caret-color:var(--hot)}
+.sample,.rendered{font:400 var(--size)/1.5 var(--mono),monospace;font-synthesis:none;letter-spacing:normal;white-space:pre}
+.sample:focus-visible{outline:0;box-shadow:inset 0 -2px var(--hot)}
+.rendered{overflow-x:auto;min-width:0}
+.small-label{display:none}
+.hint{font-size:14px;color:var(--dim);padding:15px 0 31px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6%;padding:35px 0 44px}
+.guide p{max-width:31em;color:var(--dim);margin:14px 0;line-height:1.52}
+.links{gap:22px;margin-top:18px}
+.snippet{align-items:baseline;gap:10px;font-size:14px;padding:6px 0 15px;border-bottom:1px solid var(--line)}
+.snippet+.snippet{padding-top:17px}
+h3{font-size:15px;font-weight:600;margin-bottom:6px}
+.snippet pre,details pre{white-space:pre-wrap;overflow-wrap:anywhere}
+details{border-top:1px solid var(--line);padding:15px 0}
+summary{font-size:16px;line-height:36px;min-height:36px}
+details p{max-width:46em;margin-top:12px}
+details pre{margin:20px 0;font-size:14px}
+footer{color:var(--dim);flex-wrap:wrap;gap:12px;padding:19px 0;font-size:14px}
+footer a+a{margin-left:18px}
+#message{padding:14px 0;color:var(--hot)}
+#retry{margin-left:14px}
+body:not(.loaded) :is(#draw,.examples){visibility:hidden}
+@media(max-width:980px){
+  .intro p{font-size:18px;margin-top:12px}
+  .feature span{font-size:15px}.feature{gap:2px 8px}
+  .example{min-height:76px}
+  .options{gap:20px}
+  .guide{grid-template-columns:minmax(0,1fr);gap:12px}
+  .guide p{max-width:45em}
+  .links{margin:0}
+  figcaption{font-size:13px}
+  .snippet{padding:0 0 14px}
+}
+@media(max-width:760px){
+  nav a.extra{display:none}
+  .hero{display:block;padding:24px 0 16px}
+  .intro{text-align:center}
+  h1{font-size:clamp(68px,18vw,100px)}
+  .intro p{font-size:17px;margin:8px auto 0;text-wrap:balance}
+  figure{max-width:520px;margin:20px auto 0}
+  figcaption{margin-top:7px;line-height:1.4}
+  .point:before{bottom:29px;top:1px}
+  #draw{padding-bottom:26px}
+  .columns{display:none}
+  .example{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 4%;border-top:1px solid var(--line);border-bottom:0;padding:12px 0 17px}
+  .feature{grid-column:1/-1;display:flex;gap:10px;min-height:35px}
+  .feature code{margin-left:auto}
+  .feature span{font-size:16px}
+  .sample{width:100%}
+  .small-label{display:block;font-size:12px;color:var(--dim)}
+  .row{display:grid;grid-template-columns:1fr auto;gap:8px;padding:15px 0 8px}
+  .options{display:contents}
+  .row h2{font-size:22px}
+  .row label{grid-row:2;min-height:38px}
+  .row input{flex:1;min-width:80px;max-width:170px;width:auto;margin:0}
+  #reset{grid-row:2;justify-self:end}
+  .hint{padding:5px 0 20px}
+  .guide{padding:25px 0}
+  .snippet{font-size:13px}
+  header{padding:11px 0}
+  .brand{font-size:19px;gap:6px}.brand svg{width:31px}
+  .download{font-size:14px;gap:7px;padding:8px 12px}
+  .download .long{display:none}
+  nav{gap:14px;font-size:14px}
+}
+@media(max-width:490px){
+  nav a{display:none}
+  .row input{max-width:30vw}
+  .snippet{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+  .snippet button{justify-self:start}
+  .options{font-size:14px}
+  .example{grid-template-columns:minmax(0,1fr);gap:4px}
+  .small-label{display:none}
+  .sample,.rendered{padding-left:2px}
+  .sample{color:var(--dim)}
+  .rendered{font-size:var(--size)}
+  .feature{margin-bottom:2px}
+}
+#proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
+#proofs a{line-height:32px}
+</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
+  <nav><a data-route="" href="../">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a class="extra" href="#use">How to use</a>
+    <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
+  </nav>
+</header>
+<main>
+  <noscript>Enable JavaScript to load the font and edit the examples.</noscript>
+  <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
+  <section class="hero" aria-labelledby="title">
+    <div class="intro">
+      <h1 id="title">Signal</h1>
+      <p>A monospaced font that turns plain text into sparklines, progress bars and status marks.</p>
+    </div>
+    <figure>
+      <div id="draw" role="group" aria-label="Draw a sparkline" aria-describedby="instructions">
+        <div id="points"></div><div id="graph" aria-hidden="true"></div>
+      </div>
+      <figcaption><span id="instructions">Drag across the line or use the arrow keys on a digit.</span><button id="copy">Copy series</button></figcaption>
+    </figure>
+  </section>
+  <section class="lab" aria-labelledby="try">
+    <div class="row">
+      <h2 id="try">Try the font</h2>
+      <div class="options">
+        <select id="weight" aria-label="Weight"><option>Regular</option><option>Bold</option></select>
+        <label><input type="range" min="14" max="46" value="31" id="size" aria-label="Text size"><output for="size" id="px"></output></label>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="examples">
+      <div class="columns" aria-hidden="true"><span>Stylistic set</span><span>Plain text · edit here</span><span>Beck Signal</span></div>
+      <div id="rows"></div>
+    </div>
+    <p class="hint">Edit the text or switch off a set to compare. The chart above always shows the last valid ten-digit series.</p>
+  </section>
+  <section class="guide" id="use" aria-labelledby="how">
+    <div><h2 id="how">Use Signal</h2>
+      <p>Install the TTF and choose Beck Signal in your app. Enable the stylistic sets you need. The snippets follow your selections above.</p>
+      <p>The family download includes Regular and Bold in TTF and WOFF2, setup notes and the license.</p>
+      <div class="links"><button id="regular" disabled>Regular TTF</button><button id="bold" disabled>Bold TTF</button></div>
+    </div>
+    <div>
+      <div class="snippet"><div><h3>CSS</h3><pre id="css"></pre></div><button data-copy="css" aria-label="Copy CSS">Copy</button></div>
+      <div class="snippet"><div><h3>VS Code settings.json</h3><pre id="vscode"></pre></div><button data-copy="vscode" aria-label="Copy VS Code settings">Copy</button></div>
+    </div>
+  </section>
+  <details><summary>Which sequences work?</summary>
+    <p>Use exactly ten digits in square brackets for a sparkline. Heights run from 0 to 9 and a dot marks the last value. For a progress bar, type ten cells inside the brackets, with all the <code>#</code> characters before the hyphens. Each filled cell represents 10%.</p>
+    <p>Type <code>(+)</code> for a check, <code>(-)</code> for a cross or <code>(!)</code> for attention. The font draws every symbol. Copying the result preserves the original text.</p>
+    <p>Keep a token on one line with uniform styling and normal letter spacing. A ten-digit ID in brackets also looks like a chart to the font. Enable the sets only where you want them. Include a text description and units for readers.</p>
+  </details>
+  <div id="proofs" hidden><span>Compare before and after</span></div>
+  <details><summary>Design and license</summary>
+    <p>Beck Signal is based on <a href="https://github.com/google/fonts/tree/main/ofl/ibmplexmono">IBM Plex Mono 2.3</a>. Each weight adds 119 glyphs, including a line segment for each of the 100 possible steps between two digits. See the <a href="https://github.com/uburuntu/beck-type/tree/main/families/signal">source and tests</a>.</p>
+    <pre id="license"></pre>
+  </details>
+</main>
+<footer><span>Your text stays in this browser.</span><span><a data-route="" href="../">Pairwise</a><a data-route="wayline/" href="../wayline/">Wayline</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<script>
+/*assets.js*/
+/*static.js*/
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const root=document.documentElement, assets=specimenAssets(data.site);
+$('license').textContent=data.license;
+const {tags}=data.catalog.feature;
+const rows=[
+  ['sparks','Sparklines',data.catalog.samples.sparks],
+  ['bars','Progress bars',data.catalog.samples.bars],
+  ['status','Status marks',data.catalog.samples.status]
+];
+const points=[];
+let series='';
+function draw(digits){
+  series=digits;
+  $('graph').textContent='['+digits+']';
+  points.forEach(({control,value},i)=>{
+    control.value=digits[i];
+    value.textContent=digits[i];
+  });
+}
+function plot(i,n){
+  draw(series.slice(0,i)+n+series.slice(i+1));
+  $('sparks').value=$('graph').textContent;
+  render('sparks');
+}
+for(let i=0;i<10;i++){
+  const label=document.createElement('label'), control=document.createElement('input'), value=document.createElement('span');
+  label.className='point';
+  value.setAttribute('aria-hidden','true');
+  control.type='range';control.min=0;control.max=9;
+  control.setAttribute('aria-label','Point '+(i+1)+' of 10');
+  control.oninput=()=>plot(i,control.value);
+  label.append(control,value);
+  $('points').append(label);
+  points.push({control,value});
+}
+const area=$('draw');
+let pen=null;
+function move(event){
+  if(event.pointerId!==pen) return;
+  const box=$('graph').getBoundingClientRect();
+  const i=Math.max(0,Math.min(9,Math.floor(12*(event.clientX-box.left)/box.width)-1));
+  const n=Math.max(0,Math.min(9,Math.round(4.5+(0.5-(event.clientY-box.top)/box.height)*1.4/.072)));
+  plot(i,n);
+}
+area.onpointerdown=event=>{
+  if(!event.isPrimary || event.button!==0) return;
+  event.preventDefault();
+  pen=event.pointerId;
+  area.setPointerCapture(pen);
+  move(event);
+};
+area.onpointermove=move;
+area.onlostpointercapture=()=>{pen=null};
+function render(key){
+  const text=$(key).value;
+  $('output-'+key).textContent=text;
+  if(key==='sparks' && /^\[[0-9]{10}\]$/.test(text)) draw(text.slice(1,-1));
+}
+function settings(){
+  const active=Object.keys(tags).filter(key=>$('show-'+key).checked).map(key=>tags[key]);
+  const css=active.map(tag=>'"'+tag+'" 1').join(', ')||'normal';
+  for(const [key] of rows) $('output-'+key).style.fontFeatureSettings=css;
+  $('css').textContent='font-family: "Beck Signal", monospace;\nfont-feature-settings: '+css+';';
+  const editor=active.map(tag=>"'"+tag+"' 1").join(', ');
+  $('vscode').textContent='"editor.fontFamily": "Beck Signal, monospace",\n"editor.fontLigatures": '+(editor?JSON.stringify(editor):'false');
+}
+for(const [key,title] of rows){
+  const row=document.createElement('div');
+  row.className='example';
+  row.innerHTML='<label class="feature"><input type="checkbox"><span></span><code></code></label>'+
+    '<div class="small-label">Plain text</div><div class="small-label">Beck Signal</div>'+
+    '<input class="sample" type="text" spellcheck="false" autocomplete="off" autocapitalize="off"><pre class="rendered"></pre>';
+  const enabled=row.querySelector('input'), sample=row.querySelector('.sample'), output=row.querySelector('pre');
+  enabled.id='show-'+key;
+  enabled.onchange=settings;
+  row.querySelector('span').textContent=title;
+  row.querySelector('code').textContent=tags[key];
+  sample.id=key;
+  sample.setAttribute('aria-label',title+' plain text');
+  sample.oninput=()=>render(key);
+  output.id='output-'+key;
+  output.setAttribute('aria-label',title+' preview');
+  for(const [a,b] of [[sample,output],[output,sample]]){
+    a.onscroll=()=>{if(a.scrollLeft!==b.scrollLeft)b.scrollLeft=a.scrollLeft};
+  }
+  $('rows').append(row);
+}
+const size=$('size');
+size.oninput=()=>{
+  root.style.setProperty('--size',size.value+'px');
+  $('px').textContent=size.value+' px';
+};
+$('weight').onchange=()=>root.style.setProperty('--mono','sig'+$('weight').value);
+function reset(){
+  for(const [key,,start] of rows){
+    $(key).value=start;
+    $('show-'+key).checked=true;
+    render(key);
+  }
+  size.value=Math.min(36,Math.floor($('sparks').clientWidth/7.35));
+  $('weight').value='Regular';
+  $('weight').onchange();size.oninput();settings();
+}
+$('reset').onclick=reset;
+reset();
+staticSpecimen({data,assets,prefix:'sig',onReady:()=> $('weight').onchange(),copyText:()=> $('graph').textContent});
+</script>
+</html>

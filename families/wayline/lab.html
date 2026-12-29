@@ -139,11 +139,13 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   .brand{font-size:17px}.brand svg{width:26px}
   .switch{gap:10px}
 }
+#proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
+#proofs a{line-height:32px}
 </style>
 <body>
 <header>
   <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
-  <nav><a href="../" class="sibling">Pairwise</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
+  <nav><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
     <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
   </nav>
 </header>
@@ -194,16 +196,17 @@ font-feature-settings: "ss06" 1;</pre></div><button data-copy="css" aria-label="
     <p>Only <code>--&gt;</code>, <code>----&gt;</code> and <code>&lt;--&gt;</code> form arrows. A <code>&lt;</code>, <code>&gt;</code>, <code>-</code>, <code>=</code> or <code>!</code> immediately before or after the sequence blocks the arrow. Letters, spaces and ordinary punctuation are fine.</p>
     <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
   </details>
+  <div id="proofs" hidden><span>Compare before and after</span></div>
   <details><summary>Credits and license</summary><p>Beck Wayline 0.100 is based on <a href="https://github.com/google/fonts/tree/main/ofl/ibmplexmono">IBM Plex Mono 2.3</a>, with four new arrow components by Beck Type. The original characters and five existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
-<footer><span>Your text stays in this browser.</span><span><a href="../" class="sibling">Beck Pairwise</a><a href="https://github.com/uburuntu/beck-type">Beck Type on GitHub</a></span></footer>
+<footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
 /*assets.js*/
+/*static.js*/
 const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
 const {bank,catalog}=data, assets=specimenAssets(data.site);
 const root=document.documentElement, source=$('source'), output=$('output');
-if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/';
 $('license').textContent=data.license;
 function choices(group, items, change, active){
   const buttons=items.map(item=>{
@@ -273,54 +276,7 @@ slider.oninput=()=>{
   $('px').textContent=slider.value+' px';
 };
 slider.oninput();
-async function copy(button,text){
-  const original=button.textContent;
-  try{
-    if(!navigator.clipboard) throw new Error();
-    await navigator.clipboard.writeText(text);
-    button.textContent='Copied';
-  }catch{
-    const box=document.createElement('textarea');
-    box.value=text;
-    document.body.append(box);box.select();
-    button.textContent=document.execCommand('copy')?'Copied':'Select text to copy';
-    box.remove();button.focus();
-  }
-  button.disabled=true;
-  setTimeout(()=>{button.textContent=original;button.disabled=false},1400);
-}
-$('copy').onclick=()=>copy($('copy'),source.value);
-for(const button of document.querySelectorAll('[data-copy]')){
-  button.onclick=()=>copy(button,$(button.dataset.copy).textContent);
-}
-function problem(message,action){
-  $('message').hidden=false;
-  $('notice').textContent=message;
-  $('retry').onclick=()=>{$('message').hidden=true;action()};
-}
-async function save(button,file,name,type){
-  button.disabled=true;
-  try{download(new Blob([await assets.bytes(file)],{type}),name)}
-  catch{problem('Download failed.',()=>save(button,file,name,type))}
-  finally{button.disabled=false}
-}
-async function start(){
-  try{
-    await Promise.all(Object.entries(bank).map(([style,file])=>assets.load(file,'wl'+style)));
-    for(const [style,file] of Object.entries(bank)){
-      const id=style.toLowerCase(), button=$(id);
-      root.style.setProperty('--'+id,'wl'+style);
-      button.onclick=()=>save(button,file,'BeckWayline-'+style+'.ttf','font/ttf');
-      button.disabled=false;
-    }
-    $('style').onchange();
-    document.body.classList.add('loaded');
-    const zip=$('download');
-    zip.onclick=()=>save(zip,data.package,'BeckWayline.zip','application/zip');
-    zip.disabled=false;
-  }catch{problem('The Wayline fonts could not load.',start)}
-}
-start();
+staticSpecimen({data,assets,prefix:'wl',onReady:()=> $('style').onchange(),copyText:()=>source.value});
 </script>
 </body>
 </html>

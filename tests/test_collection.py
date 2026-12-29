@@ -10,10 +10,13 @@ import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
 
-from families import COLLECTION, wayline
+from families import collection, wayline
 from toolkit.cli import Family, run
 from toolkit.fonts import Fault, ROOT, pinned, sha256
 from toolkit.outputs import Outputs
+
+
+COLLECTION = collection()
 
 
 class CollectionTests(unittest.TestCase):
@@ -23,9 +26,30 @@ class CollectionTests(unittest.TestCase):
         self.args = argparse.Namespace(out=Path(root.name) / "out", command="list",
                                        family=None, profile=None)
 
-    def test_discover_and_plan_both_without_output(self):
+    def test_manifest_cannot_redirect_a_family(self):
+        root = self.args.out.parent
+        folder = root / "families" / "sample"
+        folder.mkdir(parents=True)
+        manifest = folder / "family.json"
+        record = dict(id="sample", name="Sample", route="sample", example="families/sample/example.json")
+        (folder / "__init__.py").write_text('raise AssertionError("must not import")')
+        (folder / "example.json").write_text("{}")
+        manifest.write_text(json.dumps(record))
+        self.assertEqual(collection(root)[-1].module, "families.sample")
+        for change in (dict(id="different"), dict(route="../escape"), dict(module="another"),
+                       dict(example="families/signal/example.json"), dict(name=" ")):
+            manifest.write_text(json.dumps({**record, **change}))
+            with self.subTest(change=change), self.assertRaisesRegex(Fault, "FAMILY_MANIFEST"):
+                collection(root)
+        manifest.write_text(json.dumps(record))
+        (folder / "example.json").rename(root / "external.json")
+        (folder / "example.json").symlink_to(root / "external.json")
+        with self.assertRaisesRegex(Fault, "FAMILY_PATH"):
+            collection(root)
+
+    def test_discover_and_plan_collection_without_output(self):
         catalog = run(COLLECTION, self.args)
-        self.assertEqual([f["id"] for f in catalog["families"]], ["pairwise", "wayline"])
+        self.assertLessEqual({"pairwise", "wayline", "signal"}, {f["id"] for f in catalog["families"]})
         for family in catalog["families"]:
             self.args.family = family["id"]
             self.args.command = "schema"

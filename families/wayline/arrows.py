@@ -5,14 +5,10 @@ source character. BLOCKERS forbid matches inside longer operator runs.
 GLYPHS is the ordered set of added, unencoded outlines. Coordinates below
 are design units on the source's 1000-unit em and 600-unit cell.
 """
-from bisect import bisect_left, insort
-
-from fontTools.otlLib.builder import (
-    ChainContextSubstBuilder, ChainContextualRule, SingleSubstBuilder,
-)
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
-from fontTools.ttLib.tables import otTables as ot
+
+from toolkit.opentype import CellRule, add_cell_feature
 
 
 FEATURE = "ss06"
@@ -82,61 +78,14 @@ def check_joins(font: TTFont) -> int:
     return count
 
 
-def _lookup(font, names):
-    """Compile one chained rule per token, calling single-cell substitutions."""
-    lookups = font["GSUB"].table.LookupList.Lookup
-    chain = ChainContextSubstBuilder(font, "Wayline")
+def _rules(names):
+    """Guard both ends against partial matches in longer operator runs."""
     blockers = [names[c] for c in BLOCKERS]
-    # A left guard also prevents recognizing a shorter suffix of a bad run.
-    chain.rules.append(ChainContextualRule([blockers], [[names["-"], names["<"]]], [], [None]))
-    singles = {}
+    yield CellRule([{names[c]: names[c] for c in "-<"}], before=[blockers], ignore=True)
     for token, output in RULES.items():
-        cells = [[names[c]] for c in token]
-        chain.rules.append(ChainContextualRule([], cells[:1], cells[1:] + [blockers], [None]))
-        operations = []
-        for char, glyph in zip(token, output, strict=True):
-            if glyph not in singles:
-                single = SingleSubstBuilder(font, glyph)
-                single.mapping[names[char]] = glyph
-                single.lookup_index = len(lookups)
-                lookups.append(single.build())
-                singles[glyph] = single
-            operations.append(singles[glyph])
-        chain.rules.append(ChainContextualRule([], cells, [], operations))
-    lookups.append(chain.build())
-    font["GSUB"].table.LookupList.LookupCount = len(lookups)
-    return len(lookups) - 1
-
-
-def _register(font, lookup_index):
-    gsub = font["GSUB"].table
-    params = ot.FeatureParamsStylisticSet()
-    params.Version = 0
-    params.UINameID = font["name"].addName("Wayline arrows")
-    record = ot.FeatureRecord()
-    record.FeatureTag = FEATURE
-    record.Feature = ot.Feature()
-    record.Feature.FeatureParams = params
-    record.Feature.LookupListIndex = [lookup_index]
-    record.Feature.LookupCount = 1
-
-    # Preserve the alphabetic FeatureList and every upstream language's
-    # feature references. Register arrows in DFLT and both supported scripts.
-    records = gsub.FeatureList.FeatureRecord
-    index = bisect_left([r.FeatureTag for r in records], FEATURE)
-    records.insert(index, record)
-    gsub.FeatureList.FeatureCount = len(records)
-    for script in gsub.ScriptList.ScriptRecord:
-        systems = [script.Script.DefaultLangSys]
-        systems.extend(r.LangSys for r in script.Script.LangSysRecord)
-        for system in systems:
-            if system is None:
-                continue
-            system.FeatureIndex = [i + (i >= index) for i in system.FeatureIndex]
-            if index <= system.ReqFeatureIndex < 0xFFFF:
-                system.ReqFeatureIndex += 1
-            insort(system.FeatureIndex, index)
-            system.FeatureCount = len(system.FeatureIndex)
+        cells = [{names[char]: glyph} for char, glyph in zip(token, output, strict=True)]
+        yield CellRule(cells[:1], after=[list(cell) for cell in cells[1:]] + [blockers], ignore=True)
+        yield CellRule(cells)
 
 
 def add_arrows(font: TTFont) -> None:
@@ -164,4 +113,4 @@ def add_arrows(font: TTFont) -> None:
         font["hmtx"][name] = CELL, glyph.xMin
     font.setGlyphOrder(glyf.glyphOrder)
     font["maxp"].numGlyphs = len(glyf.glyphOrder)
-    _register(font, _lookup(font, names))
+    add_cell_feature(font, FEATURE, "Wayline arrows", _rules(names))

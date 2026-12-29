@@ -1,0 +1,28 @@
+Beck Signal 0.100
+
+Install the Regular and Bold TTF files. Use the WOFF2 files on the web.
+Choose Beck Signal and enable the stylistic sets you want in your app.
+
+    ss07   Progress bars   [#######---]   ten cells, filled first
+    ss08   Sparklines      [1254376589]   ten digits, 0 low and 9 high
+    ss09   Status marks    (+) (-) (!)    check, cross, attention
+
+CSS
+    font-family: "Beck Signal", monospace;
+    font-feature-settings: "ss07" 1, "ss08" 1, "ss09" 1;
+    letter-spacing: normal;
+    white-space: pre;
+
+VS Code settings.json
+    "editor.fontFamily": "Beck Signal, monospace",
+    "editor.fontLigatures": "'ss07' 1, 'ss08' 1, 'ss09' 1"
+
+Apply the features to whole tokens. Extra tracking, wrapping, font fallback
+or syntax highlighting can interrupt a graph. Scope the feature to data
+you intend to visualize. The font cannot tell a graph from a ten-digit ID.
+Name the series and provide values or a text summary for readers.
+
+Derived from IBM Plex Mono 2.3 with original Signal drawings by Beck Type.
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
+SIL Open Font License 1.1. Include OFL.txt when redistributing.
+https://type.rmbk.me/signal/

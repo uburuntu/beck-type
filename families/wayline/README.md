@@ -1,6 +1,6 @@
 # Beck Wayline 0.100
 
-[Try the font](https://type.rmbk.me/wayline/) · [Source pins and fixtures](catalog.json) · [Glyph drawings and rules](arrows.py) · [Setup](USAGE.txt)
+[Try the font](https://type.rmbk.me/wayline/) · [Source pins](../../vendor/plexmono/source.json) · [Fixtures](catalog.json) · [Compare ss06](https://type.rmbk.me/wayline/proofs/ss06.html) · [Glyph drawings and rules](arrows.py) · [Setup](USAGE.txt)
 
 Wayline draws arrows in plain text. Its source is IBM Plex Mono 2.3 from Google Fonts, in Regular and Bold. Each weight keeps the original character coverage, fixed pitch, hints and features. The family adds four unencoded components, with separate drawings for the two weights. The new outlines are unhinted. Install the TTF files and choose **Stylistic Set 6**. Keep the setting scoped to lines where arrows are useful.
 

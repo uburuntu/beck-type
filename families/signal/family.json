@@ -1,0 +1,6 @@
+{
+  "id": "signal",
+  "name": "Beck Signal",
+  "example": "families/signal/example.json",
+  "route": "signal"
+}
