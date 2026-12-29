@@ -1,0 +1,10 @@
+{
+  "tag": "zero",
+  "character": "0",
+  "glyph": "zero.alt01",
+  "label": "Slashed zero",
+  "proof": "O0",
+  "positive": "O00 10:30",
+  "control": "OQ Il1 23456789",
+  "sample": "Flight OQ 204 boards at 08:00. Gate O7, seat 10A."
+}

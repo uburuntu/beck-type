@@ -9,7 +9,7 @@ from .fonts import Fault, ROOT
 from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
-COMMANDS = ("list", "schema", "inspect", "plan", "build", "check", "proof", "site")
+COMMANDS = ("list", "new", "diff", "schema", "inspect", "plan", "build", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
 
@@ -23,6 +23,42 @@ class Family:
 
 
 def run(families, args):
+    inputs = getattr(args, "inputs", [])
+    if args.command != "diff" and (getattr(args, "feature", None) is not None
+            or getattr(args, "text", None) is not None or getattr(args, "fail_on_change", False)
+            or getattr(args, "both_on", False)):
+        raise Fault("DIFF_OPTION_UNUSED")
+    if args.command != "new" and getattr(args, "source", None) is not None:
+        raise Fault("SOURCE_UNUSED")
+    if args.command in ("new", "diff"):
+        if args.profile is not None or args.family is not None:
+            raise Fault("OPTION_UNUSED", command=args.command)
+        if args.command == "new":
+            from .scaffold import scaffold
+
+            if len(inputs) != 1 or args.out is not None:
+                raise Fault("NEW_USAGE", usage="new my-font --from plexmono")
+            return scaffold(ROOT, inputs[0], args.source or "plexmono")
+        from .diff import diff_fonts
+
+        if len(inputs) != 2:
+            raise Fault("DIFF_USAGE", usage="diff BEFORE.ttf AFTER.ttf [--feature TAG] [--text SAMPLE]")
+        out = Outputs(args.out or Path("dist"))
+        result = diff_fonts(Path(inputs[0]), Path(inputs[1]), out, text=args.text,
+                            feature=args.feature, both_on=args.both_on)
+        out.publish()
+        if args.fail_on_change:
+            summary = result["summary"]
+            if (result["after"]["feature_present"] is False
+                    or (args.both_on and not result["before"]["feature_present"])):
+                raise Fault("DIFF_MISSING_FEATURE", feature=args.feature, files=result["files"])
+            if summary["changed_clusters"] or summary["metrics_changed"]:
+                raise Fault("DIFF_CHANGED", summary=summary, files=result["files"])
+        return result
+    if inputs:
+        raise Fault("UNEXPECTED_INPUTS", command=args.command)
+    if callable(families):
+        families = families()
     by_id = {f.id: f for f in families}
     if not families or len(by_id) != len(families) or len({f.route for f in families}) != len(families):
         raise Fault("FAMILY_REGISTRY")
@@ -32,7 +68,7 @@ def run(families, args):
         raise Fault("PROFILE_UNUSED", supported=["plan", "build"])
     if args.command == "list":
         return {"families": [asdict(f) for f in families], "commands": COMMANDS, "default": families[0].id}
-    out = Outputs(args.out)
+    out = Outputs(args.out or Path("dist"))
     selected = by_id[args.family] if args.family else families[0]
     if args.command in MATRIX:
         reports = {}
@@ -65,8 +101,15 @@ def main(families):
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
     cli.add_argument("--profile", type=Path)
-    cli.add_argument("--out", type=Path, default=Path("dist"))
-    args = cli.parse_args()
+    cli.add_argument("--out", type=Path, help="Artifact directory (default dist)")
+    cli.add_argument("inputs", nargs="*", help="New family slug, or two font paths for diff")
+    cli.add_argument("--from", dest="source", help="Pinned source for new (default plexmono)")
+    cli.add_argument("--feature", help="Compare feature off vs on using a four-character tag")
+    cli.add_argument("--text", help="Synthetic sample for diff. Report includes the text and embeds both fonts.")
+    cli.add_argument("--both-on", action="store_true", help="Enable --feature in both fonts to compare releases")
+    cli.add_argument("--fail-on-change", action="store_true",
+                     help="Write reports and fail on changed clusters, line metrics or missing requested features")
+    args = cli.parse_intermixed_args()
     try:
         result = run(families, args)
         print(json.dumps(result if args.command == "schema" else {"ok": True, **result}))

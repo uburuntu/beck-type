@@ -1,0 +1,36 @@
+:root{--ink:#1b2320;--paper:#faf9f3;--accent:#b93512;--rule:#bbc1bb;color:var(--ink);
+  background:var(--paper);font:16px/1.45 Arial,sans-serif;accent-color:var(--accent)}
+*{box-sizing:border-box}
+body{width:min(91vw,1080px);margin:auto;padding-bottom:28px}
+header,.bar,.brand,.bar label{display:flex;align-items:center;gap:12px}
+header,.bar{justify-content:space-between;padding:17px 0;flex-wrap:wrap;border-bottom:1px solid}
+.brand{font-weight:700;letter-spacing:-.05em;font-size:22px}
+svg{width:38px;fill:none;stroke:var(--accent);stroke-width:3.8}
+a,button,summary{font:inherit;color:inherit;cursor:pointer;text-underline-offset:4px}
+a:hover,summary:hover,#settings:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+h1{font:400 clamp(32px,6vw,74px)/1.1 Variant0,monospace;letter-spacing:-.06em;
+  margin:32px 0 12px;overflow-wrap:anywhere}
+fieldset,legend,button,textarea{margin:0;background:none;border:none;padding:0;min-width:0}
+.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule);margin-top:24px}
+.pair label{text-align:center;cursor:pointer;min-width:0;padding:12px 6px 20px}
+.pair label+label{border-left:1px solid var(--rule)}
+.proof{display:block;min-height:1.2em;font:400 min(17vw,185px)/1.2 Variant0,monospace;overflow-wrap:anywhere}
+#b{font-family:Variant1,monospace}
+.pair input{margin:0 9px 0 0;vertical-align:-2px;width:16px;height:16px}
+.pair span:has(input:checked){color:var(--accent)}
+.bar{border-bottom:none;gap:12px 22px}
+.bar input{width:min(25vw,145px)}
+textarea{display:block;width:100%;color:inherit;resize:vertical;font:32px/1.4 Variant1,monospace}
+textarea+.bar{border-block:1px solid}
+#status{flex:auto;overflow-wrap:anywhere}
+#font{color:var(--paper);background:var(--ink);padding:12px 18px;border-radius:3px}
+#font:hover{background:var(--accent)}
+#settings{text-decoration:underline;min-height:44px}
+button:disabled{opacity:.55;cursor:wait}
+details{margin-top:18px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+@media(max-width:600px){
+  header,.bar,.pair{font-size:14px}.brand{font-size:18px;gap:6px}svg{width:28px}
+  .bar{gap:10px}.bar label{gap:6px}#status{flex-basis:100%}.pair input{margin-right:4px}
+}

@@ -1,0 +1,9 @@
+"""@NAME@. Extend Starter here for custom drawing or shaping rules."""
+from toolkit.starter import Starter
+
+project = Starter(__file__)
+schema = project.schema
+inspect = project.inspect
+plan = project.plan
+build = project.build
+matrix = project.matrix

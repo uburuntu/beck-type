@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@NAME@ · Beck Type</title>
+<link rel="icon" href="data:,">
+<style>/*templates/starter.css*/</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
+  <a href="#license">Source and license</a>
+</header>
+<main>
+  <h1>@NAME@</h1>
+  <fieldset id="options" disabled>
+    <legend>Choose a letterform to try it in the passage below.</legend>
+    <div class="pair">
+      <label><span class="proof" id="a"></span><span><input type="radio" name="style" value="0">A · Original</span></label>
+      <label><span class="proof" id="b"></span><span><input type="radio" name="style" value="1" checked>B · <span id="label"></span></span></label>
+    </div>
+  </fieldset>
+  <div class="bar">
+    <label for="sample">Try your own text</label>
+    <label><output for="size" id="value">32 px</output><input aria-label="Type size" type="range" id="size" min="14" max="72" value="32"></label>
+  </div>
+  <textarea id="sample" rows="3" spellcheck="false"></textarea>
+  <div class="bar">
+    <span id="status" role="status">Loading both fonts…</span>
+    <button id="settings" disabled>Save profile</button>
+    <button id="font" disabled>Download TTF</button>
+  </div>
+</main>
+<details id="license">
+  <summary>Source and license</summary>
+  <p id="source"></p>
+  <pre id="terms"></pre>
+</details>
+<script>
+/*assets.js*/
+const data = /*DATA*/null;
+/*templates/starter.js*/
+</script>
+</html>

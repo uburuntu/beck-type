@@ -1,0 +1,34 @@
+# @NAME@
+
+This family starts with IBM Plex Mono Regular 2.3 under the SIL Open Font License.
+Variant A uses the original zero. Variant B makes the slashed zero the default.
+Both have independent install names and use the same character data.
+
+From the repository root run
+
+```sh
+uv run --locked python becktype.py inspect --family @ID@
+uv run --locked python becktype.py plan --family @ID@
+uv run --locked python becktype.py check --family @ID@
+uv run --locked python becktype.py build --family @ID@
+uv run --locked python becktype.py proof --family @ID@
+uv run --locked python becktype.py site --family @ID@
+```
+
+Open `dist/@ID@.html` offline or serve `dist/site/` and visit `/@ID@/`.
+Set `alternate` to false in [example.json](example.json) to build A.
+The browser can save either profile. Pass it to build with `--profile path/to/profile.json`.
+
+## Make it yours
+
+Edit [catalog.json](catalog.json) to choose one existing alternate.
+For a single-storey g try `ss02`, character `g`, glyph `g.alt01` and proof `ag`.
+Update the label, positive example and sample together. Include the target
+character in each proof and leave it out of the unchanged control.
+Run check to validate both exports in TrueType and decoded WOFF2.
+
+The [adapter](../../toolkit/starter.py) remaps one Unicode character.
+For contextual changes, extend the adapter in [__init__.py](__init__.py)
+and add shaping cases. Review registration in [family.json](family.json),
+the [specimen](lab.html) and the [source license](../../vendor/plexmono/OFL.txt)
+before distributing a release. The reserved name Plex belongs to the source.

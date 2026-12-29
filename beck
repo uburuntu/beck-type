@@ -1,0 +1,5 @@
+#!/bin/sh
+# Run from the checkout, keeping paths relative to the caller.
+set -eu
+root=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+exec uv run --locked --project "$root" python "$root/becktype.py" "$@"

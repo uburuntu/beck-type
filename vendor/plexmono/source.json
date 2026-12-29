@@ -1,0 +1,20 @@
+{
+  "upstream": "IBM Plex Mono 2.3",
+  "source": "https://github.com/google/fonts/tree/main/ofl/ibmplexmono",
+  "license": {
+    "file": "OFL.txt",
+    "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+  },
+  "styles": {
+    "Regular": {
+      "weight": 400,
+      "file": "IBMPlexMono-Regular.ttf",
+      "sha256": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"
+    },
+    "Bold": {
+      "weight": 700,
+      "file": "IBMPlexMono-Bold.ttf",
+      "sha256": "ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"
+    }
+  }
+}

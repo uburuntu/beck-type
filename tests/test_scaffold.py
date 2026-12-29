@@ -1,0 +1,148 @@
+"""Generate a project in a separate checkout and use it through the actual CLI."""
+import base64
+import json
+from pathlib import Path
+import runpy
+import shutil
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from toolkit.fonts import Fault, ROOT, read_font
+from toolkit.outputs import Outputs
+from toolkit.scaffold import scaffold
+
+
+class ScaffoldTests(unittest.TestCase):
+    def setUp(self):
+        tmp = TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.parent = self.root / "families"
+        self.parent.mkdir()
+        self.folder = self.parent / "my-font"
+        self.vendor = self.root / "vendor/plexmono"
+        shutil.copytree(ROOT / "vendor/plexmono", self.vendor)
+
+    def cli(self, *args):
+        result = subprocess.run([sys.executable, "-B", "becktype.py", *args],
+                                cwd=self.root, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def test_end_to_end_in_isolated_checkout(self):
+        shutil.copy(ROOT / "becktype.py", self.root)
+        shutil.copy(ROOT / "families/__init__.py", self.parent)
+        shutil.copytree(ROOT / "toolkit", self.root / "toolkit", ignore=shutil.ignore_patterns("__pycache__"))
+        created = self.cli("new", "my-font", "--from", "plexmono")
+        self.assertTrue(all((self.root / file).is_file() for file in created["files"]))
+        self.assertEqual(created["family"], json.loads((self.folder / "family.json").read_text()))
+        entry = next(f for f in self.cli("list")["families"] if f["id"] == "my-font")
+        self.assertEqual(entry, dict(created["family"], module="families.my-font"))
+        family = ("--family", "my-font")
+        example = json.loads((self.root / entry["example"]).read_text())
+        self.assertEqual(set(self.cli("schema", *family)["required"]), set(example))
+        self.assertEqual(self.cli("inspect", *family)["source"], created["source"])
+        plan = self.cli("plan", *family)
+        self.assertEqual(self.cli("check", *family)["fonts"], 2)
+        out = self.root / "dist"
+        self.assertFalse(out.exists())
+        build = self.cli("build", *family)
+        self.assertEqual([Path(f["path"]).name for f in build["files"]], plan["outputs"])
+        self.assertEqual(build, self.cli("build", *family))
+        payload = (out / "BeckMyFontB-Regular.ttf").read_bytes()
+        self.assertEqual(json.loads((out / "BeckMyFontB.json").read_text()), example)
+        self.assertEqual((out / "BeckMyFontB-OFL.txt").read_bytes(), (self.vendor / "OFL.txt").read_bytes())
+        for ext in ("ttf", "woff2"):
+            font = read_font((out / f"BeckMyFontB-Regular.{ext}").read_bytes())
+            self.assertEqual(font["name"].getBestFamilyName(), "Beck My Font B")
+            self.assertIn("SIL OPEN FONT LICENSE", font["name"].getDebugName(13))
+            self.assertEqual(font.getBestCmap()[ord("0")], "zero.alt01")
+            self.assertEqual(font.getBestCmap()[ord("O")], "O")
+        self.cli("proof", *family)
+        self.assertIn(base64.b64encode(payload), (out / "my-font.html").read_bytes())
+        self.cli("site", *family)
+        site = out / "site/my-font"
+        for letter, glyph in (("A", "zero"), ("B", "zero.alt01")):
+            path, = (site / "fonts").glob(f"BeckMyFont{letter}-Regular-*.ttf")
+            self.assertIn(path.name, (site / "index.html").read_text())
+            self.assertEqual(read_font(path.read_bytes()).getBestCmap()[48], glyph)
+            if letter == "B":
+                self.assertEqual(path.read_bytes(), payload)
+
+    def test_reject_paths_collisions_and_existing_files(self):
+        for name in ("", "../escape", "/tmp/escape", "a.b", "bad\\x", "a--b", "a_", "2b", "Å",
+                     "Upper", "a" * 33, "aux", "x\n", None):
+            with self.subTest(name=name), self.assertRaisesRegex(Fault, "FAMILY_ID"):
+                scaffold(self.root, name, "plexmono")
+        with self.assertRaisesRegex(Fault, "RESERVED_NAME"):
+            scaffold(self.root, "my-plex", "plexmono")
+        with self.assertRaisesRegex(Fault, "UNKNOWN_SOURCE"):
+            scaffold(self.root, "my-font", "../plexmono")
+        self.assertEqual(list(self.parent.iterdir()), [])
+        scaffold(self.root, "my-font", "plexmono")
+        edited = self.folder / "catalog.json"
+        edited.write_text("local edits")
+        for name in ("my-font", "myfont"):
+            with self.assertRaisesRegex(Fault, "FAMILY_EXISTS"):
+                scaffold(self.root, name, "plexmono")
+        self.assertEqual(edited.read_text(), "local edits")
+
+    def test_no_following_links_or_partial_registration(self):
+        other = self.root / "outside"
+        other.mkdir()
+        self.folder.symlink_to(other, target_is_directory=True)
+        with self.assertRaisesRegex(Fault, "FAMILY_EXISTS"):
+            scaffold(self.root, "my-font", "plexmono")
+        self.folder.unlink()
+        real_open = Path.open
+
+        def fail_manifest(path, *args, **kwargs):
+            if path.name == "family.json":
+                raise OSError("No space")
+            return real_open(path, *args, **kwargs)
+
+        with patch.object(Path, "open", fail_manifest), self.assertRaisesRegex(OSError, "No space"):
+            scaffold(self.root, "my-font", "plexmono")
+        self.assertFalse(self.folder.exists())
+        self.parent.rmdir()
+        self.parent.symlink_to(other, target_is_directory=True)
+        with self.assertRaisesRegex(Fault, "FAMILIES_PATH"):
+            scaffold(self.root, "my-font", "plexmono")
+        self.assertEqual(list(other.iterdir()), [])
+
+    def test_source_digests_checked_before_writes(self):
+        for path in (self.vendor / "OFL.txt", self.vendor / "IBMPlexMono-Regular.ttf"):
+            original = path.read_bytes()
+            path.write_bytes(b"changed")
+            with self.assertRaisesRegex(Fault, "SOURCE_CHANGED"):
+                scaffold(self.root, "my-font", "plexmono")
+            self.assertFalse(self.folder.exists())
+            path.write_bytes(original)
+
+    def test_bad_profile_and_feature_edits(self):
+        scaffold(self.root, "my-font", "plexmono")
+        profile = json.loads((self.folder / "example.json").read_text())
+        build = runpy.run_path(str(self.folder / "__init__.py"))["build"]
+        out = Outputs(self.root / "dist")
+        for changes, code in [({"family": "elsewhere"}, "PROFILE_FAMILY"), ({"version": True}, "PROFILE_VERSION"),
+                              ({"alternate": 1}, "EXPECTED_BOOLEAN"), ({"extra": True}, "PROFILE_SHAPE")]:
+            with self.assertRaisesRegex(Fault, code):
+                build(dict(profile, **changes), out)
+        catalog = self.folder / "catalog.json"
+        feature = json.loads(catalog.read_text())
+        for changes, code in [({"control": "0"}, "FEATURE_FIXTURE"), ({"glyph": "missing"}, "UNKNOWN_GLYPH"),
+                              ({"tag": "ss04"}, "SUBSTITUTION")]:
+            catalog.write_text(json.dumps(dict(feature, **changes)))
+            with self.assertRaisesRegex(Fault, code):
+                runpy.run_path(str(self.folder / "__init__.py"))["build"](profile, out)
+        self.assertEqual(out.files, {})
+        # A second supported alternate requires only family-local data edits.
+        catalog.write_text(json.dumps(dict(feature, label="Single-storey g", proof="ag", character="g",
+                                           glyph="g.alt01", tag="ss02", positive="gag")))
+        runpy.run_path(str(self.folder / "__init__.py"))["build"](profile, out)
+        font = read_font(out.files[Path("BeckMyFontB-Regular.ttf")])
+        self.assertEqual(font.getBestCmap()[ord("g")], "g.alt01")
+        self.assertEqual(font.getBestCmap()[ord("0")], "zero")
