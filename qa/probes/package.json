@@ -1,0 +1,7 @@
+{
+  "name": "beck-type-probes",
+  "private": true,
+  "dependencies": {
+    "harfbuzzjs": "1.6.4"
+  }
+}

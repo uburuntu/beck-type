@@ -1,0 +1,130 @@
+"""Compare the browser WASM shaper with the Python lock against the site's TTFs."""
+from hashlib import sha256
+from importlib import import_module
+from itertools import product
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+SITE = ROOT / "dist/site"
+ORIGIN = "https://beck.test/"
+sys.path.insert(0, str(ROOT))
+
+
+def bank(route):
+    # A site build retains cached files. Only exercise the current references.
+    page = (SITE / route / "index.html").read_text(encoding="utf8")
+    data, _ = json.JSONDecoder().raw_decode(page.partition("const data=")[2])
+    return data["bank"]
+
+
+def reference():
+    """Run inside the locked Python environment, separately from Playwright."""
+    import uharfbuzz as hb
+    from families import pairwise, signal, wayline
+    from toolkit.fonts import shape
+
+    files = {}
+
+    def add(route, source, stem, samples, tags=(), trace=None):
+        path = Path(route) / source
+        if path.parent != Path(route) / "fonts" or path.is_absolute():
+            raise ValueError(f"Invalid font URL {source}")
+        raw = (SITE / path).read_bytes()
+        if path.name != f"{stem}-{sha256(raw).hexdigest()[:12]}.ttf":
+            raise ValueError(f"Unexpected file or digest for {stem}: {path}")
+        font = hb.Font(hb.Face(raw))
+        tests = []
+        for flags in product((False, True), repeat=len(tags)):
+            settings = dict(zip(tags, flags, strict=True))
+            for text in samples:
+                expected = shape(font, text, settings)
+                if any(glyph[0] == 0 for glyph in expected):
+                    raise ValueError(f"Missing glyph in {path}: {text!r}")
+                tests.append((text, settings, expected))
+        if not tests or path.as_posix() in files:
+            raise ValueError(f"Missing tests or duplicate font {path}")
+        files[path.as_posix()] = {"tests": tests, "trace": trace}
+
+    profiles = bank("")
+    for base in pairwise.BASES:
+        for bits in product("01", repeat=len(pairwise.FORMS)):
+            code = "".join(bits)
+            add("", profiles[base][code], f"{base}-{code}", pairwise.CASES)
+
+    for route, stem in (("wayline", "BeckWayline"), ("signal", "BeckSignal"),
+                        ("wayline-narrow", "BeckWaylineNarrow")):
+        if route == "wayline-narrow" and not (SITE / route / "index.html").exists():
+            continue
+        styles = bank(route)
+        for style in ("Regular", "Bold"):
+            name = f"{stem}-{style}"
+            if route == "signal":
+                add(route, styles[style], name, signal.cases(),
+                    ("ss07", "ss08", "ss09"), ("[1254376589]", "ss08"))
+            else:
+                project = import_module("families." + route).project
+                neighbors = "ÑÁ" if route == "wayline-narrow" else "ЯБ"
+                samples = wayline.fixtures(project.catalog, neighbors)
+                add(route, styles[style], name, samples, ("ss06",), ("A --> B", "ss06"))
+    return {"python": hb.version_string(), "files": files}
+
+
+def main():
+    from playwright.sync_api import Error, sync_playwright
+
+    # Pass a local JSON response to WASM rather than serializing thousands
+    # of individual objects over the browser automation protocol.
+    payload = subprocess.check_output(
+        ["uv", "run", "--locked", "--offline", "python", __file__, "--reference"], cwd=ROOT)
+    data = json.loads(payload)
+    modules = HERE / "node_modules/harfbuzzjs/dist"
+    scripts = {"index.mjs": "text/javascript", "harfbuzz.js": "text/javascript",
+               "harfbuzz.wasm": "application/wasm"}
+    blocked = []
+
+    def serve(route):
+        url = route.request.url
+        if url == ORIGIN:
+            return route.fulfill(content_type="text/html", body="<!doctype html><title>Probe</title>")
+        if url.startswith(ORIGIN):
+            key = url[len(ORIGIN):]
+            if key == "reference.json":
+                return route.fulfill(content_type="application/json", body=payload)
+            if key in scripts:
+                return route.fulfill(path=modules / key, content_type=scripts[key])
+            if key in data["files"]:
+                return route.fulfill(path=SITE / key, content_type="font/ttf")
+        blocked.append(url)
+        route.abort()
+
+    with sync_playwright() as p:
+        executable = os.environ.get("CHROMIUM_PATH")
+        try:
+            browser = p.chromium.launch(executable_path=executable)
+        except Error as exc:
+            # Playwright can have only the headless shell installed in CI.
+            # Try it before falling back to an existing system Chromium.
+            fallback = Path("/usr/bin/chromium")
+            if executable or "Executable doesn't exist" not in str(exc) or not fallback.is_file():
+                raise
+            browser = p.chromium.launch(executable_path=str(fallback))
+        page = browser.new_page(service_workers="block")
+        page.route("**/*", serve)
+        page.goto(ORIGIN)
+        result = page.evaluate((HERE / "shaping.js").read_text(encoding="utf8"))
+        browser.close()
+    if blocked or result["runs"] != sum(len(item["tests"]) for item in data["files"].values()):
+        raise RuntimeError(f"Unexpected request or incomplete shaping run: {blocked}")
+    print(json.dumps({"python": data["python"], "fonts": len(data["files"]), **result}))
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--reference"]:
+        print(json.dumps(reference()))
+    else:
+        main()
