@@ -142,6 +142,7 @@ footer{border-top:1px solid var(--ink)}
 }
 @media(max-height:880px) and (min-width:681px){header{padding:12px 0}}
 @media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
+@media(max-width:900px){nav #github{display:none}}
 /* A matched pair of type proofs. All chart text shares one four-row grid. */
 [hidden]{display:none!important}
 #exam,#result{
@@ -300,7 +301,7 @@ footer{border-top:1px solid var(--ink)}
 </style>
 <header>
   <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
 <noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
@@ -407,7 +408,7 @@ footer{border-top:1px solid var(--ink)}
 </div>
 </section>
 </main>
-<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Beck Wayline</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">Beck Type on GitHub</a></span></footer>
+<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Wayline</a> &nbsp; · &nbsp; <a href="signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <details id="about">
   <summary>How Beck Pairwise works</summary>
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
@@ -759,6 +760,7 @@ const data={"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision"
 const $=id=>document.getElementById(id);
 const {catalog,bank,defaults}=data;
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
+if(!data.site) for(const link of document.querySelectorAll('.signal-link')) link.href='https://type.rmbk.me/signal/';
 const keys=Object.keys(catalog.features);
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
