@@ -33,6 +33,7 @@ addEventListener('hashchange',openBookmark);
   <nav aria-label="Main">
     <a href="#typefaces">Typefaces</a>
     <a href="pairwise/#mixer">Feature mixer</a>
+    <a href="#journal">Field notes</a>
     <a href="#toolkit">Toolkit</a>
   </nav>
   <a class="github" href="https://github.com/uburuntu/beck-type">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
@@ -107,8 +108,54 @@ addEventListener('hashchange',openBookmark);
       </div>
     </div>
   </section>
+  <section class="wrap" id="journal">
+    <h2>Field notes</h2>
+    <details id="context">
+      <summary>When “modern” looks like “modem”</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>modern</samp>
+          <button aria-pressed="false">Show original</button>
+        </div>
+        <div>
+          <p>Watch the white space between the last two letters. When the shoulder of the r reaches too far toward the n, the two can read as an m. Adding space pushes the rest of the line to the right.</p>
+          <p>Pairwise takes a little ink off the shoulder instead. Its contextual alternates lookup calls up the shorter r just before an n. Both letters keep their widths. In “river” the original r stays put.</p>
+          <p>Try “modern modem” in <a href="pairwise/#manual">Manual settings</a>. Switch on “Show original” and see which word changes.</p>
+        </div>
+      </div>
+    </details>
+    <details id="join">
+      <summary>Ten keystrokes, one arrow</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>&lt;--------&gt;</samp>
+          <button aria-pressed="false">Show plain text</button>
+        </div>
+        <div>
+          <p>Copy the arrow and paste it into a plain text editor. You get eight hyphens between two angle brackets. Each character still owns one cell, right down to the two arrowheads.</p>
+          <p>Wayline draws each piece a little past its cell edge. That overlap closes the hairline gaps you can get when a rasterizer rounds the two sides of a join in opposite directions.</p>
+          <p>Go one hyphen further and the whole sequence stays literal. A style change can break the run, too. Try the limit in <a href="wayline/">Wayline</a> or <a href="wayline/proofs/ss06.html">inspect the outlines</a>.</p>
+        </div>
+      </div>
+    </details>
+    <details id="slope">
+      <summary>A chart with no hidden data</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>[1254376589]</samp>
+          <button aria-pressed="false">Show plain text</button>
+        </div>
+        <div>
+          <p>Every digit in Signal gives the height of one point. How many outlines do you need to join two points? Ten possible starts times ten possible ends gives a hundred different line segments.</p>
+          <p>A version built from nineteen reusable slopes made the desktop files smaller. It made the compressed web files larger. The current design keeps all hundred shapes.</p>
+          <p>In <a href="signal/">Signal</a>, drag the last point down. The last digit changes along with the slope leading into it. <a href="signal/proofs/ss08.html">See the shaping proof</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
 </main>
 <footer class="wrap"><a class="wordmark" href="./"><svg aria-hidden="true"><use href="#monogram"/></svg>Beck Type</a>
+<a href="#journal">Field notes</a>
 <a href="https://github.com/uburuntu/beck-type#sources-and-licensing">Font licenses <svg aria-hidden="true"><use href="#external"/></svg></a>
 <a href="#">Back to top ↑</a></footer>
 <script>/*press.js*/</script>

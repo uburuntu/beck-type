@@ -153,3 +153,34 @@ footer .wordmark{margin-right:auto}
   .line a:first-child,.edition{font-size:13px}
 }
 @media(max-width:345px){.wordmark{font-size:19px}nav{gap:8px;font-size:12px}}
+#journal{padding-block:clamp(38px,5.2vw,95px)}
+#journal h2{margin:0 0 .7em}
+details{border-top:1px solid}
+details:last-child{border-bottom:1px solid}
+summary{display:flex;align-items:center;gap:1em;justify-content:space-between;cursor:pointer;list-style:none;font-size:clamp(22px,2.7vw,44px);
+  letter-spacing:-.049em;line-height:1.17;padding:.85em 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 1.2em/1 Chart,monospace}
+details[open] summary::after{content:"−"}
+summary:hover,.story a:hover{color:var(--blue)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:12px 0 clamp(35px,4vw,68px);align-items:start}
+.story p{font-size:clamp(17px,1.35vw,22px);line-height:1.5;letter-spacing:-.018em;max-width:40em}
+.story p+p{margin-top:.9em}
+.story a{text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.probe{container-type:inline-size;min-width:0;display:grid;text-align:center;color:var(--black);background:var(--acid);justify-items:center;padding:2.1em 0 2em}
+.probe samp{font:400 11.6cqw/1.45 Chart,monospace;font-feature-settings:"ss08" 1}
+#context .probe{background:var(--blue);color:var(--stock)}
+#context samp{font:400 22cqw/1.25 Reader,sans-serif;font-feature-settings:"calt" 1}
+#join .probe{background:var(--orange)}
+#join samp{font:400 13.8cqw/1.45 Arrow,monospace;font-feature-settings:"ss06" 1}
+.probe:has(button[aria-pressed="true"]) samp{font-feature-settings:"calt" 0,"ss06" 0,"ss08" 0!important}
+.probe button{border:1px solid;border-radius:48px;min-height:44px;font-size:14px;display:flex;align-items:center;gap:.65em;
+  padding:.4em 1.25em;margin-top:1.5em}
+.probe button::before{content:"";width:10px;height:10px;border-radius:50%;border:1px solid}
+.probe button[aria-pressed=true]::before{background:currentColor}
+.probe button:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  .story{display:flex;flex-direction:column;gap:24px}
+  .probe{width:100%}
+  nav a[href="#journal"]{display:none}
+}

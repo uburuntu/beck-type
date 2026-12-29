@@ -45,6 +45,32 @@ def poster(page, url, index):
     check_width(page)
 
 
+def motion(page, url):
+    paper = page.locator("#paper")
+    paper.scroll_into_view_if_needed()
+    box = paper.bounding_box()
+    y = box["y"] + box["height"] / 2
+    left, right = (box["x"] + box["width"] * fraction for fraction in (.25, .75))
+
+    # Compare the rendered eyes after the pointer handler's animation frame.
+    def view(x):
+        page.mouse.move(x, y)
+        page.evaluate("new Promise(requestAnimationFrame)")
+        return paper.screenshot(animations="disabled")
+
+    page.emulate_media(reduced_motion="no-preference")
+    assert view(left) != view(right), "The eyes should follow the pointer"
+    page.emulate_media(reduced_motion="reduce")
+    assert view(left) == view(right), "Reduced motion should keep the artwork still"
+    for start, end, index in [(right, left, 1), (left, right, 0)]:
+        page.mouse.move(start, y)
+        page.mouse.down()
+        page.mouse.move(end, y, steps=4)
+        page.mouse.up()
+        poster(page, url, index)
+    page.emulate_media(reduced_motion="no-preference")
+
+
 def bookmarks(page, url):
     for fragment, control in [
         ("#manual", "#letter-editor #save-ttf:enabled"),
@@ -76,6 +102,7 @@ def exercise(page, url, width):
     previous = page.get_by_role("button", name="Previous typeface")
     following = page.get_by_role("button", name="Next typeface")
     poster(page, url, 0)
+    motion(page, url)
     following.click()
     poster(page, url, 1)
     following.press("ArrowRight")
@@ -109,6 +136,21 @@ def exercise(page, url, width):
     assert sample.input_value() == "" and size.input_value() == initial
     assert previews.all_text_contents() == NAMES
     assert len(requests) == before, "Editing the sample triggered a network request"
+    if width in (375, 1280):
+        for key, original in [("context", "modern"), ("join", "<-------->"), ("slope", "[1254376589]")]:
+            note = page.locator("#" + key)
+            note.locator("summary").click()
+            image = note.locator("samp")
+            image.scroll_into_view_if_needed()
+            assert image.inner_text() == original
+            shaped = image.screenshot()
+            button = note.locator("button")
+            button.press("Space")
+            assert image.inner_text() == original and image.screenshot() != shaped, key
+            button.press("Space")
+            assert image.screenshot() == shaped
+            note.locator("summary").click()
+            check_width(page)
     bookmarks(page, url)
     assert all(asset(request, url) for request in requests), "Unexpected request outside the specimen"
 

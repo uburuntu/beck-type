@@ -10,6 +10,8 @@ Use cobalt for Pairwise, orange for Wayline and its narrow cut, and yellow-green
 
 In the tester, use the active family files staged during this build. Each row needs to identify its typeface after a visitor replaces the name with private text. Keep shaping runs intact and preview text out of URLs, requests and storage. Check the cover and the old fitting bookmarks with [the browser test](tests/cover_browser.py).
 
+The [field notes](https://type.rmbk.me/#journal) each make one claim the reader can test on the page. Show the real text, let one switch change the drawing and link to the relevant tool or proof. A new note should include a browser check that changing the drawing leaves the characters intact.
+
 ## Signal and the comparison reports
 
 Draw the large graph with the actual ten-digit string and the font’s sparkline set. Keep the digit controls aligned with the plotted samples. Dragging, the keyboard and plain-text editing must agree. Leave malformed input literal and identify the last valid chart. Keep the source, rendered text and copyable activation settings consistent. Test the full range of heights, every fill pattern, neighboring characters and the eight combinations of feature states.

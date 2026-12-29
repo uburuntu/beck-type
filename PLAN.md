@@ -12,11 +12,11 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Bring the specimens together while preserving existing links, downloads and profile versions. The next check is a first visit from a narrow screen and a return visit through each old Pairwise link.
+Keep the [collection](https://type.rmbk.me/) usable through its original links. Next, measure the cost of failed arrow matches and document what changes when a shaper splits a token. Use that evidence to choose the next grammar extension. T4 remains the next toolkit integration task.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| C1 | Active | Public collection | Verify the collection at `/`, each dedicated family route and the old `/#mixer`, `/#manual` and `/#extended` links. Check mobile and desktop layouts, keyboard navigation and real font downloads. |
+| C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
 
@@ -56,7 +56,6 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | W4 | Next | Wayline 0.4 · junctions | Test turns and vertical joints across line heights. Record which layout decisions require an editor integration. |
 | W5 | Next | Wayline 0.5 · shared symbols | Reuse compatible Signal indicators and add timelines without stealing existing operator meanings. |
 | W6 | Next | Wayline 1.0 | Publish the grammar, a source/rendered playground and an editor compatibility matrix. Test wrapped lines and multiple shaping runs. |
-| C2 | Next | Engineering journal | Publish reproducible articles on arrow construction, shaping cost, personalized typography, font tests and the limits of OpenType. Link each to running evidence. |
 
 **Parked family studies** include Ledger for stable financial columns, Marginalia for markup, Diff for review, Relay for terminals, Orbit for scientific notation, Focus for variable reading settings and Atlas for multiple scripts. Promote one when it tests a capability the current collection cannot exercise.
 
@@ -64,6 +63,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| C1 | Proven | Public collection | The [cover](families/cover/) brings together three interactive posters, the live tester, four family routes, the mixer, proofs, toolkit and field notes. [Browser checks](tests/cover_browser.py) exercise keyboard input, swipes, motion preferences, private edits, the rendered examples and previous Pairwise bookmarks. |
 | P3 | Proven | Ten-form Inter on demand | [Series X](examples/extended.json) uses one static template in the CLI and browser. The [release checks](qa/instances/README.md) cover 1,024 exports, 5,120 pairs differing by one choice, a WebAssembly implementation and a variable-font experiment. [Browser tests](tests/extended_browser.py) verify blind rounds, actual downloads and a byte-identical CLI rebuild. |
 | W2 | Proven | Wayline 0.200 · longer connections | Both widths support [63 arrows](families/wayline/README.md) with solid, dashed or double shafts. [Checks](tests/test_connections.py) exhaust operator runs through six characters. [Browser](tests/wayline_browser.py) and [raster](tests/arrow_raster.py) tests cover split runs, gaps and seams. [Measurements](families/wayline/README.md#checks-and-performance) identify a cost on dense invalid operators for Q5. Pairwise version 2 retains its three arrows. |
 | Q2 | Proven | Visual regression gate | The [drawing check](qa/README.md#review-drawing-changes) compares shaped outlines and placement against a reviewed snapshot. The [workflow](.github/workflows/quality.yml) checks the previous snapshot on pull requests and attaches an offline proof with reproduction commands. [Tests](tests/test_visual.py) distinguish a one-unit edit from a metadata change. |

@@ -131,3 +131,13 @@ size.oninput=resize;
 sample.oninput=setText;
 $('reset').onclick=reset;
 reset();
+
+for (const button of document.querySelectorAll('.probe button')) {
+  button.onclick = () => button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+}
+function openNote() {
+  const note = document.getElementById(location.hash.slice(1));
+  if (note instanceof HTMLDetailsElement) note.open=true;
+}
+openNote();
+addEventListener('hashchange',openNote);
