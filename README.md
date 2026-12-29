@@ -169,7 +169,7 @@ The specimen browser tests block external traffic and use the offline document a
 
 ## Independent QA
 
-On Linux, `python3 tests/installed_fonts.py` checks the 64 ready-made Pairwise family and style combinations in a temporary fontconfig directory with `fc-match`. It compares Chromium pixels from four installed examples with the same files loaded directly. The test leaves the system font library untouched.
+On Linux, `python3 tests/installed_fonts.py` checks 66 Pairwise family and style combinations with `fc-match` in a temporary fontconfig directory. They include the 64 ready-made fonts, the Series X template and the CLI build of [the ten-form example](examples/extended.json). Chromium compares pixels from six installed examples with the same files loaded directly at 14, 18 and 24 px. The test leaves the system font library untouched.
 
 After `./beck site`, run `uv run --locked python qa/visual.py` and open `dist/visual/index.html`. The [drawing check](qa/README.md#review-drawing-changes) compares selected outlines and positions with a reviewed baseline. The pull request workflow attaches the proof even when the comparison fails.
 

@@ -14,6 +14,7 @@ import uharfbuzz as hb
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from families import collection, pairwise, wayline
 from toolkit.fonts import sha256, shape
+from toolkit.instances import instance
 from toolkit.static import StaticFamily
 
 
@@ -162,6 +163,20 @@ def audit_mixer(site, out, temp):
         yield name, difference(source, after)
 
 
+def audit_extended(site, out, temp):
+    """Exercise the actual release template with every switch off and every switch on."""
+    extra = pairwise.extended.EXTRA["features"]
+    prepared = pairwise.prepare("inter", extra)[0]
+    source = scan(temp, {"Regular.ttf": prepared}, out / "inter-extended-prepared.json")
+    template = assets(site / "pairwise", ["inter-extended"])["inter-extended"]
+    _, program, _ = pairwise.extended.prepare_template()
+    for value in (False, True):
+        name = "inter-extended-" + ("all" if value else "none")
+        raw = instance(template, program, dict.fromkeys(program["writes"], value))
+        after = scan(temp, {"Regular.ttf": raw}, out / f"{name}.json")
+        yield name, difference(source, after)
+
+
 def audit(site, out, temp):
     out.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -197,6 +212,7 @@ def audit(site, out, temp):
             diff = compare(reference, temp / style, out / f"{family.id}-{Path(style).stem}-diff.json")
             if (diff["cmap_diff"] or any(loc.get(k) for loc in diff["locations"] for k in ("glyphs", "words"))):
                 summary["new"].append([style, "default-rendering"])
+    results.update(audit_extended(site, out, temp))
     results.update(audit_mixer(site, out, temp))
     return results
 
