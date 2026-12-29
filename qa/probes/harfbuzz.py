@@ -53,12 +53,12 @@ def reference():
             raise ValueError(f"Missing tests or duplicate font {path}")
         files[path.as_posix()] = {"tests": tests, "trace": trace}
 
-    page = page_data("")
+    page = page_data("pairwise")
     profiles = page["bank"]
     for base in pairwise.BASES:
         for bits in product("01", repeat=len(pairwise.FORMS)):
             code = "".join(bits)
-            add("", profiles[base][code], f"{base}-{code}", pairwise.CASES)
+            add("pairwise", profiles[base][code], f"{base}-{code}", pairwise.CASES)
 
     # Defaults matter here. The browser preview and an installed font must
     # agree without explicitly requesting contextual alternates.
@@ -66,7 +66,7 @@ def reference():
     for style in ("Regular", "Bold"):
         for i in range(16):
             code = f"{i:04b}"
-            add("", mixtures[style][code], f"plexmono-{style}-{code}", mono.LINES,
+            add("pairwise", mixtures[style][code], f"plexmono-{style}-{code}", mono.LINES,
                 ("calt",), defaults=True)
 
     for route, stem in (("wayline", "BeckWayline"), ("signal", "BeckSignal"),

@@ -12,6 +12,8 @@ from playwright.sync_api import sync_playwright
 DEMO = Path(__file__).resolve().parents[1] / "dist" / "pairwise.html"
 SITE = DEMO.parent / "site"
 TEST_URL = "https://specimen.test/beck-type/"
+PAIRWISE = SITE / "pairwise"
+PAIRWISE_URL = TEST_URL + "pairwise/"
 PRIVATE = "PrivateSampleX7Z"
 SAMPLE = f"Ill01   modern modem   a g I l 0 1   {PRIVATE}"
 
@@ -67,7 +69,7 @@ def settle(page):
 def exercise(page, width, online):
     page.set_viewport_size({"width": width, "height": 890})
     if online:
-        page.goto(TEST_URL)
+        page.goto(PAIRWISE_URL)
     else:
         page.set_content(DEMO.read_text(encoding="utf8"))
     page.locator("#manual-link").click()
@@ -132,12 +134,12 @@ def main():
 
         def serve(route):
             url = route.request.url
-            if url == TEST_URL:
-                return route.fulfill(path=SITE / "index.html")
-            if url.startswith(TEST_URL) and re.fullmatch(
-                r"fonts/(inter|ss3)-[01]{4}-[0-9a-f]{12}\.ttf", url[len(TEST_URL):]
+            if url == PAIRWISE_URL:
+                return route.fulfill(path=PAIRWISE / "index.html")
+            if url.startswith(PAIRWISE_URL) and re.fullmatch(
+                r"fonts/(inter|ss3)-[01]{4}-[0-9a-f]{12}\.ttf", url[len(PAIRWISE_URL):]
             ):
-                return route.fulfill(path=SITE / url[len(TEST_URL):], content_type="font/ttf")
+                return route.fulfill(path=PAIRWISE / url[len(PAIRWISE_URL):], content_type="font/ttf")
             errors.append("Unexpected request to " + url)
             route.abort()
 

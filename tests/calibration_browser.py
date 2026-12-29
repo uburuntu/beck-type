@@ -7,7 +7,7 @@ import re
 from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
-from browser_check import DEMO, SITE, TEST_URL, download, settle
+from browser_check import DEMO, PAIRWISE, PAIRWISE_URL, download, settle
 
 
 DEFAULT = "1101"
@@ -89,12 +89,12 @@ def check_result(page, base, bits):
         cmap = font.getBestCmap()
         for char, options, digit in zip("Ila0", GLYPHS[base], bits):
             assert cmap[ord(char)] == options[int(digit)], (base, bits, char, cmap[ord(char)])
-    assert any(path.read_bytes() == payload for path in (SITE / "fonts").glob(f"{base}-{bits}-*.ttf"))
+    assert any(path.read_bytes() == payload for path in (PAIRWISE / "fonts").glob(f"{base}-{bits}-*.ttf"))
 
 
 def exercise(page, hosted):
     if hosted:
-        page.goto(TEST_URL)
+        page.goto(PAIRWISE_URL)
     else:
         page.set_content(DEMO.read_text(encoding="utf8"))
     first = comparison(page, 1, "inter", DEFAULT)
@@ -118,7 +118,7 @@ def exercise(page, hosted):
     page.click("#fit-link")
     comparison(page, 1, "inter", pair[changed])
     if hosted:
-        page.goto(TEST_URL)
+        page.goto(PAIRWISE_URL)
     else:
         # Start a fresh document before reinjecting the offline specimen.
         page.goto("about:blank")
@@ -177,13 +177,13 @@ def main():
 
             def serve(route):
                 url = route.request.url
-                if hosted and url == TEST_URL:
-                    return route.fulfill(path=SITE / "index.html")
-                path = url.removeprefix(TEST_URL)
-                if hosted and url.startswith(TEST_URL) and re.fullmatch(
+                if hosted and url == PAIRWISE_URL:
+                    return route.fulfill(path=PAIRWISE / "index.html")
+                path = url.removeprefix(PAIRWISE_URL)
+                if hosted and url.startswith(PAIRWISE_URL) and re.fullmatch(
                     r"fonts/(inter|ss3)-[01]{4}-[0-9a-f]{12}\.ttf", path
                 ):
-                    return route.fulfill(path=SITE / path, content_type="font/ttf")
+                    return route.fulfill(path=PAIRWISE / path, content_type="font/ttf")
                 errors.append("Unexpected request to " + url)
                 route.abort()
 

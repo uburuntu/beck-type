@@ -153,7 +153,7 @@ def audit_mixer(site, out, temp):
     signal = assets(site / "signal", ["BeckSignal-" + s for s in STYLES])
     refs = {s: list(witnesses(originals[s + ".ttf"], arrows["BeckWayline-" + s], signal["BeckSignal-" + s]))
             for s in STYLES}
-    for code, styles in mixer_assets(site).items():
+    for code, styles in mixer_assets(site / "pairwise").items():
         name = "plexmono-" + code
         files = {style + ".ttf": raw for style, raw in styles.items()}
         after = scan(temp, files, out / f"{name}.json")
@@ -168,7 +168,7 @@ def audit(site, out, temp):
     for base in pairwise.BASES:
         ref = pairwise.prepare(base)[0]
         source = scan(temp, {"Regular.ttf": ref}, out / f"{base}-prepared.json")
-        variants = assets(site, [f"{base}-{i:04b}" for i in range(16)])
+        variants = assets(site / "pairwise", [f"{base}-{i:04b}" for i in range(16)])
         for name, raw in variants.items():
             after = scan(temp, {"Regular.ttf": raw}, out / f"{name}.json")
             results[name] = difference(source, after)

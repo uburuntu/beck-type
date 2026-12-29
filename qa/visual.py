@@ -20,9 +20,9 @@ def specimens():
     """Each key maps to a specific bank slot. Avoid stale files and unrelated variants."""
     for base, series in (("inter", "A"), ("ss3", "B")):
         for bits in ("0000", "1111"):
-            yield f"Pairwise {series}{bits}", "", ("bank", base, bits), f"{base}-{bits}", "Ila0 rn m", {}
+            yield f"Pairwise {series}{bits}", "pairwise", ("bank", base, bits), f"{base}-{bits}", "Ila0 rn m", {}
     for style in ("Regular", "Bold"):
-        yield (f"Pairwise M1111 {style}", "", ("mixer", "bank", style, "1111"),
+        yield (f"Pairwise M1111 {style}", "pairwise", ("mixer", "bank", style, "1111"),
                f"plexmono-{style}-1111", "--> [####------] [1254376589] (+)", {})
         for route, family in (("wayline", "Wayline"), ("wayline-narrow", "Wayline Narrow")):
             yield (f"{family} {style}", route, ("bank", style), f"Beck{family.replace(' ', '')}-{style}",

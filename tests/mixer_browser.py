@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
-from browser_check import DEMO, SITE, TEST_URL, PRIVATE, download, settle
+from browser_check import DEMO, SITE, PAIRWISE, PAIRWISE_URL, PRIVATE, download, settle
 from calibration_browser import check_width
 from wayline_browser import CAPTURE
 
@@ -55,7 +55,7 @@ def exported(page, style, bits):
     asset = page.evaluate("([s,b]) => data.mixer.bank[s][b]", [style, bits])
     if page.evaluate("data.site"):
         assert asset == f"fonts/plexmono-{style}-{bits}-{sha256(raw).hexdigest()[:12]}.ttf"
-        assert raw == (SITE / asset).read_bytes()
+        assert raw == (PAIRWISE / asset).read_bytes()
     else:
         assert raw == base64.b64decode(asset)
     with TTFont(io.BytesIO(raw), checkChecksums=2) as font:
@@ -110,7 +110,7 @@ def restore(page, payload):
 
 
 def exercise(page, url, width):
-    """Use a hosted root URL, or None for the self-contained proof."""
+    """Use the hosted Pairwise URL, or None for the self-contained proof."""
     page.set_viewport_size({"width": width, "height": 900})
     if url:
         page.add_init_script(CAPTURE)
@@ -183,7 +183,7 @@ def main():
     with sync_playwright() as playwright:
         chromium = Path("/usr/bin/chromium")
         browser = playwright.chromium.launch(executable_path=str(chromium) if chromium.exists() else None)
-        for width, url in [(375, None), (1280, TEST_URL)]:
+        for width, url in [(375, None), (1280, PAIRWISE_URL)]:
             errors = []
             page = browser.new_page(accept_downloads=True, service_workers="block")
             page.set_default_timeout(12000)
@@ -193,11 +193,11 @@ def main():
             def serve(route):
                 target = route.request.url
                 if url and target == url:
-                    return route.fulfill(path=SITE / "index.html")
+                    return route.fulfill(path=PAIRWISE / "index.html")
                 if url and target.startswith(url) and re.fullmatch(
                     r"fonts/(inter|ss3|plexmono-(Regular|Bold))-[01]{4}-[0-9a-f]{12}\.ttf", target[len(url):]
                 ):
-                    return route.fulfill(path=SITE / target[len(url):], content_type="font/ttf")
+                    return route.fulfill(path=PAIRWISE / target[len(url):], content_type="font/ttf")
                 errors.append("Unexpected request to " + target)
                 route.abort()
 

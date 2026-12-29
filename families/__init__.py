@@ -5,9 +5,9 @@ from pathlib import Path
 from toolkit.cli import Family
 from toolkit.fonts import ROOT, Fault
 
-# Keep the original order and public routes. New packages use local manifests.
+# Keep Pairwise first as the CLI default. New packages use local manifests.
 CORE = (
-    Family("pairwise", "Beck Pairwise", "families.pairwise", "examples/reader.json", ""),
+    Family("pairwise", "Beck Pairwise", "families.pairwise", "examples/reader.json", "pairwise"),
     Family("wayline", "Beck Wayline", "families.wayline", "examples/wayline.json", "wayline"),
 )
 

@@ -40,14 +40,15 @@ class VisualTests(unittest.TestCase):
     def test_active_assets_only_and_exact_repro(self):
         with TemporaryDirectory() as tmp:
             root = Path(tmp)
-            (root / "fonts").mkdir()
+            family = root / "pairwise"
+            (family / "fonts").mkdir(parents=True)
             raw = wayline.project.source_bytes("Regular")
             # A valid but different font in this slot should fail the drawing check.
             name = f"fonts/inter-0000-{sha256(raw)[:12]}.ttf"
-            (root / name).write_bytes(raw)
-            (root / "fonts/inter-0000-abcdef123456.ttf").write_bytes(b"stale")
+            (family / name).write_bytes(raw)
+            (family / "fonts/inter-0000-abcdef123456.ttf").write_bytes(b"stale")
             data = {"bank": {"inter": {"0000": name}}}
-            (root / "index.html").write_text("const data=" + json.dumps(data) + ";")
+            (family / "index.html").write_text("const data=" + json.dumps(data) + ";")
             with redirect_stdout(io.StringIO()):
                 code = visual.main(["--site", tmp, "--out", tmp, "--case", "inter-0000"])
             self.assertEqual(code, 1)

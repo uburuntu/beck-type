@@ -11,12 +11,12 @@ from xml.sax.saxutils import escape
 from playwright.sync_api import sync_playwright
 
 
-SITE = Path(__file__).resolve().parents[1] / "dist" / "site"
+PAIRWISE = Path(__file__).resolve().parents[1] / "dist" / "site" / "pairwise"
 
 
 def install(folder):
     # Old hashed files may still be cached. Use only the specimen's current URLs.
-    html = (SITE / "index.html").read_text(encoding="utf8")
+    html = (PAIRWISE / "index.html").read_text(encoding="utf8")
     page, _ = json.JSONDecoder().raw_decode(html.partition("const data=")[2])
     banks = [("A", "Regular", page["bank"]["inter"]), ("B", "Regular", page["bank"]["ss3"]),
              ("M", "Regular", page["mixer"]["bank"]["Regular"]), ("M", "Bold", page["mixer"]["bank"]["Bold"])]
@@ -28,7 +28,7 @@ def install(folder):
             code = f"{i:04b}"
             asset = Path(bank[code])
             assert asset.parent == Path("fonts") and asset.suffix == ".ttf", asset
-            installed[series + code, style] = shutil.copyfile(SITE / asset, fonts / asset.name)
+            installed[series + code, style] = shutil.copyfile(PAIRWISE / asset, fonts / asset.name)
 
     # No system or user config includes. The private cache is deleted with the fonts.
     config = folder / "fonts.conf"
