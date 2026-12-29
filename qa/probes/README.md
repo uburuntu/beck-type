@@ -23,7 +23,7 @@ uv run --locked --offline python -m unittest tests.test_operators
 
 [Wire Geist's generator](wire_geist.py) supplies 5,000 lines per weight with seed 606. The file includes the original MIT notice and the exact [upstream function](https://github.com/ericclemmons/wire-geist/blob/fc4b5001eb183da17d696d9e82fa7839a86e8d9d/tests/ascii_test.py#L350-L408). Keep both together. No upstream fonts are included.
 
-[The checker](wire.py) recognizes complete runs of operator characters independently of the font compiler. It expects 164 matching lines and 4,836 controls per weight. It checks character coverage, precise glyph substitutions, clusters, offsets and every advance, including Wayline's 600-unit and Narrow's 500-unit cells. A failure gives the zero-based row and input. If the grammar changes, review both the accepted runs and the controls before revising the expected counts.
+[The checker](wire.py) recognizes complete runs of operator characters independently of the font compiler. It expects 427 matching lines and 4,573 controls per weight. It checks character coverage, precise glyph substitutions, clusters, offsets and every advance, including Wayline's 600-unit and Narrow's 500-unit cells. A failure gives the zero-based row and input. If the grammar changes, review both the accepted runs and the controls before revising the expected counts.
 
 ## Compare Pairwise with another feature freezer
 
@@ -56,7 +56,7 @@ uv run --locked --offline python qa/probes/upstream.py --fetch
 
 Here `--offline` applies only to uv. The [probe](upstream.py) requires `--fetch` to run curl over HTTPS. It verifies each pinned SHA-256 digest before parsing. Use `--only operators`, `--only markdown` or `--only sources` to run one check.
 
-- [Iosevka](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/params/ligation-set.toml) and [Fira Code](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/extras/showcases.txt) contribute 221 distinct examples. Only `-->` and `<-->` change on Wayline. All examples stay unchanged on Signal. Missing glyphs or shifts fail the check.
+- [Iosevka](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/params/ligation-set.toml) and [Fira Code](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/extras/showcases.txt) contribute 221 distinct examples. Wayline 0.2 changes 14 operators. The [probe](upstream.py) lists all expected matches. All examples stay unchanged on Signal. Missing glyphs or shifts fail the check.
 - [Noto Sans Markdown 1.4.0](https://krzyzanowskim.com/notosans-markdown/) supplies a many-to-one test for the font comparison tool. Turning on `calt` changes eight glyphs into six for `**text**`. The report must group both pairs of delimiters correctly and preserve `A-->B`.
 
 ## Replay the ten-font comparison

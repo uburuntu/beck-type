@@ -117,7 +117,7 @@ class CollectionTests(unittest.TestCase):
         for out in first, second:
             report = wayline.build(profile, out)
             self.assertEqual(sorted(wayline.plan(profile)["outputs"]), sorted(map(str, out.files)))
-            self.assertEqual(report["checks_per_format"]["Bold"]["joins"], 9)
+            self.assertEqual(report["checks_per_format"]["Bold"]["joins"], 336)
         self.assertEqual(first.files, second.files)
         with ZipFile(io.BytesIO(first.files[Path("BeckWayline.zip")])) as z:
             self.assertEqual(set(z.namelist()), {"BeckWayline-Bold.ttf", "BeckWayline-Bold.woff2",

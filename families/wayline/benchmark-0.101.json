@@ -1,0 +1,95 @@
+{
+  "machine": {
+    "os": "Linux",
+    "release": "6.18.64",
+    "arch": "x86_64",
+    "cpu": "AMD EPYC 9V74 80-Core Processor",
+    "python": "3.12.14",
+    "uharfbuzz": "0.55.0",
+    "harfbuzz": "14.2.1"
+  },
+  "font_sha256": "4b4e4eb92290c78a6cf3dcf8391e026450fe04a966b8d62dae5813d451c8fff9",
+  "feature": "ss06",
+  "feature_present": true,
+  "clock": "perf_counter_ns",
+  "codepoints_per_run": 100000,
+  "warmups_per_mode": 4,
+  "rounds_per_mode": 40,
+  "corpora": {
+    "ordinary": {
+      "output_changed": false,
+      "off_ms": {
+        "p50": 3.2499,
+        "p95": 4.0778
+      },
+      "on_ms": {
+        "p50": 3.5313,
+        "p95": 5.2862
+      },
+      "on_over_off": {
+        "p50": 1.0866,
+        "p95": 1.2963
+      }
+    },
+    "diagram": {
+      "output_changed": true,
+      "off_ms": {
+        "p50": 3.1287,
+        "p95": 4.6849
+      },
+      "on_ms": {
+        "p50": 8.0611,
+        "p95": 11.0741
+      },
+      "on_over_off": {
+        "p50": 2.5765,
+        "p95": 2.3638
+      }
+    },
+    "operator_misses": {
+      "output_changed": false,
+      "off_ms": {
+        "p50": 3.9985,
+        "p95": 7.4315
+      },
+      "on_ms": {
+        "p50": 10.4584,
+        "p95": 19.4017
+      },
+      "on_over_off": {
+        "p50": 2.6156,
+        "p95": 2.6107
+      }
+    },
+    "fixture_1": {
+      "output_changed": false,
+      "off_ms": {
+        "p50": 5.3475,
+        "p95": 9.4727
+      },
+      "on_ms": {
+        "p50": 6.6633,
+        "p95": 11.3521
+      },
+      "on_over_off": {
+        "p50": 1.2461,
+        "p95": 1.1984
+      }
+    },
+    "fixture_2": {
+      "output_changed": false,
+      "off_ms": {
+        "p50": 3.8179,
+        "p95": 4.8007
+      },
+      "on_ms": {
+        "p50": 8.1549,
+        "p95": 12.9919
+      },
+      "on_over_off": {
+        "p50": 2.136,
+        "p95": 2.7063
+      }
+    }
+  }
+}

@@ -31,7 +31,7 @@ nav a{text-decoration:none}
 .download{gap:18px;justify-content:center;padding:10px 18px;background:var(--ink);border-radius:3px;color:var(--paper)}
 .download:hover{background:var(--hot);color:var(--paper)}
 .download svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
-.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,76px) 0}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(30px,3.7vw,48px) 0}
 h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;margin-left:-.035em}
 .intro{min-width:0}
 .widths{display:flex;gap:22px;margin-top:16px;align-items:center;font-size:15px}
@@ -41,20 +41,39 @@ h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;mar
 .narrow h1{font-size:min(6.7vw,89px);white-space:nowrap}
 .narrow .arrows,.narrow #output{font-feature-settings:"ss06" 1,"dlig" 0}
 .intro p{max-width:24em;font-size:clamp(19px,1.85vw,25px);letter-spacing:-.028em;line-height:1.35;margin:24px 0 0;text-wrap:balance}
-.plate{container-type:inline-size;text-align:center}
-#diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 32cqw/1 var(--mono),monospace;position:relative;vertical-align:top}
-.cell{grid-row:1;position:relative;height:1.18em;border-left:1px solid var(--line)}
+.plate{container-type:inline-size;text-align:center;min-width:0}
+.construction{display:grid;place-items:center;height:38cqw}
+
+#diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 min(30cqw,calc(155cqw / var(--cells)))/1 var(--mono),monospace;position:relative;vertical-align:top}
+.narrow #diagram{font-size:min(30cqw,calc(186cqw / var(--cells)))}
+.cell{grid-row:1;position:relative;height:calc(1em + 7cqw);border-left:1px solid var(--line)}
 .cell:last-of-type{border-right:1px solid var(--line)}
 .cell span{display:block;color:var(--dim);font-size:clamp(16px,4.6cqw,25px);line-height:1}
 #arrow{position:absolute;z-index:1;bottom:0;left:0;color:var(--hot);line-height:1;user-select:text;white-space:pre}
-.arrows{font-feature-settings:"ss06" 1;font-variant-ligatures:normal;letter-spacing:normal}
-.plate .row{width:96%;margin:16px auto 0;font:14px var(--regular),monospace;color:var(--dim)}
+.arrows,#tokens button{font-feature-settings:"ss06" 1;font-variant-ligatures:normal;letter-spacing:normal}
+.plate .row{margin:10px auto 0;font-size:15px}
+.plate .row+.row{margin-top:6px;border-top:1px solid var(--line);padding:8px 0 0;gap:16px}
+.length{display:flex;gap:14px;align-items:center;flex:1;font-size:14px;white-space:nowrap}
+#length{flex:1;min-width:48px;width:100%;max-width:220px}
+#cells{font-variant-numeric:tabular-nums;color:var(--dim)}
+#copy-arrow{text-decoration:underline;font-size:14px;min-width:78px}
+#copy-arrow:disabled{cursor:wait}
+
 .switch{gap:23px}
 .switch button{border-bottom:2px solid transparent;color:var(--dim)}
 .switch button[aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
 .switch button:hover{color:var(--hot)}
-#tokens{font:18px var(--regular),monospace}
-#tokens button{padding:0 4px}
+#tokens{font:20px var(--regular),monospace;gap:10px}
+#tokens button{padding:0 2px;min-width:39px}
+@container (max-width:400px){
+  .plate .row{font-size:13px}
+  #strokes{gap:12px}
+  #tokens{gap:4px;font-size:17px}
+  #tokens button{min-width:36px}
+  .plate .row+.row{gap:9px}
+  .length{font-size:13px;gap:8px}
+  #copy-arrow{font-size:13px}
+}
 .lab,.guide,footer{border-top:1px solid var(--ink)}
 .tools{gap:14px;flex-wrap:wrap;padding:16px 0}
 .tools .row{gap:clamp(18px,3vw,48px)}
@@ -123,8 +142,7 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   h1{font-size:clamp(65px,18vw,105px)}
   .intro p{margin:10px auto 0;font-size:17px}
   .plate{max-width:380px;margin:24px auto 0}
-  .plate .row{margin-top:6px;font-size:13px}
-  #tokens{font-size:16px}
+  .plate .row{margin-top:6px}
   .tools{display:grid;grid-template-columns:1fr auto}
   .tools .row{display:contents}
   #presets{grid-row:2;grid-column:1/-1;justify-content:space-between}
@@ -169,8 +187,15 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
       </div>
     </div>
     <div class="plate" aria-label="Arrow construction">
-      <div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div>
-      <div class="row"><div id="tokens" class="switch" role="group" aria-label="Arrow to inspect"></div><span id="cells"></span></div>
+      <div class="construction"><div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div></div>
+      <div class="row">
+        <div id="strokes" class="switch" role="group" aria-label="Line style"></div>
+        <div id="tokens" class="switch" role="group" aria-label="Arrow direction"></div>
+      </div>
+      <div class="row">
+        <label class="length">Length <input id="length" type="range" step="1" aria-describedby="cells"><output id="cells" for="length"></output></label>
+        <button id="copy-arrow" data-copy="arrow">Copy arrow</button>
+      </div>
     </div>
   </section>
   <section class="lab" aria-labelledby="try">
@@ -205,11 +230,12 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
     </div>
   </section>
   <details id="rules"><summary>Which sequences form arrows?</summary>
-    <p>Only <code>--&gt;</code>, <code>----&gt;</code> and <code>&lt;--&gt;</code> form arrows. A <code>&lt;</code>, <code>&gt;</code>, <code>-</code>, <code>=</code> or <code>!</code> immediately before or after the sequence blocks the arrow. Letters, spaces and ordinary punctuation are fine.</p>
+    <p>Repeat one character two to eight times. Use hyphens for a solid line, periods for dashes or equals signs for two rails. Add a <code>&lt;</code> on the left, a <code>&gt;</code> on the right or both. Try <code>&lt;---</code>, <code>....&gt;</code> or <code>&lt;====&gt;</code>.</p>
+    <p>Each whole run of <code>&lt; &gt; - . = !</code> must be a single arrow. Mixed lines, extra heads and adjacent exclamation marks stay literal. Leave a space before a sentence-ending period.</p>
     <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
   </details>
   <div id="proofs" hidden><span>Compare before and after</span></div>
-  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with four arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
+  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with eleven arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
 <footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
@@ -242,7 +268,7 @@ function choices(group, items, change, active){
   const buttons=items.map(item=>{
     const button=document.createElement('button');
     if(group.id==='tokens') button.setAttribute('aria-label',({
-      '-->':'Short right arrow','---->':'Long right arrow','<-->':'Two-way arrow'
+      '<--':'Left arrow','-->':'Right arrow','<-->':'Two-way arrow'
     })[item]);
     button.textContent=item;
     button.onclick=()=>{mark(item);change(item)};
@@ -272,7 +298,20 @@ function inspect(token){
   $('arrow').textContent=token;
   $('cells').textContent=token.length+' cells';
 }
-choices($('tokens'),catalog.feature.tokens,inspect,'---->');
+const lengthInput=$('length');
+[lengthInput.min,lengthInput.max]=catalog.feature.length;
+lengthInput.value=4;
+const strokes={Solid:'-',Dashed:'.',Double:'='};
+let direction='-->', stroke='Solid';
+function draw(){
+  const shaft=strokes[stroke].repeat(Number(lengthInput.value));
+  const token=direction.replace('--',shaft);
+  inspect(token);
+  lengthInput.setAttribute('aria-valuetext',lengthInput.value+' shaft characters, '+token.length+' cells');
+}
+choices($('tokens'),['<--','<-->','-->'],item=>{direction=item;draw()},direction);
+choices($('strokes'),Object.keys(strokes),item=>{stroke=item;draw()},stroke);
+lengthInput.oninput=draw;
 const presets=catalog.examples;
 let active=presets[0];
 function update(){
@@ -300,12 +339,20 @@ for(const [one,other] of [[source,output],[output,source]]){
 for(const name of Object.keys(bank)) $('style').add(new Option(name,name));
 $('style').onchange=()=>root.style.setProperty('--mono','wl'+$('style').value);
 const slider=$('size');
-slider.value=Math.min(26,Math.max(14,Math.floor((source.clientWidth-5)/16)));
-slider.oninput=()=>{
+const columns=Math.max(...presets[0].text.split('\n').map(line=>line.length));
+function resize(){
   root.style.setProperty('--size',slider.value+'px');
   $('px').textContent=slider.value+' px';
-};
-slider.oninput();
+}
+function fit(){
+  const width=columns*catalog.feature.cell/1000;
+  slider.value=Math.min(26,Math.floor((source.clientWidth-5)/width));
+  resize();
+}
+fit();
+const observer=new ResizeObserver(fit);
+observer.observe(source);
+slider.oninput=()=>{observer.disconnect();resize()};
 staticSpecimen({data,assets,prefix:'wl',onReady:()=> $('style').onchange(),copyText:()=>source.value});
 </script>
 </body>

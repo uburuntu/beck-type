@@ -19,8 +19,9 @@ from playwright.sync_api import sync_playwright
 DIST = Path(__file__).resolve().parents[1] / "dist"
 DEFAULTS = [DIST / f"{stem}-{style}.ttf" for stem in ("BeckWayline", "BeckWaylineNarrow")
             for style in ("Regular", "Bold")]
-ARROWS = ("-->", "---->", "<-->")
-CONTROLS = ("a-b - > ->", "---> <--->", "<!-- !-->", "=> -->-")
+ARROWS = ("-->", "---->", "<-->", "<---", "<-------->", "..>", "<....", "<........>",
+          "==>", "<====", "<========>")
+CONTROLS = ("a-b - > ->", "<.-> ==.>", "<!-- !-->", "=> -->-", "--------->")
 SCALES = ((14, 1), (16, 1), (14, 1.125), (22, 1), (32, 1))
 DPRS = (1, 1.25, 2)
 # Both columns must start at the same physical pixel phase, even at fractional DPR.
@@ -61,27 +62,51 @@ CHART = """async ({font, weight, feature, scales, cases, column}) => {
 }"""
 
 
-def shaft_ratio(ink, origin, advance, count):
-    """Find the darkest shaft row and check every column across all joins.
-
-    Stay clear of the arrowheads, extending a quarter cell beyond the first
-    and last joins. Compare with this row's own median to allow antialiasing.
-    """
+def shaft_ratio(ink, origin, advance, text):
+    """Test every join on each rail, allowing for antialiasing at text sizes."""
+    count = len(text)
     start = math.floor(origin + 0.75 * advance)
     end = math.ceil(origin + (count - 0.75) * advance)
-    rows = [[ink.getpixel((x, y)) for x in range(start, end)] for y in range(ink.height)]
-    shaft = max(rows, key=median)
-    normal, weakest = median(shaft), min(shaft)
-    x = start + shaft.index(weakest)
-    join = round((x + 0.5 - origin) / advance)
-    if normal < 32:
-        raise AssertionError(f"E_ARROW_SHAFT median ink {normal}/255, expected at least 32/255")
-    if weakest < normal / 2:
-        raise AssertionError(
-            f"E_ARROW_SEAM near join {join}/{count - 1}, column {x}: "
-            f"ink {weakest}/255, expected at least half the shaft median ({normal}/255)"
-        )
-    return weakest / normal
+    # For dashes, measure the neighborhoods of joins and the gaps separately.
+    positions = {x: (x + .5 - origin) / advance for x in range(start, end)}
+    xs = [x for x, p in positions.items() if "." not in text or abs(p - round(p)) <= .18]
+    rows = [[ink.getpixel((x, y)) for x in xs] for y in range(ink.height)]
+    density = [median(row) for row in rows]
+    rails = [max(range(len(rows)), key=density.__getitem__)]
+    if "=" in text:
+        # Find the strongest two rows separated by an open channel. The channel
+        # may have some ink at 14px when its edges fall between device pixels.
+        # Split above and below the center of the shaft's ink span to avoid
+        # selecting two equally dark pixels from a single, thick rail.
+        span = [y for y, level in enumerate(density) if level >= 32]
+        if len(span) < 2:
+            raise AssertionError("E_ARROW_DOUBLE missing rail")
+        center = (span[0] + span[-1]) / 2
+        top = max(range(math.ceil(center)), key=density.__getitem__)
+        bottom = max(range(math.floor(center) + 1, len(rows)), key=density.__getitem__)
+        if bottom == top + 1 or min(density[top + 1:bottom]) > .7 * min(density[top], density[bottom]):
+            raise AssertionError("E_ARROW_DOUBLE rails have merged")
+        rails = [top, bottom]
+    if "." in text:
+        y = rails[0]
+        for i in range(1, count - 1):
+            x = math.floor(origin + (i + .5) * advance)
+            if ink.getpixel((x, y)) > .7 * density[y]:
+                raise AssertionError(f"E_ARROW_DASH missing gap in cell {i}")
+    ratios = []
+    for y in rails:
+        normal, weakest = density[y], min(rows[y])
+        x = xs[rows[y].index(weakest)]
+        join = round(positions[x])
+        if normal < 32:
+            raise AssertionError(f"E_ARROW_SHAFT median ink {normal}/255, expected at least 32/255")
+        if weakest < normal / 2:
+            raise AssertionError(
+                f"E_ARROW_SEAM near join {join}/{count - 1}, column {x}: "
+                f"ink {weakest}/255, expected at least half the shaft median ({normal}/255)"
+            )
+        ratios.append(weakest / normal)
+    return min(ratios)
 
 
 def check_row(ink, dpr, text, rects):
@@ -102,7 +127,7 @@ def check_row(ink, dpr, text, rects):
     if changed != (text in ARROWS):
         raise AssertionError("E_ARROW_PIXELS " + ("control changed" if changed else "arrow unchanged"))
     if text in ARROWS:
-        return shaft_ratio(after, off["left"] * dpr - left, on["width"] * dpr / len(text), len(text))
+        return shaft_ratio(after, off["left"] * dpr - left, on["width"] * dpr / len(text), text)
 
 
 def check_font(browser, path, feature):

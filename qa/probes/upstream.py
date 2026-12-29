@@ -86,9 +86,12 @@ def check_operators():
     runs = {}
     for path, width in wire.builds():
         data = path.read_bytes()
-        # Check exact substitutions and require the two known changes.
+        # Check both the changed tokens and their exact shaped outputs.
         wire.verify(data, path.stem, width, tokens)
-        runs[path.stem] = compare(data, path.stem, tokens, ("ss06",), ["-->", "<-->"])
+        runs[path.stem] = compare(data, path.stem, tokens, ("ss06",), [
+            "--->", "-->", "<--", "<---", "<---->", "<--->", "<-->",
+            "<==", "<===", "<====>", "<===>", "<==>", "===>", "==>",
+        ])
     for style in wire.STYLES:
         path = wire.DIST / f"BeckSignal-{style}.ttf"
         runs[path.stem] = compare(path.read_bytes(), path.stem, tokens, ("ss07", "ss08", "ss09"), [])

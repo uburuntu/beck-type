@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 from browser_check import SITE, TEST_URL, download
 
 
+ROOT = SITE.parent.parent
 DIST = SITE.parent
 URL = TEST_URL + "wayline/"
 SAMPLE = "  X7Z --> A\t----> B\n[one] <--> [two]\n<!-- <b>literal</b>  "
@@ -36,7 +37,8 @@ def check_pixels(page, style):
     plain = page.locator("#source").evaluate("e => getComputedStyle(e).fontFeatureSettings")
     assert plain in ("normal", '"ss06" 0'), ("Expected plain source", style, plain)
     output = page.locator("#output")
-    for text, changes in [("--> <--> ---->", True), ("-->! - > <!--", False)]:
+    for text, changes in [("--> <--> ---->", True), ("<----- <..> ===>", True),
+                          ("-->! - > <!--", False), ("<...-> <=========>", False)]:
         page.fill("#source", text)
         check_text(page, text)
         # Disable shaping on the same element so position and antialiasing stay fixed.
@@ -50,7 +52,8 @@ def check_pixels(page, style):
 def check_split_runs(page):
     """Line breaks and a changed face interrupt a token. A complete suffix still works."""
     output = page.locator("#output")
-    for left, right, arrow in [("--", ">", False), ("--", "-->", True), ("<", "-->", True)]:
+    for left, right, arrow in [("--", ">", False), ("--", "-->", True), ("<", "-->", True),
+                               ("<.", ".>", False), ("==", "==>", True), ("<==", "=", True)]:
         for split in ("line", "style"):
             output.evaluate(r"""(e, [left, right, split]) => {
                 const part = document.createElement('span');
@@ -80,7 +83,7 @@ def check_downloads(page, stem="BeckWayline"):
 
 
 def exercise(page, hosted, family="wayline", url=URL):
-    cat = json.loads((DIST.parent / "families" / family / "catalog.json").read_text())
+    cat = json.loads((ROOT / "families" / family / "catalog.json").read_text())
     examples = cat["examples"]
     title = cat["family"]
     narrow = family == "wayline-narrow"
@@ -107,10 +110,26 @@ def exercise(page, hosted, family="wayline", url=URL):
     assert page.locator("#source, #output").evaluate_all(
         "runs => runs.every(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)"
     ), "The initial example is clipped"
-    for token in ("-->", "<-->", "---->"):
-        page.locator("#tokens").get_by_text(token, exact=True).click()
-        assert page.text_content("#arrow") == token
-        assert page.locator("#diagram .cell").all_text_contents() == list(token)
+    assert page.locator("#tokens button").evaluate_all(
+        "buttons => buttons.every(b => getComputedStyle(b).fontFeatureSettings.includes('ss06'))"
+    )
+    for stroke, char in [("Solid", "-"), ("Dashed", "."), ("Double", "=")]:
+        page.locator("#strokes").get_by_role("button", name=stroke).click()
+        for label, head, tail in [("Left", "<", ""), ("Right", "", ">"), ("Two-way", "<", ">")]:
+            page.get_by_role("button", name=label + " arrow").click()
+            for key, n in [("Home", 2), ("ArrowRight", 3), ("End", 8)]:
+                page.locator("#length").press(key)
+                token = head + char * n + tail
+                assert page.text_content("#arrow") == token
+                assert page.locator("#diagram .cell").all_text_contents() == list(token)
+                assert page.text_content("#cells") == f"{len(token)} cells"
+                assert page.locator("#diagram").evaluate(
+                    "e => e.offsetWidth <= e.parentElement.clientWidth && e.scrollWidth <= e.clientWidth + 1"
+                )
+    if hosted:
+        page.click("#copy-arrow")
+        page.wait_for_function("document.querySelector('#copy-arrow').textContent === 'Copied'")
+        assert page.evaluate("navigator.clipboard.readText()") == "<========>"
     for example in examples:
         page.locator("#presets").get_by_text(example["name"], exact=True).click()
         check_text(page, example["text"])
@@ -142,6 +161,9 @@ def exercise(page, hosted, family="wayline", url=URL):
     for width in (320, 375, 700, 701, 800, 1024, 1440):
         page.set_viewport_size({"width": width, "height": 850})
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+        assert page.locator(".plate .row").evaluate_all(
+            "rows => rows.every(e => e.scrollWidth <= e.clientWidth + 1)"
+        ), width
 
 
 def exercise_family(family, stem):

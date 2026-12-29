@@ -1,6 +1,6 @@
 {
   "family": "Beck Wayline Narrow",
-  "version": "0.100",
+  "version": "0.200",
   "examples": [
     {
       "name": "Route",
@@ -8,23 +8,58 @@
     },
     {
       "name": "Workflow",
-      "text": "draft --> edit ----> ship\n          edit <--> proof"
+      "text": "draft ....> edit ==> ship\n       fix <--- edit"
     },
     {
       "name": "Operators",
-      "text": "x-->y   x---->y   x<-->y\na-b   - >   ->   <!--   =>"
+      "text": "x<==>y    x<......y\na-b   - >   ->   <!--   =>"
     }
   ],
   "controls": [
-    "The long-term plan is ready.", "a-b", "- >", "<!--", "[file](a-b.md)",
-    "-", "--", "---", "----", "->", "<-", "<--", "--->", "----->",
-    "<---->", "-->-->", "<--->", "-->=", "=-->", "<-->>", "a à á 0 g ß"
+    "The long-term plan is ready.",
+    "a-b",
+    "- >",
+    "<!--",
+    "[file](a-b.md)",
+    "-",
+    "--",
+    "---",
+    "----",
+    "->",
+    "<-",
+    "-->-->",
+    "-->=",
+    "=-->",
+    "<-->>",
+    "a à á 0 g ß",
+    "<.>",
+    "==",
+    "=>",
+    "...",
+    "---.>",
+    "<..->",
+    "---------->",
+    "<=========>",
+    "<.........",
+    "-->!",
+    "=....>",
+    "<--->!",
+    "a<=>b",
+    "<-.->",
+    "A -- > B"
   ],
   "comparisons": {
     "ss06": {
       "label": "Wayline Narrow arrows",
-      "lines": ["A --> B ----> C", "East <--> West", "a-b   ->   <!--"],
-      "changes": 12
+      "lines": [
+        "A --> B ----> C",
+        "East <--> West",
+        "X <----- Y",
+        "A ....> B",
+        "A <====> B",
+        "a-b   ->   <!--"
+      ],
+      "changes": 29
     }
   }
 }

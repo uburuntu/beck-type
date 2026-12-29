@@ -114,28 +114,39 @@ def _rules(names):
 
 
 def add_arrows(font: TTFont, design=PLEX) -> None:
-    """Append the four arrow outlines and register ss06 in place, once."""
+    """Keep Pairwise profile version 2 on its three-token, four-outline contract."""
+    install(font, design, BLOCKERS, _rules, outlines)
+
+
+def outlines(weight, design):
+    """One or more closed contours per glyph."""
+    return {name: [points] for name, points in _outlines(weight, design).items()}
+
+
+def install(font, design, blockers, rules, draw):
     weight = font["OS/2"].usWeightClass
     cmap = font.getBestCmap()
-    names = {c: cmap.get(ord(c)) for c in BLOCKERS}
+    names = {c: cmap.get(ord(c)) for c in blockers}
     if ("fvar" in font or font["head"].unitsPerEm != 1000 or weight not in (400, 700)
             or any(not name or font["hmtx"][name][0] != design.cell for name in names.values())):
         raise ValueError(f"Expected static Regular or Bold with 1000 UPM and {design.cell}-unit operators")
     records = font["GSUB"].table.FeatureList.FeatureRecord
-    if set(GLYPHS).intersection(font.getGlyphOrder()) or any(r.FeatureTag == FEATURE for r in records):
+    drawings = draw(weight, design)
+    if set(drawings).intersection(font.getGlyphOrder()) or any(r.FeatureTag == FEATURE for r in records):
         raise ValueError("Wayline glyph names or ss06 already in use")
 
     glyf = font["glyf"]
-    for name, points in _outlines(weight, design).items():
+    for name, contours in drawings.items():
         pen = TTGlyphPen(None)
-        pen.moveTo(points[0])
-        for point in points[1:]:
-            pen.lineTo(point)
-        pen.closePath()
+        for points in contours:
+            pen.moveTo(points[0])
+            for point in points[1:]:
+                pen.lineTo(point)
+            pen.closePath()
         glyph = pen.glyph()
         glyph.recalcBounds(glyf)
         glyf[name] = glyph
         font["hmtx"][name] = design.cell, glyph.xMin
     font.setGlyphOrder(glyf.glyphOrder)
     font["maxp"].numGlyphs = len(glyf.glyphOrder)
-    add_cell_feature(font, FEATURE, "Wayline arrows", _rules(names))
+    add_cell_feature(font, FEATURE, "Wayline arrows", rules(names))

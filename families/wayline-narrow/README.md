@@ -1,8 +1,8 @@
-# Beck Wayline Narrow 0.100
+# Beck Wayline Narrow 0.200
 
 [Try the specimen](https://type.rmbk.me/wayline-narrow/) · [Compare arrows](https://type.rmbk.me/wayline-narrow/proofs/ss06.html) · [Install and configure](USAGE.txt)
 
-Wayline Narrow draws `-->`, `---->` and `<-->` in half-em cells. At the same point size, six Narrow characters take the space of five [Wayline](../wayline/README.md) characters. Both families keep the source text selectable and preserve a cursor position for each character.
+Wayline Narrow draws 63 arrows in half-em cells. Choose a length, line style and direction in the specimen and copy the ASCII text. At the same point size, six Narrow characters take the space of five [Wayline](../wayline/README.md) characters. Both families keep the source text selectable and preserve a cursor position for each character.
 
 Use **Stylistic Set 6** and leave **discretionary ligatures** off. Inconsolata’s optional `dlig` joins `->` and `<-` before the Wayline rules run. With both features enabled, HarfBuzz renders those native ligatures. We keep them available to anyone who wants Inconsolata’s original behavior.
 
@@ -15,13 +15,15 @@ Use **Stylistic Set 6** and leave **discretionary ligatures** off. Inconsolata�
 }
 ```
 
-`A-->B` draws an arrow. A longer operator such as `--->` or `=-->` stays literal. The same [token rules](../wayline/arrows.py) serve both families. A style change, line break or fallback font can split an operator into shorter runs. Keep the whole token together. For Cyrillic text choose Wayline, since this source lacks Cyrillic letters.
+Repeat a hyphen, period or equals sign two through eight times. Add `<` on the left, `>` on the right or both. Try `A<---B`, `A....>B` or `A<========>B`. Runs of `< > - . = !` must spell a complete arrow. Mixed shafts, extra heads and sequences such as `=-->` or `-->.` stay literal.
+
+Both standalone widths share the [same rules](../wayline/extended.py) and the `wayline.connections` contract. [Pairwise version 2](../wayline/README.md#construction) retains its original three-token `wayline.arrows` contract. A style change, line break or fallback font can split an operator into shorter runs. Keep the whole token together. For Cyrillic text choose Wayline, since this source lacks Cyrillic letters.
 
 ## How the design fits
 
 The [pinned source](../../vendor/inconsolata/source.json) is Inconsolata 3.001 from Google Fonts under the [SIL Open Font License](../../vendor/inconsolata/OFL.txt). The [build pipeline](../../toolkit/static.py) freezes all axes at width 100 and weight 400 or 700. The half-em cell is Inconsolata’s default width.
 
-The [drawing parameters](./__init__.py) place the shaft on the equals sign’s center at 316 units and follow the hyphen thickness in each weight. Regular uses a 68-unit shaft, Bold uses 96. Each end overlaps its neighbor by 18 units. The four arrow components have no Unicode assignments. The shared compiler adds the same opt-in feature to each base while keeping the original character mappings and shaping rules.
+The [drawing parameters](./__init__.py) place the shaft on the equals sign’s center at 316 units and follow the hyphen thickness in each weight. Regular uses a 68-unit shaft, Bold uses 96. Each end overlaps its neighbor by 18 units. The eleven arrow components have no Unicode assignments. The shared compiler adds the same opt-in feature to each base while keeping the original character mappings and shaping rules.
 
 ## Verify a change
 
@@ -32,7 +34,7 @@ Run from the repository root.
 ./beck build --family wayline-narrow
 ./beck proof --family wayline-narrow
 ./beck site --family wayline-narrow
-uv run --locked python -m unittest tests.test_narrow tests.test_arrows -v
+uv run --locked python -m unittest tests.test_narrow tests.test_arrows tests.test_connections -v
 ./beck build --family wayline
 python3 tests/arrow_raster.py
 ```

@@ -6,7 +6,7 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from families.wayline.arrows import add_arrows
+from families.wayline.extended import install
 from qa.probes import upstream, wire
 from toolkit.fonts import ROOT, as_bytes, read_font
 
@@ -16,14 +16,14 @@ class OperatorProbeTests(unittest.TestCase):
     def setUpClass(cls):
         source = ROOT / "vendor/plexmono/IBMPlexMono-Regular.ttf"
         with read_font(source.read_bytes()) as font:
-            add_arrows(font)
+            install(font)
             cls.raw = as_bytes(font)
 
     def test_generator_and_matching(self):
         lines = wire.corpus()
         self.assertEqual((len(lines), len(set(lines))), (5_000, 4_944))
         result = wire.verify(self.raw, "regular", 600, lines)
-        self.assertEqual(result, {"cell": 600, "matching": 164, "controls": 4_836})
+        self.assertEqual(result, {"cell": 600, "matching": 427, "controls": 4_573})
 
     def test_crossed_width_and_unexpected_match_are_rejected(self):
         with self.assertRaisesRegex(RuntimeError, "SUBSTITUTION"):

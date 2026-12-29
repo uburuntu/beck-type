@@ -2,24 +2,25 @@
 import re
 
 from toolkit.fonts import Fault, check_substitution, shape
-from families.requirements import select
 from toolkit.static import StaticFamily
-from . import arrows
+from . import arrows, extended
 
 TAG = arrows.FEATURE
+CONNECTIONS = {"wayline.connections": (TAG, tuple(extended.RULES), extended.BLOCKERS)}
 
 
 def features(design):
-    return {"tag": TAG, "default": False, "tokens": list(arrows.RULES),
-            "blocked_neighbors": arrows.BLOCKERS, "cell": design.cell}
+    return {"tag": TAG, "default": False, "tokens": list(extended.RULES),
+            "length": [extended.MIN, extended.MAX],
+            "blocked_neighbors": extended.BLOCKERS, "cell": design.cell}
 
 
 def fixtures(catalog, neighbors):
     left, right = neighbors
     cases = list(catalog["controls"])
-    for token in arrows.RULES:
+    for token in extended.RULES:
         cases.extend([token, f"a{token}b", f"{left}{token}{right}", f"({token}),", f"[{token}]", f"{token} {token}"])
-        for char in arrows.BLOCKERS:
+        for char in extended.BLOCKERS:
             cases.extend([char + token, token + char])
     cases.extend(line for sample in catalog["examples"] for line in sample["text"].splitlines())
     return list(dict.fromkeys(cases))
@@ -27,15 +28,15 @@ def fixtures(catalog, neighbors):
 
 def verify_arrows(font, result, style, source, *, design, catalog, neighbors, upstream):
     try:
-        joins = arrows.check_joins(font, design)
+        joins = extended.check_joins(font, design)
     except ValueError as exc:
         raise Fault("ARROW_JOIN", style=style, detail=str(exc)) from exc
     # Maximal operator runs provide an independent oracle for the compiled GSUB guards.
     cases = fixtures(catalog, neighbors)
     for text in cases:
         expected = {}
-        for run in re.finditer(r"[<>=!\-]+", text):
-            for index, name in enumerate(arrows.RULES.get(run.group(), ()), run.start()):
+        for run in re.finditer(r"[<>=!.\-]+", text):
+            for index, name in enumerate(extended.RULES.get(run.group(), ()), run.start()):
                 expected[index] = font.getGlyphID(name)
         check_substitution(result, text, TAG, expected, case=style, cell=design.cell)
         original = shape(source, text)
@@ -58,8 +59,8 @@ def verify(font, result, style, source):
 
 
 project = StaticFamily(
-    __file__, source="plexmono", install=arrows.add_arrows, verify=verify,
-    probes=select("wayline.arrows"),
+    __file__, source="plexmono", install=extended.install, verify=verify,
+    probes=CONNECTIONS,
     description=f"Based on IBM Plex Mono 2.3. Enable {TAG} for Wayline arrows.",
     feature=features(arrows.PLEX),
 )

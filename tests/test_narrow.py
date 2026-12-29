@@ -7,7 +7,7 @@ from unittest.mock import patch
 import uharfbuzz as hb
 
 from families import wayline
-from families.wayline import arrows
+from families.wayline import arrows, extended
 from toolkit.fonts import Fault, as_bytes, read_font, shape
 
 narrow = import_module("families.wayline-narrow")
@@ -58,7 +58,7 @@ class NarrowTests(unittest.TestCase):
         for style, weight in (("Regular", 400), ("Bold", 700)):
             spec = manifest["sources"][style]
             self.assertEqual(spec["axes"], {"wght": weight, "wdth": 100})
-            self.assertEqual(self.checks[style]["joins"], 9)
+            self.assertEqual(self.checks[style]["joins"], 336)
             self.assertEqual(self.checks[style]["cell"], 500)
             self.assertEqual(self.sources[style], project.source_bytes(style))
 
@@ -84,14 +84,14 @@ class NarrowTests(unittest.TestCase):
                     self.assertEqual(font["name"].getDebugName(0), base["name"].getDebugName(0))
                     self.assertEqual(bool(font["OS/2"].fsSelection & 32), style == "Bold")
                     self.assertEqual(bool(font["head"].macStyle & 1), style == "Bold")
-                    self.assertEqual(font.getGlyphOrder(), base.getGlyphOrder() + list(arrows.GLYPHS))
+                    self.assertEqual(font.getGlyphOrder(), base.getGlyphOrder() + list(extended.GLYPHS))
                     self.assertEqual(font.getBestCmap(), base.getBestCmap())
                     for tag in ("GDEF", "GPOS", "STAT", "gasp", "prep", "fpgm", "cvt "):
                         self.assertEqual(font.getTableData(tag), base.getTableData(tag), tag)
                     self.assertEqual(feature_bindings(font), feature_bindings(base))
                     for name in base.getGlyphOrder():
                         self.assertEqual(font["hmtx"][name], base["hmtx"][name], name)
-                    self.assertEqual(arrows.check_joins(font, narrow.DESIGN), 9)
+                    self.assertEqual(extended.check_joins(font, narrow.DESIGN), 336)
 
     def test_optional_native_ligatures_take_precedence(self):
         # Compare HarfBuzz directly with the variable source at matching axes.

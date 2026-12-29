@@ -17,11 +17,21 @@ DIST = ROOT / "dist"
 
 # Freeze expectations independently of the compiler. A new token or feature
 # tag must be reviewed with the near-misses before changing this contract.
-TOKENS = {
-    "-->": ("start", "middle", "right"),
-    "---->": ("start", "middle", "middle", "middle", "right"),
-    "<-->": ("left", "middle", "middle", "right"),
-}
+def spell(token):
+    """A pure-text recognizer independent of the compiler's rule expansion."""
+    match = re.fullmatch(r"(<)?([.=\-])\2{1,7}(>)?", token)
+    if not match:
+        return None
+    left, character, right = match.groups()
+    if not (left or right):
+        return None
+    start = "left" if left else "start"
+    shaft = "dash" if character == "." else "middle"
+    end = "right" if right else "end"
+    names = [start, *[shaft] * (len(token) - 2), end]
+    if character == "=":
+        return ["double" + glyph.title() for glyph in names]
+    return names
 
 
 def builds(folder=DIST):
@@ -43,13 +53,15 @@ def corpus():
 def verify(raw, name, width, lines):
     font = hb.Font(hb.Face(raw))
     with read_font(raw) as ttf:
-        outputs = {token: [ttf.getGlyphID("wayline." + glyph) for glyph in glyphs]
-                   for token, glyphs in TOKENS.items()}
+        outputs = {name.removeprefix("wayline."): i for i, name in enumerate(ttf.getGlyphOrder())
+                   if name.startswith("wayline.")}
     matching = 0
     for row, text in enumerate(lines):
         expected = {}
-        for run in re.finditer(r"[<>=!-]+", text):
-            expected.update(enumerate(outputs.get(run.group(), ()), run.start()))
+        for run in re.finditer(r"[<>=!.-]+", text):
+            sequence = spell(run.group())
+            if sequence:
+                expected.update(enumerate((outputs[name] for name in sequence), run.start()))
         matching += bool(expected)
         try:
             check_substitution(font, text, "ss06", expected, case=name, cell=width)
@@ -64,7 +76,7 @@ def main():
     result = {}
     for path, width in builds():
         summary = verify(path.read_bytes(), path.stem, width, lines)
-        if summary["matching"] != 164 or summary["controls"] != 4_836:
+        if summary["matching"] != 427 or summary["controls"] != 4_573:
             raise RuntimeError(f"Unexpected corpus coverage for {path.stem}: {summary}")
         result[path.stem] = summary
     print(json.dumps({"seed": SEED, "distinct": len(set(lines)), "weights": result}))

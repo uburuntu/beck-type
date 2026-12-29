@@ -1,4 +1,4 @@
-Beck Wayline Narrow 0.100
+Beck Wayline Narrow 0.200
 
 Install the TTF files for desktop use. The WOFF2 files are for the web.
 Select Beck Wayline Narrow and enable Stylistic Set 6 (Wayline arrows).
@@ -15,11 +15,14 @@ VS Code settings.json
     "editor.fontLigatures": "'ss06' 1, 'dlig' 0"
 
 Try typing
-    draft --> edit ----> ship
-              edit <--> proof
+    draft ....> edit ==> ship
+       QA <---- edit
+        A <========> B
 
-Each token keeps one 500-unit cell per character on a 1000-unit em.
-An adjacent < > - = or ! blocks a partial match within a longer run.
+Repeat a hyphen, period or equals sign 2 to 8 times. Add < on the
+left, > on the right or both. Each character occupies one cell.
+A whole run of < > - . = ! must match. Mixed shafts, extra heads
+and adjacent punctuation such as -->! or -->. stay literal.
 Use one style for the entire token. Line breaks, syntax highlighting,
 font fallback or extra tracking may interrupt a join.
 This family has Latin coverage. For Cyrillic use Beck Wayline.

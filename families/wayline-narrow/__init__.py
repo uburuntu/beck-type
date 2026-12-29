@@ -3,7 +3,6 @@ from functools import partial
 
 from families import wayline
 from families.wayline import arrows
-from families.requirements import select
 from toolkit.static import StaticFamily
 
 
@@ -25,8 +24,8 @@ def verify(font, result, style, source):
 
 project = StaticFamily(
     __file__, source="inconsolata", template=wayline.project.template,
-    install=partial(arrows.add_arrows, design=DESIGN), verify=verify,
-    probes=select("wayline.arrows"),
+    install=partial(wayline.extended.install, design=DESIGN), verify=verify,
+    probes=wayline.CONNECTIONS,
     description="Based on Inconsolata 3.001. Enable ss06 for Wayline arrows. Leave dlig off.",
     feature={**wayline.features(DESIGN), "conflicts": ["dlig"]},
 )
