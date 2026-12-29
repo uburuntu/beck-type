@@ -1,6 +1,6 @@
 # Beck Type • Product and engineering scope
 
-**Progress through toolkit 0.4** — [Pairwise](https://type.rmbk.me/) and [Wayline](https://type.rmbk.me/wayline/) now share the CLI, output staging, shaping checks, web and offline publishing. Wayline 0.100 adds three opt-in arrow sequences in Regular and Bold. [Measured performance and limitations](families/wayline/README.md) include the cost of operator-heavy text. The [toolkit](toolkit/README.md) supports trusted family packages. Native editor and cross-platform testing remain open. The plan below records the original milestones.
+This document preserves the original design exploration and proposed budgets. Use [PLAN.md](PLAN.md) for the live roadmap and [README.md](README.md) for current behavior. When decisions change, update those owners. Amend this record only to clarify enduring rationale or correct factual errors.
 
 **Decision proposed** — Build a toolkit for shipping a typographic idea as a tested font, an interactive specimen and a reproducible source project. Start with type designers who can edit a font but lose time connecting sources, features, tests, a website and releases. Give agents the same interface and evidence a maintainer uses.
 

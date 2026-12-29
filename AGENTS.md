@@ -1,14 +1,25 @@
 # Working on Beck Type
 
-The Python CLI in `becktype.py` dispatches the trusted collection in `families/__init__.py`. Run `uv run --locked python becktype.py list` to discover family IDs, commands and examples. Each package owns its catalog and `lab.html`. Shared compiler, output and browser utilities are in `toolkit/`. See `toolkit/README.md` for the contract. Generated files live under `dist/`. Keep upstream binaries and licenses together in `vendor/`. Product plans are in `SCOPE.md`. For UI work, use the specimen-specific checks in `DESIGN.md`.
+Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
+
+Start with what the reader should see. Make the smallest useful feature real in the font, prove what changed and what stayed still, then make the next family easier to build. Treat Pairwise as the place to demonstrate mixing and matching compatible features. Use Wayline to test contextual typography and Signal to test visual encodings in plain text.
+
+## Keep the project legible
+
+- Start with [PLAN.md](PLAN.md). Choose the next unblocked acceptance check that serves the request. A proposal is a direction, not authorization to publish or spend money.
+- Keep one owner for each fact. [README.md](README.md) is the quickest working path, [the toolkit guide](toolkit/README.md) owns integration contracts, family guides own behavior and limits, [DESIGN.md](DESIGN.md) owns visual review and [SCOPE.md](SCOPE.md) preserves the original rationale.
+- When work changes a command, contract, route or release state, update its owner and the affected links, examples and tests in the same change. Run the documented path from a clean checkout when setup changes. Promote recurring discoveries into a test or a short instruction here. Retire obsolete instructions when their reason disappears.
+- Update [the plan](PLAN.md) when a milestone changes. Link the evidence, distinguish partial delivery from completion, and leave a concrete next check. Correct stale guidance at its source. Keep history in Git instead of appending a running diary.
 
 ## Run the smallest relevant loop
 
-- Set up with `uv sync --locked`. Use `uv run --locked python becktype.py schema` to discover inputs. Use `inspect` for supported feature mappings and `plan --profile examples/reader.json` for a read-only example.
-- For a profile or adapter change, build the affected profile, run `uv run --locked python becktype.py check` and `uv run --locked python -m unittest discover -s tests -v`. Add a positive example and an unchanged control for any new behavior.
-- For specimen changes, run `uv run --locked python becktype.py proof` and `uv run --locked python becktype.py site`, then run `node --test tests/calibration.test.cjs` and the relevant browser checks described in README. For shared changes run all checks on both families. For Wayline build with `--family wayline` before testing downloads and seams. For Pairwise use the following checks. Confirm each chart pair differs by one setting and the receipt matches the download. Inspect the cap line, x-height and baseline on desktop and mobile. Include an exported font and verify its default letterforms.
-- For a failure, report the command, stable error code when available, actual and expected behavior, and a minimal reproducer using synthetic text. Real reader passages belong only in the reader's browser.
+1. Set up with `uv sync --locked`. Run `uv run --locked python becktype.py list` to discover family IDs, commands and examples. Use `schema`, `inspect` and `plan` with the relevant `--family` before changing a profile.
+2. For a feature or adapter change, add a positive case and a nearby unchanged control. Run `build` and `check` for that family, then `uv run --locked python -m unittest discover -s tests -v`. Verify both the installable font and the decoded web font where available.
+3. For a specimen, generate `proof` and `site`. Run the relevant browser checks in [README.md](README.md) and inspect desktop and mobile proofs. Test keyboard interaction, narrow widths, errors, a real download and its default behavior. For shared work run the whole collection, including the Node tests.
+4. On failure, report the command, stable error code when available, expected and actual behavior and a minimal synthetic example. Keep private reader text out of profiles, fixtures, logs and shareable reports.
 
-## Boundaries
+## Engineering boundaries
 
-Version reader choices by their meaning. Resolve OpenType tags per pinned source. The trial compiler handles simple character substitutions. The contextual r has a separate implementation in `families/pairwise/rn.py` and tests in `tests/test_rn.py`. Wayline uses opt-in contextual substitution in `families/wayline/arrows.py`. Preserve cell positions, original text and all upstream features. Add shaping cases for new rules. Distinguish measured results, visual review and proposed budgets. Keep unrelated changes out of commits.
+Keep family logic in `families/`, reusable code in `toolkit/`, licensed upstream files beside their licenses in `vendor/`, and generated artifacts in `dist/`. Review executable family packages before running them. Pin source digests. Version choices by their meaning and resolve tags per source. Keep unsupported operations explicit. Preserve default text, upstream features and cell positions where promised. Distinguish measured results, visual judgment and proposed budgets.
+
+Inspect Pairwise’s cap line, x-height and baseline, confirm one change per blind pair and verify the chosen glyphs in the export. Check Wayline joins and Signal charts at reading sizes and fractional zoom. Preserve the Pages checkout’s `CNAME`, `.nojekyll` and cached assets on releases. Keep unrelated changes out of commits.
