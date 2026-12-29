@@ -12,7 +12,7 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-The independent checks, compatibility inspector and Inconsolata port are in place. Next, combine Wayline and Signal on one source, verify that selection order does not change the result and build a small mixer. Pairwise will demonstrate compatible choices and explain conflicts after the blind fitting.
+Signal now [installs only the requested drawings](tests/test_selective.py), including one shared frame when progress bars and sparklines are both selected. Next, compose those choices with Wayline on Plex, then let readers build, reload and blindly compare their selections in Pairwise.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|

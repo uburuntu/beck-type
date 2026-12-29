@@ -4,6 +4,7 @@ The sparkline uses ten heights, a rounded segment for each ordered pair
 of heights and a dot for the final value. All ten billion series fit in
 110 data glyphs. No ligatures, substitutions across lines or private Unicode.
 """
+from collections.abc import Iterable
 from math import hypot, sqrt
 
 from fontTools.pens.reverseContourPen import ReverseContourPen
@@ -130,7 +131,19 @@ def _badge(pen, symbol, stroke, bold):
         _dot(pen, 176, r + 5)
 
 
-def _draw(weight):
+def _selection(keys):
+    """Validate a single batch before changing the source. Installation order is fixed."""
+    try:
+        keys = tuple(keys)
+    except TypeError as exc:
+        raise ValueError("SIGNAL_SELECTION: expected an iterable of feature keys") from exc
+    if (not keys or any(not isinstance(k, str) or k not in FEATURES for k in keys)
+            or len(set(keys)) != len(keys)):
+        raise ValueError(f"SIGNAL_SELECTION: expected a nonempty subset of {tuple(FEATURES)}, got {keys!r}")
+    return tuple(k for k in FEATURES if k in keys)
+
+
+def _draw(weight, keys):
     bold = weight == 700
     radius, stroke = (53, 82) if bold else (36, 56)
     pens = {}
@@ -139,21 +152,25 @@ def _draw(weight):
         pens[name] = TTGlyphPen(None)
         return pens[name]
 
-    _frame(pen(OPEN), stroke)
-    _frame(_mirror(pen(CLOSE)), stroke)
-    inset, rise = (27, 266) if bold else (39, 246)
-    lo, hi = AXIS - rise, AXIS + rise
-    _polygon(pen(FILLS["#"]), (inset, lo), (inset, hi), (CELL - inset, hi), (CELL - inset, lo))
-    _polygon(pen(FILLS["-"]), (146, AXIS-radius), (146, AXIS+radius),
-             (454, AXIS+radius), (454, AXIS-radius))
-    for i, start in enumerate(LEVELS):
-        _dot(pen(DOTS[i]), start, 96 if bold else 78)
-        for j, end in enumerate(LEVELS):
-            _segment(pen(SEGMENTS[i][j]), start, end, radius)
-    _border(pen(LEFT), stroke)
-    _border(_mirror(pen(RIGHT)), stroke)
-    for symbol, name in BADGES.items():
-        _badge(pen(name), symbol, stroke, bold)
+    if "bars" in keys or "sparks" in keys:
+        _frame(pen(OPEN), stroke)
+        _frame(_mirror(pen(CLOSE)), stroke)
+    if "bars" in keys:
+        inset, rise = (27, 266) if bold else (39, 246)
+        lo, hi = AXIS - rise, AXIS + rise
+        _polygon(pen(FILLS["#"]), (inset, lo), (inset, hi), (CELL - inset, hi), (CELL - inset, lo))
+        _polygon(pen(FILLS["-"]), (146, AXIS-radius), (146, AXIS+radius),
+                 (454, AXIS+radius), (454, AXIS-radius))
+    if "sparks" in keys:
+        for i, start in enumerate(LEVELS):
+            _dot(pen(DOTS[i]), start, 96 if bold else 78)
+            for j, end in enumerate(LEVELS):
+                _segment(pen(SEGMENTS[i][j]), start, end, radius)
+    if "status" in keys:
+        _border(pen(LEFT), stroke)
+        _border(_mirror(pen(RIGHT)), stroke)
+        for symbol, name in BADGES.items():
+            _badge(pen(name), symbol, stroke, bold)
     return {name: p.glyph() for name, p in pens.items()}
 
 
@@ -166,18 +183,22 @@ def _bounded(start, end, bodies):
         yield CellRule(cells)
 
 
-def install(font: TTFont) -> None:
-    """Append three independent stylistic sets to the pinned static sources."""
+def install(font: TTFont, keys: Iterable[str] = tuple(FEATURES)) -> None:
+    """Install the selected sets together so bars and sparklines share one frame."""
+    keys = _selection(keys)
     weight = font["OS/2"].usWeightClass
     cmap = font.getBestCmap()
-    names = {c: cmap[ord(c)] for c in "[]#-0123456789()!+"}
+    inputs = {"bars": "[#-]", "sparks": "[0123456789]", "status": "(+!-)"}
+    names = {c: cmap.get(ord(c)) for k in keys for c in inputs[k]}
     if (weight not in (400, 700) or font["head"].unitsPerEm != 1000
-            or any(font["hmtx"][n][0] != CELL for n in names.values())):
+            or any(n is None or font["hmtx"][n][0] != CELL for n in names.values())):
         raise ValueError("SIGNAL_SOURCE: expected Regular or Bold Plex Mono")
-    drawings = _draw(weight)
+    drawings = _draw(weight, keys)
     tags = {r.FeatureTag for r in font["GSUB"].table.FeatureList.FeatureRecord}
-    if tags.intersection(FEATURES.values()) or set(drawings).intersection(font.getGlyphOrder()):
-        raise ValueError("SIGNAL_CONFLICT: glyphs or feature tags already in use")
+    occupied = tags.intersection(FEATURES[k] for k in keys)
+    collisions = set(drawings).intersection(font.getGlyphOrder())
+    if occupied or collisions:
+        raise ValueError(f"SIGNAL_CONFLICT: tags {sorted(occupied)}, glyphs {sorted(collisions)}")
     glyf = font["glyf"]
     for name, glyph in drawings.items():
         glyph.recalcBounds(glyf)
@@ -186,29 +207,34 @@ def install(font: TTFont) -> None:
     font.setGlyphOrder(glyf.glyphOrder)
     font["maxp"].numGlyphs = len(glyf.glyphOrder)
 
-    start, end = {names["["]: OPEN}, {names["]"]: CLOSE}
-    filled, empty = {names["#"]: FILLS["#"]}, {names["-"]: FILLS["-"]}
-    bars = ([filled] * n + [empty] * (10 - n) for n in range(11))
-    add_cell_feature(font, FEATURES["bars"], "Signal progress bars", _bounded(start, end, bars))
+    if "bars" in keys or "sparks" in keys:
+        start, end = {names["["]: OPEN}, {names["]"]: CLOSE}
+    if "bars" in keys:
+        filled, empty = {names["#"]: FILLS["#"]}, {names["-"]: FILLS["-"]}
+        bars = ([filled] * n + [empty] * (10 - n) for n in range(11))
+        add_cell_feature(font, FEATURES["bars"], "Signal progress bars", _bounded(start, end, bars))
 
-    # First recognize a complete series, then replace each point except the
-    # final dot by a segment chosen from the current and following heights.
-    digits = {names[str(i)]: name for i, name in enumerate(DOTS)}
-    for zero in ("zero.alt01", "zero.alt02"):
-        if zero in glyf:
-            digits[zero] = DOTS[0]
-    slopes = [CellRule([{dot: SEGMENTS[i][j] for i, dot in enumerate(DOTS)}], after=[[next_dot]])
-              for j, next_dot in enumerate(DOTS)]
-    add_cell_feature(font, FEATURES["sparks"], "Signal sparklines",
-                     _bounded(start, end, [[digits] * 10]), slopes)
-    symbols = {names[c]: name for c, name in BADGES.items()}
-    add_cell_feature(font, FEATURES["status"], "Signal status marks",
-                     _bounded({names["("]: LEFT}, {names[")"]: RIGHT}, [[symbols]]))
+    if "sparks" in keys:
+        # First recognize a complete series, then replace each point except the
+        # final dot by a segment chosen from the current and following heights.
+        digits = {names[str(i)]: name for i, name in enumerate(DOTS)}
+        for zero in ("zero.alt01", "zero.alt02"):
+            if zero in glyf:
+                digits[zero] = DOTS[0]
+        slopes = [CellRule([{dot: SEGMENTS[i][j] for i, dot in enumerate(DOTS)}], after=[[next_dot]])
+                  for j, next_dot in enumerate(DOTS)]
+        add_cell_feature(font, FEATURES["sparks"], "Signal sparklines",
+                         _bounded(start, end, [[digits] * 10]), slopes)
+    if "status" in keys:
+        symbols = {names[c]: name for c, name in BADGES.items()}
+        add_cell_feature(font, FEATURES["status"], "Signal status marks",
+                         _bounded({names["("]: LEFT}, {names[")"]: RIGHT}, [[symbols]]))
 
 
-def verify(font: TTFont) -> dict[str, int]:
-    """Verify the serialized outlines, all endpoint connections and badge seams."""
-    drawings = _draw(font["OS/2"].usWeightClass)
+def verify(font: TTFont, keys: Iterable[str] = tuple(FEATURES)) -> dict[str, int]:
+    """Verify the selected outlines, endpoint connections and badge seams."""
+    keys = _selection(keys)
+    drawings = _draw(font["OS/2"].usWeightClass, keys)
     glyf = font["glyf"]
     encoded = set(font.getBestCmap().values())
     for name, expected in drawings.items():
@@ -223,6 +249,15 @@ def verify(font: TTFont) -> dict[str, int]:
         if font["hmtx"].metrics.get(name) != (CELL, min(x for x, _ in actual.coordinates)):
             raise ValueError(f"SIGNAL_METRICS: {name}")
 
+    counts = {"outlines": len(drawings), "segments": 0, "badge_joins": 0}
+    if "sparks" in keys:
+        counts["segments"] = _verify_segments(glyf)
+    if "status" in keys:
+        counts["badge_joins"] = _verify_badges(glyf)
+    return counts
+
+
+def _verify_segments(glyf):
     # Opposite corners of a segment's shaft must straddle its data points.
     # All incoming and outgoing segments then share exactly the same center.
     for i, row in enumerate(SEGMENTS):
@@ -235,6 +270,10 @@ def verify(font: TTFont) -> dict[str, int]:
                 if (p[a][0] + p[b][0], p[a][1] + p[b][1]) != (2*x, 2*y):
                     raise ValueError(f"SIGNAL_JOIN: {name} at {(x, y)}")
 
+    return len(SEGMENTS) ** 2
+
+
+def _verify_badges(glyf):
     def seam(name, edge, direction):
         return sorted((direction * (x-edge), y) for x, y in glyf[name].coordinates
                       if direction * (x-edge) >= 0)
@@ -244,4 +283,4 @@ def verify(font: TTFont) -> dict[str, int]:
             a, b = seam(left, CELL, 1), seam(right, 0, -1)
             if len(a) != 8 or a != b or a[-1][0] != BLEED:
                 raise ValueError(f"SIGNAL_BADGE_JOIN: {left} / {right}")
-    return {"outlines": len(drawings), "segments": len(SEGMENTS) ** 2, "badge_joins": 2 * len(BADGES)}
+    return 2 * len(BADGES)
