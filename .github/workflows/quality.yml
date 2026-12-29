@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 supports SHA-256 repositories
         with:
           persist-credentials: false
+          fetch-depth: 2  # Include the base parent of the test merge for drawing review.
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
@@ -47,6 +48,17 @@ jobs:
           ./beck build --family signal
           ./beck site
           ./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --require wayline.arrows --out dist/compatibility
+      - name: Compare reviewed drawings and placement
+        run: |
+          previous=()
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            git rev-parse --verify HEAD^1
+            if git cat-file -e HEAD^1:qa/visual-baseline.json 2>/dev/null; then
+              git show HEAD^1:qa/visual-baseline.json > dist/previous.json
+              previous=(--previous dist/previous.json)
+            fi
+          fi
+          uv run --locked python qa/visual.py "${previous[@]}"
       - name: Check the Pairwise mixer, blind replay and real downloads
         run: |
           ./beck proof --family pairwise
@@ -69,5 +81,6 @@ jobs:
           retention-days: 14
           path: |
             dist/quality/
+            dist/visual/
             dist/compatibility/
             dist/site/*/proofs/

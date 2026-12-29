@@ -21,6 +21,26 @@ Review `dist/quality/summary.json` and the full reports beside it. The [audit](r
 - For the mixer the audit measures each stylistic set in the separate Wayline and Signal releases. It combines their measured substitutions on mixed text and compares them with the downloaded profile by glyph name, cluster, advances and offsets. Defaults and explicit `calt` must agree. Disabling `calt` must recover plain Plex. With `calt` off, each selected set must work individually and omitted sets must be inert. The checks include touching tokens, Cyrillic text and malformed controls.
 - The [gate tests](../tests/test_release.py) cover changed evidence, duplicated findings, missing reports, stale assets, misassigned profiles and opt-in features that should be active by default. When updating a tool, check its release checksum, JSON schema, diagnostics and the positive control together. Review all source and candidate deltas before accepting the new version.
 
+## Review drawing changes
+
+```sh
+./beck site
+uv run --locked python qa/visual.py
+uv run --locked python qa/visual.py --case BeckWayline-Regular
+```
+
+The [drawing check](visual.py) opens current TTF links, verifies the filename digests and shapes fixed examples with HarfBuzz using language `und`. It covers both extremes of each reading series, the full Plex mix and both weights of Wayline, Narrow and Signal. The [baseline](visual-baseline.json) records the outlines selected by those examples. Each glyph row stores the cluster index, x and y advances, x and y offsets and SVG path in font units. The check also compares the units per em, ascender, descender and line gap. Renaming the font or renumbering identical glyphs has no effect. A change in path construction can trigger review even if the rendered pixels look similar. Keep testing hinting, seams, clipping and application behavior separately.
+
+Open `dist/visual/index.html` or read `dist/visual/changes.json`. On a pull request these are in the `visual/` directory of the `type-proofs` artifact, including on a failed comparison. The report puts unexpected changes first, gives the affected glyph positions, shows a shared-baseline overlay and lists the commands to reproduce the result. A single-case run replaces the local report with just that example. Use a different `--out` directory to keep the full report.
+
+When a change is intentional, examine the full proof. Explain the change and stage a new snapshot with a command such as this one.
+
+```sh
+uv run --locked python qa/visual.py --propose "Increase the weight of the arrowhead at the tip"
+```
+
+A mismatch still exits with status 1. Examine `dist/visual/proposal.json` and the proof together. After checking all affected samples, copy the proposal to `qa/visual-baseline.json`, run the full check again and include the baseline diff with the drawing change. A pull request compares the test merge against its first parent when that parent contains a snapshot. It requires a new explanation for baseline changes and still displays those changes for review. The [gate tests](../tests/test_visual.py) include a one-unit outline edit, an advance change, a metadata control and an unapproved candidate.
+
 ## Independent shaping
 
 Run the [probes](probes/README.md) against the installed build tools and the generated font files. The randomized diagram cases run offline. Browser parity and the independent feature freezer use isolated, pinned dependencies. The optional operator, Markdown and source checks require explicit network access. Keep third-party fixture data out of releases.
