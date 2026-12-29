@@ -9,7 +9,7 @@ from .fonts import Fault, ROOT
 from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
-COMMANDS = ("list", "new", "diff", "compatibility", "mix", "schema", "inspect", "plan", "build", "check", "proof", "site")
+COMMANDS = ("list", "dev", "new", "diff", "compatibility", "mix", "schema", "inspect", "plan", "build", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
 
@@ -24,6 +24,9 @@ class Family:
 
 def run(families, args):
     inputs = getattr(args, "inputs", [])
+    port = getattr(args, "port", None)
+    if port is not None and args.command != "dev":
+        raise Fault("DEV_OPTION_UNUSED")
     if args.command != "diff" and (getattr(args, "feature", None) is not None
             or getattr(args, "text", None) is not None or getattr(args, "fail_on_change", False)
             or getattr(args, "both_on", False)):
@@ -92,6 +95,11 @@ def run(families, args):
         return {"families": [asdict(f) for f in families], "commands": COMMANDS, "default": families[0].id}
     out = Outputs(args.out or Path("dist"))
     selected = by_id[args.family] if args.family else families[0]
+    if args.command == "dev":
+        if args.out is not None:
+            raise Fault("OPTION_UNUSED", command="dev")
+        from .dev import serve
+        return serve(selected.id, 8000 if port is None else port)
     if args.command in MATRIX:
         reports = {}
         if args.command == "site":
@@ -131,6 +139,7 @@ def main(families):
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
     cli.add_argument("--profile", type=Path)
+    cli.add_argument("--port", type=int, help="Local dev port, 0 chooses an available port")
     cli.add_argument("--out", type=Path, help="Artifact directory (default dist)")
     cli.add_argument("inputs", nargs="*", help="New family slug, mixer IDs or paths to fonts")
     cli.add_argument("--from", dest="source", help="Pinned source for new (default plexmono)")
