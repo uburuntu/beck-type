@@ -128,6 +128,10 @@ python3 tests/compatibility_browser.py
 
 The specimen browser tests block external traffic and use the offline document and a simulated subdirectory deployment. They exercise the charts, review and editor, check mobile and desktop layouts, verify profile privacy and inspect the actual TrueType downloads.
 
+## Independent QA
+
+See the [audit instructions](qa/README.md) for source-relative Fontspector findings and Diffenator3 checks. The [shaping probes](qa/probes/README.md) exercise randomized diagrams, Pairwise exports and client-side HarfBuzz. These tools stay outside the production dependency lock.
+
 ## Deployment
 
 Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML.
