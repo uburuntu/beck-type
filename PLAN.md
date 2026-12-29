@@ -12,14 +12,32 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Prioritize the creation workflow and trustworthy visual testing together. Signal exercised both. The next test of reuse is moving a feature between unrelated sources. Pairwise is the reference for composing preferences across fonts. When deciding what to extract, look for two real consumers.
+First use independent checks, then detect incompatible source fonts, then move Wayline to Inconsolata. Use the results to build a small mixer for Wayline and Signal before generalizing the interface. Pairwise will demonstrate compatible choices and explain conflicts after the blind fitting.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| T2 | Active | Composable feature packages | [Shared cell rules](toolkit/opentype.py) work in Signal and Wayline on one source. Next, move arrows to a second monospaced base with different metrics. Declare requirements, conflicts and versioned fixtures before exposing an add command. |
+| Q6 | Active | Independent quality checks | Repair embedded license and feature labels. Compare with upstream baselines in Fontspector. Exercise Diffenator3, feature freezing, browser shaping and randomized controls in a separate job. |
+| T7 | Active | Source compatibility | Inspect a local font without registering it. Distinguish occupied tags, missing characters, substitutions and layout changes. Reject incompatible inputs before drawing. |
+| W7 | Active | Wayline on Inconsolata | Fit the three arrows to a 500-unit cell. Verify both weights and formats, controls, joins, fractional scaling and a usable download. |
+| T2 | Next | Composable feature packages | Combine Wayline and Signal on Plex in both selection orders. Require identical results, stable feature IDs, versioned fixtures and a useful explanation of conflicts before exposing an add command. |
 | W2 | Next | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
 | Q2 | Next | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
 | T3 | Next | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
+
+## What to reuse
+
+These observations concern specific test builds. Recheck them whenever the source or tool version changes. A successful shape comparison says nothing about pixels, application menus or license coverage.
+
+| Decision | Evidence and implications |
+|---|---|
+| Use independent quality tools | [Fontspector](https://github.com/fonttools/fontspector/releases/tag/fontspector-v1.9.3) found trailing whitespace in 36 embedded license descriptions and legacy Mac records on new set names. Track inherited findings separately. [Diffenator3](https://github.com/googlefonts/diffenator3/releases/tag/v1.1.4) isolated a changed zero. Keep explicit feature-on proofs for opt-in drawings. |
+| Check Pairwise from outside | [Feature Freezer](https://github.com/twardoch/fonttools-opentype-feature-freezer) agreed on 32 character maps and 736 shaping cases using the same prepared sources. Keep contextual drawings in Beck. Study [Recursive presets](https://github.com/arrowtype/recursive-code-config/blob/b6075af2603818dee5b0a71ea1780d039b42d4e2/premade-configs/duotone.yaml) and [Iosevka build plans](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/private-build-plans.sample.toml) for per-style overrides. |
+| Borrow adversarial inputs | [Wire Geist](https://github.com/ericclemmons/wire-geist/blob/fc4b5001eb183da17d696d9e82fa7839a86e8d9d/tests/ascii_test.py#L350-L408) generated 5,000 lines per weight. [Fira Code](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/extras/showcases.txt) and [Iosevka](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/params/ligation-set.toml) supplied 221 distinct operator samples. Keep Beck’s expected results. Study Fira’s [arrow rules](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/features/calt/hyphen_arrows.fea) and [benchmarks](https://github.com/tonsky/FiraCode/blob/5374c782344b36eaf1dda39247f9140bc653aa98/docs/calt_performance.md) for W2. |
+| Separate tags from behavior | In [nine candidate sources](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl), Source Code Pro occupied sets, Cascadia Code transformed inputs and Fira Code 5.002 did both. Inconsolata and Martian Mono left our tokens intact at 500 and 750 units respectively. Inspect each build. |
+| Explain and verify | [HarfBuzzJS](https://github.com/harfbuzz/harfbuzzjs) matched Python across 1,680 BMP runs. Use traces for explanations as in [Geist Markdown](https://github.com/Itsnotaka/geist-markdown/blob/1efd301b109cdccdf713941e3da8503c053dbf20/app/inspector.js). Normalize UTF-16 offsets in [Fontlex’s DirectWrite helper](https://github.com/fMindstormer/fontlex/blob/f4a55b0dfce13c7f6343b98efce5b848b6c7e68b/engines/dwshape.cpp) before claiming native Windows evidence. |
+| Prototype local compilation | [Smart Fonts](https://github.com/blakecyze/smart-fonts/blob/e411a337237bb3b5b87166998970bffef927ca0d/source/smartfont/mix.py) separates drawings and rules. Its [Pyodide worker](https://github.com/blakecyze/smart-fonts/blob/e411a337237bb3b5b87166998970bffef927ca0d/mixer/builder.js) runs Python locally. Measure download, memory, startup and CLI equivalence before adopting this approach for P3. |
+| Keep simple Signal outlines | A [Sparks](https://github.com/aftertheflood/sparks/blob/d0fc48d81128ebe0fbf7f3e5aeff1157f133e533/tools/glif_file_generator.py) trial with 19 reusable slopes saved 3,412 bytes per TTF but increased WOFF2 sizes by 280 and 232 bytes. Revisit for a larger scale. |
+| Record source provenance | [Noto Sans Markdown](https://krzyzanowskim.com/notosans-markdown/) records a role, URL and digest for each donor. Keep each font’s license, check Reserved Font Names, preserve notices with copied code and review software grants separately. |
 
 ## Toolkit and testing
 
