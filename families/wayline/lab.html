@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beck Wayline · Beck Type</title>
+<title>Wayline · Beck Type</title>
 <meta name="description" content="Draw arrows in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
 <meta name="theme-color" content="#fafaf7">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 20H37M24 7L37 20L24 33'/%3E%3C/svg%3E">
@@ -33,6 +33,13 @@ nav a{text-decoration:none}
 .download svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
 .hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,76px) 0}
 h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;margin-left:-.035em}
+.intro{min-width:0}
+.widths{display:flex;gap:22px;margin-top:16px;align-items:center;font-size:15px}
+.widths a{color:var(--dim);padding:8px 0;text-decoration:none;border-bottom:2px solid transparent}
+.widths a:hover{color:var(--hot)}
+.widths [aria-current]{border-color:var(--hot);color:var(--ink)}
+.narrow h1{font-size:min(6.7vw,89px);white-space:nowrap}
+.narrow .arrows,.narrow #output{font-feature-settings:"ss06" 1,"dlig" 0}
 .intro p{max-width:24em;font-size:clamp(19px,1.85vw,25px);letter-spacing:-.028em;line-height:1.35;margin:24px 0 0;text-wrap:balance}
 .plate{container-type:inline-size;text-align:center}
 #diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 32cqw/1 var(--mono),monospace;position:relative;vertical-align:top}
@@ -111,6 +118,8 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   nav{gap:14px;font-size:14px}
   .hero{display:block;padding:29px 0 15px}
   .intro{text-align:center}
+  .widths{justify-content:center;margin-top:8px}
+  .narrow h1{font-size:min(13.8vw,81px)}
   h1{font-size:clamp(65px,18vw,105px)}
   .intro p{margin:10px auto 0;font-size:17px}
   .plate{max-width:380px;margin:24px auto 0}
@@ -153,7 +162,12 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   <noscript>Enable JavaScript to try the editable font specimen.</noscript>
   <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
   <section class="hero" aria-labelledby="title">
-    <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p></div>
+    <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p>
+      <div class="widths" role="group" aria-label="Wayline family">
+        <a id="standard" href="../wayline/" data-route="wayline/">Standard</a>
+        <a id="narrow" href="../wayline-narrow/" data-route="wayline-narrow/">Narrow</a>
+      </div>
+    </div>
     <div class="plate" aria-label="Arrow construction">
       <div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div>
       <div class="row"><div id="tokens" class="switch" role="group" aria-label="Arrow to inspect"></div><span id="cells"></span></div>
@@ -182,14 +196,12 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   <section id="use" class="guide" aria-labelledby="how">
     <div>
       <h2 id="how">Using Wayline</h2>
-      <p>Install the TTF and enable <strong>Stylistic Set 6</strong> in your app. The arrows are off by default. The family download includes both weights, WOFF2 files, setup instructions and the license.</p>
+      <p>Install the TTF and enable <strong>Stylistic Set 6</strong> in your app. The arrows are off by default. <span id="advice" hidden>Leave discretionary ligatures off so Inconsolata’s own ligatures don’t interrupt the arrows. For Cyrillic text, choose Standard. </span>The family download includes both weights, WOFF2 files, setup instructions and the license.</p>
       <div class="weights"><button id="regular" disabled>Regular TTF</button><button id="bold" disabled>Bold TTF</button></div>
     </div>
     <div>
-      <div class="listing"><div><h3>CSS</h3><pre id="css">font-family: "Beck Wayline", monospace;
-font-feature-settings: "ss06" 1;</pre></div><button data-copy="css" aria-label="Copy CSS">Copy</button></div>
-      <div class="listing"><div><h3>VS Code settings.json</h3><pre id="vscode">"editor.fontFamily": "Beck Wayline, monospace",
-"editor.fontLigatures": "'ss06' 1"</pre></div><button data-copy="vscode" aria-label="Copy VS Code settings">Copy</button></div>
+      <div class="listing"><div><h3>CSS</h3><pre id="css"></pre></div><button data-copy="css" aria-label="Copy CSS">Copy</button></div>
+      <div class="listing"><div><h3>VS Code settings.json</h3><pre id="vscode"></pre></div><button data-copy="vscode" aria-label="Copy VS Code settings">Copy</button></div>
     </div>
   </section>
   <details id="rules"><summary>Which sequences form arrows?</summary>
@@ -197,7 +209,7 @@ font-feature-settings: "ss06" 1;</pre></div><button data-copy="css" aria-label="
     <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
   </details>
   <div id="proofs" hidden><span>Compare before and after</span></div>
-  <details><summary>Credits and license</summary><p>Beck Wayline 0.101 is based on <a href="https://github.com/google/fonts/tree/main/ofl/ibmplexmono">IBM Plex Mono 2.3</a>, with four new arrow components by Beck Type. The original characters and five existing stylistic sets are preserved.</p><pre id="license"></pre></details>
+  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with four arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
 <footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
@@ -207,7 +219,25 @@ const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
 const {bank,catalog}=data, assets=specimenAssets(data.site);
 const root=document.documentElement, source=$('source'), output=$('output');
+const narrow=catalog.feature.cell===500;
+const disableDlig=catalog.feature.conflicts?.includes('dlig');
+const title=catalog.family.replace(/^Beck /,'');
+document.title=catalog.family+' · Beck Type';
+document.body.classList.toggle('narrow',narrow);
+$(narrow?'narrow':'standard').setAttribute('aria-current','page');
+$('title').textContent=title;
+$('how').textContent='Using '+title;
+$('advice').hidden=!narrow;
+if(narrow) document.querySelector('.intro p').textContent=
+  'Plain-text arrows in half-em cells. Six characters fit in the space of five in Wayline Standard.';
+$('release').textContent=catalog.family+' '+catalog.version;
+$('upstream').textContent=catalog.upstream;
+$('upstream').href=catalog.source;
 $('license').textContent=data.license;
+const settings='"'+catalog.feature.tag+'" 1'+(disableDlig?', "dlig" 0':'');
+$('css').textContent='font-family: "'+catalog.family+'", monospace;\nfont-feature-settings: '+settings+';';
+$('vscode').textContent='"editor.fontFamily": "'+catalog.family+', monospace",\n"editor.fontLigatures": "'+
+  settings.replaceAll('"',"'")+'"';
 function choices(group, items, change, active){
   const buttons=items.map(item=>{
     const button=document.createElement('button');

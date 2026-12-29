@@ -1,0 +1,30 @@
+{
+  "family": "Beck Wayline Narrow",
+  "version": "0.100",
+  "examples": [
+    {
+      "name": "Route",
+      "text": "Porto --> Vigo ----> A Coruña\n          Vigo <--> Pontevedra"
+    },
+    {
+      "name": "Workflow",
+      "text": "draft --> edit ----> ship\n          edit <--> proof"
+    },
+    {
+      "name": "Operators",
+      "text": "x-->y   x---->y   x<-->y\na-b   - >   ->   <!--   =>"
+    }
+  ],
+  "controls": [
+    "The long-term plan is ready.", "a-b", "- >", "<!--", "[file](a-b.md)",
+    "-", "--", "---", "----", "->", "<-", "<--", "--->", "----->",
+    "<---->", "-->-->", "<--->", "-->=", "=-->", "<-->>", "a à á 0 g ß"
+  ],
+  "comparisons": {
+    "ss06": {
+      "label": "Wayline Narrow arrows",
+      "lines": ["A --> B ----> C", "East <--> West", "a-b   ->   <!--"],
+      "changes": 12
+    }
+  }
+}

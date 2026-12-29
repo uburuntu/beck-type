@@ -45,3 +45,7 @@ These are choices for a reading tool. A gallery of independent families may need
 ## References
 
 [OpenAI’s frontend design guidance](https://developers.openai.com/blog/designing-delightful-frontends-with-gpt-5-4/) discusses repeated card layouts and artificial decoration. [Impeccable](https://github.com/pbakaus/impeccable) illustrates recurring visual defaults. [WCAG 2.2 non-text contrast](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html) defines contrast requirements for essential controls and states. [WAI radio groups](https://www.w3.org/WAI/ARIA/apg/patterns/radio/) and [toggle buttons](https://www.w3.org/WAI/ARIA/apg/patterns/button/) inform the input behavior.
+
+## Wayline widths
+
+Wayline Standard and Narrow share the template, examples interface and three exact tokens. Each route previews and downloads its own named family. Preserve the visible width switch on small screens. Review the 600-unit and 500-unit cells at the same text size. The arrowhead, shaft and optical center have separate fits. Check that the five-cell diagram lines up with the text grid in each weight. The Narrow specimen must explain the effect of discretionary ligatures and give copyable settings that disable them. Check the archive, previewed bytes and source credit for each width.

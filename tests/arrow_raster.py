@@ -1,4 +1,4 @@
-"""Check opt-in, fixed-pitch ASCII arrows in Chromium after building Wayline.
+"""Check opt-in, fixed-pitch ASCII arrows in Chromium after building Wayline and Wayline Narrow.
 
 Run python3 tests/arrow_raster.py, or pass local font paths and --feature ssNN.
 Requires Playwright, Pillow, FontTools and Chromium. No server or network needed.
@@ -17,7 +17,8 @@ from playwright.sync_api import sync_playwright
 
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
-DEFAULTS = [DIST / f"BeckWayline-{style}.ttf" for style in ("Regular", "Bold")]
+DEFAULTS = [DIST / f"{stem}-{style}.ttf" for stem in ("BeckWayline", "BeckWaylineNarrow")
+            for style in ("Regular", "Bold")]
 ARROWS = ("-->", "---->", "<-->")
 CONTROLS = ("a-b - > ->", "---> <--->", "<!-- !-->", "=> -->-")
 SCALES = ((14, 1), (16, 1), (14, 1.125), (22, 1), (32, 1))

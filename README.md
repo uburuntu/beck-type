@@ -1,6 +1,6 @@
 # Beck Type
 
-[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Fit Pairwise**](https://type.rmbk.me/) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
+[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
@@ -45,6 +45,8 @@ Open `dist/review/diff.html` to see the actual font at five sizes with the featu
 
 Install Regular and Bold from **Download family** and enable **Stylistic Set 6** in your app. On the web use `font-feature-settings: "ss06" 1`. Arrows are opt-in. A style change or line break can interrupt a sequence. The [Wayline guide](families/wayline/README.md) covers the grammar, original drawings, setup, tests and benchmark.
 
+[**Wayline Narrow**](https://type.rmbk.me/wayline-narrow/) fits the same grammar to Inconsolata. Six characters take the space of five in Wayline Standard. Enable `ss06` and keep `dlig` off to avoid the native discretionary ligatures. Read the [design and installation notes](families/wayline-narrow/README.md).
+
 ## Pairwise
 
 **Beck Pairwise** is the toolkit’s mix-and-match showcase. Four blind comparisons combine reader preferences across two base designs. Read down the two charts or switch between **A only** and **B only** in the same spot. Only one letterform changes per round. Choose A, B or **No preference** to keep the starting shape. Go back to revisit any pair.
@@ -62,11 +64,12 @@ uv sync --locked
 uv run --locked python becktype.py list
 uv run --locked python becktype.py build --family signal
 uv run --locked python becktype.py build --family wayline
+uv run --locked python becktype.py build --family wayline-narrow
 uv run --locked python becktype.py proof
 uv run --locked python becktype.py site
 ```
 
-Open `dist/signal.html`, `dist/wayline.html` or `dist/pairwise.html` offline. The Signal and Wayline ZIPs include both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
+Open `dist/signal.html`, `dist/wayline.html`, `dist/wayline-narrow.html` or `dist/pairwise.html` offline. The Signal and Wayline ZIPs include both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
 
 In Pairwise, choose a base design before the first answer. In **Manual settings** you can compare with the base design using **Show original**, enter your own passage and restore a saved JSON profile. Start a new blind fitting from there to use those settings as the starting point.
 
@@ -148,4 +151,4 @@ Pairwise includes basic Latin text and selected accents and symbols. Missing cha
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
-The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal and Wayline each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter or B for Source Sans 3) and the profile ID. A software license has yet to be selected.
+The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter or B for Source Sans 3) and the profile ID. A software license has yet to be selected.

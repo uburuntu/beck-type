@@ -1,4 +1,4 @@
-"""Run python3 tests/wayline_browser.py after building Wayline, proof and site."""
+"""Exercise hosted and offline specimens for both Wayline sources."""
 
 import base64
 from hashlib import sha256
@@ -12,9 +12,7 @@ from browser_check import SITE, TEST_URL, download
 
 
 DIST = SITE.parent
-WEB = SITE / "wayline"
 URL = TEST_URL + "wayline/"
-EXAMPLES = json.loads((DIST.parent / "families/wayline/catalog.json").read_text())["examples"]
 SAMPLE = "  X7Z --> A\t----> B\n[one] <--> [two]\n<!-- <b>literal</b>  "
 # Record the exact font input before the browser shapes it, independently of the download code.
 CAPTURE = """(() => {
@@ -66,32 +64,46 @@ def check_split_runs(page):
             output.evaluate("e => e.style.removeProperty('font-feature-settings')")
 
 
-def check_downloads(page):
+def check_downloads(page, stem="BeckWayline"):
     package = download(page, "#download")
-    assert package == (DIST / "BeckWayline.zip").read_bytes()
+    assert package == (DIST / f"{stem}.zip").read_bytes()
     with ZipFile(io.BytesIO(package)) as archive:
         assert archive.testzip() is None
         for style in ("Regular", "Bold"):
-            name = f"BeckWayline-{style}.ttf"
+            name = f"{stem}-{style}.ttf"
             payload = download(page, "#" + style.lower())
             preview = base64.b64decode(page.evaluate("face => previewFonts[face]", "wl" + style))
             assert preview == payload == archive.read(name) == (DIST / name).read_bytes(), name
             web = name.replace(".ttf", ".woff2")
             assert archive.read(web) == (DIST / web).read_bytes(), web
-        assert archive.read("OFL.txt") == (DIST / "BeckWayline-OFL.txt").read_bytes()
+        assert archive.read("OFL.txt") == (DIST / f"{stem}-OFL.txt").read_bytes()
 
 
-def exercise(page, hosted):
+def exercise(page, hosted, family="wayline", url=URL):
+    cat = json.loads((DIST.parent / "families" / family / "catalog.json").read_text())
+    examples = cat["examples"]
+    title = cat["family"]
+    narrow = family == "wayline-narrow"
+    stem = title.replace(" ", "")
     if hosted:
         page.add_init_script(CAPTURE)
-        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=URL)
-        page.goto(URL)
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=url)
+        page.goto(url)
     else:
         page.evaluate(CAPTURE)
-        page.set_content((DIST / "wayline.html").read_text(encoding="utf8"))
+        page.set_content((DIST / (family + ".html")).read_text(encoding="utf8"))
     page.locator("body.loaded").wait_for()
     assert page.locator("main").count() == 1
-    check_text(page, EXAMPLES[0]["text"])
+    assert page.title() == title + " · Beck Type"
+    assert page.locator(".widths [aria-current]").text_content() == ("Narrow" if narrow else "Standard")
+    sibling = "wayline" if narrow else "wayline-narrow"
+    assert page.locator(".widths a:not([aria-current])").get_attribute("href").endswith("/" + sibling + "/")
+    for selector in ("#css", "#vscode"):
+        snippet = page.locator(selector).text_content()
+        assert title in snippet and ("dlig" in snippet) == narrow and "ss06" in snippet
+    assert page.locator("#advice").is_visible() == narrow
+    assert page.locator("#upstream").text_content().startswith("Inconsolata" if narrow else "IBM Plex Mono")
+    check_text(page, examples[0]["text"])
     assert page.locator("#source, #output").evaluate_all(
         "runs => runs.every(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)"
     ), "The initial example is clipped"
@@ -99,7 +111,7 @@ def exercise(page, hosted):
         page.locator("#tokens").get_by_text(token, exact=True).click()
         assert page.text_content("#arrow") == token
         assert page.locator("#diagram .cell").all_text_contents() == list(token)
-    for example in EXAMPLES:
+    for example in examples:
         page.locator("#presets").get_by_text(example["name"], exact=True).click()
         check_text(page, example["text"])
 
@@ -123,8 +135,8 @@ def exercise(page, hosted):
         page.wait_for_function("document.querySelector('#copy').textContent === 'Copied'")
         assert page.evaluate("navigator.clipboard.readText()") == SAMPLE
     page.click("#reset")
-    check_text(page, EXAMPLES[-1]["text"])
-    check_downloads(page)
+    check_text(page, examples[-1]["text"])
+    check_downloads(page, stem)
     for summary in page.locator("details summary").all():
         summary.click()
     for width in (320, 375, 700, 701, 800, 1024, 1440):
@@ -132,14 +144,15 @@ def exercise(page, hosted):
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
 
 
-def main():
-    files = {URL: WEB / "index.html"}
-    for name in ("BeckWayline.zip", "BeckWayline-Regular.ttf", "BeckWayline-Bold.ttf"):
+def exercise_family(family, stem):
+    web, url = SITE / family, TEST_URL + family + "/"
+    files = {url: web / "index.html"}
+    for name in (f"{stem}.zip", f"{stem}-Regular.ttf", f"{stem}-Bold.ttf"):
         file = DIST / name
         digest = sha256(file.read_bytes()).hexdigest()[:12]
         directory = "fonts/" if file.suffix == ".ttf" else ""
         key = f"{directory}{file.stem}-{digest}{file.suffix}"
-        files[URL + key] = WEB / key
+        files[url + key] = web / key
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path="/usr/bin/chromium")
         for width, hosted in [(1280, True), (375, False)]:
@@ -157,12 +170,13 @@ def main():
                 route.abort()
 
             page.route("**/*", serve)
-            exercise(page, hosted)
+            exercise(page, hosted, family, url)
             page.close()
             assert not errors, errors
-            print(f"{width}px Wayline passed for editing, shaping, layout and downloads")
+            print(f"{width}px {stem} passed for editing, shaping, layout and downloads")
         browser.close()
 
 
 if __name__ == "__main__":
-    main()
+    exercise_family("wayline", "BeckWayline")
+    exercise_family("wayline-narrow", "BeckWaylineNarrow")

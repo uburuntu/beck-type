@@ -1,0 +1,30 @@
+Beck Wayline Narrow 0.100
+
+Install the TTF files for desktop use. The WOFF2 files are for the web.
+Select Beck Wayline Narrow and enable Stylistic Set 6 (Wayline arrows).
+Keep discretionary ligatures (dlig) off. Inconsolata uses some of the same
+characters for its own ligatures. Both features are off by default.
+
+CSS
+    font-family: "Beck Wayline Narrow", monospace;
+    font-feature-settings: "ss06" 1, "dlig" 0;
+    letter-spacing: normal;
+
+VS Code settings.json
+    "editor.fontFamily": "Beck Wayline Narrow, monospace",
+    "editor.fontLigatures": "'ss06' 1, 'dlig' 0"
+
+Try typing
+    draft --> edit ----> ship
+              edit <--> proof
+
+Each token keeps one 500-unit cell per character on a 1000-unit em.
+An adjacent < > - = or ! blocks a partial match within a longer run.
+Use one style for the entire token. Line breaks, syntax highlighting,
+font fallback or extra tracking may interrupt a join.
+This family has Latin coverage. For Cyrillic use Beck Wayline.
+
+Derived from Inconsolata 3.001 with original arrow drawings by Beck Type.
+Copyright 2006 The Inconsolata Project Authors
+SIL Open Font License 1.1. Include OFL.txt when redistributing.
+https://type.rmbk.me/wayline-narrow/

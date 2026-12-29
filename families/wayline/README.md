@@ -12,6 +12,8 @@ Wayline draws arrows in plain text. Its source is IBM Plex Mono 2.3 from Google 
 }
 ```
 
+See [Wayline Narrow](../wayline-narrow/README.md) for the same rules fitted to Inconsolata’s 500-unit cells.
+
 ## How it works
 
 | Input | Shaped cells | Advances |
@@ -33,6 +35,7 @@ A line break or font change may split a run. With `--` on one line and `>` on th
 ```sh
 uv run --locked python becktype.py build --family wayline
 uv run --locked python becktype.py check --family wayline
+./beck build --family wayline-narrow
 python3 tests/arrow_raster.py
 uv run --locked python -m toolkit.benchmark dist/BeckWayline-Regular.ttf --feature ss06
 ```

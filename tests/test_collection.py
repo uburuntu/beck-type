@@ -49,7 +49,7 @@ class CollectionTests(unittest.TestCase):
 
     def test_discover_and_plan_collection_without_output(self):
         catalog = run(COLLECTION, self.args)
-        self.assertLessEqual({"pairwise", "wayline", "signal"}, {f["id"] for f in catalog["families"]})
+        self.assertLessEqual({"pairwise", "wayline", "signal", "wayline-narrow"}, {f["id"] for f in catalog["families"]})
         for family in catalog["families"]:
             self.args.family = family["id"]
             self.args.command = "schema"

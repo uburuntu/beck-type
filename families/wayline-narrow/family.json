@@ -1,0 +1,6 @@
+{
+  "id": "wayline-narrow",
+  "name": "Beck Wayline Narrow",
+  "example": "families/wayline-narrow/example.json",
+  "route": "wayline-narrow"
+}
