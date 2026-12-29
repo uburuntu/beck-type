@@ -18,6 +18,14 @@ uv sync --locked
 
 Open `dist/my-font.html` to compare two real font files, switch the default zero and download either variant. The new project lives in `families/my-font/` and joins collection-wide builds. Use a development checkout for experiments. On systems without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
 
+## Check a candidate source
+
+```sh
+./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --out dist/compatibility
+```
+
+Open `dist/compatibility/compatibility.html` to compare glyphs, metrics and the effects of existing substitutions. Select Inconsolata and inspect a Wayline arrow with discretionary ligatures turned on. Add `--require wayline.arrows` to fail if the default input or tag is incompatible. The [toolkit guide](toolkit/README.md) covers the CLI and Python API.
+
 ## Inspect a change
 
 ```sh
@@ -81,6 +89,7 @@ uv run --locked python -m unittest discover -s tests -v
 | `diff` | Compare two uncompressed TrueType files and emit a visual HTML proof and JSON findings |
 | `list` | Discover registered families, routes, profile examples and commands |
 | `schema` | Print the JSON Schema for a family’s v1 profile |
+| `compatibility` | Inspect one or more local TrueType sources, report conflicts by feature ID and optionally save a private offline report |
 | `inspect` | Read source metadata, features and specimen examples |
 | `plan` | Resolve the selected settings or styles without writing files |
 | `build` | Validate pinned sources and output fonts, then report file paths and hashes |
@@ -111,6 +120,7 @@ python3 tests/arrow_raster.py
 python3 tests/signal_browser.py
 python3 tests/signal_raster.py
 python3 tests/diff_browser.py
+python3 tests/compatibility_browser.py
 ```
 
 The specimen browser tests block external traffic and use the offline document and a simulated subdirectory deployment. They exercise the charts, review and editor, check mobile and desktop layouts, verify profile privacy and inspect the actual TrueType downloads.
@@ -134,6 +144,7 @@ Pairwise includes basic Latin text and selected accents and symbols. Missing cha
 | Original | Upstream file | License |
 |---|---|---|
 | IBM Plex Mono 2.3, IBM Corp. | [Google Fonts, Regular 0c9770d and Bold 17b406d](https://github.com/google/fonts/tree/main/ofl/ibmplexmono) | [IBM OFL](vendor/plexmono/OFL.txt) |
+| Inconsolata 3.001, The Inconsolata Project Authors | [Google Fonts snapshot](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl/inconsolata) | [Inconsolata OFL](vendor/inconsolata/OFL.txt) |
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 

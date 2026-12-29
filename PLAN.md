@@ -17,7 +17,6 @@ First use independent checks, then detect incompatible source fonts, then move W
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
 | Q6 | Active | Independent quality checks | Repair embedded license and feature labels. Compare with upstream baselines in Fontspector. Exercise Diffenator3, feature freezing, browser shaping and randomized controls in a separate job. |
-| T7 | Active | Source compatibility | Inspect a local font without registering it. Distinguish occupied tags, missing characters, substitutions and layout changes. Reject incompatible inputs before drawing. |
 | W7 | Active | Wayline on Inconsolata | Fit the three arrows to a 500-unit cell. Verify both weights and formats, controls, joins, fractional scaling and a usable download. |
 | T2 | Next | Composable feature packages | Combine Wayline and Signal on Plex in both selection orders. Require identical results, stable feature IDs, versioned fixtures and a useful explanation of conflicts before exposing an add command. |
 | W2 | Next | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
@@ -73,6 +72,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| T7 | Proven | Source compatibility | The [CLI and Python checks](tests/test_compatibility.py) distinguish occupied tags, substitutions, cluster changes, missing guards and metric conflicts. [Browser checks](tests/compatibility_browser.py) cover the offline report and optional ligatures. Static packages validate their [contracts](families/requirements.py) before drawing. |
 | T1 | Proven | Toolkit 0.5 · create | [Isolated scaffold tests](tests/test_scaffold.py) generate a family with a licensed source, validate both variants and run the CLI without editing the runner. [Starter](toolkit/starter.py) currently supports one alternate on IBM Plex Mono Regular. |
 | Q1 | Proven | Compare actual fonts | [Report tests](tests/test_diff.py) cover controls, changed geometry, advances and offsets. [Overlay](tests/test_overlay.py) and [release checks](tests/test_gate.py) cover scaled outlines, feature removal and metrics. [Live example](https://type.rmbk.me/signal/proofs/ss08.html). |
 | S1 | Proven | Signal 0.1 · data in text | Regular and Bold with independent progress, trend and status sets. [Grammar](families/signal/README.md) · [drawing and download checks](tests/signal_browser.py) · [raster continuity](tests/signal_raster.py). |

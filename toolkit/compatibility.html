@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Feature compatibility · Beck Type</title>
+<style>
+:root{--ink:#1a211f;--hot:#b72e11;--muted:#515b56;--rule:#c8ccc5;--paper:#faf9f5;--wash:#eeeee7;
+  color:var(--ink);background:var(--paper);font:17px/1.48 Arial,Helvetica,sans-serif}
+*{box-sizing:border-box}
+body{width:min(1070px,91%);margin:auto;overflow-wrap:anywhere}
+header,nav,header strong,footer{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header,footer{padding:1.1rem 0;justify-content:space-between;font-size:.91rem}
+header{border-bottom:1px solid var(--ink)}
+header strong{font-size:1.3rem;gap:10px;letter-spacing:-.045em}
+svg{stroke:var(--hot);fill:none;stroke-width:3.5;width:42px}
+footer{margin-top:2rem;border-top:1px solid var(--ink);color:var(--muted);padding-bottom:2rem}
+h1,h2{font-weight:500;line-height:1.05;letter-spacing:-.048em;text-wrap:balance}
+h1{font-size:clamp(2.75rem,7.2vw,5.5rem);margin:2.4rem 0 .85rem}
+h2{font-size:clamp(1.9rem,4vw,2.65rem);margin:0 0 .65rem}
+p{margin:.35rem 0;max-width:77ch}
+.lead{font-size:clamp(1.13rem,2.1vw,1.42rem);letter-spacing:-.024em;line-height:1.36;max-width:64ch}
+button,select{font:inherit;color:inherit;background:none;cursor:pointer}
+button,a{color:inherit;text-underline-offset:4px;text-decoration:underline;text-decoration-color:#939b94;text-decoration-thickness:1px}
+a:hover,button:hover{color:var(--hot);text-decoration-color:currentColor}
+:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
+code,#token,.measure,.name small,#metrics td{font:.9rem/1.5 ui-monospace,'Liberation Mono',monospace}
+.note,small,label{font-size:.89rem;color:var(--muted)}
+#inspect{margin:1.75rem 0 0;scroll-margin-top:1rem}
+.controls{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(15rem,1fr) minmax(10.8rem,.75fr);gap:1rem}
+label{display:grid;gap:.3rem;min-width:0}
+select{width:100%;min-width:0;min-height:46px;padding:.5rem;border:1px solid #79847b;border-radius:2px;font-size:1rem;color:var(--ink)}
+#token{font-size:1rem}
+#proof{margin-top:1.2rem;background:var(--wash);padding:1.3rem 1.5rem}
+#proof h2{font-size:clamp(1.75rem,3vw,2.15rem);margin-bottom:.45rem}
+#proof p{max-width:100%}
+#result[data-status=conflict],.conflict,.changed,#advisory{color:var(--hot)}
+.changed{text-decoration:underline;text-underline-offset:3px}
+#mapping{border-top:1px solid var(--rule);margin-top:1rem;padding-top:.55rem}
+.mapping{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:.5rem;align-items:baseline;padding:.21rem 0}
+.mapping strong{font-size:.9rem}
+.mapping code{font-size:.95rem;line-height:1.65}
+#token-note{font-size:.92rem;margin-top:.55rem}
+#compare,#metrics{border-top:1px solid var(--ink);margin-top:2.25rem;padding-top:1.45rem;scroll-margin-top:1rem}
+table{width:100%;border-collapse:collapse;text-align:left;table-layout:fixed;margin:1.15rem 0 .7rem}
+th,td{border-top:1px solid var(--rule);padding:.52rem .5rem .52rem 0}
+thead th{font-size:.86rem;color:var(--muted);font-weight:400;border-color:var(--ink);vertical-align:bottom}
+thead th:first-child{width:22%}
+#matrix thead th:nth-child(2){width:21%}
+#matrix thead code,small{display:block}
+#matrix td{font-size:.93rem}
+#matrix button{border:0;padding:.55rem 0;text-align:left;line-height:1.4}
+#matrix button[aria-pressed=true]{text-decoration-color:currentColor;text-decoration-thickness:2px;font-weight:700}
+.name{font-size:.97rem}
+.name small{font-weight:400}
+.measure{white-space:nowrap}
+.ruler{width:4.4rem;display:inline-block;vertical-align:middle;margin-right:.6rem;border-right:1px solid var(--rule)}
+.ruler i{height:6px;background:var(--ink);display:block}
+tr.active .ruler i{background:var(--hot)}
+#metrics th:first-child{width:15%}
+#metrics th:nth-child(2){width:37%}
+#metrics th:nth-child(n+3),#metrics td:nth-child(n+3){text-align:right}
+#metrics td:first-child{font-size:1rem}
+#metrics tbody .missing td{text-align:left;color:var(--hot)}
+#metrics table{margin-bottom:1.15rem}
+#digest{font-size:.8rem}
+@media(max-width:980px){
+  .ruler{display:none}
+  #matrix thead th:nth-child(2){width:16%}
+}
+@media(max-width:790px){
+  :root{font-size:16px}
+  .controls{grid-template-columns:1fr 1fr;gap:.65rem 1rem}
+  .controls label:first-child{grid-column:1/-1}
+  #matrix,#matrix tbody{display:block}
+  #matrix thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #matrix tr{display:grid;grid-template-columns:minmax(0,1fr) auto;border-top:1px solid var(--rule);padding:.85rem 0;gap:0 .6rem}
+  #matrix td,#matrix th{padding:0;border:0}
+  #matrix .measure{text-align:right}
+  #matrix .name,#matrix .measure{margin-bottom:.5rem}
+  #matrix td:not(.measure){grid-column:1/-1}
+  #matrix button{width:100%;display:flex;justify-content:space-between;align-items:baseline;min-height:44px;border-top:1px solid var(--rule)}
+  #matrix button:before{content:attr(data-title);color:var(--ink);font-weight:400}
+  .ruler{display:inline-block;width:3rem}
+}
+@media(max-width:560px){
+  header{gap:.55rem}
+  h1{margin:1.8rem 0 .8rem;font-size:clamp(2.6rem,11vw,3.6rem)}
+  #inspect{margin-top:1.15rem}
+  .controls{grid-template-columns:minmax(0,1fr);gap:.6rem}
+  #proof{padding:1rem;margin-top:1rem}
+  .mapping{grid-template-columns:minmax(0,1fr);gap:.12rem;padding:.3rem 0}
+  .mapping code{line-height:1.48}
+  #compare,#metrics{margin-top:1.7rem;padding-top:1.15rem}
+  #metrics th:nth-child(2){width:31%}
+  .ruler{display:none}
+  #matrix button{font-size:.89rem;gap:.5rem}
+}
+@media print{
+  body{width:100%}
+  nav,footer a{display:none}
+  #proof{padding:0}
+  h1{font-size:36pt}
+  #proof,tr{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header id="top">
+  <strong><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/></svg>Beck Type</strong>
+  <nav aria-label="Report"><a href="#compare">Compare fonts</a><a href="#metrics">Metrics</a></nav>
+</header>
+<main>
+<h1>Feature compatibility</h1>
+<p class="lead">Does the font already use this OpenType tag? Do its rules change the characters before a new feature can use them?</p>
+<noscript>Enable JavaScript to explore the measurements, or read compatibility.json alongside this report.</noscript>
+<section id="inspect" aria-label="Inspect a feature">
+  <div class="controls">
+    <label>Source font<select id="family"></select></label>
+    <label>Feature<select id="feature"></select></label>
+    <label>Input<select id="token"></select></label>
+  </div>
+  <div id="proof" aria-live="polite" aria-atomic="true">
+    <h2 id="result"></h2>
+    <p id="summary"></p>
+    <p id="advisory" hidden></p>
+    <div id="mapping"></div>
+    <p id="token-note"></p>
+  </div>
+  <p class="note">Underlining shows which glyphs change during default shaping or when you switch a setting.</p>
+</section>
+<section id="compare">
+  <h2>Compare fonts</h2>
+  <p id="comparison"></p>
+  <table id="matrix" aria-label="Compatibility by font and feature"><thead><tr id="head"></tr></thead><tbody></tbody></table>
+  <p class="note">Choose a result to inspect it. A clear result covers the tested inputs and default settings. Check the drawings, spacing and other feature combinations before release.</p>
+</section>
+<section id="metrics">
+  <h2>Source metrics</h2>
+  <p id="source"></p>
+  <p id="measurements" class="note"></p>
+  <table aria-label="Character metrics in font units">
+    <thead><tr><th scope="col">Text</th><th scope="col">Glyph</th><th scope="col">Advance</th><th scope="col">Left bearing</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p class="note">The advance is the space a character occupies. The left bearing measures the distance from its origin to the left edge of its outline. A feature can also require characters that guard the start or end of a match.</p>
+  <p class="note">Source SHA-256 · <code id="digest"></code></p>
+</section>
+</main>
+<footer><span>This report works offline. It contains measurements only.</span><a href="#top">Back to top ↑</a></footer>
+<script>
+'use strict';
+const {sources} = /*DATA*/null;
+const $ = id => document.getElementById(id);
+const family = $('family'), feature = $('feature'), token = $('token');
+const labels = {
+  'wayline.arrows':'Wayline arrows', 'signal.bars':'Signal progress bars',
+  'signal.sparks':'Signal sparklines', 'signal.status':'Signal status marks'
+};
+const short = {'wayline.arrows':'Arrows','signal.bars':'Progress','signal.sparks':'Sparklines','signal.status':'Status'};
+const keys = Object.keys(sources[0].features);
+const title = key => labels[key] || key;
+const nameOf = source => source.family || 'Unnamed font';
+const weightOf = source => source.weight == null ? '' : ' · ' + source.weight;
+const heading = source => nameOf(source) + weightOf(source);
+const count = n => n === 1 ? '1 sample' : n + ' samples';
+const child = (parent, tag, text, cls) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  node.textContent = text;
+  parent.append(node);
+  return node;
+};
+
+function mapping(label, names, id, reference) {
+  const row = child($('mapping'), 'div', '', 'mapping');
+  child(row, 'strong', label);
+  const code = child(row, 'code', '');
+  code.id = id;
+  names.forEach((name,i) => {
+    if (i) code.append(' · ');
+    child(code, 'span', name, reference && reference[i] !== name ? 'changed' : '');
+  });
+}
+
+function describe(f, sample) {
+  const conflict = f.status === 'conflict';
+  $('result').dataset.status = f.status;
+  $('result').textContent = conflict ? 'Conflict' : 'Clear by default';
+  const lines = [f.occupied.length ? f.occupied.join(' and ') + ' already ' + (f.occupied.length === 1 ? 'uses ' : 'use ') + f.tag + '.' : f.tag + ' is free.'];
+  if (f.needs_gsub) lines.push('The installer needs an existing substitution table (GSUB).');
+  if (f.missing.length) lines.push('Missing characters include ' + f.missing.join(' ') + '.');
+  if (f.nonuniform) lines.push('The required characters need a common, positive advance.');
+  if (f.substitutions.length) lines.push('Default shaping replaces glyphs in ' + count(f.substitutions.length) + '.');
+  if (f.cluster_changes.length) lines.push('Character grouping changes in ' + count(f.cluster_changes.length) + '.');
+  if (f.position_changes.length) lines.push('Glyph positions or advances change in ' + count(f.position_changes.length) + '.');
+  if (!f.missing.length && !f.nonuniform && !f.substitutions.length && !f.cluster_changes.length && !f.position_changes.length)
+    lines.push('All ' + count(Object.keys(f.tokens).length) + ' keep their glyphs and spacing at ' + f.cell + ' units per character.');
+  $('summary').textContent = lines.join(' ');
+  const advice = $('advisory');
+  advice.hidden = !f.dlig_changes.length;
+  advice.textContent = advice.hidden ? '' :
+    'Keep discretionary ligatures (dlig) off. Enabling them changes ' + count(f.dlig_changes.length) + '.';
+
+  $('mapping').replaceChildren();
+  mapping('Character map', sample.nominal, 'nominal');
+  mapping('Default shaping', sample.shaped, 'shaped', sample.nominal);
+  if (sample.calt_off) mapping('With calt off', sample.calt_off, 'calt', sample.shaped);
+  if (sample.dlig_on) mapping('With dlig on', sample.dlig_on, 'dlig', sample.shaped);
+  const notes = [];
+  if (f.substitutions.length || f.position_changes.length || f.cluster_changes.length)
+    notes.push('An asterisk marks inputs that change with default shaping.');
+  if (sample.calt_off) notes.push('Turning off contextual alternates (calt) changes this input.');
+  if (sample.clusters) notes.push('Source character indices, starting at zero, are ' + sample.clusters.join(', ') + '.');
+  if (sample.positions) notes.push('Positions (x and y advances, then x and y offsets) are ' +
+    sample.positions.map(values => '(' + values.join(', ') + ')').join(' ') + '.');
+  $('token-note').textContent = notes.join(' ');
+  $('token-note').hidden = !notes.length;
+}
+
+function matrix() {
+  const selected = feature.value;
+  const pass = sources.filter(s => s.features[selected].status === 'clear').length;
+  $('comparison').textContent = title(selected) + ' · ' + pass + ' of ' + sources.length +
+    (sources.length === 1 ? ' font' : ' fonts') + ' clear at default settings.';
+  const head = $('head');
+  head.replaceChildren();
+  for (const caption of ['Source', 'Cell / units per em']) child(head,'th',caption).scope = 'col';
+  for (const key of keys) {
+    const th = child(head, 'th', short[key] || key);
+    th.scope = 'col';
+    child(th, 'code', sources[0].features[key].tag);
+  }
+  const body = $('matrix').tBodies[0];
+  body.replaceChildren();
+  sources.forEach((source,i) => {
+    const row = body.insertRow();
+    const active = family.selectedIndex === i;
+    if (active) row.className = 'active';
+    const label = child(row, 'th', nameOf(source), 'name');
+    label.scope = 'row';
+    child(label, 'small', source.weight == null ? source.sha256.slice(0,8) : 'Weight ' + source.weight);
+    const cell = source.features[selected].cell, upem = source.units_per_em;
+    const measure = child(row, 'td', '', 'measure');
+    if (cell) {
+      const ruler = child(measure, 'span', '', 'ruler');
+      child(ruler, 'i', '').style.width = Math.min(100, cell * 100 / upem) + '%';
+      measure.append(cell + ' / ' + upem);
+    } else measure.textContent = 'No shared cell';
+    for (const key of keys) {
+      const f = source.features[key];
+      const text = f.status === 'conflict' ? 'Conflict' : (f.dlig_changes.length ? 'Clear · dlig off' : 'Clear');
+      const button = child(row.insertCell(), 'button', text, f.status);
+      button.dataset.title = (short[key] || key) + ' · ' + f.tag;
+      button.setAttribute('aria-label', heading(source) + ', ' + title(key) + ', ' + text);
+      button.setAttribute('aria-pressed', String(active && selected === key));
+      button.onclick = () => {
+        family.selectedIndex = i;
+        feature.value = key;
+        chooseSample();
+        $('inspect').scrollIntoView();
+        token.focus({preventScroll:true});
+      };
+    }
+  });
+}
+
+function metrics(source, f) {
+  const coordinates = Object.entries(source.axes).map(([key,value]) => key + ' ' + value);
+  $('source').textContent = [Object.hasOwn(source.axes,'wght') ? nameOf(source) : heading(source),source.version,...coordinates].filter(Boolean).join(' · ');
+  $('measurements').textContent = title(feature.value) + ' · ' + source.units_per_em + ' units per em';
+  $('digest').textContent = source.sha256;
+  const body = $('metrics').querySelector('tbody');
+  body.replaceChildren();
+  for (const c of [...Object.keys(f.metrics), ...f.missing].sort()) {
+    const row = body.insertRow();
+    child(row,'td',c);
+    const m = f.metrics[c];
+    if (m) {
+      for (const value of [m.glyph, m.advance, m.lsb]) child(row,'td',value);
+    } else {
+      row.className = 'missing';
+      child(row,'td','Missing character').colSpan = 3;
+    }
+  }
+}
+
+function current() {
+  return sources[family.selectedIndex].features[feature.value];
+}
+function updateToken() {
+  const f = current();
+  describe(f, f.tokens[token.value]);
+}
+function chooseSample() {
+  const f = current(), previous = token.value;
+  token.replaceChildren();
+  for (const value of Object.keys(f.tokens)) {
+    const changed = [f.substitutions, f.cluster_changes, f.position_changes].some(list => list.includes(value));
+    token.add(new Option(value + (changed ? ' *' : ''), value));
+  }
+  const preferred = feature.value === 'signal.bars' ? '[#######---]' : token.options[0].value;
+  token.value = Object.hasOwn(f.tokens,previous) ? previous :
+    (f.substitutions[0] || f.cluster_changes[0] || f.position_changes[0] || preferred);
+  updateToken();
+  matrix();
+  metrics(sources[family.selectedIndex], f);
+}
+
+sources.forEach((s,i) => {
+  const repeated = sources.some(other => other !== s && heading(other) === heading(s));
+  family.add(new Option(heading(s) + (repeated ? ' · ' + s.sha256.slice(0,8) : ''), i));
+});
+for (const key of keys) feature.add(new Option(title(key) + ' · ' + sources[0].features[key].tag,key));
+family.onchange = feature.onchange = chooseSample;
+token.onchange = updateToken;
+chooseSample();
+</script>
+</body>
+</html>

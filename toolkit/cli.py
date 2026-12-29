@@ -9,7 +9,7 @@ from .fonts import Fault, ROOT
 from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
-COMMANDS = ("list", "new", "diff", "schema", "inspect", "plan", "build", "check", "proof", "site")
+COMMANDS = ("list", "new", "diff", "compatibility", "schema", "inspect", "plan", "build", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
 
@@ -30,6 +30,28 @@ def run(families, args):
         raise Fault("DIFF_OPTION_UNUSED")
     if args.command != "new" and getattr(args, "source", None) is not None:
         raise Fault("SOURCE_UNUSED")
+    if args.command != "compatibility" and (getattr(args, "weight", None) is not None
+                                             or getattr(args, "require", None)):
+        raise Fault("COMPATIBILITY_OPTION_UNUSED")
+    if args.command == "compatibility":
+        from families.requirements import inspect_font, select
+        from .compatibility import reports
+
+        if not inputs or args.profile is not None or args.family is not None:
+            raise Fault("COMPATIBILITY_USAGE", usage="compatibility FILE.ttf ... [--weight 700] [--require ID]")
+        required = select(args.require) if args.require else {}
+        sources = [inspect_font(path, args.weight) for path in inputs]
+        report = {"version": 1, "sources": sources}
+        if args.out is not None:
+            out = Outputs(args.out)
+            report["files"] = reports(out, report)
+            out.publish()
+        conflicts = [{"source": index, "id": key, "evidence": source["features"][key]}
+                     for index, source in enumerate(sources) for key in required
+                     if source["features"][key]["status"] == "conflict"]
+        if conflicts:
+            raise Fault("FEATURE_CONFLICT", conflicts=conflicts, files=report.get("files", []))
+        return report
     if args.command in ("new", "diff"):
         if args.profile is not None or args.family is not None:
             raise Fault("OPTION_UNUSED", command=args.command)
@@ -102,13 +124,15 @@ def main(families):
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
     cli.add_argument("--profile", type=Path)
     cli.add_argument("--out", type=Path, help="Artifact directory (default dist)")
-    cli.add_argument("inputs", nargs="*", help="New family slug, or two font paths for diff")
+    cli.add_argument("inputs", nargs="*", help="New family slug or font paths for comparison or inspection")
     cli.add_argument("--from", dest="source", help="Pinned source for new (default plexmono)")
     cli.add_argument("--feature", help="Compare feature off vs on using a four-character tag")
     cli.add_argument("--text", help="Synthetic sample for diff. Report includes the text and embeds both fonts.")
     cli.add_argument("--both-on", action="store_true", help="Enable --feature in both fonts to compare releases")
     cli.add_argument("--fail-on-change", action="store_true",
                      help="Write reports and fail on changed clusters, line metrics or missing requested features")
+    cli.add_argument("--weight", type=int, help="Pin the wght coordinate for compatibility checks")
+    cli.add_argument("--require", action="append", help="Fail on an incompatible feature ID. Repeatable")
     args = cli.parse_intermixed_args()
     try:
         result = run(families, args)

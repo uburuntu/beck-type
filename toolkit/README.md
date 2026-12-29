@@ -20,6 +20,28 @@ Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mo
 
 The [generator](scaffold.py) checks the upstream license and font digests before writing. It refuses an unsafe ID or existing project. The generated package lives under `families/<id>/`. The final file written is its registration record, `family.json`. The next command discovers it automatically. The [isolated test](../tests/test_scaffold.py) exercises this workflow including a failed write and a changed mapping.
 
+## Check a source before drawing
+
+```sh
+./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --out dist/review
+./beck compatibility 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --weight 700 --require wayline.arrows
+```
+
+The [inspector](compatibility.py) reads local, uncompressed TrueType fonts with Unicode mappings. Each input is evaluated at the default axes unless you specify a weight. Give a matching weight for static fonts. The versioned JSON contains `sources` in request order with a digest, axes, unit scale and per-feature evidence. No files are written unless you supply `--out`. That folder then receives `compatibility.html` and `compatibility.json`. Both contain measured names and metrics. They omit local paths and font binaries. Review before sharing.
+
+A clear result means the requested tag is free, required characters have uniform positive advances and the sampled text survives default shaping. Check the separate `dlig_changes` advisory before enabling discretionary ligatures. Verify drawing fit, neighboring text and real editor behavior separately. Each `--require` applies to every file. An unmet requirement retains both reports and exits 1 with `FEATURE_CONFLICT` and a zero-based source index. Without that flag conflicts are informational.
+
+The [collection contracts](../families/requirements.py) map `wayline.arrows`, `signal.bars`, `signal.sparks` and `signal.status` to candidate tags, test tokens and extra guard characters. The probes include all 11 valid bar levels and the three status tokens. Sparkline probes sample a much larger space. For example, to inspect a source in Python use the following.
+
+```python
+from families.requirements import inspect_font
+source = inspect_font("vendor/plexmono/IBMPlexMono-Regular.ttf")
+arrows = source["features"]["wayline.arrows"]
+assert arrows["status"] == "clear" and arrows["cell"] == 600
+```
+
+A package can pass its own map of IDs to `(tag, samples, guard_characters)` tuples as `probes=` on [StaticFamily](static.py). Before invoking the installer the pipeline checks the exact pinned instance, the declared cell width and tags, and any unacknowledged discretionary ligature interactions. Feature tests must include a valid example and a nearby control. Update the assumptions, contract, fixture and proof together when the grammar changes.
+
 ## Review a font change
 
 Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.

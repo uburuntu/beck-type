@@ -6,6 +6,7 @@ import uharfbuzz as hb
 from fontTools.varLib.instancer import instantiateVariableFont
 
 from .fonts import Fault, ROOT, as_bytes, pinned, read_font, rename_static, sha256, woff2
+from .compatibility import preflight
 from .diff import diff_fonts
 from .outputs import Outputs, archive
 
@@ -13,7 +14,7 @@ from .outputs import Outputs, archive
 class StaticFamily:
     """Keep source pins, output formats and naming separate from the feature code."""
 
-    def __init__(self, module_file, *, source, feature, description, install, verify, template=None):
+    def __init__(self, module_file, *, source, feature, description, install, verify, template=None, probes=None):
         self.folder = Path(module_file).resolve().parent
         self.template = Path(template) if template else self.folder / "lab.html"
         self.id = self.folder.name
@@ -27,6 +28,7 @@ class StaticFamily:
         self.stem = self.name.replace(" ", "")
         self.styles = pins["styles"]
         self.feature = feature
+        self.probes = probes
         self.description = description
         self.install = install
         self.verify = verify
@@ -102,6 +104,18 @@ class StaticFamily:
             source = read_font(original)
             reference = hb.Font(hb.Face(original))
             font = read_font(original)
+            if self.probes:
+                results = preflight(source, self.probes)["features"]
+                tags = set(self.feature.get("tags", {}).values()) or {self.feature["tag"]}
+                if {item["tag"] for item in results.values()} != tags:
+                    raise Fault("FEATURE_TAGS", expected=sorted(tags), actual=sorted(
+                        item["tag"] for item in results.values()))
+                for key, item in results.items():
+                    if item["cell"] != self.feature["cell"]:
+                        raise Fault("FEATURE_CELL", feature=key, style=style,
+                                    expected=self.feature["cell"], actual=item["cell"])
+                    if item["dlig_changes"] and "dlig" not in self.feature.get("conflicts", []):
+                        raise Fault("UNDECLARED_CONFLICT", feature=key, style=style, tag="dlig")
             if "DSIG" in font:
                 del font["DSIG"]
             self.install(font)
@@ -114,6 +128,10 @@ class StaticFamily:
         manifest = {"family": self.name, "version": self.catalog["version"], "feature": self.feature,
                     "sources": {s: self.styles[s] for s in styles}, "checks_per_format": checks,
                     "sha256": {k: sha256(v) for k, v in files.items()}}
+        manifest["upstream"] = {"role": "base", "name": self.catalog["upstream"],
+                                "url": self.catalog["source"], "license": license_spec}
+        if self.probes:
+            manifest["contracts"] = {key: spec[0] for key, spec in self.probes.items()}
         files["manifest.json"] = json.dumps(manifest, indent=2).encode()
         return files, checks
 
