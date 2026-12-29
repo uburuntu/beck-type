@@ -12,18 +12,18 @@ uv sync --locked
 ./beck site
 ```
 
-Use the two Wayline weights together. The scripts can also check a pre-Narrow build. If either Narrow TTF exists, the operator checks require the other one. The browser follows the current specimen links and includes Narrow when its site page exists.
+Use the two Wayline weights together. For the full comparison build both widths. If either Narrow TTF exists, the operator checks require the other one. The browser follows the current specimen links and includes Narrow when its site page exists.
 
 ## Exercise arrow boundaries offline
 
 ```sh
 uv run --locked --offline python qa/probes/wire.py
-uv run --locked --offline python -m unittest tests.test_operators
+uv run --locked --offline python -m unittest tests.test_operators tests.test_connections
 ```
 
 [Wire Geist's generator](wire_geist.py) supplies 5,000 lines per weight with seed 606. The file includes the original MIT notice and the exact [upstream function](https://github.com/ericclemmons/wire-geist/blob/fc4b5001eb183da17d696d9e82fa7839a86e8d9d/tests/ascii_test.py#L350-L408). Keep both together. No upstream fonts are included.
 
-[The checker](wire.py) recognizes complete runs of operator characters independently of the font compiler. It expects 427 matching lines and 4,573 controls per weight. It checks character coverage, precise glyph substitutions, clusters, offsets and every advance, including Wayline's 600-unit and Narrow's 500-unit cells. A failure gives the zero-based row and input. If the grammar changes, review both the accepted runs and the controls before revising the expected counts.
+[The checker](wire.py) recognizes complete runs of operator characters independently of the font compiler. It expects 427 matching lines and 4,573 controls per weight. It checks character coverage, precise glyph substitutions, clusters, offsets and every advance, including Wayline's 600-unit and Narrow's 500-unit cells. A failure gives the zero-based row and input. The [boundary tests](../../tests/test_connections.py) also exhaust 55,986 runs up to six characters and try shafts beyond the eight-character limit. If the grammar changes, review both the accepted runs and controls before revising the expected counts.
 
 ## Compare Pairwise with another feature freezer
 
@@ -33,7 +33,7 @@ uv run --no-project --script qa/probes/freeze.py
 
 The first run installs the inline pins in isolation. Add `--offline` after `run` to use the cache. [The probe](freeze.py) passes the same prepared Latin fonts and resolved tags to Beck and [OpenType Feature Freezer](https://pypi.org/project/opentype-feature-freezer/1.32.2/) (Apache 2.0). It checks the preferred Unicode character map and shaped examples across every profile, including the inverted tailed-l choice on Source Sans 3.
 
-The freezer can warn on unencoded variants. The comparison covers the single substitutions that Pairwise freezes. Both implementations share the original contextual r. The probe covers the two reading bases. The Plex mixer uses contextual rules and has its own [release checks](../README.md#compare-the-active-releases).
+The freezer can warn on unencoded variants. The comparison covers the single substitutions that Pairwise freezes. Both implementations share the original contextual r. This covers the 32 version 1 reading profiles. The version 2 Plex mixer uses contextual rules and has its own [release checks](../README.md#compare-the-active-releases). For version 3, the [Series X probe](../instances/README.md) compares all Inter exports from the published template.
 
 ## Compare browser and Python shaping
 
@@ -46,7 +46,16 @@ python3 qa/probes/harfbuzz.py
 
 The npm lock pins [HarfBuzzJS](https://github.com/harfbuzz/harfbuzzjs/tree/2c6aa35a4140e067767e0e72970a553af1c9dc39) for this directory. The [browser probe](harfbuzz.py) checks the digest in each current TTF filename. Playwright supplies the fonts, JS, WASM and Python expectations from local files. Unexpected requests fail the test. The default specimens ship none of these extra dependencies.
 
-[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. It runs every Pairwise reading profile, both arrow settings on each Wayline weight and all eight combinations of Signal's features. It also shapes every [mixed line](../../families/pairwise/mono.json) in both weights across all 16 profiles. Each fixture is tested with default shaping and with `calt` explicitly on and off. A separate check exercises a UTF-16 surrogate pair. Lookup traces identify the active arrow and sparkline lookups. Their numbers depend on the build. These checks compare two builds of HarfBuzz through different bindings. Use the [raster tests](../../README.md) to inspect pixels.
+[The comparison](shaping.js) checks glyph IDs, code-point clusters, advances and offsets. The full collection supplies 11,056 shaping comparisons across 70 TTFs. Check the `runs` and `fonts` fields in the result after changing any fixture set.
+
+| Files | Inputs per file | Comparisons |
+| --- | --- | ---: |
+| 32 four-form Pairwise fonts | 23 reading examples | 736 |
+| 32 Pairwise Mono fonts | 10 [mixed lines](../../families/pairwise/mono.json) with default shaping and explicit `calt` on and off | 960 |
+| 4 Wayline fonts across both widths | 1,086 examples with `ss06` on and off | 8,688 |
+| 2 Signal fonts | 42 examples with all eight combinations of `ss07`, `ss08` and `ss09` | 672 |
+
+A separate check exercises a UTF-16 surrogate pair. Lookup traces identify the active arrow and sparkline lookups. Their numbers depend on the build. These checks compare two builds of HarfBuzz through different bindings. Use the [raster tests](../../README.md#test-the-specimen) to inspect pixels and the [reviewed baseline](../README.md#review-drawing-changes) to check outlines across releases.
 
 ## Fetch public examples explicitly
 
@@ -67,6 +76,6 @@ uv run --locked --offline python qa/probes/upstream.py --fetch --only sources
 
 This check needs only the locked environment and curl. It adds eight fonts from a [pinned Google Fonts snapshot](https://github.com/google/fonts/tree/d50d12f162efc7bde4ce60f64b03949c56c9f317/ofl) to the two vendored sources. The CLI reads the downloaded TTFs from a temporary directory. Open `dist/compatibility/survey/compatibility.html` or read the adjacent JSON. Both reports omit the original fonts.
 
-At the default axes, six sources pass the sampled checks for all four features. For Wayline arrows, Fira Code occupies the tag and changes the input. Source Code Pro occupies the tag alone. Cascadia Code and JetBrains Mono change the input alone. The check verifies both causes separately on each feature. Select Inconsolata to see how switching on discretionary ligatures can change an otherwise clear result. Inspect fit and script coverage separately before choosing a source.
+At the default axes, six sources pass the sampled checks for all four mixer features. The arrow probe uses version 2’s three-token `wayline.arrows` contract. Check [standalone Wayline’s 63 tokens](../../families/wayline/README.md#construction) separately. For the mixer arrows, Fira Code occupies the tag and changes the input. Source Code Pro occupies the tag alone. Cascadia Code and JetBrains Mono change the input alone. The check verifies both causes separately on each feature. Select Inconsolata to see how switching on discretionary ligatures can change an otherwise clear result. Inspect fit and script coverage separately before choosing a source.
 
 When updating a pin, review the source, notice and affected examples first. Record any changed expectation in a test. Keep the downloaded files out of the specimen and release ZIP.

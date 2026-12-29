@@ -20,6 +20,12 @@ Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mo
 
 The [generator](scaffold.py) checks the upstream license and font digests before writing. It refuses an unsafe ID or existing project. The generated package lives under `families/<id>/`. The final file written is its registration record, `family.json`. The next command discovers it automatically. The [isolated test](../tests/test_scaffold.py) exercises this workflow including a failed write and a changed mapping.
 
+## Edit one live proof
+
+Run `./beck dev --family my-font --port 0` in a trusted checkout and open the loopback address in the first JSON line. The development server watches the inputs of one offline specimen. It rebuilds when a tracked source changes and reuses checked font bytes for template edits. A failed build displays its error over the last successful proof. A successful change reloads the page, clearing local text.
+
+For automation, read the JSON lines or request `/__beck/status`. Distinguish `build`, `render` and `cache`, check `error` and compare `revision` with the previous successful proof. Keep the template call at the end of `matrix` so the server can tell which files affect only the page. See the [development guide](DEVELOPMENT.md) for dependency tracking, cache limits and timings. Run `./beck proof` and `./beck site` separately for release checks.
+
 ## Check a source before drawing
 
 ```sh
@@ -31,7 +37,7 @@ The [inspector](compatibility.py) reads local, uncompressed TrueType fonts with 
 
 A clear result means the requested tag is free, required characters have uniform positive advances and the sampled text survives default shaping. Check the separate `dlig_changes` advisory before enabling discretionary ligatures. Verify drawing fit, neighboring text and real editor behavior separately. Each `--require` applies to every file. An unmet requirement retains both reports and exits 1 with `FEATURE_CONFLICT` and a zero-based source index. Without that flag conflicts are informational.
 
-The [collection contracts](../families/requirements.py) map `wayline.arrows`, `signal.bars`, `signal.sparks` and `signal.status` to candidate tags, test tokens and extra guard characters. The probes include all 11 valid bar levels and the three status tokens. Sparkline probes sample a much larger space. For example, to inspect a source in Python use the following.
+The [Pairwise mixer contracts](../families/requirements.py) map `wayline.arrows`, `signal.bars`, `signal.sparks` and `signal.status` to candidate tags, test tokens and extra guard characters. The probes include the original three arrows, all 11 valid bar levels and the three status tokens. Sparkline probes sample a much larger space. For example, to inspect a source in Python use the following.
 
 ```python
 from families.requirements import inspect_font
@@ -39,6 +45,8 @@ source = inspect_font("vendor/plexmono/IBMPlexMono-Regular.ttf")
 arrows = source["features"]["wayline.arrows"]
 assert arrows["status"] == "clear" and arrows["cell"] == 600
 ```
+
+Standalone [Wayline 0.200](../families/wayline/README.md#construction) uses `wayline.connections` with 63 tokens on that same `ss06` tag. To test this larger grammar use `toolkit.compatibility.inspect_font(path, CONNECTIONS)` with `CONNECTIONS` from `families.wayline`. The CLI’s `--require wayline.arrows` checks the version 2 mixer behavior. Keep both meanings separate in profiles, tests and compatibility reports.
 
 A package can pass its own map of IDs to `(tag, samples, guard_characters)` tuples as `probes=` on [StaticFamily](static.py). Before invoking the installer the pipeline checks the exact pinned instance, the declared cell width and tags, and any unacknowledged discretionary ligature interactions. Feature tests must include a valid example and a nearby control. Update the assumptions, contract, fixture and proof together when the grammar changes.
 
@@ -67,6 +75,25 @@ By default `compose` returns a working TTFont with the selected stylistic sets o
 
 The resolver rejects duplicate IDs, missing features and tag collisions. Preflight checks the source before drawing, including metrics, optional ligatures and any existing `calt` when requesting defaults. Unrelated packages can still interact through context. Always verify mixed inputs, unchanged controls and both build orders. [Composition tests](../tests/test_mixer.py) compare the full TTF, decoded web font, regenerated profile and license. A family can opt into the `mix` shorthand by implementing `mix(features, weight, out)` alongside its regular profile API.
 
+## Compile many choices from one template
+
+[Pairwise Series X](../families/pairwise/extended.py) resolves ten independent Inter letterforms from one static font. The template carries all the drawings and layout. Each switch changes selected Unicode mappings, the install name and the required checksums. Use this path when every switch can be expressed as a disjoint set of one-to-one glyph substitutions. Build contextual behavior such as the [adapted r](../families/pairwise/rn.py) into the template first.
+
+```sh
+./beck schema --family pairwise
+./beck plan --profile examples/extended.json
+./beck build --profile examples/extended.json
+```
+
+The [version 3 profile](../examples/extended.json) carries the base and named booleans. The catalog’s key order determines the bits of the install name, independent of the order in a saved JSON file. Profile versions 1 and 2 continue to resolve their existing letterforms and diagram features.
+
+1. Prepare a renamed, uncompressed static TrueType font with matching format 4 Unicode maps in the Basic Multilingual Plane. Include the series marker and one zero per switch in its family, unique ID, full name and PostScript name.
+2. Call `template(font, maps, marker)` from [instances.py](instances.py) with ordered feature keys and source-to-alternate glyph name maps. It consumes the prepared font and returns its serialized bytes and a program of aligned edits. Two switches touching the same code point raise `INSTANCE_CONFLICT`. An unused switch raises `INSTANCE_EMPTY`.
+3. Give `instance(data, program, choices)` the original bytes and trusted program. It checks the template digest and requires exactly the declared boolean keys. Verify each emitted TTF with `check_tables` and compare its default shaping with the prepared source using the selected tags. Repeat the shaping check on decoded web fonts.
+4. To use the same program in a specimen, pass the template through `page.asset` and inline [instances.js](instances.js). Call `createInstances({source, program}, assets, prefix)`. Await `load(bits)` for a CSS family and `bytes(bits)` for the download. Build the bit string from validated choices in program order. Keep offsets and glyph IDs in the trusted build. The browser checks the template digest when Web Crypto is available.
+
+Pairwise checks the two extremes and ten isolated switches during each collection build. The [release probe](../qa/instances/README.md) compares all 1,024 exports and 5,120 pairs that differ by one setting. The [browser test](../tests/extended_browser.py) verifies the template request, blind rounds, saved profiles, downloads and CLI reproduction.
+
 ## Review a font change
 
 Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.
@@ -93,9 +120,15 @@ To check a reviewed baseline, supply the real old and new files, the same featur
 
 The engine takes uncompressed TrueType fonts with `glyf` outlines at default axis positions. It shapes one run per line with HarfBuzz, compares shared cluster boundaries and normalizes distances by units per em. It reports missing characters and changed advances, offsets, glyph names and decomposed outlines. Naming or point order alone can trigger a difference. Identical sampled clusters say nothing about untested text, hinting, wrapping, pixel equivalence or other engines. Very long lines and large fonts skip the optional [SVG overlay](overlay.py).
 
+### Gate the collection against reviewed outlines
+
+After `./beck site`, run `uv run --locked python qa/visual.py`. Open `dist/visual/index.html` or parse `dist/visual/changes.json`. This comparison shapes fixed examples from current site assets and checks their paths, placement and line metrics against a [reviewed baseline](../qa/visual-baseline.json). To isolate an example use `--case BeckWayline-Regular` with a separate `--out` directory.
+
+A mismatch fails the check and retains its proof. On pull requests the [quality workflow](../.github/workflows/quality.yml) includes the previous snapshot when available and attaches the proof under `visual/` in `type-proofs`. Use the [review procedure](../qa/README.md#review-drawing-changes) for intentional drawing changes. Keep raster checks for hints, clipping and joins.
+
 ## Extend a family
 
-1. Review its executable Python and template before running it. The [registry](../families/__init__.py) derives the module name from a validated local folder. A manifest cannot redirect imports or choose another profile path. Profiles are data. Pairwise and Wayline keep their original explicit registrations and public routes.
+1. Review its executable Python and template before running it. The [registry](../families/__init__.py) derives the module name from a validated local folder. A manifest cannot redirect imports or choose another profile path. Profiles are data. Pairwise and Wayline use explicit registrations. Family routes match their IDs. The full site reserves its root for the collection.
 2. Use [Starter](starter.py) for a single existing one-to-one alternate. For independent opt-in sets, use [StaticFamily](static.py) and the [Signal example](../families/signal/__init__.py). Supply the pinned source, feature metadata, an installer and a verifier. Package the source alongside its original license and a digest manifest in `vendor/`. For variable sources [pin all axes per style](../vendor/inconsolata/source.json). The pipeline checks the original digest and axis bounds, instantiates a static source and verifies the derived font against that instance. Pass a shared specimen path with `template=` when two families use the same interaction.
 3. The [cell rule builder](opentype.py) accepts ordered passes of contextual single substitutions. Only use it for a compatible static source. Define positive and unchanged examples, interactions and any geometry checks. Add public fixtures to the catalog’s `comparisons` map. The static pipeline checks the expected number of changed clusters and rejects movement or missing glyphs before publishing feature reports.
 4. For a different kind of family, implement the following five functions. Queue writes in the output layer. Run `list`, `schema`, `inspect`, `plan`, `build` and `check` for the project. Finish with collection-wide `proof` and `site`.
@@ -106,7 +139,7 @@ The engine takes uncompressed TrueType fonts with `glyf` outlines at default axi
 | `inspect()` | The source pins, feature descriptions and sample cases |
 | `plan(profile)` | Validated settings and expected inputs or artifacts, without writing files |
 | `build(profile, out)` | A JSON-compatible report. Queue checked bytes with `out.add(relative_path, bytes)` and include the returned hashes and paths |
-| `matrix(page=None)` | Verify every supported combination and return a report. If a page was requested, add files with `page.asset(name, data)` and include `page.render(template_path, payload)` in the report |
+| `matrix(page=None)` | Verify the family’s declared test cases and return a report. State which combinations were checked and use a separate release probe for large spaces. If a page was requested, add files with `page.asset(name, data)` and include `page.render(template_path, payload)` in the report |
 
 Raise `Fault("STABLE_CODE", **details)` for a failed invariant. Keep examples synthetic. Include the family or style, case, expected and actual values when possible. Check the [CLI](cli.py) and [output layer](outputs.py) for the full interface. The runner stages all requested families in memory, rejects duplicate output names and only starts writing after verification. It replaces a file atomically and skips unchanged bytes. A filesystem failure during publication can still leave a partially updated directory.
 
@@ -154,15 +187,16 @@ The four lines progress from a character to a sentence. Keep them short enough f
 
 Include [the markup](fitting.html) once inside a container. Load [the styles](fitting.css), then the session and [browser adapter](fitting.js) as classic scripts. [lab.html](../families/pairwise/lab.html) supplies the shared button, action and note styles, palette variables `--paper`, `--ink`, `--line`, `--hot`, `--dim` and the `--ui` font. The CLI inlines these assets for Pairwise’s hosted and offline specimens.
 
-Call `createFitting({container, catalog, resolve, show, edit})` and use the returned `start(baseId, defaults)` and `toEditor()` methods.
+Call `createFitting({container, catalog, resolve, show, edit, study})` and use the returned `start(baseId, defaults)` and `toEditor()` methods.
 
 | Function | Host responsibility |
 | --- | --- |
+| `study(baseId)` | Optional. Return `features`, `fitting` and any `defaults` needed for choices absent from the previous base. The adapter uses the main catalog when omitted. [Pairwise](../families/pairwise/lab.html) uses this to switch between four and ten rounds. |
 | `resolve(baseId, choices)` | Load the requested font, register it in `document.fonts` and return a promise for `{face, name, font, profile}`. Use a distinct CSS family in `face` and a human-readable family in `name`. The two callbacks save the exact font and settings used for that preview. Reject on failure to allow retry. |
 | `show(id)` | Show the requested section (`exam` or `result`) and hide other views with the HTML `hidden` attribute. |
 | `edit(baseId, choices)` | Open the host editor with the choices made so far. |
 
-The browser adapter loads both alternatives before accepting a vote. It uses the selected file from the final pair for the reading proof and download. There is no collection of answers. In the hosted pilot the requested font URLs can disclose settings to the host. The offline proof embeds the files.
+The browser adapter loads both alternatives before accepting a vote. It uses the selected file from the final pair for the reading proof and download. There is no collection of answers. Requests for prebuilt font URLs can disclose settings to the host. Series X loads a single template and resolves its choices locally. The offline proof embeds the files.
 
 ## Verify the choices
 
@@ -176,4 +210,4 @@ Pass shared filenames in `parts` to [Specimen.render](outputs.py) and use explic
 
 For a second blind comparison, include [replay.js](replay.js) and [replay.css](replay.css). Mount `const replay = createReplay(element)`. Call `replay.clear()` before a profile change, then `replay.set({selected, original, mode: "mono"})` with two loaded CSS aliases. The default reading passages exercise I, l, a, 0 and rn. Supply `passages` for other features, `selectedSettings` and `originalSettings` for different OpenType settings and `same: true` for an unchanged profile. The reveal identifies the sides. Voting never edits or serializes a preference.
 
-The static pilot stores 2^n files per base for n choices. For larger families, provide a different resolver and validation strategy. The Pairwise compiler, manual editor and v1 profile schema are family-specific. The reusable session does not depend on them.
+A bank of ready-made files grows to 2^n entries for n independent switches. For larger sets of disjoint letterforms, [compile from one template](#compile-many-choices-from-one-template). The reusable calibration session works with either resolver.

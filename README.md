@@ -1,6 +1,6 @@
 # Beck Type
 
-[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/) · [**Feature mixer**](https://type.rmbk.me/#mixer) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
+[**Collection**](https://type.rmbk.me/) · [**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/pairwise/) · [**Feature mixer**](https://type.rmbk.me/pairwise/#mixer) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
@@ -18,13 +18,15 @@ uv sync --locked
 
 Open `dist/my-font.html` to compare two real font files, switch the default zero and download either variant. The new project lives in `families/my-font/` and joins collection-wide builds. Use a development checkout for experiments. On systems without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
 
+For a live proof, run `./beck dev --family my-font` in the same checkout and open the local address it prints. Edit the specimen and save. The page reloads with the checked fonts. Change a drawing and the server rebuilds the font too. Errors appear over the last good proof. Stop with Ctrl+C. The [development guide](toolkit/DEVELOPMENT.md) explains which files the server follows and when to clear its cache.
+
 ## Check a candidate source
 
 ```sh
 ./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --out dist/compatibility
 ```
 
-Open `dist/compatibility/compatibility.html` to compare glyphs, metrics and the effects of existing substitutions. Select Inconsolata and inspect a Wayline arrow with discretionary ligatures turned on. Add `--require wayline.arrows` to fail if the default input or tag is incompatible. The [toolkit guide](toolkit/README.md) covers the CLI and Python API.
+Open `dist/compatibility/compatibility.html` to compare glyphs, metrics and the effects of existing substitutions. Select Inconsolata and inspect a Wayline arrow with discretionary ligatures turned on. Add `--require wayline.arrows` to require compatibility with the three arrows in the Pairwise mixer. For the full standalone grammar use [Wayline’s source check](families/wayline/README.md#construction). The [toolkit guide](toolkit/README.md) covers the CLI and Python API.
 
 ## Inspect a change
 
@@ -41,7 +43,9 @@ Open `dist/review/diff.html` to see the actual font at five sizes with the featu
 
 ## Wayline
 
-**Beck Wayline** draws arrows in plain text. Type `-->`, `---->` or `<-->`. Every character keeps its original cell. In the [live specimen](https://type.rmbk.me/wayline/), edit the source and copy the rendered result to see that the text survives intact.
+**Beck Wayline 0.200** draws 63 arrows in plain text. In the [live specimen](https://type.rmbk.me/wayline/), choose a direction, line style and length. Copy an arrow and paste it into the editor. Each character keeps its original cell.
+
+Repeat a hyphen, period or equals sign two to eight times. Add a left head, a right head or both. Try `A<---B`, `A....>B` or `A<========>B`. An entire run of `< > - . = !` must spell one arrow, so `-->!` and `-->.` stay literal.
 
 Install Regular and Bold from **Download family** and enable **Stylistic Set 6** in your app. On the web use `font-feature-settings: "ss06" 1`. Arrows are opt-in. A style change or line break can interrupt a sequence. The [Wayline guide](families/wayline/README.md) covers the grammar, original drawings, setup, tests and benchmark.
 
@@ -49,24 +53,26 @@ Install Regular and Bold from **Download family** and enable **Stylistic Set 6**
 
 ## Pairwise
 
-**Beck Pairwise** is the toolkit’s mix-and-match showcase. Four blind comparisons combine reader preferences across two base designs. Read down the two charts or switch between **A only** and **B only** in the same spot. Only one letterform changes per round. Choose A, B or **No preference** to keep the starting shape. Go back to revisit any pair.
+**Beck Pairwise** is the toolkit’s mix-and-match showcase. [Fit four letterforms](https://type.rmbk.me/pairwise/) on Inter or Source Sans 3, or [fit ten on Inter](https://type.rmbk.me/pairwise/#extended). Read down the two charts or switch between **A only** and **B only** in the same spot. Only one letterform changes per round. Choose A, B or **No preference** to keep the starting shape. Go back to revisit any pair.
 
-After the last choice, try a fresh paragraph and see the shapes you picked for I, l, a and 0. Download the exact TrueType file you saw, save a reusable profile or [fine-tune the shapes manually](https://type.rmbk.me/#manual).
+After the last choice, try a fresh paragraph and review the shapes you picked. Download the exact TrueType file you saw, save a reusable profile or [fine-tune the shapes manually](https://type.rmbk.me/pairwise/#manual).
 
 In “modern” the r has a shorter shoulder so it leaves more room before the n. In “river” it keeps its usual outline. Both forms retain the original advance and kerning.
 
 ### Build a ten-form reading font
+
+Choose **Inter · 10 pairs** before the first vote. [Series X](examples/extended.json) adds independent forms for 1, 3, 4, 6, 9 and G to the four choices for I, l, a and 0. The browser creates any of 1,024 fonts on demand from one Inter template. Your selections stay local. To reproduce a font outside the browser, use your saved profile in place of the example.
 
 ```sh
 ./beck plan --profile examples/extended.json
 ./beck build --profile examples/extended.json
 ```
 
-[Series X](examples/extended.json) adds independent forms for 1, 3, 4, 6, 9 and G to the four reading choices. These six alternates come from Inter. Version 3 profiles use ten named booleans. Versions 1 and 2 still produce their original reading and diagram fonts.
+A version 3 profile specifies Inter and ten named booleans. The build writes a matching TTF, a checked WOFF2, the profile and the Inter license. Versions 1 and 2 retain their original reading and diagram choices.
 
 ### Combine Wayline and Signal
 
-Open the [feature mixer](https://type.rmbk.me/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.
+Open the [feature mixer](https://type.rmbk.me/pairwise/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.
 
 **Letterforms** keeps the choices from the reading test. **Diagrams** works on the equal-width cells of IBM Plex Mono. Switch between the two without losing your work. Each mode can load a saved profile and reopen the appropriate editor. Use **Blind comparison** to see the selected font beside its original on unfamiliar text. The reveal leaves the settings unchanged.
 
@@ -76,6 +82,8 @@ Open the [feature mixer](https://type.rmbk.me/#mixer) and try unchecking **Spark
 ```
 
 The first command produces **Beck Pairwise M1010 Bold** with arrows and sparklines. The second builds all four features in Regular. The options in bit order are `wayline.arrows`, `signal.bars`, `signal.sparks` and `signal.status`. The [version 2 profile](examples/mixer.json) records the IDs and style. The CLI writes a TTF, WOFF2, reusable profile and license. Choose a different order and the bytes stay identical.
+
+The mixer keeps the original `-->`, `---->` and `<-->` arrows for version 2 profiles. For longer, left-facing, dashed and double arrows use [Wayline](#wayline).
 
 In a program with contextual alternates enabled, type `A-->B [#######---] [1342769586] (+)`. Selected drawings appear automatically. The characters stay editable and each occupies one cell. With contextual alternates off, the original characters appear. Editors can split shaping at a style boundary. See the [composition guide](toolkit/README.md#compose-cell-features) for individual tags and source checks.
 
@@ -92,6 +100,8 @@ uv run --locked python becktype.py build --family wayline-narrow
 uv run --locked python becktype.py proof
 uv run --locked python becktype.py site
 ```
+
+Run `./beck site` without a family filter to generate the collection homepage at `dist/site/index.html`. Its family routes are [Pairwise](https://type.rmbk.me/pairwise/), [Signal](https://type.rmbk.me/signal/), [Wayline](https://type.rmbk.me/wayline/) and [Wayline Narrow](https://type.rmbk.me/wayline-narrow/). Older links to `/#manual`, `/#extended` and `/#mixer` forward to the same view under `/pairwise/`.
 
 Open `dist/signal.html`, `dist/wayline.html`, `dist/wayline-narrow.html` or `dist/pairwise.html` offline. The Signal and Wayline ZIPs include both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
 
@@ -113,19 +123,20 @@ uv run --locked python -m unittest discover -s tests -v
 | Command | Behavior |
 |---|---|
 | `new` | Create a working family from the pinned starter and register its local manifest |
+| `dev` | Serve one family on loopback, reload its proof after edits and stream build status as JSON lines |
 | `diff` | Compare two uncompressed TrueType files and emit a visual HTML proof and JSON findings |
 | `list` | Discover registered families, routes, profile examples and commands |
-| `schema` | Print the JSON Schema for a family’s v1 profile |
+| `schema` | Print the JSON Schema for the selected family, including all three profile versions for Pairwise |
 | `mix` | Build a Pairwise Mono profile from one or more feature IDs and an optional weight of 400 or 700 |
 | `compatibility` | Inspect one or more local TrueType sources, report conflicts by feature ID and optionally save a private offline report |
 | `inspect` | Read source metadata, features and specimen examples |
 | `plan` | Resolve the selected settings or styles without writing files |
 | `build` | Validate pinned sources and output fonts, then report file paths and hashes |
-| `check` | Check each selected family, including profile, shaping, layout and feature-specific invariants |
+| `check` | Check the family’s profile, shaping, layout and feature invariants. Series X checks both extremes and each switch in isolation |
 | `proof` | Check and write a self-contained HTML demo for each selected family |
 | `site` | Build a static `dist/site/` with specimens, curated comparisons, on-demand font files, licenses and `.nojekyll` |
 
-Use `--family` with any ID from `list` to select one project. The collection commands `check`, `proof` and `site` default to all registered families and report results under `families`. The profile commands default to Pairwise for existing workflows.
+Use `--family` with any ID from `list` to select one project. The collection commands `check`, `proof` and `site` default to all registered families and report results under `families`. The profile commands and `dev` default to Pairwise.
 
 For Pairwise use `--profile` to substitute a settings file saved by the demo. For example, the version 1 reading profile resolves to `1101`. The digits mean barred I, tailed l, single-storey a and slashed zero, in that order. Each digit is 1 for yes and 0 for no. The profile deliberately excludes the reader's text. The short ID is meaningful only alongside the base and this version of the catalog.
 
@@ -133,7 +144,7 @@ Commands print JSON. Expected input and verification failures exit with status 1
 
 ## Reuse the blind fitting
 
-The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. Pairwise serves 16 profiles for each reading design plus 16 diagram mixes in each of two weights. The hosted site loads files on demand. Its standalone HTML embeds all 64 TTFs. Pairwise 0.201 keeps the 0.200 profiles and glyphs. The patch trims trailing whitespace in the embedded license description. Signal and Wayline 0.101 also give new stylistic sets a single Unicode label. The source OFL files remain unchanged.
+The [toolkit guide](toolkit/README.md#a-blind-fitting-for-another-family) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. Pairwise keeps 16 four-form profiles for each of two bases and 16 diagram mixes in each of two weights. It adds [one template](toolkit/README.md#compile-many-choices-from-one-template) for ten-form Inter. The hosted site loads files on demand. The offline HTML embeds all 64 ready-made fonts and the template.
 
 ## Test the specimen
 
@@ -141,7 +152,9 @@ Run the collection build above first. Use Node.js 18+ for session tests. The bro
 
 ```sh
 node --test tests/*.test.cjs
+python3 tests/cover_browser.py
 python3 tests/calibration_browser.py
+python3 tests/extended_browser.py
 python3 tests/mixer_browser.py
 python3 tests/browser_check.py
 python3 tests/wayline_browser.py
@@ -156,9 +169,11 @@ The specimen browser tests block external traffic and use the offline document a
 
 ## Independent QA
 
-On Linux, `python3 tests/installed_fonts.py` checks all 64 Pairwise menu names and styles in a temporary fontconfig directory with `fc-match`. It compares Chromium pixels from four installed examples with the same files loaded directly. The test leaves the system font library untouched.
+On Linux, `python3 tests/installed_fonts.py` checks the 64 ready-made Pairwise family and style combinations in a temporary fontconfig directory with `fc-match`. It compares Chromium pixels from four installed examples with the same files loaded directly. The test leaves the system font library untouched.
 
-See the [audit instructions](qa/README.md) for source-relative Fontspector findings and Diffenator3 checks. The [shaping probes](qa/probes/README.md) exercise randomized diagrams, Pairwise exports and client-side HarfBuzz. These tools stay outside the production dependency lock.
+After `./beck site`, run `uv run --locked python qa/visual.py` and open `dist/visual/index.html`. The [drawing check](qa/README.md#review-drawing-changes) compares selected outlines and positions with a reviewed baseline. The pull request workflow attaches the proof even when the comparison fails.
+
+The [Series X check](qa/instances/README.md) compares all 1,024 ten-form exports and 5,120 pairs that differ by one choice. See the [audit instructions](qa/README.md) for source-relative Fontspector findings and Diffenator3 checks. The [shaping probes](qa/probes/README.md) exercise randomized diagrams, Pairwise exports and client-side HarfBuzz. These tools stay outside the production dependency lock.
 
 ## Deployment
 
@@ -183,4 +198,4 @@ Pairwise reading profiles include basic Latin text and selected accents and symb
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
-The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter, B for Source Sans 3, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.
+The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for four-form Inter, B for Source Sans 3, X for ten-form Inter, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.
