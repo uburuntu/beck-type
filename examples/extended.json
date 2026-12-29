@@ -1,0 +1,16 @@
+{
+  "version": 3,
+  "base": "inter",
+  "choices": {
+    "barred_I": true,
+    "tailed_l": true,
+    "single_storey_a": false,
+    "slashed_zero": true,
+    "alternate_one": true,
+    "flat_three": true,
+    "open_four": true,
+    "open_six": true,
+    "open_nine": true,
+    "spurred_G": true
+  }
+}

@@ -10,7 +10,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 from toolkit.fonts import (Fault, ROOT, as_bytes, check_substitution, pinned,
                            read_font, rename_static, shape, woff2)
 from toolkit.proofs import validate_fitting, verify_pairs
-from . import mono, rn
+from . import extended, mono, rn
 
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
@@ -38,11 +38,16 @@ def reader_schema():
 
 def schema():
     return {"$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "Beck Pairwise", "oneOf": [reader_schema(), mono.schema()]}
+            "title": "Beck Pairwise", "oneOf": [reader_schema(), mono.schema(), extended.schema()]}
 
 
-def is_mix(profile):
-    return isinstance(profile, dict) and profile.get("version") == 2
+def adapter(profile):
+    if isinstance(profile, dict):
+        if profile.get("version") == 2:
+            return mono
+        if profile.get("version") == 3:
+            return extended
+    return None
 
 
 def validate(profile):
@@ -82,8 +87,10 @@ def license_text(base):
     return (vendor(base) / "OFL.txt").read_text(encoding="utf8")
 
 
-def prepare(base):
+def prepare(base, extra=None):
     spec = BASES[base]
+    forms = {**FORMS, **(extra or {})}
+    adapters = {**spec["forms"], **{k: v["adapter"] for k, v in (extra or {}).items()}}
     original = pinned(vendor(base) / "roman.ttf", spec["sha256"])
     font = read_font(original)
     # Limit this pilot to Latin text. Keep all four features, layout closure and original glyph names.
@@ -91,7 +98,7 @@ def prepare(base):
     opt.name_IDs = ["*"]
     opt.glyph_names = True
     opt.notdef_outline = True
-    opt.layout_features += [v[0] for v in spec["forms"].values()]
+    opt.layout_features += [v[0] for v in adapters.values()]
     subsetter = subset.Subsetter(options=opt)
     subsetter.populate(unicodes=[*range(32, 127), *range(160, 384), *range(768, 880),
                                 *range(8192, 8304), 8364, 8482])
@@ -105,8 +112,8 @@ def prepare(base):
     reference = hb.Font(hb.Face(raw))
     maps = {}
     gsub = font["GSUB"].table
-    for key, (tag, _, expected) in spec["forms"].items():
-        case = FORMS[key]
+    for key, (tag, _, expected) in adapters.items():
+        case = forms[key]
         active = {tag: True}
         glyphs = shape(reference, case["glyph"], active)
         if len(glyphs) != 1 or font.getGlyphName(glyphs[0][0]) != expected:
@@ -169,20 +176,21 @@ def verify(data, reference, settings, base):
 
 
 def inspect():
-    return {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"], "mixer": mono.inspect()}
+    return {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"],
+            "mixer": mono.inspect(), "extended": extended.catalog()}
 
 
 def plan(profile):
-    if is_mix(profile):
-        return mono.plan(profile)
+    if package := adapter(profile):
+        return package.plan(profile)
     base, choices = validate(profile)
     return {"base": base, "id": code(choices), "tags": resolve(base, choices),
             "source_sha256": BASES[base]["sha256"]}
 
 
 def build(profile, out):
-    if is_mix(profile):
-        return mono.build(profile, out)
+    if package := adapter(profile):
+        return package.build(profile, out)
     base, choices = validate(profile)
     settings = resolve(base, choices)
     prepared = prepare(base)
@@ -227,10 +235,11 @@ def matrix(page=None):
     report = {"fonts": count, "cases_per_font": len(CASES), "shape_comparisons": count * len(CASES),
               "fitting_pairs": pairs}
     report["mixer"], mixer = mono.matrix(page)
+    report["extended"], local = extended.matrix(page)
     if page:
         defaults = json.loads((ROOT / "examples" / "reader.json").read_text(encoding="utf8"))
         validate(defaults)
-        payload = {"mixer": mixer, "catalog": CAT, "bank": bank, "defaults": defaults,
+        payload = {"extended": local, "mixer": mixer, "catalog": CAT, "bank": bank, "defaults": defaults,
                    "licenses": {b: license_text(b) for b in BASES}}
         payload["licenses"]["plexmono"] = mono.license_data().decode()
         if page.site:

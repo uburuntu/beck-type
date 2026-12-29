@@ -55,6 +55,15 @@ After the last choice, try a fresh paragraph and see the shapes you picked for I
 
 In “modern” the r has a shorter shoulder so it leaves more room before the n. In “river” it keeps its usual outline. Both forms retain the original advance and kerning.
 
+### Build a ten-form reading font
+
+```sh
+./beck plan --profile examples/extended.json
+./beck build --profile examples/extended.json
+```
+
+[Series X](examples/extended.json) adds independent forms for 1, 3, 4, 6, 9 and G to the four reading choices. These six alternates come from Inter. Version 3 profiles use ten named booleans. Versions 1 and 2 still produce their original reading and diagram fonts.
+
 ### Combine Wayline and Signal
 
 Open the [feature mixer](https://type.rmbk.me/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.

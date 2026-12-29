@@ -1,0 +1,16 @@
+{
+  "features": {
+    "alternate_one": {"title": "One", "glyph": "1", "options": ["Standard", "Alternate"], "positive": "11", "control": "Il", "adapter": ["cv01", true, "one.ss01"], "lines": ["1", "l 1 I", "11 miles", "A train left at 11:15."]},
+    "flat_three": {"title": "Three", "glyph": "3", "options": ["Round", "Flat top"], "positive": "33", "control": "8B", "adapter": ["cv09", true, "three.1"], "lines": ["3", "8 3 B", "3 birds", "I counted 33 geese."]},
+    "open_four": {"title": "Four", "glyph": "4", "options": ["Closed", "Open"], "positive": "44", "control": "A7", "adapter": ["cv02", true, "four.ss01"], "lines": ["4", "A 4 7", "Gate 44", "Use gate 4 after dark."]},
+    "open_six": {"title": "Six", "glyph": "6", "options": ["Closed", "Open"], "positive": "66", "control": "b8", "adapter": ["cv03", true, "six.ss01"], "lines": ["6", "b 6 8", "June 6", "We set sail at 6:06."]},
+    "open_nine": {"title": "Nine", "glyph": "9", "options": ["Closed", "Open"], "positive": "99", "control": "gq", "adapter": ["cv04", true, "nine.ss01"], "lines": ["9", "q 9 g", "9 days", "The tide rose at 9:19."]},
+    "spurred_G": {"title": "Capital G", "glyph": "G", "options": ["Plain", "Spur"], "positive": "GG", "control": "CO", "adapter": ["cv10", true, "G.1"], "lines": ["G", "C G O", "Go west", "Gina left for Goa."]}
+  },
+  "sample": "I left Glasgow at 06:49 on train 310. In the early morning light, the lake below the old mill looked like glass.",
+  "replay": [
+    "I saw 46 gulls by Gate 3\nat 09:10 in the morning.\nThe pier was empty.",
+    "I left Galway at 4:19\nwith 360 miles to go.\nA tern flew overhead.",
+    "I walked to Green Lane\nat 6:34 on 19 October.\nThe lamps burned low."
+  ]
+}

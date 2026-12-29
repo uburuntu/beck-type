@@ -16,7 +16,7 @@ Work on four related checks. Compile an extended Inter fitting from one template
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| P3 | Active | On-demand compilation | Fit ten independent switches without shipping 1,024 files per base. Compare local compilation and variable axes, including a WebAssembly prototype. Prove preview-to-export equivalence. |
+| P3 | Active | On-demand compilation | The [CLI](examples/extended.json) and [template tests](tests/test_instances.py) cover ten Inter switches. Next, verify browser output across 1,024 settings and compare JavaScript, WebAssembly and variable axes. |
 | W2 | Active | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
 | Q2 | Active | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
 | T3 | Active | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
