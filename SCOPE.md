@@ -1,6 +1,6 @@
 # Beck Type • Product and engineering scope
 
-**Progress through 0.3** — [Beck Pairwise](https://type.rmbk.me/) now opens with a four-round blind fitting. Both base designs have a custom contextual r. Readers can download the selected font and profile. The [reusable fitting toolkit](toolkit/README.md) supports binary choices. Native app testing remains open. The plan below records the original milestones.
+**Progress through toolkit 0.4** — [Pairwise](https://type.rmbk.me/) and [Wayline](https://type.rmbk.me/wayline/) now share the CLI, output staging, shaping checks, web and offline publishing. Wayline 0.100 adds three opt-in arrow sequences in Regular and Bold. [Measured performance and limitations](families/wayline/README.md) include the cost of operator-heavy text. The [toolkit](toolkit/README.md) supports trusted family packages. Native editor and cross-platform testing remain open. The plan below records the original milestones.
 
 **Decision proposed** — Build a toolkit for shipping a typographic idea as a tested font, an interactive specimen and a reproducible source project. Start with type designers who can edit a font but lose time connecting sources, features, tests, a website and releases. Give agents the same interface and evidence a maintainer uses.
 

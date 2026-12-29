@@ -2,7 +2,13 @@
 
 A reader should see what changed, compare it to the original and take home the exact file. When deciding whether something belongs on the page, ask which of those actions it helps.
 
-## The blind fitting
+## The Wayline proof
+
+The large arrow is real text drawn with the selected weight. Keep the guides behind the stroke so they cannot create false seams. Place the ASCII source above each cell and let the reader select the three supported lengths. Compare the same text at the same size in both panes. The source stays editable and the output stays selectable. Keep the pass-through text intact, including tabs and spaces. At narrow widths stack the panes and keep the label with each example.
+
+Check a literal non-match, every supported arrow and a run split between different font faces. Verify the clipboard and both fonts against the archive. Check horizontal scrolling, fractional zoom and low-resolution seams. The download includes activation instructions because the feature is opt-in.
+
+## The Pairwise blind fitting
 
 Each chart moves from a single character to a short line of text. Keep type size, line breaks, ink and alignment matched. The triangles point to the same line on both charts. Let the reader flip between A and B in place without voting. Reveal feature names only when the reader reaches the result or leaves for manual settings.
 
@@ -25,7 +31,7 @@ These are choices for a reading tool. A gallery of independent families may need
 
 ## Check every release
 
-- Run both browser checks against the self-contained proof and the served site. Confirm one main landmark, readable widths across the tablet breakpoint, and no clipping at 320px. Review the cap, x-height and baseline guides visually.
+- Run the Pairwise browser checks against the self-contained proof and the served site. Confirm one main landmark, readable widths across the tablet breakpoint, and no clipping at 320px. Review the cap, x-height and baseline guides visually.
 - At normal reading size, compare “modern” and “modem”. The first must show a change before n. The second must stay still. Check that selecting a profile changes the default glyphs in the downloaded font.
 - Navigate with Tab, arrow keys and Space. Try an invalid profile, a pasted passage, and both base designs. Confirm that sample text stays local. Fonts requested by the hosted version identify the selected profile to the web host.
 - Review real browsers before claiming platform support. Chromium checks cover only part of the rendering matrix.

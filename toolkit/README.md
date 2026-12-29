@@ -1,4 +1,33 @@
-# A blind fitting for another family
+# Beck Type toolkit
+
+The CLI knows commands. Each registered family supplies the behavior behind them. [Pairwise](../families/pairwise/) builds a matrix of reader choices. [Wayline](../families/wayline/) adds a contextual feature to two fixed-pitch styles. Both produce installable fonts, verified web fonts, offline proofs and hosted specimens.
+
+## Add a family
+
+1. Create a reviewed Python package under `families/<id>/`. Include the source pins, cases, compiler, specimen template and a profile example in `examples/`. Place original fonts with their license in `vendor/`. Preserve the source license, reserved names and authorship.
+2. Register a `Family` in [the collection](../families/__init__.py) with a unique stable ID, display name, import path, example path and relative site directory. The first entry is the default for single-project commands. The command line accepts only registered IDs. Project packages are trusted executable code. Profile JSON never selects an import path.
+3. Implement the five functions below. Keep all file writes in the runner. Use [the collection tests](../tests/test_collection.py) to check registration, profile rejection, collisions, reproducibility and failure isolation.
+4. Run `list`, then `schema`, `inspect`, `plan`, `build` and `check` with `--family <id>`. Finish with collection-wide `proof` and `site`. An omitted family on `check`, `proof` and `site` selects every registered package.
+
+| Function | Return value and side effects |
+| --- | --- |
+| `schema()` | A JSON Schema for the family’s versioned input |
+| `inspect()` | The source pins, feature descriptions and sample cases |
+| `plan(profile)` | Validated settings and expected inputs or artifacts, without writing files |
+| `build(profile, out)` | A JSON-compatible report. Queue checked bytes with `out.add(relative_path, bytes)` and include the returned hashes and paths |
+| `matrix(page=None)` | Verify every supported combination and return a report. If a page was requested, add files with `page.asset(name, data)` and include `page.render(template_path, payload)` in the report |
+
+Raise `Fault("STABLE_CODE", **details)` for a failed invariant. Keep examples synthetic. Include the family or style, case, expected and actual values when possible. Check the [CLI](cli.py) and [output layer](outputs.py) for the full interface. The runner stages all requested families in memory, rejects duplicate output names and only starts writing after verification. It replaces a file atomically and skips unchanged bytes. A filesystem failure during publication can still leave a partially updated directory.
+
+## Reuse the processing steps
+
+- [fonts.py](fonts.py) verifies pinned inputs and handles timestamp-stable serialization, static naming, WOFF2 decoding and HarfBuzz signatures. Pass a verifier to `woff2` to apply the same checks after decompression.
+- `check_substitution` checks a specific class of feature. On a one-glyph-per-character sample, pass an expected mapping of character indices to new glyph IDs. The checker compares the entire run, including cluster, advances and offsets. An empty mapping checks an unaffected control. Supply `cell` for fixed-pitch samples. Use separate checks for ligatures or complex-script shaping.
+- [outputs.py](outputs.py) gives the same template base64 data for offline use and content-addressed relative URLs for hosting. Each template needs exactly one `/*assets.js*/` and one `/*DATA*/null` placeholder. [assets.js](assets.js) supplies a shared `specimenAssets(data.site)` loader and download helper. Use a distinct CSS family name per font file.
+- [benchmark.py](benchmark.py) reports on/off shaping timings and whether glyphs or positions changed. See [Wayline’s measurements](../families/wayline/README.md) before applying its feature to long runs.
+- [proofs.py](proofs.py) supplies optional matrix checks for a collection of binary preferences. The calibration UI is useful for Pairwise. A family with one optional setting can instead render the choice directly, as Wayline does.
+
+## A blind fitting for another family
 
 The smallest reusable part is [CalibrationSession](calibration.js). It takes an ordered list of binary features and one starting value per feature. No font names, glyphs, storage or DOM are involved. This example runs with Node from the repository root.
 
@@ -22,7 +51,7 @@ console.log(fitting.choices(), fitting.results());
 
 ## Supply the charts
 
-Use [catalog.json](../catalog.json) as a working example. The UI reads `bases[id].label`, `features[key]` and `fitting`. Give each feature a `title`, a representative `glyph` and two `options` labels in false, true order. Set `fitting.family`, a fresh `sample` passage and one round per key. A round looks like this.
+Use [catalog.json](../families/pairwise/catalog.json) as a working example. The UI reads `bases[id].label`, `features[key]` and `fitting`. Give each feature a `title`, a representative `glyph` and two `options` labels in false, true order. Set `fitting.family`, a fresh `sample` passage and one round per key. A round looks like this.
 
 ```json
 {"key":"open_four","lines":["4","1 4 7","Gate 42","Meet me at gate 42 at 4 pm."]}
@@ -32,7 +61,7 @@ The four lines progress from a character to a sentence. Keep them short enough f
 
 ## Connect a browser
 
-Include [the markup](fitting.html) once inside a container. Load [the styles](fitting.css), then the session and [browser adapter](fitting.js) as classic scripts. [lab.html](../lab.html) supplies the shared button, action and note styles, palette variables `--paper`, `--ink`, `--line`, `--hot`, `--dim` and the `--ui` font. The pilot CLI inlines these assets when building both specimens.
+Include [the markup](fitting.html) once inside a container. Load [the styles](fitting.css), then the session and [browser adapter](fitting.js) as classic scripts. [lab.html](../families/pairwise/lab.html) supplies the shared button, action and note styles, palette variables `--paper`, `--ink`, `--line`, `--hot`, `--dim` and the `--ui` font. The pilot CLI inlines these assets when building both specimens.
 
 Call `createFitting({container, catalog, resolve, show, edit})` and use the returned `start(baseId, defaults)` and `toEditor()` methods.
 
