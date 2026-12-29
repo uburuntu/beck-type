@@ -1,13 +1,57 @@
 # Beck Type toolkit
 
-The CLI knows commands. Each registered family supplies the behavior behind them. [Pairwise](../families/pairwise/) builds a matrix of reader choices. [Wayline](../families/wayline/) adds a contextual feature to two fixed-pitch styles. Both produce installable fonts, verified web fonts, offline proofs and hosted specimens.
+Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates combining choices across two base designs. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
 
-## Add a family
+## Create a working family
 
-1. Create a reviewed Python package under `families/<id>/`. Include the source pins, cases, compiler, specimen template and a profile example in `examples/`. Place original fonts with their license in `vendor/`. Preserve the source license, reserved names and authorship.
-2. Register a `Family` in [the collection](../families/__init__.py) with a unique stable ID, display name, import path, example path and relative site directory. The first entry is the default for single-project commands. The command line accepts only registered IDs. Project packages are trusted executable code. Profile JSON never selects an import path.
-3. Implement the five functions below. Keep all file writes in the runner. Use [the collection tests](../tests/test_collection.py) to check registration, profile rejection, collisions, reproducibility and failure isolation.
-4. Run `list`, then `schema`, `inspect`, `plan`, `build` and `check` with `--family <id>`. Finish with collection-wide `proof` and `site`. An omitted family on `check`, `proof` and `site` selects every registered package.
+Run these once from the checkout. Use a new lowercase slug for each project.
+
+```sh
+./beck new my-font --from plexmono
+./beck list
+./beck plan --family my-font
+./beck check --family my-font
+./beck build --family my-font
+./beck proof --family my-font
+./beck site --family my-font
+```
+
+Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mono Regular. One uses the original zero, the other uses the slashed form by default. A useful first edit is replacing the zero with the existing single-storey g. The generated family README explains which fields to change. Use `uv run --locked python becktype.py` in place of `./beck` on platforms without a POSIX shell.
+
+The [generator](scaffold.py) checks the upstream license and font digests before writing. It refuses an unsafe ID or existing project. The generated package lives under `families/<id>/`. The final file written is its registration record, `family.json`. The next command discovers it automatically. The [isolated test](../tests/test_scaffold.py) exercises this workflow including a failed write and a changed mapping.
+
+## Review a font change
+
+Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.
+
+```sh
+./beck build --family signal
+./beck diff dist/BeckSignal-Regular.ttf dist/BeckSignal-Regular.ttf --feature ss08 --text '[1254376589]' --out dist/review
+```
+
+Open `dist/review/diff.html` for the comparison at 48, 24, 16, 14 and 12 px, an outline overlay for the first changed line and per-cluster details. Read `dist/review/diff.json` for the exact inputs, coordinates, outline digests and affected clusters. The HTML embeds the font files. Both outputs retain the text. Use licensed fonts and synthetic examples when sharing reports.
+
+| Mode | Behavior |
+|---|---|
+| Two paths only | Compare default shaping on a mixed synthetic sample |
+| `--feature ss08` | Force the feature off in the first input and on in the second |
+| `--feature ss08 --both-on` | Enable the same feature in both files for release-to-release comparison |
+| `--fail-on-change` | Keep both reports and exit 1 on changed sampled clusters, changed horizontal header line metrics or absence of the requested feature where enabled |
+
+To check a reviewed baseline, supply the real old and new files, the same feature setting on each side and a meaningful sample. For example, after saving an approved build at `approved.ttf`, run the following.
+
+```sh
+./beck diff approved.ttf dist/BeckSignal-Regular.ttf --feature ss08 --both-on --text '[1254376589]' --fail-on-change --out dist/regression
+```
+
+The engine takes uncompressed TrueType fonts with `glyf` outlines at default axis positions. It shapes one run per line with HarfBuzz, compares shared cluster boundaries and normalizes distances by units per em. It reports missing characters and changed advances, offsets, glyph names and decomposed outlines. Naming or point order alone can trigger a difference. Identical sampled clusters say nothing about untested text, hinting, wrapping, pixel equivalence or other engines. Very long lines and large fonts skip the optional [SVG overlay](overlay.py).
+
+## Extend a family
+
+1. Review its executable Python and template before running it. The [registry](../families/__init__.py) derives the module name from a validated local folder. A manifest cannot redirect imports or choose another profile path. Profiles are data. Pairwise and Wayline keep their original explicit registrations and public routes.
+2. Use [Starter](starter.py) for a single existing one-to-one alternate. For independent opt-in sets, use [StaticFamily](static.py) and the [Signal example](../families/signal/__init__.py). Supply the pinned source, feature metadata, an installer and a verifier. Package the source alongside its original license and a digest manifest in `vendor/`.
+3. The [cell rule builder](opentype.py) accepts ordered passes of contextual single substitutions. Only use it for a compatible static source. Define positive and unchanged examples, interactions and any geometry checks. Add public fixtures to the catalog’s `comparisons` map. The static pipeline checks the expected number of changed clusters and rejects movement or missing glyphs before publishing feature reports.
+4. For a different kind of family, implement the following five functions. Queue writes in the output layer. Run `list`, `schema`, `inspect`, `plan`, `build` and `check` for the project. Finish with collection-wide `proof` and `site`.
 
 | Function | Return value and side effects |
 | --- | --- |
@@ -61,7 +105,7 @@ The four lines progress from a character to a sentence. Keep them short enough f
 
 ## Connect a browser
 
-Include [the markup](fitting.html) once inside a container. Load [the styles](fitting.css), then the session and [browser adapter](fitting.js) as classic scripts. [lab.html](../families/pairwise/lab.html) supplies the shared button, action and note styles, palette variables `--paper`, `--ink`, `--line`, `--hot`, `--dim` and the `--ui` font. The pilot CLI inlines these assets when building both specimens.
+Include [the markup](fitting.html) once inside a container. Load [the styles](fitting.css), then the session and [browser adapter](fitting.js) as classic scripts. [lab.html](../families/pairwise/lab.html) supplies the shared button, action and note styles, palette variables `--paper`, `--ink`, `--line`, `--hot`, `--dim` and the `--ui` font. The CLI inlines these assets for Pairwise’s hosted and offline specimens.
 
 Call `createFitting({container, catalog, resolve, show, edit})` and use the returned `start(baseId, defaults)` and `toEditor()` methods.
 

@@ -2,6 +2,12 @@
 
 A reader should see what changed, compare it to the original and take home the exact file. When deciding whether something belongs on the page, ask which of those actions it helps.
 
+## Signal and the comparison reports
+
+Draw the large graph with the actual ten-digit string and the font’s sparkline set. Keep the digit controls aligned with the plotted samples. Dragging, the keyboard and plain-text editing must agree. Leave malformed input literal and identify the last valid chart. Keep the source, rendered text and copyable activation settings consistent. Test the full range of heights, every fill pattern, neighboring characters and the eight combinations of feature states.
+
+Give comparison reports the same specimen treatment. Keep font size and origin fixed in both views. Distinguish shape changes from movement. Show the sample at reading sizes and the actual outlines of a changed line. Match the visual claims to the JSON and call out missing glyphs or unsupported tags. Never publish a reader’s comparison without authorization.
+
 ## The Wayline proof
 
 The large arrow is real text drawn with the selected weight. Keep the guides behind the stroke so they cannot create false seams. Place the ASCII source above each cell and let the reader select the three supported lengths. Compare the same text at the same size in both panes. The source stays editable and the output stays selectable. Keep the pass-through text intact, including tabs and spaces. At narrow widths stack the panes and keep the label with each example.

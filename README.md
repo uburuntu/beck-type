@@ -1,8 +1,35 @@
 # Beck Type
 
-[**Try Wayline**](https://type.rmbk.me/wayline/) · [**Fit Pairwise**](https://type.rmbk.me/) · [Toolkit](toolkit/README.md) · [Scope](SCOPE.md) · [Specimen design](DESIGN.md)
+[**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Fit Pairwise**](https://type.rmbk.me/) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
 
-Beck Type builds, checks and publishes interactive proofs of two open-source font derivatives. Both use the same command line, font processing utilities and download code. Each has its own family package.
+Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
+
+## Make a font
+
+Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. In a fresh checkout, run the following once to create a project.
+
+```sh
+uv sync --locked
+./beck new my-font --from plexmono
+./beck check --family my-font
+./beck build --family my-font
+./beck proof --family my-font
+```
+
+Open `dist/my-font.html` to compare two real font files, switch the default zero and download either variant. The new project lives in `families/my-font/` and joins collection-wide builds. Use a development checkout for experiments. On systems without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
+
+## Inspect a change
+
+```sh
+./beck build --family signal
+./beck diff dist/BeckSignal-Regular.ttf dist/BeckSignal-Regular.ttf --feature ss08 --text '[1254376589]' --out dist/review
+```
+
+Open `dist/review/diff.html` to see the actual font at five sizes with the feature off and on. Read `dist/review/diff.json` for the changes in glyphs, outlines and spacing. [Try a published example](https://type.rmbk.me/signal/proofs/ss08.html). For a release check, compare the two versions with `--both-on --feature ss08 --fail-on-change`. The [toolkit guide](toolkit/README.md) describes what the checks measure.
+
+## Signal
+
+**Beck Signal** turns a ten-digit series into a sparkline. [Draw a trend](https://type.rmbk.me/signal/), then copy it. The clipboard contains the original bracketed numbers. Turn on `ss07` for progress bars, `ss08` for sparklines and `ss09` for status marks. [Signal’s guide](families/signal/README.md) includes the exact grammar and a comparison for every set.
 
 ## Wayline
 
@@ -12,7 +39,7 @@ Install Regular and Bold from **Download family** and enable **Stylistic Set 6**
 
 ## Pairwise
 
-**Beck Pairwise** starts with four blind comparisons. Read down the two charts or switch between **A only** and **B only** in the same spot. Only one letterform changes per round. Choose A, B or **No preference** to keep the starting shape. Go back to revisit any pair.
+**Beck Pairwise** is the toolkit’s mix-and-match showcase. Four blind comparisons combine reader preferences across two base designs. Read down the two charts or switch between **A only** and **B only** in the same spot. Only one letterform changes per round. Choose A, B or **No preference** to keep the starting shape. Go back to revisit any pair.
 
 After the last choice, try a fresh paragraph and see the shapes you picked for I, l, a and 0. Download the exact TrueType file you saw, save a reusable profile or [fine-tune the shapes manually](https://type.rmbk.me/#manual).
 
@@ -20,22 +47,22 @@ In “modern” the r has a shorter shoulder so it leaves more room before the n
 
 ## Build the collection
 
-Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. Run these commands from the repo root.
+From the repository root, build the registered families and specimens.
 
 ```sh
 uv sync --locked
 uv run --locked python becktype.py list
-uv run --locked python becktype.py plan --family wayline
+uv run --locked python becktype.py build --family signal
 uv run --locked python becktype.py build --family wayline
 uv run --locked python becktype.py proof
 uv run --locked python becktype.py site
 ```
 
-Open `dist/wayline.html` or `dist/pairwise.html` offline. The Wayline build also creates `dist/BeckWayline.zip` with both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
+Open `dist/signal.html`, `dist/wayline.html` or `dist/pairwise.html` offline. The Signal and Wayline ZIPs include both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
 
 In Pairwise, choose a base design before the first answer. In **Manual settings** you can compare with the base design using **Show original**, enter your own passage and restore a saved JSON profile. Start a new blind fitting from there to use those settings as the starting point.
 
-These are renamed trial subsets of **Inter** and **Source Sans 3**. The alternatives come from the base designers. The contextual r is a new drawing for each base. This is a tool for exploring individual preferences. Reading benefits have not been measured.
+Pairwise uses renamed trial subsets of **Inter** and **Source Sans 3**. The alternatives come from the base designers. The contextual r is a new drawing for each base. This is a tool for exploring individual preferences. Reading benefits have not been measured.
 
 ## Reproduce a Pairwise profile
 
@@ -50,16 +77,18 @@ uv run --locked python -m unittest discover -s tests -v
 
 | Command | Behavior |
 |---|---|
+| `new` | Create a working family from the pinned starter and register its local manifest |
+| `diff` | Compare two uncompressed TrueType files and emit a visual HTML proof and JSON findings |
 | `list` | Discover registered families, routes, profile examples and commands |
 | `schema` | Print the JSON Schema for a family’s v1 profile |
 | `inspect` | Read source metadata, features and specimen examples |
 | `plan` | Resolve the selected settings or styles without writing files |
 | `build` | Validate pinned sources and output fonts, then report file paths and hashes |
-| `check` | Check 32 Pairwise profiles, 64 fitting pairs and both Wayline weights, including join geometry |
+| `check` | Check each selected family, including profile, shaping, layout and feature-specific invariants |
 | `proof` | Check and write a self-contained HTML demo for each selected family |
-| `site` | Build a static `dist/site/` with a small HTML document, on-demand font files, license texts and `.nojekyll` |
+| `site` | Build a static `dist/site/` with specimens, curated comparisons, on-demand font files, licenses and `.nojekyll` |
 
-Pass `--family pairwise` or `--family wayline` to select one project. The collection commands `check`, `proof` and `site` default to both families and report results under `families`. The other project commands default to Pairwise for existing workflows.
+Use `--family` with any ID from `list` to select one project. The collection commands `check`, `proof` and `site` default to all registered families and report results under `families`. The profile commands default to Pairwise for existing workflows.
 
 For Pairwise use `--profile` to substitute a settings file saved by the demo. For example, the sample profile resolves to `1101`. The digits mean barred I, tailed l, single-storey a and slashed zero, in that order. Each digit is 1 for yes and 0 for no. The profile deliberately excludes the reader's text. The short ID is meaningful only alongside the base and this version of the catalog.
 
@@ -67,7 +96,7 @@ Commands print JSON. Expected input and verification failures exit with status 1
 
 ## Reuse the blind fitting
 
-The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. The Pairwise site resolves the reader’s choices to one of 16 prebuilt profiles per base design. Toolkit 0.4 preserves the Pairwise 0.2 binaries.
+The [toolkit guide](toolkit/README.md) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. The Pairwise site resolves the reader’s choices to one of 16 prebuilt profiles per base design. The current toolkit preserves the Pairwise 0.2 binaries.
 
 ## Test the specimen
 
@@ -79,13 +108,16 @@ python3 tests/calibration_browser.py
 python3 tests/browser_check.py
 python3 tests/wayline_browser.py
 python3 tests/arrow_raster.py
+python3 tests/signal_browser.py
+python3 tests/signal_raster.py
+python3 tests/diff_browser.py
 ```
 
 The specimen browser tests block external traffic and use the offline document and a simulated subdirectory deployment. They exercise the charts, review and editor, check mobile and desktop layouts, verify profile privacy and inspect the actual TrueType downloads.
 
 ## Deployment
 
-The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML.
+Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML.
 
 This GitHub repository uses SHA-256 object IDs. Use a current Git version. The [Cloudflare handoff](CLOUDFLARE.md) records how the custom domain was set up.
 
@@ -105,4 +137,4 @@ Pairwise includes basic Latin text and selected accents and symbols. Missing cha
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
-The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Wayline installs as `Beck Wayline` with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter or B for Source Sans 3) and the profile ID. A software license has yet to be selected.
+The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal and Wayline each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for Inter or B for Source Sans 3) and the profile ID. A software license has yet to be selected.

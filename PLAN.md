@@ -12,14 +12,11 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Prioritize the creation workflow and trustworthy visual testing together. Signal is the next real user of both. Pairwise is the reference for composing preferences across fonts. When deciding what to extract, look for two real consumers.
+Prioritize the creation workflow and trustworthy visual testing together. Signal exercised both. The next test of reuse is moving a feature between unrelated sources. Pairwise is the reference for composing preferences across fonts. When deciding what to extract, look for two real consumers.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| T1 | Active | Toolkit 0.5 · create | Scaffold a licensed working family in a clean checkout, then discover, check, build and open its proof without editing the runner. Reject collisions safely. |
-| Q1 | Active | Compare actual fonts | Produce an offline visual report and machine-readable differences for an intentional change, an unchanged control and an accidental advance change. |
-| S1 | Active | Signal 0.1 · data in text | Ship two weights with independently selectable progress, trend and status forms. Verify the original characters, widths and download bytes in a working specimen. |
-| T2 | Next | Composable feature packages | Extract one behavior with versioned requirements, compatible sources, conflicts, examples and an installer. Use it on a second base with different metrics. |
+| T2 | Active | Composable feature packages | [Shared cell rules](toolkit/opentype.py) work in Signal and Wayline on one source. Next, move arrows to a second monospaced base with different metrics. Declare requirements, conflicts and versioned fixtures before exposing an add command. |
 | W2 | Next | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
 | Q2 | Next | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
 | T3 | Next | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
@@ -55,6 +52,12 @@ Prioritize the creation workflow and trustworthy visual testing together. Signal
 **Parked family studies** include Ledger for stable financial columns, Marginalia for markup, Diff for review, Relay for terminals, Orbit for scientific notation, Focus for variable reading settings and Atlas for multiple scripts. Promote one when it tests a capability the current collection cannot exercise.
 
 ## Proven foundations
+
+| ID | State | Milestone | Evidence |
+|---|---|---|---|
+| T1 | Proven | Toolkit 0.5 · create | [Isolated scaffold tests](tests/test_scaffold.py) generate a family with a licensed source, validate both variants and run the CLI without editing the runner. [Starter](toolkit/starter.py) currently supports one alternate on IBM Plex Mono Regular. |
+| Q1 | Proven | Compare actual fonts | [Report tests](tests/test_diff.py) cover controls, changed geometry, advances and offsets. [Overlay](tests/test_overlay.py) and [release checks](tests/test_gate.py) cover scaled outlines, feature removal and metrics. [Live example](https://type.rmbk.me/signal/proofs/ss08.html). |
+| S1 | Proven | Signal 0.1 · data in text | Regular and Bold with independent progress, trend and status sets. [Grammar](families/signal/README.md) · [drawing and download checks](tests/signal_browser.py) · [raster continuity](tests/signal_raster.py). |
 
 - **Pairwise** has two bases, a custom contextual r, blind fitting and 32 downloadable profiles. [Fitting engine](toolkit/calibration.js) · [shaping checks](toolkit/proofs.py) · [browser checks](tests/calibration_browser.py).
 - **Wayline 0.1** provides three opt-in arrows in two weights. [Rules and limitations](families/wayline/README.md) · [raster checks](tests/arrow_raster.py).
