@@ -2,12 +2,18 @@
 
 A reader should see what changed, compare it to the original and take home the exact file. When deciding whether something belongs on the page, ask which of those actions it helps.
 
+## The blind fitting
+
+Each chart moves from a single character to a short line of text. Keep type size, line breaks, ink and alignment matched. The triangles point to the same line on both charts. Let the reader flip between A and B in place without voting. Reveal feature names only when the reader reaches the result or leaves for manual settings.
+
+Assign the two shapes to sides once per session. Balance sides across rounds and preserve them when going back. A previous choice belongs on both charts in later rounds. Keep both votes unavailable until both fonts load. After the final choice show a different passage in the selected font at an adjustable size. This is a preference exercise. No score, diagnosis or claim about reading speed belongs here.
+
 ## Review the defaults
 
 | Repeated pattern in generated UIs | Decision for Beck Pairwise |
 |---|---|
-| An oversized marketing pitch before the tool | Lead with the family name, one sentence and the working specimen. Use the font itself for the headline and proofs. |
-| Generic settings switches | Offer the actual two forms, drawn by the selected base family. Label both choices for screen readers. Keep the choices in the same positions across base changes. |
+| An oversized marketing pitch before the tool | Open on a pair of live charts. Keep instructions short and let the reader try the font immediately. |
+| Generic settings switches | Offer the actual two forms, drawn by the selected base family. Label both choices for screen readers. In manual settings keep the choices in the same positions across base changes. |
 | Card grids, badges and arbitrary sequence numbers | Use a continuous type proof with one adjacent set of controls. Keep the cap line, x-height and baseline tied to actual font metrics. |
 | Decorative gradients, interchangeable icons and repeated accent colors | Reserve vermilion for the mark, adjustable characters and focus. Keep all specimens on the same near-white ground. |
 | Changing colors, layout and animation during a comparison | Keep the same ink, font size, controls and test words. Change the font. Compare screenshots of an affected word and a control word. |
@@ -19,7 +25,7 @@ These are choices for a reading tool. A gallery of independent families may need
 
 ## Check every release
 
-- Run the browser check against the self-contained proof and the served site. Confirm one main landmark, readable widths across the tablet breakpoint, and no clipping at 320px. Review the cap, x-height and baseline guides visually.
+- Run both browser checks against the self-contained proof and the served site. Confirm one main landmark, readable widths across the tablet breakpoint, and no clipping at 320px. Review the cap, x-height and baseline guides visually.
 - At normal reading size, compare “modern” and “modem”. The first must show a change before n. The second must stay still. Check that selecting a profile changes the default glyphs in the downloaded font.
 - Navigate with Tab, arrow keys and Space. Try an invalid profile, a pasted passage, and both base designs. Confirm that sample text stays local. Fonts requested by the hosted version identify the selected profile to the web host.
 - Review real browsers before claiming platform support. Chromium checks cover only part of the rendering matrix.
