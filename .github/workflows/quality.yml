@@ -66,6 +66,8 @@ jobs:
           uv run --locked --with playwright==1.62.0 python tests/mixer_browser.py
           uv run --locked --with playwright==1.62.0 python tests/cover_browser.py
           uv run --locked --with playwright==1.62.0 python tests/extended_browser.py
+          uv run --locked --with playwright==1.62.0 python tests/adaptive_browser.py
+          uv run --locked --with playwright==1.62.0 python qa/instances/studies.py
       - name: Verify all ten-form instances, rendered controls and axis prototype
         run: |
           mkdir -p dist/instances

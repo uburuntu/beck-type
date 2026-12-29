@@ -69,7 +69,7 @@ input[type=range]{accent-color:var(--hot);width:100px}
 aside{padding:24px 0 24px 29px}
 aside .row{margin:0 0 20px}
 #base{font-size:15px;margin-right:-3px}
-#features{border-top:1px solid var(--line)}
+:is(#features,#study-controls){border-top:1px solid var(--line)}
 .feature{padding:12px 0;display:grid;grid-template-columns:auto 52px 52px;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 .feature .text{font-size:15px;line-height:1.4;letter-spacing:-.015em}
 .pick{position:relative;display:block;cursor:pointer;text-align:center}
@@ -112,7 +112,7 @@ nav{gap:14px}nav a,#github{font-size:12px}.brand{font-size:19px}
 .optics{order:0}
 aside{padding:19px 0 0;border-top:1px solid var(--line);display:contents}
 aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
-#features{order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+:is(#features,#study-controls){order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .feature{grid-template-columns:1fr 1fr;gap:7px;padding:12px 0}
 .feature .text{font-size:14px;grid-column:1/-1}
 .pick span{font-size:28px;line-height:43px}
@@ -125,7 +125,7 @@ aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
 #original{font-size:13px}
 #scale{width:75px}
 }
-@media(max-width:375px){nav a:first-child{display:none}#features{gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
+@media(max-width:375px){nav a:first-child{display:none}:is(#features,#study-controls){gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
 nav button{font-size:14px;min-height:40px}
 nav a{display:inline-flex;align-items:center;min-height:40px}
 #manual-link,#fit-link{text-decoration:underline;text-underline-offset:4px}
@@ -144,6 +144,13 @@ footer{border-top:1px solid var(--ink)}
 @media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
 @media(max-width:900px){nav #github{display:none}}
 /*fitting.css*/
+#study-controls .feature{padding-block:5px}
+#study-controls .pick span{line-height:38px;font-size:26px}
+#study-controls .metric .pick span{font:13px/38px var(--ui),Arial,sans-serif}
+@media(min-width:781px){#study-controls .metric{grid-template-columns:auto 74px 74px}}
+@media(max-width:780px){#study-controls .metric{grid-column:1/-1}}
+#letter-editor[data-base=coding] .strip{font-size:17cqw;letter-spacing:0}
+#result[data-base=coding] #result-letters{font-size:19cqw}
 #exam[data-rounds="10"] #exam-ticks{gap:3px}
 #exam[data-rounds="10"] #exam-ticks i{width:10px}
 #result[data-rounds="10"] #result-letters{font-size:min(10.8cqw,85px);line-height:1.3;word-spacing:-.16em}
@@ -204,6 +211,7 @@ footer{border-top:1px solid var(--ink)}
   <aside>
     <div class="row"><label for="base" class="micro">Base font</label><select id="base"></select></div>
     <div id="features"></div>
+    <div id="study-controls" hidden></div>
     <p id="extended-note" class="note" hidden>These ten forms come from Inter. Your browser builds the font locally from one template.</p>
     <div class="actions">
       <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
@@ -211,7 +219,7 @@ footer{border-top:1px solid var(--ink)}
       <button id="restore">Load a saved profile</button>
 
     </div>
-    <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
+    <p class="note"><strong id="family"></strong><br><span id="font-origin">Regular · Latin subset</span> · SIL OFL 1.1</p>
   </aside>
 </div>
 <input id="profile-file" type="file" accept="application/json,.json" hidden>
@@ -222,8 +230,9 @@ footer{border-top:1px solid var(--ink)}
 <details id="about">
   <summary>How Beck Pairwise works</summary>
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
-  <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
-  <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
+  <p>In a fixed fitting, “No preference” keeps your starting setting. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
+  <p>Choose Adaptive · Reading for Inter (14–26 comparisons) or Adaptive · Coding for Inconsolata (7–12). We revisit every “No preference” and up to two other choices with different text and reversed sides. If two votes conflict, you get a third look. A tie counts as no vote. Without a majority, your starting setting stays. The profile saves only the final choices.</p>
+  <p>With contextual alternates enabled in the reading fonts, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
   <p>Choose “Inter · 10 pairs” to fit six more forms. A single template contains all the drawings. Your browser builds your exact file locally, including its own family name, from the ten choices. You can reopen the settings in the editor and change them any time.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
   <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your preferences and the contextual r for comparison. Your download keeps your settings. Series A uses Inter and series B uses Source Sans 3. Both have four choices. Series X has ten choices on Inter, giving 1,024 possible fonts. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
@@ -231,11 +240,12 @@ footer{border-top:1px solid var(--ink)}
   <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
 </details>
-<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
+<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Inconsolata by Raph Levien and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
 /*assets.js*/
 /*instances.js*/
 /*calibration.js*/
+/*adaptive.js*/
 /*fitting.js*/
 /*mixer.js*/
 /*replay.js*/
@@ -244,9 +254,11 @@ footer{border-top:1px solid var(--ink)}
 <script>
 const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
-const {bank,defaults,extended}=data;
-const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog}};
-const study=base=>base==='inter10'?extended.catalog:catalog;
+const {bank,defaults,extended,studies}=data;
+const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog,...studies}};
+const study=base=>studies[base] ?? (base==='inter10'?extended.catalog:catalog);
+const routes={inter10:'#extended',reading:'#adaptive',coding:'#coding'};
+const currentRoute=()=>Object.keys(routes).find(k=>routes[k]===location.hash);
 const keysFor=base=>Object.keys(study(base).features);
 if(!data.site) document.querySelector('.brand').href='https://type.rmbk.me/';
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
@@ -255,7 +267,16 @@ const keys=Object.keys(catalog.features);
 const allKeys=keysFor('inter10');
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
-const localFaces=createInstances(extended,assets,'pwinter10');
+const localFaces={inter10:createInstances(extended,assets,'pwinter10')};
+for(const [id,spec] of Object.entries(studies)){
+  localFaces[id]=createInstanceBank(spec.bank,assets,'pw'+id);
+}
+const studyChoices=Object.fromEntries(Object.keys(studies).map(id=>[id,
+  Object.fromEntries(keysFor(id).map(key=>[key,false]))]));
+const strip=document.querySelector('.strip');
+const readingStrip=[...strip.querySelectorAll(':scope > span')].map(el=>el.innerHTML);
+const readingLabel=strip.getAttribute('aria-label');
+const passages=()=>study($('base').value).replay ?? catalog.passages;
 const root=document.documentElement;
 const replay=createReplay($('replay'));
 const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
@@ -267,12 +288,12 @@ let passage=0, savedText=null;
 $('sample').value=catalog.passages[0];
 $('licenses').textContent=Object.values(data.licenses).join('\n\n');
 function nextPassage(){
-  if(!catalog.passages.includes($('sample').value)){
+  if(study($('base').value).fitting.sample!==$('sample').value && !passages().includes($('sample').value)){
     savedText=$('sample').value;
     $('my-text').hidden=false;
   }
-  passage=(passage+1)%catalog.passages.length;
-  $('sample').value=catalog.passages[passage];
+  passage=(passage+1)%passages().length;
+  $('sample').value=passages()[passage];
   size();
 }
 $('another').onclick=nextPassage;
@@ -298,10 +319,12 @@ if(innerWidth<640) $('scale').value=23;
 let original=false, revision=0;
 function source(key){return catalog.bases[$('base').value].forms[key]}
 function bits(isOriginal){
-  return keysFor($('base').value).map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
+  const base=$('base').value;
+  const settings=choices();
+  return keysFor(base).map(k=>Number(isOriginal?source(k)?.[1]===false:settings[k])).join('');
 }
-function bytes(base,id){return base==='inter10'?localFaces.bytes(id):assets.bytes(bank[base][id])}
-function load(base,id){return base==='inter10'?localFaces.load(id):assets.load(bank[base][id],'pw'+base+id)}
+function bytes(base,id){return localFaces[base]?localFaces[base].bytes(id):assets.bytes(bank[base][id])}
+function load(base,id){return localFaces[base]?localFaces[base].load(id):assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
   if($('manual').hidden || $('letter-editor').hidden) return;
   const strip=document.querySelector('.strip');
@@ -328,13 +351,14 @@ async function paint(){
   $('family').textContent=familyName(base,id);
   $('original').setAttribute('aria-pressed',String(original));
   for(const key of keysFor(base)){
+    if(!source(key)) continue;
     const [tag,enabled]=source(key);
-    for(const option of document.getElementsByName(key)){
-      const active=(option.value==='true')===enabled;
+    for(const option of document.getElementsByName(studies[base]?'study-'+key:key)){
+      const active=(['true','1'].includes(option.value))===enabled;
       option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
     }
   }
-  replay.set({selected,original:normal,mode:'reading',passages:study(base).replay});
+  replay.set({selected,original:normal,same:base==='coding'&&selected===normal,mode:base==='coding'?'mono':'reading',passages:study(base).replay});
   size();guides();
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
@@ -349,10 +373,11 @@ function update(){
     $('alert').textContent='The font could not load. Please reload the page or use the offline specimen.';
   })
 }
-for(const [key,entry] of Object.entries(extended.catalog.features)){
+function featureRow(key,entry,base){
   const {title:label,options:[left,right]}=entry;
   const row=document.createElement('div');
-  row.className='feature';
+  const metric=base && !source(key);
+  row.className=metric?'feature metric':'feature';
   row.setAttribute('role','radiogroup');
   row.setAttribute('aria-label',label);
   const title=document.createElement('span');
@@ -362,25 +387,61 @@ for(const [key,entry] of Object.entries(extended.catalog.features)){
     const holder=document.createElement('label');
     holder.className='pick';
     const input=document.createElement('input');
-    input.name=key;input.type='radio';input.value=String(answer);
+    input.name=base?'study-'+key:key;
+    input.type='radio';input.value=base?String(Number(answer)):String(answer);
     input.setAttribute('aria-label',answer?right:left);
-    input.checked=(defaults.choices[key]??false)===answer;
-    if(answer){fields[key]=input;input.dataset.choice=key}
-    input.onchange=choose;
+    if(base){
+      input.checked=studyChoices[base][key]===answer;
+      input.onchange=()=>{studyChoices[base][key]=answer;choose()};
+    }else{
+      input.checked=(defaults.choices[key]??false)===answer;
+      if(answer){fields[key]=input;input.dataset.choice=key}
+      input.onchange=choose;
+    }
     const glyph=document.createElement('span');
-    glyph.textContent=entry.glyph;
+    glyph.textContent=metric?entry.options[Number(answer)]:entry.glyph;
     holder.append(input,glyph);row.append(holder);
   }
-  $('features').append(row);
+  return row;
+}
+for(const [key,entry] of Object.entries(extended.catalog.features)){
+  $('features').append(featureRow(key,entry));
 }
 function displayForms(){
-  const ten=$('base').value==='inter10';
+  const base=$('base').value;
+  const ten=base==='inter10';
+  const adaptive=!!studies[base];
+  const code=base==='coding';
+  const previous=$('letter-editor').dataset.base;
+  if(previous!==base){
+    // Preserve reader text when switching sources, including after import.
+    const sample=$('sample');
+    if(!previous || sample.value===study(previous).fitting.sample ||
+        (study(previous).replay??catalog.passages).includes(sample.value)){
+      sample.value=adaptive?study(base).fitting.sample:catalog.passages[0];
+      passage=0;
+    }
+    $('letter-editor').dataset.base=base;
+    $('features').hidden=adaptive;
+    $('study-controls').hidden=!adaptive;
+    $('study-controls').replaceChildren(...(adaptive?keysFor(base).map(key=>
+      featureRow(key,study(base).features[key],base)):[]));
+    const codingStrip=['O<b>0</b><i class="measuring" id="baseline"></i>', '&apos;<b>"</b>', '<b>*~^</b>'];
+    strip.setAttribute('aria-label',code?'Capital O, zero, quotes, asterisk, tilde and caret':readingLabel);
+    strip.querySelectorAll(':scope > span').forEach((el,i)=>el.innerHTML=(code?codingStrip:readingStrip)[i]);
+    document.querySelector('.optics .pair').hidden=code;
+    $('font-origin').textContent=code?'Inconsolata · Mono':adaptive?'Inter · Latin subset':'Regular · Latin subset';
+  }
+  if(adaptive) for(const key of keysFor(base)){
+    document.getElementsByName('study-'+key)[Number(studyChoices[base][key])].checked=true;
+  }
   for(const key of allKeys.slice(keys.length)){
     fields[key].closest('.feature').hidden=!ten;
     if(ten) fields[key].dataset.choice=key;
     else delete fields[key].dataset.choice;
   }
-  $('extra-strip').hidden=$('extended-note').hidden=!ten;
+  $('extra-strip').hidden=!(ten||base==='reading');
+  $('extended-note').hidden=!ten;
 }
 function choose(){displayForms();original=false;update()}
 $('base').onchange=choose;
@@ -388,13 +449,17 @@ $('original').onclick=()=>{original=!original;update()};
 window.addEventListener('resize',()=>{guides();size()});
 function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
 function uiFace(base){
-  if(base==='inter10') return load(base,'0'.repeat(allKeys.length));
+  if(base==='inter10') return load(base,'0'.repeat(keysFor(base).length));
   return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''));
 }
-function choices(){return Object.fromEntries(keysFor($('base').value).map(key=>[key,fields[key].checked]))}
+function choices(base=$('base').value){
+  if(studies[base]) return {...studyChoices[base]};
+  return Object.fromEntries(keysFor(base).map(key=>[key,fields[key].checked]));
+}
 function setChoices(base,settings){
   $('base').value=base;
-  for(const key of keysFor(base)) document.getElementsByName(key)[Number(settings[key])].checked=true;
+  if(studies[base]) studyChoices[base]={...settings};
+  else for(const key of keysFor(base)) document.getElementsByName(key)[Number(settings[key])].checked=true;
   displayForms();
 }
 function bundle(base,settings){
@@ -409,7 +474,8 @@ function bundle(base,settings){
       download(new Blob([data],{type:'font/ttf'}),name.replaceAll(' ','')+'.ttf');
     },
     profile(){
-      const profile=base==='inter10'?{version:3,base:'inter',choices:ordered}:{version:1,base,choices:ordered};
+      const profile=studies[base]?{version:4,base:studies[base].base,choices:ordered}:
+        base==='inter10'?{version:3,base:'inter',choices:ordered}:{version:1,base,choices:ordered};
       const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
       download(file,catalog.fitting.family.replaceAll(' ','')+'-'+base+'-'+id+'.json');
     }
@@ -433,7 +499,8 @@ $('profile-file').onchange=async e=>{
       mode(true);
       return;
     }
-    const base=p.version===3&&p.base==='inter'?'inter10':
+    const base=p.version===4?Object.keys(studies).find(id=>studies[id].base===p.base):
+      p.version===3&&p.base==='inter'?'inter10':
       p.version===1&&typeof p.base==='string'&&Object.hasOwn(data.catalog.bases,p.base)?p.base:null;
     if(!base || Object.keys(p).length!==3 || !p.choices ||
        Object.keys(p.choices).length!==keysFor(base).length ||
@@ -456,7 +523,7 @@ function screen(id){
     revision++;
     diagrams.hide();
     if(data.site && id==='exam') {
-      const hash=$('exam').dataset.rounds==='10'?'#extended':'';
+      const hash=routes[$('exam').dataset.base]??'';
       if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
     }
   }
@@ -469,8 +536,8 @@ function mode(mono){
   const heading=document.querySelector('#manual h1');
   heading.textContent=mono?'Feature mixer':'Beck Pairwise';
   $('mix-compatibility').textContent=mono
-    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your Inter or Source Sans 3 settings.'
-    : 'Arrows and charts need equal-width cells. Inter and Source Sans 3 use proportional spacing. Choose Diagrams to mix those features on IBM Plex Mono.';
+    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your reading or coding settings.'
+    : 'Choose Diagrams to mix arrows and charts on IBM Plex Mono. Each drawing is fitted to its six-hundred-unit cells.';
   if(mono){revision++;diagrams.show()}
   else{diagrams.hide();choose()}
   if(data.site) history.replaceState(null,'',mono?'#mixer':'#manual');
@@ -486,8 +553,7 @@ function manual(base,settings){
 const fitting=createFitting({
   container:document.querySelector('main'),catalog,
   study(base){
-    const defaults=Object.fromEntries(allKeys.map(k=>[k,fields[k].checked]));
-    return {...study(base),defaults};
+    return {...study(base),defaults:choices(base)};
   },
   async resolve(base,values){
     const item=bundle(base,values);
@@ -507,7 +573,7 @@ $('fit-link').onclick=()=>{
 };
 setChoices(defaults.base,defaults.choices);
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#extended'){fitting.start('inter10',choices());return}
+  if(currentRoute()){fitting.start(currentRoute(),choices(currentRoute()));return}
   if(!['#mixer','#manual'].includes(location.hash)) return;
   const mono=location.hash==='#mixer';
   if($('manual').hidden){
@@ -515,7 +581,7 @@ window.addEventListener('hashchange',()=>{
     fitting.toEditor();
   }else mode(mono);
 });
-if(location.hash==='#extended') fitting.start('inter10',defaults.choices);
+if(currentRoute()) fitting.start(currentRoute(),choices(currentRoute()));
 else if(location.hash==='#mixer') mode(true);
 else if(location.hash==='#manual') mode(false);
 else fitting.start(defaults.base,defaults.choices);

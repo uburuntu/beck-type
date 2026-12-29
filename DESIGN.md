@@ -30,7 +30,7 @@ Check a literal non-match, every supported arrow and a run split between differe
 
 Each chart moves from a single character to a short line of text. Keep type size, line breaks, ink and alignment matched. The triangles point to the same line on both charts. Let the reader flip between A and B in place without voting. Reveal feature names only when the reader reaches the result or leaves for manual settings.
 
-Assign the two shapes to sides once per session. Balance sides across rounds and preserve them when going back. A previous choice belongs on both charts in later rounds. Keep both votes unavailable until both fonts load. After the final choice show a different passage in the selected font at an adjustable size. This is a preference exercise. No score, diagnosis or claim about reading speed belongs here.
+For fixed fittings assign each pair to sides once per session. In adaptive fittings reverse the sides on a second visit, use a fresh passage every time and let readers back up without reshuffling. Check the [rendered rows](qa/instances/studies.py) on all four metric templates. Keep the download close to the sample even for a long receipt. Balance sides across rounds and preserve them when going back. A previous choice belongs on both charts in later rounds. Keep both votes unavailable until both fonts load. After the final choice show a different passage in the selected font at an adjustable size. This is a preference exercise. No score, diagnosis or claim about reading speed belongs here.
 
 ## The Pairwise mixer
 

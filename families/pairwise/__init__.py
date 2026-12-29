@@ -11,7 +11,7 @@ from families.cover import IDENTITY
 from toolkit.fonts import (Fault, ROOT, as_bytes, check_substitution, pinned,
                            read_font, rename_static, shape, woff2)
 from toolkit.proofs import validate_fitting, verify_pairs
-from . import extended, mono, rn
+from . import charts, extended, mono, rn, studies
 
 HERE = Path(__file__).resolve().parent
 CAT = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
@@ -39,7 +39,8 @@ def reader_schema():
 
 def schema():
     return {"$schema": "https://json-schema.org/draft/2020-12/schema",
-            "title": "Beck Pairwise", "oneOf": [reader_schema(), mono.schema(), extended.schema()]}
+            "title": "Beck Pairwise", "oneOf": [reader_schema(), mono.schema(), extended.schema(),
+                                                 *studies.schema()["oneOf"]]}
 
 
 def adapter(profile):
@@ -48,6 +49,8 @@ def adapter(profile):
             return mono
         if profile.get("version") == 3:
             return extended
+        if profile.get("version") == 4:
+            return studies
     return None
 
 
@@ -88,7 +91,7 @@ def license_text(base):
     return (vendor(base) / "OFL.txt").read_text(encoding="utf8")
 
 
-def prepare(base, extra=None):
+def prepare(base, extra=None, *, axes=None):
     spec = BASES[base]
     forms = {**FORMS, **(extra or {})}
     adapters = {**spec["forms"], **{k: v["adapter"] for k, v in (extra or {}).items()}}
@@ -104,7 +107,7 @@ def prepare(base, extra=None):
     subsetter.populate(unicodes=[*range(32, 127), *range(160, 384), *range(768, 880),
                                 *range(8192, 8304), 8364, 8482])
     subsetter.subset(font)
-    instantiateVariableFont(font, spec["axes"], inplace=True)
+    instantiateVariableFont(font, spec["axes"] if axes is None else axes, inplace=True)
     for table in ("STAT", "DSIG"):
         if table in font:
             del font[table]
@@ -178,7 +181,7 @@ def verify(data, reference, settings, base):
 
 def inspect():
     return {"features": FORMS, "bases": BASES, "fitting": CAT["fitting"],
-            "mixer": mono.inspect(), "extended": extended.catalog()}
+            "mixer": mono.inspect(), "extended": extended.catalog(), "studies": charts.attach(studies.metadata())}
 
 
 def plan(profile):
@@ -212,7 +215,7 @@ def mix(features, weight, out):
     return mono.build(mono.recipe(styles[weight], features), out)
 
 
-PARTS = (*IDENTITY, "instances.js", "calibration.js", "fitting.css", "fitting.html", "fitting.js",
+PARTS = (*IDENTITY, "instances.js", "calibration.js", "adaptive.js", "fitting.css", "fitting.html", "fitting.js",
          "mixer.js", "replay.css", "replay.js", HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
 
 
@@ -237,11 +240,14 @@ def matrix(page=None):
               "fitting_pairs": pairs}
     report["mixer"], mixer = mono.matrix(page)
     report["extended"], local = extended.matrix(page)
+    report["studies"], adaptive = studies.matrix(page)
     if page:
         defaults = json.loads((ROOT / "examples" / "reader.json").read_text(encoding="utf8"))
         validate(defaults)
         payload = {"extended": local, "mixer": mixer, "catalog": CAT, "bank": bank, "defaults": defaults,
                    "licenses": {b: license_text(b) for b in BASES}}
+        payload["studies"] = charts.attach(adaptive)
+        payload["licenses"]["inconsolata"] = studies.license_data("inconsolata").decode()
         payload["licenses"]["plexmono"] = mono.license_data().decode()
         if page.site:
             for base, text in payload["licenses"].items():

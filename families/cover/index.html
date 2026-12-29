@@ -9,7 +9,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232a32fa'/%3E%3Cpath d='M5 20Q20 2 35 20Q20 38 5 20' fill='white'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/svg%3E">
 <script>
 function openBookmark() {
-  if (['#manual','#mixer','#extended','#about','#exam','#fit'].includes(location.hash))
+  if (['#manual','#mixer','#extended','#adaptive','#coding','#about','#exam','#fit'].includes(location.hash))
     location.replace('pairwise/' + location.search + location.hash);
 }
 openBookmark();
@@ -84,7 +84,7 @@ addEventListener('hashchange',openBookmark);
     </div>
     <div class="line reader">
       <a href="pairwise/" aria-label="Fit Pairwise"><span class="preview">Pairwise</span><span class="role">Personalized sans</span><svg aria-hidden="true"><use href="#external"/></svg></a>
-      <a class="edition" href="pairwise/#extended">10-pair fitting</a>
+      <a class="edition" href="pairwise/#adaptive">Adaptive fitting</a>
     </div>
     <div class="line arrow">
       <a href="wayline/" aria-label="Explore Wayline"><span class="preview">Wayline</span><span class="role">Diagram mono</span><svg aria-hidden="true"><use href="#external"/></svg></a>

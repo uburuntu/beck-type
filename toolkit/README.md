@@ -1,6 +1,6 @@
 # Beck Type toolkit
 
-Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates letterform choices on two base designs and contextual features on a third. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
+Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates letterform choices on three base designs and contextual features on a fourth. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
 
 ## Create a working family
 
@@ -184,6 +184,14 @@ Use [catalog.json](../families/pairwise/catalog.json) as a working example. The 
 ```
 
 The four lines progress from a character to a sentence. Keep them short enough for narrow screens. Every line must show the change being tested. Include all features in the final passage. Trial order is independent of the profile’s bit order.
+
+## Adaptive fitting
+
+Load [adaptive.js](adaptive.js) alongside the fixed session. Pass `{keys, initial, random}` to `new AdaptiveSession(...)`. The optional random function returns a number in [0, 1). Use `round()`, `answer("a" | "b" | "same")`, `back()`, `choices()` and `results()` as for a fixed session. The trial index advances through visits. Look up the text by `round.key` and zero-based `round.visit`. The projected `total` can grow when the reader abstains or contradicts an earlier vote. A sequence has at most `2n + min(n, 2)` trials for n switches.
+
+Supply `fitting.adaptive = true` and a `visits` array of three different four-line charts per key. Optionally supply `fitting.letters` as a short display string. [Pairwise’s chart adapter](../families/pairwise/charts.py) joins the rehearsed examples to existing titles by ID. Each abstention gets a reversed second visit, along with up to two sampled explicit decisions. A split gets a third. The session counts only explicit votes and falls back to the starting value on a tie. Each result reports `trials` and `status`. A split remains `mixed` even after a deciding vote. Save only `choices()`. [Session tests](../tests/adaptive.test.cjs) cover changed histories and scheduling.
+
+For metric switches, [createInstanceBank](instances.js) routes the leading bits to equally sized template IDs. The suffix edits disjoint letter mappings within that template. [Series R and C](../families/pairwise/studies.py) each use four pinned templates. Small sets can combine changes in outline, weight and tracking this way without prebuilding every download. This strategy still grows exponentially in the number of template bits. Check [real pixel differences](../qa/instances/studies.py) for every chart and [actual exports](../tests/adaptive_browser.py) for representative paths.
 
 ## Connect a browser
 

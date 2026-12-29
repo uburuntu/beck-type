@@ -1,0 +1,11 @@
+{
+  "version": 4,
+  "base": "inconsolata",
+  "choices": {
+    "heavier": true,
+    "wide_cells": false,
+    "slashed_zero": true,
+    "alternate_quotes": true,
+    "raised_symbols": false
+  }
+}

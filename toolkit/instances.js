@@ -70,3 +70,13 @@ function createInstances({source, program}, assets, prefix) {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {instanceBytes};
+
+// Fixed outlines and metrics live in templates, independent letter choices in
+// the suffix. A shared prefix keeps the face name equal to the full profile ID.
+function createInstanceBank(bank, assets, prefix) {
+  const length = Object.keys(bank)[0].length;
+  const templates = Object.fromEntries(Object.entries(bank).map(([key, spec]) =>
+    [key, createInstances(spec, assets, prefix + key)]));
+  const run = method => bits => templates[bits.slice(0, length)][method](bits.slice(length));
+  return {bytes:run('bytes'), load:run('load')};
+}

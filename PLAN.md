@@ -12,11 +12,10 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Adapt blind comparisons to earlier answers. Finally take those saved preferences to another source with a reviewable migration. Preserve the four- and ten-round fittings and the version 2 mixer contract.
+Take saved preferences to another source with a reviewable migration. Preserve the four- and ten-round fittings and the version 2 mixer contract.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| P2 | Active | Adaptive preference testing | Explore spacing, width, weight, optical size, punctuation and numeral choices. Ask informative comparisons, check consistency and allow separate reading and coding profiles. Avoid clinical claims. |
 | T4 | Active | Source adapters and migrations | Bind stable feature IDs to different upstream tags. Preview a migration, preserve meaning across versions and name the unsupported combination when it fails. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
@@ -63,6 +62,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
 | C1 | Proven | Public collection | The [cover](families/cover/) brings together three interactive posters, the live tester, four family routes, the mixer, proofs, toolkit and field notes. [Browser checks](tests/cover_browser.py) exercise keyboard input, swipes, motion preferences, private edits, the rendered examples and previous Pairwise bookmarks. |
+| P2 | Proven | Adaptive reading and coding | [Session](toolkit/adaptive.js) and [51 chart examples](families/pairwise/trials.json) retest abstentions and up to two explicit choices. [Compiler tests](tests/test_studies.py) cover 4,128 profiles. [Chromium](qa/instances/studies.py) checks visible changes. [Browser tests](tests/adaptive_browser.py) compare the exported and rebuilt files. |
 | P3 | Proven | Ten-form Inter on demand | [Series X](examples/extended.json) uses one static template in the CLI and browser. The [release checks](qa/instances/README.md) cover 1,024 exports, 5,120 pairs differing by one choice, a WebAssembly implementation and a variable-font experiment. [Browser tests](tests/extended_browser.py) verify blind rounds, actual downloads and a byte-identical CLI rebuild. |
 | W3 | Proven | Wayline 0.300 · labeled nodes | `[Plan]-->[Build]-->[Ship]` in both widths with independent `ss10` and `ss06` switches. [Label tests](tests/test_nodes.py) cover partial input and malformed runs. [Chromium checks](tests/node_raster.py) inspect 648 frames and 1,008 controls. [Specimen tests](tests/wayline_browser.py) edit and copy the source. |
 | W2 | Proven | Wayline 0.200 · longer connections | Both widths support [63 arrows](families/wayline/README.md) with solid, dashed or double shafts. [Checks](tests/test_connections.py) exhaust operator runs through six characters. [Browser](tests/wayline_browser.py) and [raster](tests/arrow_raster.py) tests cover split runs, gaps and seams. [Measurements](families/wayline/README.md#checks-and-performance) identify a cost on dense invalid operators for Q5. Pairwise version 2 retains its three arrows. |
@@ -77,5 +77,5 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | Q1 | Proven | Compare actual fonts | [Report tests](tests/test_diff.py) cover controls, changed geometry, advances and offsets. [Overlay](tests/test_overlay.py) and [release checks](tests/test_gate.py) cover scaled outlines, feature removal and metrics. [Live example](https://type.rmbk.me/signal/proofs/ss08.html). |
 | S1 | Proven | Signal 0.1 · data in text | Regular and Bold with independent progress, trend and status sets. [Grammar](families/signal/README.md) · [drawing and download checks](tests/signal_browser.py) · [raster continuity](tests/signal_raster.py). |
 
-- **Pairwise** offers 32 four-form reading profiles, 1,024 ten-form Inter profiles and 16 diagram settings in two weights. Reading designs include a custom contextual r. [Fitting engine](toolkit/calibration.js) · [shaping checks](toolkit/proofs.py) · [browser checks](tests/calibration_browser.py).
+- **Pairwise** offers 32 four-form reading profiles, 1,024 ten-form Inter profiles, 4,128 adaptive profiles and 16 diagram settings in two weights. Reading designs include a custom contextual r. [Fitting engine](toolkit/calibration.js) · [shaping checks](toolkit/proofs.py) · [browser checks](tests/calibration_browser.py).
 - **Toolkit 0.4** established the family registry, shared font utilities, verified web outputs and staged builds. [Collection checks](tests/test_collection.py).

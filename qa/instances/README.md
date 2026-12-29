@@ -1,4 +1,12 @@
-# Ten-form Inter checks
+# Pairwise instance checks
+
+## Adaptive reading and coding
+
+Build `./beck site` and `./beck proof --family pairwise`. With the dependencies below, run `uv run --locked --with playwright==1.62.0 python qa/instances/studies.py` for [51 chart examples](../../families/pairwise/trials.json). Check all metric templates at the chart’s four resolved sizes and verify an unchanged control for each letter switch. These comparisons establish distinct ink in Chromium. They do not estimate whether a reader notices or prefers it.
+
+[Python tests](../../tests/test_studies.py) cover 4,128 profiles and 24,656 single-setting pairs. Run `uv run --locked --with playwright==1.62.0 python tests/adaptive_browser.py` to reload saved choices, revisit a split and compare the downloaded bytes with a fresh CLI build.
+
+## Ten-form Inter checks
 
 [Pairwise Series X](../../families/pairwise/extended.py) generates a static font locally from ten choices. A visitor entering the hosted Pairwise page with `#extended` downloads one 107,860-byte template. The page carries a 1,423-byte edit program and the [JavaScript compiler](../../toolkit/instances.js). The profile contains only a version, base and named booleans. The build supplies the glyphs, target offsets and checksums.
 

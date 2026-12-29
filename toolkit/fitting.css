@@ -152,3 +152,17 @@
   .exam-chart{padding:8px 0 12px;gap:2px;--large:105px;--middle:54px;--small:32px;--reading:18px}
   .votes{padding:12px 0 4px}
 }
+#exam[data-adaptive=true] #exam-ticks{gap:2px;flex:1;max-width:140px}
+#exam[data-adaptive=true] #exam-ticks i{flex:1}
+#result[data-adaptive=true] #result-sample{white-space:pre-wrap}
+#result[data-adaptive=true] #result-letters{font-size:10cqw;letter-spacing:0;word-spacing:-.1em}
+.evidence{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.evidence[data-status=confirmed]{color:var(--hot)}
+@media(max-width:900px){#exam[data-adaptive=true] #exam-ticks{display:none}}
+@media(max-width:400px){#exam[data-adaptive=true] #fitting-base{font-size:13px}}
+
+#result[data-adaptive=true] .reading-proof{align-self:start}
+#result[data-adaptive=true] .reading-proof .actions{max-width:430px;margin:30px 0 0}
+@media(min-width:981px) and (min-height:680px){
+  #result[data-adaptive=true] .reading-proof{position:sticky;top:0;padding-block:52px}
+}

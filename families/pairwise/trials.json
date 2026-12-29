@@ -1,0 +1,164 @@
+{
+  "reading": {
+    "label": "Reading",
+    "sample": "At 06:49 I took train 310 to Glasgow. Anna met me on the platform with a warm loaf from the corner bakery.",
+    "replay": [
+      "At 06:49 I left Gate 3\nfor a morning walk\nto Pier 1.",
+      "I found a worn map\nof Glasgow, dated\nApril 30, 1964.",
+      "A bell rang at 10:39.\nI turned to see 46\ngeese over Green Lake."
+    ],
+    "features": {
+      "display_size": {
+        "title": "Optical size",
+        "glyph": "A",
+        "options": ["Text", "Display"],
+        "visits": [
+          ["A", "A V a", "At sea", "A wave hit the pier."],
+          ["A", "T A Y", "Atlas", "An atlas lay open."],
+          ["A", "H A N", "April", "April came late."]
+        ]
+      },
+      "open_spacing": {
+        "title": "Spacing",
+        "glyph": "n",
+        "options": ["Standard", "Roomier"],
+        "visits": [
+          ["nn", "n i n", "dinner", "We ate in the inn."],
+          ["rn", "r n m", "turning", "Turn at the bend."],
+          ["in", "i n u", "ink", "Ink ran in the rain."]
+        ]
+      },
+      "barred_I": {
+        "visits": [
+          ["I", "I 1 l", "Isle", "I sailed to Iona."],
+          ["I", "l I i", "In ink", "I wrote Ivy in ink."],
+          ["I", "J I T", "Iris", "Iris lit a lamp."]
+        ]
+      },
+      "tailed_l": {
+        "visits": [
+          ["l", "I l 1", "lily", "Lilies lined the lake."],
+          ["l", "i l t", "still", "All was still."],
+          ["l", "h l k", "bell", "A bell called us in."]
+        ]
+      },
+      "single_storey_a": {
+        "visits": [
+          ["a", "o a e", "a sail", "A sail came into view."],
+          ["a", "q a d", "canal", "We sat by the canal."],
+          ["a", "u a n", "map", "A map lay on my lap."]
+        ]
+      },
+      "slashed_zero": {
+        "visits": [
+          ["0", "O 0 o", "Row 10", "Our seats are in row 10."],
+          ["0", "Q 0 D", "10:05", "We left at 10:05."],
+          ["0", "8 0 6", "20 km", "Only 20 km to go."]
+        ]
+      },
+      "alternate_one": {
+        "visits": [
+          ["1", "I 1 l", "11 am", "Meet me at 11 am."],
+          ["1", "7 1 4", "Pier 1", "Walk to pier 1."],
+          ["1", "1 i I", "Room 11", "I slept in room 11."]
+        ]
+      },
+      "flat_three": {
+        "visits": [
+          ["3", "8 3 B", "3 keys", "I found 3 brass keys."],
+          ["3", "2 3 5", "13 steps", "Climb all 13 steps."],
+          ["3", "S 3 8", "3:30", "Tea starts at 3:30."]
+        ]
+      },
+      "open_four": {
+        "visits": [
+          ["4", "A 4 7", "Gate 4", "Gate 4 is open."],
+          ["4", "1 4 9", "4 miles", "I ran 4 miles."],
+          ["4", "h 4 A", "Bus 44", "Bus 44 stops here."]
+        ]
+      },
+      "open_six": {
+        "visits": [
+          ["6", "b 6 8", "6 knots", "Wind fell to 6 knots."],
+          ["6", "9 6 0", "June 6", "We sail on June 6."],
+          ["6", "5 6 G", "16 seats", "The van has 16 seats."]
+        ]
+      },
+      "open_nine": {
+        "visits": [
+          ["9", "q 9 g", "9 days", "We stayed for 9 days."],
+          ["9", "8 9 6", "9:09", "The clock read 9:09."],
+          ["9", "P 9 0", "Line 9", "Take line 9 north."]
+        ]
+      },
+      "spurred_G": {
+        "visits": [
+          ["G", "C G O", "Go east", "Go east at the fork."],
+          ["G", "O G Q", "Green", "I live on Green Hill."],
+          ["G", "6 G C", "Gulls", "Gulls circled the bay."]
+        ]
+      }
+    }
+  },
+  "coding": {
+    "label": "Coding",
+    "sample": "x = max(points[0], 1)\narea = x * x\nprint(\"area\", area)",
+    "replay": [
+      "x = km[0]\nprint(\"m\", x * 1000)",
+      "x = max(nums)\nprint(\"top\", x * 10)",
+      "x = mem[0]\nsize = x * 8\nprint(\"bits\", size)"
+    ],
+    "features": {
+      "heavier": {
+        "title": "Weight",
+        "glyph": "x",
+        "options": ["Regular", "Heavier"],
+        "visits": [
+          ["x", "i x j", "x += 1", "x = len(rows) + 1"],
+          ["x", "k x y", "x < 10", "while x < max_x:"],
+          ["x", "+ x *", "x // 2", "x = abs(x - 2)"]
+        ]
+      },
+      "wide_cells": {
+        "title": "Cell width",
+        "glyph": "m",
+        "options": ["Standard", "Wider"],
+        "visits": [
+          ["m", "n m w", "sum(xs)", "m = max(ys) - 1"],
+          ["m", "i m l", "min(a,b)", "if m in names:"],
+          ["m", "w m M", "m ** 2", "return m + n"]
+        ]
+      },
+      "slashed_zero": {
+        "title": "Zero",
+        "glyph": "0",
+        "options": ["Plain", "Slashed"],
+        "visits": [
+          ["0", "O 0 o", "0x0F", "mask = 0x0F"],
+          ["0", "8 0 6", "id[0]", "head = items[0]"],
+          ["0", "0 O 1", "n == 0", "if count == 0:"]
+        ]
+      },
+      "alternate_quotes": {
+        "title": "Quotes",
+        "glyph": "\"",
+        "options": ["Straight", "Curved"],
+        "visits": [
+          ["\"", "' \" '", "\"ok\"", "tag = \"local\""],
+          ["\"", "[ \" ]", "\"A1\"", "if key == \"A1\":"],
+          ["\"", "( \" )", "\"7.0\"", "print(\"v\", ver)"]
+        ]
+      },
+      "raised_symbols": {
+        "title": "Symbols",
+        "glyph": "*",
+        "options": ["Standard", "Raised"],
+        "visits": [
+          ["*", "+ * -", "x * y", "area = w * h"],
+          ["*", "/ * %", "2 ** n", "n = 2 ** bits"],
+          ["*", "~ * ^", "*.txt", "if \"*\" in tag:"]
+        ]
+      }
+    }
+  }
+}

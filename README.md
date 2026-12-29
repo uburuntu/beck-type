@@ -70,6 +70,22 @@ Choose **Inter · 10 pairs** before the first vote. [Series X](examples/extended
 
 A version 3 profile specifies Inter and ten named booleans. The build writes a matching TTF, a checked WOFF2, the profile and the Inter license. Versions 1 and 2 retain their original reading and diagram choices.
 
+### Fit reading and coding separately
+
+| Fitting | What changes | Rounds | Files |
+|---|---|---|---|
+| [Adaptive reading](https://type.rmbk.me/pairwise/#adaptive) | Inter optical size 14 or 24, normal or +0.025 em spacing and ten letterforms | 14–26 | [Series R](examples/adaptive-reading.json) · 4,096 combinations |
+| [Adaptive coding](https://type.rmbk.me/pairwise/#coding) | Inconsolata weight 400 or 550, 500 or 560 unit cells, zero, quotes and symbols | 7–12 | [Series C](examples/adaptive-coding.json) · 32 combinations |
+
+Each pair differs by one setting. Choose **No preference** to see a new example later. The fitting also checks up to two explicit choices with the sides reversed. Two conflicting votes bring up a third example. With no deciding vote you keep the setting you started with. The receipt distinguishes repeated agreement, a split, one vote and no preference. These describe your choices in this session, without estimating reading ability.
+
+Keep separate version 4 profiles for reading and coding. Each file contains only the version, source ID and final switches. To repeat a fitting, load the JSON under **Manual settings** and choose **Blind fitting**. To regenerate the TTF and WOFF2 locally, substitute your saved file for either example.
+
+```sh
+./beck build --profile examples/adaptive-reading.json
+./beck build --profile examples/adaptive-coding.json
+```
+
 ### Combine Wayline and Signal
 
 Open the [feature mixer](https://type.rmbk.me/pairwise/#mixer) and try unchecking **Sparklines**. The ten digits reappear without moving the temperature. Edit the source, switch weights and use **Show original** to compare. **Download font** always saves your mix. **Save profile** records only the base, style and feature IDs with a version number.
@@ -101,13 +117,13 @@ uv run --locked python becktype.py proof
 uv run --locked python becktype.py site
 ```
 
-Run `./beck site` without a family filter to generate the collection homepage at `dist/site/index.html`. Its family routes are [Pairwise](https://type.rmbk.me/pairwise/), [Signal](https://type.rmbk.me/signal/), [Wayline](https://type.rmbk.me/wayline/) and [Wayline Narrow](https://type.rmbk.me/wayline-narrow/). Older links to `/#manual`, `/#extended` and `/#mixer` forward to the same view under `/pairwise/`.
+Run `./beck site` without a family filter to generate the collection homepage at `dist/site/index.html`. Its family routes are [Pairwise](https://type.rmbk.me/pairwise/), [Signal](https://type.rmbk.me/signal/), [Wayline](https://type.rmbk.me/wayline/) and [Wayline Narrow](https://type.rmbk.me/wayline-narrow/). Links to `/#manual`, `/#adaptive`, `/#coding`, `/#extended` and `/#mixer` forward to the same view under `/pairwise/`.
 
 Open `dist/signal.html`, `dist/wayline.html`, `dist/wayline-narrow.html` or `dist/pairwise.html` offline. The Signal and Wayline ZIPs include both TTF and WOFF2 weights, a license, setup notes and a manifest with digests. Edit [the style list](examples/wayline.json) in a separate profile to build a single weight.
 
 In Pairwise, choose a base design before the first answer. In **Manual settings** you can compare with the base design using **Show original**, enter your own passage and restore a saved JSON profile. Start a new blind fitting from there to use those settings as the starting point.
 
-Pairwise uses renamed trial subsets of **Inter** and **Source Sans 3**. The alternatives come from the base designers. The contextual r is a new drawing for each base. This is a tool for exploring individual preferences. Reading benefits have not been measured.
+Pairwise uses renamed trial subsets of **Inter** and **Source Sans 3**. The alternatives come from the base designers. The contextual r is a new drawing for each reading base. Coding uses **Inconsolata** and retains its native forms. This is a tool for exploring individual preferences. Reading benefits have not been measured.
 
 ## Reproduce a Pairwise profile
 
@@ -144,7 +160,7 @@ Commands print JSON. Expected input and verification failures exit with status 1
 
 ## Reuse the blind fitting
 
-The [toolkit guide](toolkit/README.md#a-blind-fitting-for-another-family) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. Pairwise keeps 16 four-form profiles for each of two bases and 16 diagram mixes in each of two weights. It adds [one template](toolkit/README.md#compile-many-choices-from-one-template) for ten-form Inter. The hosted site loads files on demand. The offline HTML embeds all 64 ready-made fonts and the template.
+The [toolkit guide](toolkit/README.md#a-blind-fitting-for-another-family) covers the session API, chart data and browser adapter. The session can run without the Pairwise compiler, a browser or a server. Pairwise keeps 16 four-form profiles for each of two bases and 16 diagram mixes in each of two weights. It adds [one template](toolkit/README.md#compile-many-choices-from-one-template) for ten-form Inter and four per adaptive fitting. The hosted site loads files on demand. The offline HTML embeds all 64 ready-made fonts and nine templates.
 
 ## Test the specimen
 
@@ -155,6 +171,8 @@ node --test tests/*.test.cjs
 python3 tests/cover_browser.py
 python3 tests/calibration_browser.py
 python3 tests/extended_browser.py
+python3 tests/adaptive_browser.py
+uv run --locked --with playwright==1.62.0 python qa/instances/studies.py
 python3 tests/mixer_browser.py
 python3 tests/browser_check.py
 python3 tests/wayline_browser.py
@@ -199,4 +217,4 @@ Pairwise reading profiles include basic Latin text and selected accents and symb
 | Inter 4.001, Rasmus Andersson and contributors | [Google Fonts blob 047c92f](https://github.com/google/fonts/tree/main/ofl/inter) | [Inter OFL](vendor/inter/OFL.txt) |
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
-The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for four-form Inter, B for Source Sans 3, X for ten-form Inter, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.
+The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for four-form Inter, B for Source Sans 3, X for ten-form Inter, R for adaptive reading, C for adaptive coding, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.
