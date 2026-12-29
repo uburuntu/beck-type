@@ -6,7 +6,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import becktype as pilot
+from families import pairwise as pilot
+from toolkit.outputs import Outputs
 
 
 CHOICES = dict(barred_I=True, tailed_l=True, single_storey_a=True, slashed_zero=True)
@@ -35,7 +36,7 @@ class ProfileTests(unittest.TestCase):
             path, out = Path(root) / "profile.json", Path(root) / "out"
             for content, code in [("{", "JSONDecodeError"), (json.dumps(invalid), "EXPECTED_BOOLEAN")]:
                 path.write_text(content, encoding="utf8")
-                run = subprocess.run([sys.executable, pilot.__file__, "build", "--profile", path,
+                run = subprocess.run([sys.executable, str(pilot.ROOT / "becktype.py"), "build", "--profile", path,
                                       "--out", out], capture_output=True, text=True)
                 self.assertEqual(run.returncode, 1)
                 self.assertEqual(run.stderr, "")
@@ -85,7 +86,9 @@ class FontTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as root:
             first, second = Path(root) / "first", Path(root) / "second"
             for folder in (first, second):
-                pilot.build(dict(PROFILE, base="ss3"), folder)
+                out = Outputs(folder)
+                pilot.build(dict(PROFILE, base="ss3"), out)
+                out.publish()
             files = {p.name: p.read_bytes() for p in first.iterdir()}
             self.assertEqual({Path(name).suffix for name in files}, {".woff2", ".ttf", ".txt", ".json"})
             self.assertEqual(files, {p.name: p.read_bytes() for p in second.iterdir()})

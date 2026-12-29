@@ -1,0 +1,168 @@
+"""Run python3 tests/wayline_browser.py after building Wayline, proof and site."""
+
+import base64
+from hashlib import sha256
+import io
+import json
+from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright
+
+from browser_check import SITE, TEST_URL, download
+
+
+DIST = SITE.parent
+WEB = SITE / "wayline"
+URL = TEST_URL + "wayline/"
+EXAMPLES = json.loads((DIST.parent / "families/wayline/catalog.json").read_text())["examples"]
+SAMPLE = "  X7Z --> A\t----> B\n[one] <--> [two]\n<!-- <b>literal</b>  "
+# Record the exact font input before the browser shapes it, independently of the download code.
+CAPTURE = """(() => {
+    window.previewFonts = {};
+    window.FontFace = new Proxy(FontFace, {
+        construct(type, args) {
+            const [name, bytes] = args;
+            previewFonts[name] = btoa(Array.from(new Uint8Array(bytes), c => String.fromCharCode(c)).join(''));
+            return Reflect.construct(type, args);
+        }
+    });
+})()"""
+
+
+def check_text(page, text):
+    source, preview = page.input_value("#source"), page.text_content("#output")
+    assert source == preview == text, (source, preview, text)
+
+
+def check_pixels(page, style):
+    plain = page.locator("#source").evaluate("e => getComputedStyle(e).fontFeatureSettings")
+    assert plain in ("normal", '"ss06" 0'), ("Expected plain source", style, plain)
+    output = page.locator("#output")
+    for text, changes in [("--> <--> ---->", True), ("-->! - > <!--", False)]:
+        page.fill("#source", text)
+        check_text(page, text)
+        # Disable shaping on the same element so position and antialiasing stay fixed.
+        enabled = output.screenshot()
+        output.evaluate("""e => e.style.fontFeatureSettings = '"ss06" 0'""")
+        disabled = output.screenshot()
+        output.evaluate("e => e.style.removeProperty('font-feature-settings')")
+        assert (enabled != disabled) == changes, (style, text)
+
+
+def check_split_runs(page):
+    """Line breaks and a changed face interrupt a token. A complete suffix still works."""
+    output = page.locator("#output")
+    for left, right, arrow in [("--", ">", False), ("--", "-->", True), ("<", "-->", True)]:
+        for split in ("line", "style"):
+            output.evaluate(r"""(e, [left, right, split]) => {
+                const part = document.createElement('span');
+                part.textContent = right;
+                if (split === 'style') part.style.fontFamily = 'wlRegular';
+                e.replaceChildren(left + (split === 'line' ? '\n' : ''), part);
+            }""", [left, right, split])
+            actual = output.screenshot()
+            output.evaluate("""e => e.style.fontFeatureSettings = '"ss06" 0'""")
+            assert (actual != output.screenshot()) == arrow, (left, right, split)
+            output.evaluate("e => e.style.removeProperty('font-feature-settings')")
+
+
+def check_downloads(page):
+    package = download(page, "#download")
+    assert package == (DIST / "BeckWayline.zip").read_bytes()
+    with ZipFile(io.BytesIO(package)) as archive:
+        assert archive.testzip() is None
+        for style in ("Regular", "Bold"):
+            name = f"BeckWayline-{style}.ttf"
+            payload = download(page, "#" + style.lower())
+            preview = base64.b64decode(page.evaluate("face => previewFonts[face]", "wl" + style))
+            assert preview == payload == archive.read(name) == (DIST / name).read_bytes(), name
+            web = name.replace(".ttf", ".woff2")
+            assert archive.read(web) == (DIST / web).read_bytes(), web
+        assert archive.read("OFL.txt") == (DIST / "BeckWayline-OFL.txt").read_bytes()
+
+
+def exercise(page, hosted):
+    if hosted:
+        page.add_init_script(CAPTURE)
+        page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=URL)
+        page.goto(URL)
+    else:
+        page.evaluate(CAPTURE)
+        page.set_content((DIST / "wayline.html").read_text(encoding="utf8"))
+    page.locator("body.loaded").wait_for()
+    assert page.locator("main").count() == 1
+    check_text(page, EXAMPLES[0]["text"])
+    assert page.locator("#source, #output").evaluate_all(
+        "runs => runs.every(e => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight)"
+    ), "The initial example is clipped"
+    for token in ("-->", "<-->", "---->"):
+        page.locator("#tokens").get_by_text(token, exact=True).click()
+        assert page.text_content("#arrow") == token
+        assert page.locator("#diagram .cell").all_text_contents() == list(token)
+    for example in EXAMPLES:
+        page.locator("#presets").get_by_text(example["name"], exact=True).click()
+        check_text(page, example["text"])
+
+    for style in ("Regular", "Bold"):
+        page.select_option("#style", style)
+        assert page.locator("#source, #output").evaluate_all("""(runs, face) =>
+            runs.every(e => getComputedStyle(e).fontFamily.split(',')[0] === face) &&
+            [...document.fonts].some(f => f.family === face && f.status === 'loaded')
+        """, "wl" + style), style
+        check_pixels(page, style)
+    check_split_runs(page)
+    page.press("#size", "End")
+    assert page.locator("#source, #output").evaluate_all(
+        "runs => runs.every(e => getComputedStyle(e).fontSize === '40px')"
+    )
+    page.fill("#source", SAMPLE)
+    check_text(page, SAMPLE)
+    assert not page.locator('#presets [aria-pressed="true"]').count()
+    if hosted:
+        page.click("#copy")
+        page.wait_for_function("document.querySelector('#copy').textContent === 'Copied'")
+        assert page.evaluate("navigator.clipboard.readText()") == SAMPLE
+    page.click("#reset")
+    check_text(page, EXAMPLES[-1]["text"])
+    check_downloads(page)
+    for summary in page.locator("details summary").all():
+        summary.click()
+    for width in (320, 375, 700, 701, 800, 1024, 1440):
+        page.set_viewport_size({"width": width, "height": 850})
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+
+
+def main():
+    files = {URL: WEB / "index.html"}
+    for name in ("BeckWayline.zip", "BeckWayline-Regular.ttf", "BeckWayline-Bold.ttf"):
+        file = DIST / name
+        digest = sha256(file.read_bytes()).hexdigest()[:12]
+        directory = "fonts/" if file.suffix == ".ttf" else ""
+        key = f"{directory}{file.stem}-{digest}{file.suffix}"
+        files[URL + key] = WEB / key
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path="/usr/bin/chromium")
+        for width, hosted in [(1280, True), (375, False)]:
+            errors = []
+            page = browser.new_page(viewport={"width": width, "height": 850},
+                                    accept_downloads=True, service_workers="block")
+            page.set_default_timeout(12000)
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
+
+            def serve(route):
+                if hosted and route.request.method == "GET" and route.request.url in files:
+                    return route.fulfill(path=files[route.request.url])
+                errors.append("Unexpected request to " + route.request.url)
+                route.abort()
+
+            page.route("**/*", serve)
+            exercise(page, hosted)
+            page.close()
+            assert not errors, errors
+            print(f"{width}px Wayline passed for editing, shaping, layout and downloads")
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

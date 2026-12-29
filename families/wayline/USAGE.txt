@@ -1,0 +1,29 @@
+Beck Wayline 0.100
+
+Install the TTF files for desktop use. The WOFF2 files are for the web.
+Choose Beck Wayline in your app. Enable Stylistic Set 6 (Wayline arrows)
+where you want to draw arrows. The feature is off by default.
+
+CSS
+    font-family: "Beck Wayline", monospace;
+    font-feature-settings: "ss06" 1;
+    letter-spacing: normal;
+
+VS Code settings.json
+    "editor.fontFamily": "Beck Wayline, monospace",
+    "editor.fontLigatures": "'ss06' 1"
+
+Try typing
+    draft --> edit ----> ship
+              edit <--> proof
+
+These three exact tokens keep one cell and one character per glyph.
+An adjacent < > - = or ! prevents a match inside a longer operator.
+Apply the same style to the entire line. A line break, syntax highlighting,
+font fallback or extra tracking can split a run or interrupt a join.
+Some apps do not support stylistic sets. The ASCII text still works.
+
+Derived from IBM Plex Mono 2.3 with original arrow drawings by Beck Type.
+Copyright © 2017 IBM Corp. with Reserved Font Name "Plex".
+SIL Open Font License 1.1. Include OFL.txt when redistributing.
+https://type.rmbk.me/wayline/

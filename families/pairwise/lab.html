@@ -146,7 +146,7 @@ footer{border-top:1px solid var(--ink)}
 </style>
 <header>
   <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+  <nav><button id="manual-link">Manual settings</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
 </header>
 <noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
@@ -194,7 +194,7 @@ footer{border-top:1px solid var(--ink)}
 </div>
 </section>
 </main>
-<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a href="https://github.com/uburuntu/beck-type">Beck Type on GitHub</a></span></footer>
+<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Beck Wayline</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">Beck Type on GitHub</a></span></footer>
 <details id="about">
   <summary>How Beck Pairwise works</summary>
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
@@ -206,6 +206,7 @@ footer{border-top:1px solid var(--ink)}
 </details>
 <details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
+/*assets.js*/
 /*calibration.js*/
 /*fitting.js*/
 </script>
@@ -213,9 +214,10 @@ footer{border-top:1px solid var(--ink)}
 const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
 const {catalog,bank,defaults}=data;
+if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
 const keys=Object.keys(catalog.features);
 const fields=Object.create(null);
-const cache=new Map();
+const assets=specimenAssets(data.site);
 const root=document.documentElement;
 for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
 document.querySelector('a[href="#about"]').onclick=()=>{$('about').open=true};
@@ -256,33 +258,8 @@ function source(key){return catalog.bases[$('base').value].forms[key]}
 function bits(isOriginal){
   return keys.map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
 }
-const files=new Map();
-async function bytes(base,id){
-  const source=bank[base][id];
-  if(!files.has(source)){
-    files.set(source, data.site
-      ? fetch(source).then(res=>{
-          if(!res.ok) throw new Error('Font unavailable');
-          return res.arrayBuffer();
-        }).then(buf=>new Uint8Array(buf))
-      : Promise.resolve(Uint8Array.from(atob(source),c=>c.charCodeAt(0))));
-  }
-  try{return await files.get(source)}
-  catch(err){files.delete(source);throw err}
-}
-async function load(base,id){
-  const name='pw'+base+id;
-  if(!cache.has(name)){
-    cache.set(name, bytes(base,id).then(buf=>{
-      const face=new FontFace(name,buf);
-      document.fonts.add(face);
-      return face.load();
-    }));
-  }
-  try{await cache.get(name)}
-  catch(err){cache.delete(name);throw err}
-  return name;
-}
+function bytes(base,id){return assets.bytes(bank[base][id])}
+function load(base,id){return assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
   if($('manual').hidden) return;
   const strip=document.querySelector('.strip');
@@ -356,12 +333,6 @@ function choose(){original=false;update()}
 $('base').onchange=choose;
 $('original').onclick=()=>{original=!original;update()};
 window.addEventListener('resize',()=>{guides();size()});
-function download(blob,name){
-  const url=URL.createObjectURL(blob);
-  const link=document.createElement('a');
-  link.href=url; link.download=name; link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),10000);
-}
 function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
 function uiFace(){return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''))}
 function choices(){return Object.fromEntries(keys.map(key=>[key,fields[key].checked]))}

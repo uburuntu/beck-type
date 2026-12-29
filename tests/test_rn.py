@@ -1,8 +1,8 @@
 """Exercise the contextual r on serialized glyphs and positioning tables."""
 import unittest
 
-import becktype as pilot
-from pairwise_rn import ALT
+from families import pairwise as pilot
+from families.pairwise.rn import ALT
 
 
 class ContextualRTests(unittest.TestCase):
