@@ -177,6 +177,55 @@ def audit_extended(site, out, temp):
         yield name, difference(source, after)
 
 
+def study_templates(folder):
+    """Match each advertised bank slot and ordered edit program to a pinned build."""
+    html = (folder / "index.html").read_text(encoding="utf8")
+    payload, _ = json.JSONDecoder().raw_decode(html.partition("const data=")[2])
+    published = payload["studies"]
+    studies = pairwise.studies
+    specs = studies.metadata()
+    if published.keys() != specs.keys():
+        raise ValueError("Expected both adaptive Pairwise studies")
+    sources = {}
+    for study, spec in specs.items():
+        local = published[study]
+        bank = local["bank"]
+        if (set(bank) != set(studies.PREFIXES) or list(local["features"]) != spec["keys"]
+                or any(local[k] != v for k, v in spec.items())):
+            raise ValueError(f"Unexpected adaptive profiles for {study}")
+        for prefix in sorted(studies.PREFIXES):
+            stem = f"adaptive-{study}-{prefix}"
+            item = bank[prefix]
+            raw = read_asset(folder, stem, item["source"])
+            template, program, reference = studies.prepare_template(study, prefix, sources=sources)
+            # The browser uses object order for bit positions. Dict equality would
+            # accept reordered writes and would conflate booleans with integers.
+            if raw != template or json.dumps(item["program"]) != json.dumps(program):
+                raise ValueError(f"Published template or program mismatch for {stem}")
+            yield study, prefix, spec, raw, program, reference
+
+
+def audit_studies(site, out, temp):
+    baselines = {}
+    for study, prefix, spec, template, program, reference in study_templates(site / "pairwise"):
+        stem = f"adaptive-{study}-{prefix}"
+        # Visit standard spacing first. Compare both Inter spacings against
+        # the same untracked source so tracking regressions stay visible.
+        baseline = (study, prefix[0] + "0" if study == "reading" else prefix)
+        if baseline == (study, prefix):
+            original = reference.face.blob.data
+            baselines[baseline] = scan(temp, {"Regular.ttf": original}, out / f"{stem}-prepared.json")
+        for value in (False, True):
+            name = stem + ("-all" if value else "-none")
+            forms = dict.fromkeys(program["writes"], value)
+            metrics = dict(zip(spec["keys"][:2], (b == "1" for b in prefix), strict=True))
+            profile = {"version": 4, "base": spec["base"], "choices": {**metrics, **forms}}
+            raw = instance(template, program, forms)
+            pairwise.studies.verify(raw, reference, pairwise.studies.plan(profile))
+            after = scan(temp, {"Regular.ttf": raw}, out / f"{name}.json")
+            yield name, difference(baselines[baseline], after)
+
+
 def audit(site, out, temp):
     out.mkdir(parents=True, exist_ok=True)
     results = {}
@@ -213,6 +262,7 @@ def audit(site, out, temp):
             if (diff["cmap_diff"] or any(loc.get(k) for loc in diff["locations"] for k in ("glyphs", "words"))):
                 summary["new"].append([style, "default-rendering"])
     results.update(audit_extended(site, out, temp))
+    results.update(audit_studies(site, out, temp))
     results.update(audit_mixer(site, out, temp))
     return results
 
