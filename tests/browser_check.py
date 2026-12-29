@@ -1,6 +1,7 @@
-"""Run with system Python after building dist/pairwise.html. No HTTP server needed."""
+"""Run after building both proof and site. Serve the latter from an isolated test URL."""
 
 import io
+import re
 import json
 from pathlib import Path
 
@@ -9,6 +10,8 @@ from playwright.sync_api import sync_playwright
 
 
 DEMO = Path(__file__).resolve().parents[1] / "dist" / "pairwise.html"
+SITE = DEMO.parent / "site"
+TEST_URL = "https://specimen.test/beck-type/"
 PRIVATE = "PrivateSampleX7Z"
 SAMPLE = f"Ill01   modern modem   a g I l 0 1   {PRIVATE}"
 
@@ -36,7 +39,9 @@ def inspect_export(page, base):
     assert PRIVATE.encode() not in payload and PRIVATE.encode("utf-16-be") not in payload
     with TTFont(io.BytesIO(payload), checkChecksums=2) as font:
         assert "fvar" not in font and "glyf" in font
-        assert font["name"].getBestFamilyName()
+        assert font["name"].getBestFamilyName() == page.locator("#family").inner_text()
+        assert "r.pairwise" in font.getGlyphOrder()
+        assert payload == bytes(page.evaluate("async () => [...await bytes($('base').value,bits(false))]"))
         assert "SIL OPEN FONT LICENSE" in font["name"].getDebugName(13)
         cmap = font.getBestCmap()
         for char in "01Ilagmnor":
@@ -49,6 +54,7 @@ def inspect_export(page, base):
 
 
 def settle(page):
+    page.wait_for_function("document.querySelector('#family').textContent && !document.querySelector('#save-ttf').disabled")
     page.evaluate("""async () => {
       await new Promise(requestAnimationFrame);
       await document.fonts.ready;
@@ -58,15 +64,25 @@ def settle(page):
     assert page.evaluate("![...document.fonts].some(f => f.status === 'error')"), "Font load error"
 
 
-def exercise(page, width):
+def exercise(page, width, online):
     page.set_viewport_size({"width": width, "height": 890})
-    page.set_content(DEMO.read_text(encoding="utf8"))
+    if online:
+        page.goto(TEST_URL)
+    else:
+        page.set_content(DEMO.read_text(encoding="utf8"))
     settle(page)
-    assert page.locator("#font-name option").count() == 8
-    page.select_option("#font-name", index=2)
+    assert page.locator("main").count() == 1
+    assert page.locator("h1").inner_text() == "Beck Pairwise"
+    assert page.locator(".optics").bounding_box()["width"] > width * 0.48
+    assert page.locator(".words").evaluate("e=>e.scrollWidth <= e.clientWidth+1")
+    assert page.locator(".strip").evaluate("e=>e.scrollWidth <= e.clientWidth+1")
     page.fill("#sample", SAMPLE)
-    choices = page.locator('input[type="checkbox"][data-choice]')
-    assert choices.count() == 4
+    page.click("#another")
+    assert page.input_value("#sample") != SAMPLE
+    page.click("#my-text")
+    assert page.input_value("#sample") == SAMPLE
+    groups = page.get_by_role("radiogroup")
+    assert groups.count() == 4
     previous = None
     for base in ("inter", "ss3"):
         page.select_option("#base", base)
@@ -74,14 +90,19 @@ def exercise(page, width):
         before, original_font = inspect_export(page, base)
         if previous is not None:
             assert previous != original_font, "Base switch did not affect the font"
-        for index in range(choices.count()):
-            choices.nth(index).evaluate("(input) => input.click()")
+        for i in range(groups.count()):
+            groups.nth(i).locator("input:not(:checked)").click()
         settle(page)
-        page.locator("#original").hover()
-        page.mouse.down()
+        # Compare actual pixels of the two words with and without the new shoulder.
+        modern = page.locator(".words span").first
+        modem = page.locator(".words span").last
+        before_rn, before_m = modern.screenshot(), modem.screenshot()
+        page.locator("#original").click()
         settle(page)
         assert page.locator("#original").get_attribute("aria-pressed") == "true"
-        page.mouse.up()
+        assert modern.screenshot() != before_rn, "Contextual r did not render"
+        assert modem.screenshot() == before_m, "Control word moved or changed"
+        page.locator("#original").press("Space")
         settle(page)
         assert page.locator("#original").get_attribute("aria-pressed") == "false"
         assert page.input_value("#sample") == SAMPLE
@@ -108,20 +129,35 @@ def main():
         browser = playwright.chromium.launch(executable_path="/usr/bin/chromium", args=["--no-sandbox"])
         context = browser.new_context(accept_downloads=True, service_workers="block")
 
-        def reject_external(route):
-            errors.append("Unexpected request to " + route.request.url)
+        def serve(route):
+            url = route.request.url
+            if url == TEST_URL:
+                return route.fulfill(path=SITE / "index.html")
+            if url.startswith(TEST_URL) and re.fullmatch(
+                r"fonts/(inter|ss3)-[01]{4}-[0-9a-f]{12}\.ttf", url[len(TEST_URL):]
+            ):
+                return route.fulfill(path=SITE / url[len(TEST_URL):], content_type="font/ttf")
+            errors.append("Unexpected request to " + url)
             route.abort()
 
-        context.route("**://**", lambda r: r.continue_() if r.request.url == DEMO.as_uri() else reject_external(r))
-        for width in (375, 1280):
+        for width, online in [(375, False), (1280, True)]:
             page = context.new_page()
-            page.set_default_timeout(7000)
+            page.set_default_timeout(12000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
-            exercise(page, width)
+            if online:
+                page.route("**://**", serve)
+            else:
+                page.route("**://**", lambda r: (errors.append("Offline request"), r.abort()))
+            exercise(page, width, online)
+            for extra in [320, 768, 800, 1024, 1440]:
+                page.set_viewport_size({"width": extra, "height": 900})
+                settle(page)
+                assert page.locator(".optics").bounding_box()["width"] > extra * 0.48
+                assert page.locator(".words").evaluate("e=>e.scrollWidth <= e.clientWidth+1")
             page.close()
             assert not errors, errors
-            print(f"{width}px passed for both bases, profiles and static TTF files")
+            print(f"{width}px passed for both bases, glyph comparisons, profiles and static TTF files")
         context.close()
         browser.close()
 
