@@ -1,1433 +1,493 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Beck Pairwise · Beck Type</title>
-<meta name="description" content="Choose letterforms in a blind fitting or mix arrows, charts and status marks in a monospaced font. Download the exact font you see.">
+<title>Beck Type — Interactive typefaces</title>
+<meta name="description" content="Fit a font to your eye, draw arrows with dashes, or turn ten digits into a chart. Try and download the Beck Type collection.">
 <meta name="theme-color" content="#f8f7f1">
-<meta property="og:title" content="Beck Pairwise · Beck Type">
-<meta property="og:description" content="Four pairs of eye charts. One personalized reading font. Try Beck Pairwise in your browser.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32' fill='none' stroke='%23bc3817' stroke-width='4'%3E%3Ccircle cx='15' cy='16' r='13'/%3E%3Ccircle cx='29' cy='16' r='13'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232a32fa'/%3E%3Cpath d='M5 20Q20 2 35 20Q20 38 5 20' fill='white'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/svg%3E">
+<script>
+function openBookmark() {
+  if (['#manual','#mixer','#extended','#about','#exam','#fit'].includes(location.hash))
+    location.replace('pairwise/' + location.search + location.hash);
+}
+openBookmark();
+addEventListener('hashchange',openBookmark);
+</script>
 <style>
-:root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--face:Arial;--ui:Arial;--scale:29px;color:var(--ink);background:var(--paper);font-family:var(--ui),Arial,sans-serif}
+@font-face{font-family:Reader;src:url('pairwise/fonts/inter-1101-ec28a1c39e67.ttf');font-display:swap}
+@font-face{font-family:Arrow;src:url('wayline/fonts/BeckWayline-Bold-79171c536c57.ttf');font-display:swap}
+@font-face{font-family:Chart;src:url('signal/fonts/BeckSignal-Regular-0e43509a048b.ttf');font-display:swap}
+:root{
+  --stock:#f8f7f1;--black:#141411;--blue:#2935ec;--orange:#ff672c;--acid:#d6fa53;
+  --gap:clamp(22px,5.1vw,92px);
+  background:var(--stock);color:var(--black);font:16px/1.35 Reader,Arial,sans-serif;
+}
 *{box-sizing:border-box}
-body{margin:0 auto;width:min(1320px,92vw);padding:0 0 28px}
-button,select,textarea,input{font:inherit;color:inherit}
-button,select{cursor:pointer;background:none;border:none}
-button{padding:0}
-button:hover,select:hover,summary:hover{color:var(--hot)}
-button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--hot);outline-offset:4px}
-header,.group,.row,footer,.section-title{display:flex;align-items:center;justify-content:space-between;gap:12px}
-header{padding:22px 0;border-bottom:1px solid var(--ink)}
-.brand{display:flex;gap:10px;align-items:center;font-weight:bold;font-size:22px;letter-spacing:-.055em}
-.emblem{width:42px;height:31px;fill:none;stroke:var(--hot);stroke-width:3.8}
-.micro{font-size:15px;font-weight:550;letter-spacing:-.02em}
-.mast{padding:26px 0 30px;display:flex;align-items:end;justify-content:space-between;gap:12px}
-.mast>div{min-width:0}
-h1,h2,p{margin:0;font-weight:400}
-.mast h1{font:400 clamp(36px,6.4vw,92px)/1.14 var(--face),Arial,sans-serif;letter-spacing:-.065em;margin:0;display:flex;align-items:center;gap:.24em}
-a{color:inherit;text-underline-offset:3px}
-a:hover{color:var(--hot)}
-#github{text-decoration:none;font-size:14px;padding:8px 0}
-nav{display:flex;gap:24px;align-items:center}
-nav a{font-size:14px;text-decoration:none}
-.pair{border-top:1px solid var(--line);padding:15px 0 18px}
-.words{font:400 12cqw/1.25 var(--face),Arial,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:.15em;white-space:nowrap;letter-spacing:normal}
-.words b{font-weight:400;color:var(--hot)}
-.words .divider{display:block;width:1px;height:.72em;background:var(--line)}
-.pair .note{font-size:13px;margin-top:8px}
-html[data-compare="true"] :is(.words,.strip,#sample){font-feature-settings:"calt" 0}
-html[data-compare="false"] :is(.words,#sample){font-feature-settings:"calt" 1}
-.mast-info{max-width:310px;font-size:15px;line-height:1.45;color:var(--dim);padding-bottom:7px}
-.mast-info strong{color:var(--ink);font-weight:550}
-.editor{border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) 335px}
-.showcase{min-width:0;border-right:1px solid var(--line);padding-right:32px}
-.section-title{padding:19px 0 14px;flex-wrap:wrap;min-height:60px}
-#original{border:1px solid var(--dim);border-radius:3px;padding:9px 13px;display:flex;align-items:center;gap:8px;touch-action:none;user-select:none;font-size:14px;-webkit-user-select:none}
-#original svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.65}
-#original[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-.optics{position:relative;container-type:inline-size;overflow:hidden}
-.strip{height:clamp(120px,23cqw,230px);display:flex;align-items:baseline;justify-content:space-around;position:relative;font:400 19cqw/1.2 var(--face),Arial,sans-serif;letter-spacing:-.055em;white-space:nowrap}
-.strip span{flex:none;position:relative;z-index:1}
-.strip span:nth-of-type(2){margin-left:2cqw}
-.strip b{font-weight:400;color:var(--hot)}
-.guide{height:1px;position:absolute;inset-inline:0;pointer-events:none;background:var(--line)}
-.guide.dash{background:repeating-linear-gradient(90deg,var(--line) 0 7px, transparent 7px 13px)}
-.guide:before,.guide:after{content:"";position:absolute;top:-3px;left:3px;height:7px;border-left:1px solid var(--dim)}
-.guide:after{right:3px;left:auto}
-.measuring{display:inline-block;height:0;width:0;vertical-align:baseline}
-.sr{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}
-.legend{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:13px;color:var(--dim);margin:1px 0 16px}
-.legend i{display:inline-block;width:8px;height:8px;background:var(--hot);border-radius:50%;margin-right:6px}
-.legend span:last-child{font-variant-numeric:tabular-nums}
-.reader{border-top:1px solid var(--line);padding:4px 0 8px}
-.reader .group{font-size:13px}
-input[type=range]{accent-color:var(--hot);width:100px}
-#sample{display:block;font:400 var(--scale)/1.42 var(--face),Arial,sans-serif;letter-spacing:normal;resize:vertical;background:none;border:none;padding:0;width:100%;min-height:88px;overflow-y:auto}
-.passages{display:flex;gap:18px;align-items:center;padding:4px 0 8px}
-.passages button,.actions #restore{text-decoration:underline;text-underline-offset:4px;font-size:14px;min-height:40px}
-aside{padding:24px 0 24px 29px}
-aside .row{margin:0 0 20px}
-#base{font-size:15px;margin-right:-3px}
-#features{border-top:1px solid var(--line)}
-.feature{padding:12px 0;display:grid;grid-template-columns:auto 52px 52px;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
-.feature .text{font-size:15px;line-height:1.4;letter-spacing:-.015em}
-.pick{position:relative;display:block;cursor:pointer;text-align:center}
-.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
-.pick span{display:block;font:32px/46px var(--normal),Arial,sans-serif;border:1px solid #868b86;border-radius:3px}
-.pick:hover span{border-color:var(--ink)}
-.pick input:checked + span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.pick input:focus-visible + span{outline:2px solid var(--hot);outline-offset:2px}
-.actions{display:grid;gap:10px;margin:23px 0 18px}
-.actions button{font-size:14px;padding:13px 16px;border:1px solid var(--dim);display:flex;justify-content:space-between;align-items:center;border-radius:3px}
-#save-ttf{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#save-ttf:hover{background:var(--hot);border-color:var(--hot)}
-.actions #restore{padding:0;border:none;width:fit-content}.filetype{font-size:12px;letter-spacing:.04em}button:disabled{opacity:.5;cursor:wait}
-.note{font-size:13px;line-height:1.52;color:var(--dim)}
-.note strong{color:var(--ink);font-weight:500}
-footer{padding:18px 0;flex-wrap:wrap;color:var(--dim);font-size:12px}
-summary{cursor:pointer;line-height:1.5}
-details{margin-top:12px;border-top:1px solid var(--line);padding:18px 0}
-details p,details pre{max-width:820px;margin:16px 0;font-size:14px;line-height:1.65}
-details pre{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
-#alert{color:var(--hot)}
-
-@media(max-width:980px){
-.editor{grid-template-columns:minmax(0,1fr) 293px}
-.showcase{padding-right:21px}
-aside{padding-left:18px}
-.mast-info{font-size:13px;max-width:220px}
+body,h1,h2,p,pre{margin:0}
+[hidden],.definitions{display:none}
+button,a,input{font:inherit;background:transparent;color:inherit;border:none;padding:0}
+button,a{cursor:pointer;text-decoration:none;touch-action:manipulation}
+svg{width:1em;height:1em;display:block}
+:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+::selection{background:var(--acid);color:var(--black)}
+.wrap{width:min(1620px,100% - 2 * var(--gap));margin:auto}
+header,footer,nav,.wordmark,.github,footer a,.steps,.tools,.write,.size,.rail,.action,.command a{
+  display:flex;align-items:center
 }
-@media(max-width:780px){
-body{width:90vw}
-header{padding:16px 0}
-nav{gap:14px}nav a,#github{font-size:12px}.brand{font-size:19px}
-.micro{font-size:14px}
-.emblem{width:34px;height:25px}
-.mast{display:block;padding:23px 0 19px}
-.mast-info{max-width:none;padding:11px 0 0}
-.mast h1{font-size:clamp(35px,12.5vw,74px)}
-.editor{display:flex;flex-direction:column}
-.showcase{display:contents}
-.optics{order:0}
-aside{padding:19px 0 0;border-top:1px solid var(--line);display:contents}
-aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
-#features{order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
-.feature{grid-template-columns:1fr 1fr;gap:7px;padding:12px 0}
-.feature .text{font-size:14px;grid-column:1/-1}
-.pick span{font-size:28px;line-height:43px}
-.reader{order:3;border:none}
-.actions{order:4;margin-top:9px}
-.note{order:5;margin-bottom:15px}
-.legend{margin-bottom:16px;font-size:12px;gap:6px}
-.strip{height:28cqw;font-size:23cqw}.pair{padding:9px 0 14px}.pair .note{font-size:12px}.words{font-size:12.3cqw}
-#sample{min-height:160px}
-#original{font-size:13px}
-#scale{width:75px}
+header,footer,.rail{justify-content:space-between;gap:20px}
+header,footer{font-size:16px;letter-spacing:-.02em}
+header{min-height:clamp(72px,6vw,90px)}
+.wordmark{font:700 29px/1 Arial,sans-serif;letter-spacing:-.067em;gap:11px}
+.wordmark svg{width:1.48em;height:1.16em}
+nav{gap:clamp(28px,3.4vw,65px)}
+nav a,.github,footer a{padding:11px 0}
+nav a:hover,.github:hover,footer a:hover,.command a:hover,.edition:hover{text-decoration:underline;text-underline-offset:.27em}
+.github,footer a:not(.wordmark),.command a{gap:.5em}
+:not(.wordmark)>svg:has(use[href="#external"]){width:.9em;height:.9em}
+#press{--sheet:var(--blue);--print:var(--stock);background:var(--sheet);color:var(--print);overflow:hidden}
+#press[data-poster="1"]{--sheet:var(--orange);--print:var(--black)}
+#press[data-poster="2"]{--sheet:var(--acid);--print:var(--black)}
+.stage{position:relative;display:grid;grid-template-columns:49fr 51fr;align-items:center;
+  min-height:clamp(560px,45.7vw,815px);isolation:isolate}
+.posters{position:relative;padding:44px 0 124px}
+.kind{display:flex;gap:13px;align-items:center;font:400 clamp(12px,1vw,16px)/1.3 Chart,monospace;letter-spacing:.058em;text-transform:uppercase}
+.kind::before{content:"";display:block;border:1.5px solid;width:.95em;height:.95em;border-radius:50%;box-shadow:.54em 0 0 -1.5px var(--sheet),.54em 0 currentColor;margin-right:.54em}
+article:nth-child(2) .kind:before,article:nth-child(3) .kind:before{border:none;box-shadow:none;border-radius:0;font-size:1.36em;line-height:.7;margin:0;letter-spacing:-.18em}
+article:nth-child(2) .kind:before{content:"→"}
+article:nth-child(3) .kind:before{content:"∿"}
+h1{font:400 min(11.6vw,209px)/1.08 Reader,Arial,sans-serif;letter-spacing:-.05em;margin:.11em 0 .17em -.055em}
+article:nth-child(2) h1{font-family:Arrow,monospace;letter-spacing:-.067em}
+article:nth-child(3) h1{font-family:Chart,monospace;letter-spacing:-.067em}
+article p,#toolkit p{font-size:clamp(18px,1.5vw,27px);line-height:1.38;letter-spacing:-.028em;max-width:21em;text-wrap:balance}
+article p{min-height:4.14em}
+.action{background:var(--print);color:var(--sheet);gap:26px;padding:0 24px;min-height:clamp(50px,4vw,66px);border-radius:100px;
+  font-size:clamp(16px,1.25vw,21px);width:fit-content;letter-spacing:-.026em;pointer-events:auto;margin-top:1.8em}
+.action:focus-visible{outline-color:var(--print)}
+.action svg{width:1.4em;height:1.4em}
+.action:hover,.steps button:hover{background:var(--black);color:var(--stock)}
+#press:not([data-poster="0"]) .action{color:var(--stock)}
+#press:not([data-poster="0"]) .action:hover{background:var(--stock);color:var(--black)}
+.steps{position:absolute;bottom:clamp(29px,2.9vw,55px);left:0;gap:10px;font:14px/1 Chart,monospace}
+.steps button{display:grid;place-items:center;border:1.25px solid var(--print);width:49px;height:49px;border-radius:50%}
+.steps button:hover{background:var(--print);color:var(--sheet)}
+.steps button svg{width:24px;height:24px}
+#previous svg{transform:rotate(180deg)}
+#page{margin-left:18px}
+.track{height:2px;background:color-mix(in srgb,currentColor 28%,transparent);width:96px}
+.track i{display:block;width:33.334%;height:100%;background:currentColor}
+#paper{width:106%;margin-left:-3%;touch-action:pan-y;user-select:none}
+#paper svg{width:100%;height:auto;overflow:visible}
+#paper [id]{pointer-events:none}
+#paper>svg{pointer-events:auto}
+@media(prefers-reduced-motion:no-preference){
+  article:not([hidden]),#paper>svg:not([hidden]){animation:pull .34s cubic-bezier(.17,.67,.35,1)}
+  .track i,.action svg,.line a svg{transition:transform .28s ease-out}
+  .action:hover svg{transform:translateX(4px)}
+  .line a:hover svg{transform:translate(3px,-3px)}
+  @keyframes pull{from{opacity:.25;transform:translateY(10px)}}
 }
-@media(max-width:375px){nav a:first-child{display:none}#features{gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
-nav button{font-size:14px;min-height:40px}
-nav a{display:inline-flex;align-items:center;min-height:40px}
-#manual-link,#fit-link{text-decoration:underline;text-underline-offset:4px}
-#manual-link:focus-visible,#fit-link:focus-visible{outline-offset:1px}
-footer{border-top:1px solid var(--ink)}
-.editor{border-bottom:0}
-#manual{padding-bottom:12px}
-#manual .mast h1{outline:none}
-@media(max-width:680px){
-  header{padding:9px 0}
-  nav button{font-size:13px}
-  .brand{gap:6px;white-space:nowrap;font-size:18px}
-  nav a,#github{display:none}
+.rail{padding:clamp(34px,3.3vw,62px) 0 clamp(24px,2.1vw,43px);border-bottom:1px solid}
+h2{font-size:clamp(36px,4.2vw,74px);line-height:1.15;letter-spacing:-.07em;font-weight:400}
+sup{font:400 .31em Chart,monospace;letter-spacing:-.04em;vertical-align:top;display:inline-block;margin:.42em 0 0 .55em}
+.tools{gap:clamp(20px,2.2vw,45px)}
+.tools svg{fill:none;stroke:currentColor;stroke-width:1.65;width:21px;height:21px}
+.write,.size{gap:13px;min-height:42px}
+.write{border-bottom:1px solid #99998e}
+.write:focus-within{border-color:var(--blue)}
+.write input{width:clamp(164px,16vw,320px);outline:none}
+.write input::placeholder{color:#5f5f59}
+output{min-width:6ch;text-align:right;font:14px Chart,monospace}
+input[type=range]{width:clamp(105px,12vw,220px);accent-color:var(--black);cursor:ew-resize;appearance:none;height:2px;outline-offset:10px;background:currentColor;margin:15px 0}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius:50%;background:currentColor}
+#reset{padding:10px;margin-right:-10px}
+#reset:hover{color:var(--blue)}
+#typefaces{padding-bottom:clamp(32px,6vw,122px)}
+.line{border-bottom:1px solid;position:relative}
+.line a:first-child{display:grid;grid-template-columns:minmax(0,1fr) 18% 18% 34px;align-items:center;gap:16px;padding:28px 0;color:inherit}
+.line a:first-child:hover,.edition:hover{color:var(--blue)}
+.line a:first-child svg{grid-column:4;width:32px;height:32px}
+.line span{min-width:0}
+.preview{font-size:var(--size,72px);letter-spacing:-.055em;line-height:1.28;overflow-wrap:anywhere;white-space:pre-wrap}
+.arrow .preview{font-family:Arrow,monospace;font-feature-settings:"ss06" 1;letter-spacing:normal}
+.chart .preview{font-family:Chart,monospace;font-feature-settings:"ss07" 1,"ss08" 1,"ss09" 1;letter-spacing:normal}
+.edition{position:absolute;top:50%;transform:translateY(-50%);right:50px;width:18%;padding:12px 0;text-decoration:underline;text-underline-offset:4px}
+#toolkit{background:var(--black);color:var(--stock);--print:var(--acid);--sheet:var(--black);padding:clamp(60px,7vw,120px) 0}
+#toolkit .wrap{display:grid;grid-template-columns:1fr 45%;gap:5%;align-items:center}
+#toolkit p{margin-top:1em}
+#toolkit .action:hover{background:var(--stock);color:var(--black)}
+.command{min-width:0;border-block:1px solid}
+.command a{padding:16px 0;border-bottom:1px solid;justify-content:space-between}
+pre{font:clamp(14px,1.55vw,28px)/1.5 Chart,monospace;color:var(--acid);padding:1.3em 0;white-space:pre-wrap;overflow-wrap:anywhere}
+footer{padding:28px 0}
+footer .wordmark{margin-right:auto}
+@media(max-width:960px){
+  header,footer{font-size:14px}
+  .wordmark{font-size:24px;gap:8px}
+  .stage{min-height:495px}
+  .posters{padding:44px 0 112px}
+  article p{font-size:17px}
+  .rail{flex-wrap:wrap}
+  .tools{gap:17px}
+  .line a:first-child{grid-template-columns:minmax(0,1fr) 17% 20% 32px;font-size:14px}
+  .edition{font-size:14px;width:20%}
 }
-@media(max-height:880px) and (min-width:681px){header{padding:12px 0}}
-@media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
-@media(max-width:900px){nav #github{display:none}}
-/* A matched pair of type proofs. All chart text shares one four-row grid. */
-[hidden]{display:none!important}
-#exam,#result{
-  max-width:1160px;
-  margin-inline:auto;
-  padding-bottom:12px;
-  color:var(--ink);
+@media(max-width:760px){
+  header{min-height:62px;gap:8px}
+  nav{gap:18px}
+  nav a:last-child{display:none}
+  .github{display:none}
+  .stage{display:flex;flex-direction:column;align-items:stretch;min-height:0;padding:28px 0 20px}
+  .posters{padding:0}
+  h1{font-size:min(21.4vw,115px);margin:.08em 0 .14em}
+  .kind{font-size:11px}
+  .action{font-size:15px;min-height:46px;margin-top:1.3em;padding:0 19px;gap:22px}
+  article p{font-size:clamp(16px,4.2vw,19px);max-width:24em}
+  #paper{width:min(92%,388px);margin:14px auto 8px}
+  .steps{position:static;gap:8px;font-size:13px}
+  #page{margin-left:auto}
+  .steps button{width:44px;height:44px}
+  .track{width:65px}
+  .rail{gap:12px}
+  .tools{width:100%;gap:15px}
+  .write{flex:1}
+  .write input{flex:1;width:80px;min-width:0;font-size:16px}
+  .write svg{display:none}
+  .size{gap:9px}
+  .size output{font-size:12px;min-width:0}
+  input[type=range]{width:18vw}
+  .line a:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:23px 0 18px}
+  .preview{flex-basis:100%;font-size:var(--size,min(13vw,72px))}
+  .line a:first-child svg{width:21px;height:21px}
+  .edition{top:auto;transform:none;right:42px;width:auto;bottom:7px}
+  #toolkit .wrap{display:block}
+  .command{margin-top:38px}
+  footer{flex-wrap:wrap;gap:8px 16px}
+  footer .wordmark{flex-basis:100%}
 }
-.exam-intro,.result-intro{text-align:center;padding:clamp(30px,5vh,62px) 0 24px}
-:is(.exam-intro,.result-intro) h1{
-  font:400 clamp(36px,4.8vw,68px)/1.08 var(--ui),Arial,sans-serif;
-  letter-spacing:-.057em;outline:none;text-wrap:balance
+@media(max-width:400px){
+  .wordmark{font-size:21px;gap:6px}
+  nav{font-size:13px;gap:12px}
+  .size output{display:none}
+  .tools{gap:13px}
+  .line a:first-child,.edition{font-size:13px}
 }
-:is(.exam-intro,.result-intro) p{font-size:16px;color:var(--dim);line-height:1.45;margin:14px 0 0;text-wrap:balance}
-.exam-bar,.votes,.exam-tools{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
-.exam-bar{padding:10px 0 13px;gap:12px;border-bottom:1px solid var(--ink);font-size:14px}
-.exam-stage,.base-choice,#exam-ticks,.view-switch{display:flex;align-items:center;gap:12px}
-#exam-ticks{gap:4px}
-#exam-ticks i{display:block;height:3px;width:19px;background:var(--line)}
-#exam-ticks .done{background:var(--ink)}
-#exam-ticks .current{background:var(--hot)}
-.base-choice{justify-self:end;color:var(--dim);gap:7px}
-#fitting-base{width:auto;min-height:38px;color:var(--ink);padding-inline:1px}
-#fitting-base:disabled{field-sizing:content;appearance:none;opacity:1;cursor:default}
-.view-switch{gap:0}
-.view-switch button{font-size:14px;min-height:40px;padding:6px 14px;color:var(--dim);border-bottom:2px solid transparent}
-.view-switch button:hover{color:var(--hot)}
-.view-switch button[aria-pressed=true]{border-color:var(--hot);color:var(--ink)}
-.charts{display:grid;grid-template-columns:1fr 1fr;position:relative;isolation:isolate;container-type:inline-size;border-bottom:1px solid var(--ink)}
-.exam-chart{
-  position:relative;display:grid;align-items:center;text-align:center;min-width:0;
-  --large:clamp(105px,min(13.6cqw,19vh),172px);
-  --middle:clamp(56px,min(6.4cqw,9.6vh),82px);
-  --small:clamp(34px,3.85cqw,50px);
-  --reading:clamp(16px,1.85cqw,22px);
-  grid-template-rows:calc(1.15 * var(--large)) calc(1.25 * var(--middle)) calc(1.45 * var(--small)) calc(2.5 * var(--reading));
-  padding:20px 0 24px;gap:6px;
-}
-.charts:before{content:"";position:absolute;inset:0 auto 0 50%;width:1px;background:var(--line)}
-.exam-chart:before{
-  content:attr(data-label);font:500 18px/1.3 var(--ui),sans-serif;color:var(--hot);position:absolute;top:21px;left:5%;
-}
-.exam-line{
-  font-weight:400;line-height:1.1;text-align:center;margin:0;
-  font-synthesis:none;font-optical-sizing:none;letter-spacing:normal;white-space:nowrap;
-}
-.exam-line:first-child{font-size:var(--large)}
-.exam-line:nth-child(2){font-size:var(--middle);word-spacing:.24em}
-.exam-line:nth-child(3){font-size:var(--small);position:relative}
-.exam-line:nth-child(3):before,.exam-line:nth-child(3):after{
-  content:"";position:absolute;top:calc(50% - 5px);left:5%;border:5px solid transparent;border-left:8px solid var(--hot);pointer-events:none
-}
-.exam-line:nth-child(3):after{left:auto;right:5%;transform:rotate(180deg)}
-.exam-line:nth-child(4){font-size:var(--reading);line-height:1.35;white-space:pre-line;max-width:94%;margin:auto;text-wrap:balance}
-#exam[data-mode=a] #chart-b,#exam[data-mode=b] #chart-a,
-#exam:not([data-mode=both]) .charts:before{display:none}
-#exam:not([data-mode=both]) .exam-chart{grid-column:1/-1}
-#exam-status{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:14px;pointer-events:none}
-#exam-status:empty{display:none}
-#exam-status button{pointer-events:auto;text-decoration:underline;padding:12px}
-#exam[data-ready=false] .exam-chart{visibility:hidden}
-.votes{padding:23px 0 15px;grid-template-columns:1fr 1fr}
-.votes button{padding:13px 20px;min-height:52px;font-size:17px;border-radius:3px;letter-spacing:-.012em}
-#vote-a,#vote-b,#result-font{color:var(--paper);background:var(--ink);border:1px solid var(--ink)}
-#vote-a,#vote-b{width:min(280px,46%);padding-inline:8px;justify-self:center}
-#vote-a{grid-area:1/1}
-#vote-b{grid-area:1/2}
-#result-font:enabled:hover{background:var(--hot);border-color:var(--hot)}
-@media(hover:hover){
-  :is(#vote-a,#vote-b):enabled:hover{text-decoration:underline;text-underline-offset:4px}
-}
-#vote-same{grid-area:1/1/2/-1;justify-self:center;width:min(180px,23%);padding-inline:8px;font-size:15px;border:1px solid var(--dim)}
-#vote-same:hover{border-color:var(--hot)}
-.exam-tools,.result-tools{gap:12px;color:var(--dim);font-size:13px}
-.exam-tools button,.result-tools button{min-height:42px;text-decoration:underline;text-underline-offset:4px;font-size:14px}
-#exam-back{display:inline-flex;align-items:center;gap:6px;justify-self:start;text-decoration:none}
-#exam-back svg{fill:none;stroke:currentColor;stroke-width:1.65}
-#exam-back:disabled{visibility:hidden}
-#exam-restart{justify-self:end}
-#exam-tip{text-align:center;text-wrap:balance}
-.result-grid{display:grid;grid-template-columns:minmax(0,1fr) 348px;border-block:1px solid var(--ink);margin:16px 0}
-.reading-proof{padding:25px 44px 32px 0;align-self:center;container-type:inline-size;min-width:0}
-#result-letters,#result-sample,.answer-glyph{font-family:var(--fitted),sans-serif}
-#result-letters{font-size:clamp(54px,17cqw,125px);line-height:1.2;color:var(--hot);letter-spacing:.04em;overflow-wrap:anywhere}
-#result-sample{line-height:1.42;margin:24px 0 30px;overflow-wrap:anywhere}
-.reading-proof label{display:flex;gap:12px;align-items:center;font-size:14px}
-.receipt{border-left:1px solid var(--line);padding:28px 0 28px 31px}
-.receipt h2{font-size:19px;letter-spacing:-.03em;font-weight:500;margin:0 0 10px}
-#result-answers{list-style:none;padding:0;margin:0 0 14px}
-#result-answers li{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:6px;border-bottom:1px solid var(--line);min-height:55px;font-size:14px}
-.answer-glyph{font-size:31px;text-align:center}
-.answer-detail{color:var(--dim);font-size:13px}
-#result-font{padding-block:16px;font-size:16px}
-.result-tools{display:flex;justify-content:space-between;flex-wrap:wrap}
-@media(max-width:840px){
-  .base-choice span{display:none}
-  .exam-chart{--large:115px;--middle:56px;--small:31px;--reading:17px}
-  .result-grid{grid-template-columns:minmax(0,1fr) 300px}
-  .reading-proof{padding-right:24px}
-  .receipt{padding-left:21px}
-  #exam-ticks i{width:12px}
-}
-@media(max-width:680px){
-  .exam-intro,.result-intro{padding:27px 0 18px}
-  :is(.exam-intro,.result-intro) h1{font-size:clamp(31px,8vw,44px)}
-  :is(.exam-intro,.result-intro) p{font-size:14px;max-width:360px;margin:10px auto 0}
-  .exam-bar{grid-template-columns:1fr auto;gap:4px;padding:0 0 8px;font-size:13px}
-  .view-switch{grid-column:1/-1;grid-row:2;justify-self:center}
-  .view-switch button{padding:5px 17px;min-height:39px}
-  .exam-chart{--large:clamp(76px,22cqw,114px);--middle:clamp(35px,10cqw,54px);--small:clamp(21px,6.4cqw,33px);--reading:clamp(14px,3.8cqw,18px);
-    padding:28px 0 18px;gap:9px;grid-template-rows:calc(1.22 * var(--large)) calc(1.28 * var(--middle)) calc(1.5 * var(--small)) calc(4.1 * var(--reading))}
-  .exam-chart:before{font-size:15px;top:12px;left:7%}
-  .exam-line:nth-child(3):before,.exam-line:nth-child(3):after{border-width:4px 0 4px 5px;left:3%;top:calc(50% - 4px)}
-  .exam-line:nth-child(3):after{left:auto;right:3%}
-  .exam-line:nth-child(4){max-width:92%;padding-inline:2px}
-  .votes{grid-template-columns:1fr 1fr;gap:8px 12px;padding:18px 0 0}
-  .votes button{width:100%!important;font-size:15px;padding:10px 8px;min-height:48px}
-  #vote-same{grid-row:2;grid-column:1/-1;border:0;text-decoration:underline;text-underline-offset:4px;min-height:40px;font-size:14px}
-  .exam-tools{grid-template-columns:auto 1fr auto;gap:6px}
-  .exam-tools button{font-size:13px}
-  #exam-tip{font-size:12px}
-  .result-grid{display:flex;flex-direction:column;margin:0}
-  .reading-proof{padding:18px 0 24px;width:100%}
-  #result-sample{margin:10px 0 20px}
-  .receipt{border:0;border-top:1px solid var(--line);padding:20px 0}
-  .receipt .actions{margin:16px 0}
-  .result-tools{gap:0 12px;padding-top:8px}
-  .result-tools button{font-size:13px}
-}
-@media(max-width:350px){
-  .exam-chart{--small:19px}
-}
-@media(max-width:680px) and (max-height:700px){
-  .exam-intro{padding:14px 0 8px}
-  .exam-intro p{margin-top:6px}
-  .exam-chart{padding-block:22px 9px;gap:4px}
-  .votes{padding-top:10px}
-}
-@media(max-height:880px) and (min-width:681px){
-  .exam-intro,.result-intro{padding:22px 0 10px}
-  :is(.exam-intro,.result-intro) h1{font-size:clamp(36px,4vw,50px)}
-  :is(.exam-intro,.result-intro) p{margin-top:9px}
-  .exam-bar{padding-block:6px}
-  .exam-chart{padding:15px 0;gap:4px;--large:17vh;--middle:8.6vh;--small:clamp(31px,3.8cqw,40px)}
-  .votes{padding:16px 0 8px}
-}
-@media(max-height:740px) and (min-width:681px){
-  .exam-intro{padding:16px 0 4px}
-  .exam-intro h1{font-size:40px}
-  .exam-intro p{margin-top:6px}
-  .exam-bar{padding-block:4px}
-  .exam-chart{padding:8px 0 12px;gap:2px;--large:105px;--middle:54px;--small:32px;--reading:18px}
-  .votes{padding:12px 0 4px}
-}
-
-.replay{border-top:1px solid var(--line);font-size:14px}
-.replay [hidden]{display:none!important}
-.replay-bar,.replay-result,.replay-votes{display:flex;align-items:center;gap:12px 22px}
-.replay-bar{padding:5px 0}
-.replay-note{color:var(--dim);line-height:1.45}
-.replay button{min-height:44px;text-decoration:underline;text-underline-offset:4px}
-.replay-toggle{flex:none}
-.replay-toggle:disabled{cursor:default;color:var(--dim);text-decoration:none}
-.replay-samples{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--line)}
-.replay-samples>div{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:6%;
-  container-type:inline-size;min-width:0;padding:24px 5%}
-.replay-samples>div+div{border-left:1px solid var(--line)}
-.replay-samples span{color:var(--hot);font-size:17px}
-.replay-samples p{margin:0;white-space:pre-wrap;font-size:clamp(16px,6.5cqw,32px);
-  font-weight:400;line-height:1.45;letter-spacing:normal;overflow-wrap:anywhere;font-synthesis:none}
-.replay-votes,.replay-result{justify-content:center;padding:15px 0}
-.replay-votes button:not([data-vote=tie]){border:1px solid var(--dim);border-radius:3px;padding:8px 20px;text-decoration:none}
-.replay-votes button:hover{border-color:var(--hot)}
-.replay-outcome{line-height:1.5}
-.replay-outcome:focus-visible{outline:2px solid var(--hot);outline-offset:3px}
-@media(max-width:680px){
-  .replay-samples{grid-template-columns:1fr}
-  .replay-samples>div{padding:14px 2%}
-  .replay-samples>div+div{border-left:0;border-top:1px solid var(--line)}
-  .replay-samples p{font-size:clamp(16px,6.5cqw,24px)}
-  .replay-bar,.replay-result{flex-direction:column;gap:6px;align-items:flex-start;padding:6px 0 12px}
-  .replay-result{padding:13px 0 2px}
-  .replay-votes{display:grid;grid-template-columns:1fr 1fr;gap:0 12px;padding:14px 0 2px}
-  .replay-votes [data-vote=tie]{grid-column:1/-1}
-}
-
-#mixer-link{text-decoration:underline;text-underline-offset:4px}
-#manual .mast h1{font-family:var(--ui),Arial,sans-serif;font-size:clamp(44px,5.6vw,75px)}
-#manual .mast{padding:27px 0 22px;align-items:center;gap:24px}
-#manual .modes{display:flex;gap:24px;align-items:center}
-.modes button{min-height:44px;font-size:16px;letter-spacing:-.02em;border-bottom:2px solid transparent;color:var(--dim)}
-.modes button[aria-pressed=true]{border-color:var(--hot);color:var(--ink)}
-.modes button:hover{color:var(--hot)}
-#mono-editor{display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,31%,400px);border-top:1px solid var(--ink)}
-.mono-stage{min-width:0;padding-right:clamp(20px,3vw,50px);border-right:1px solid var(--line)}
-.mono-controls{min-width:0;padding:24px 0 10px clamp(20px,3vw,50px)}
-#mono-style{font-size:15px;min-height:32px}
-#mono-features{margin:16px 0 0;border-top:1px solid var(--line)}
-#mono-features label{display:flex;gap:12px;align-items:center;min-height:67px;border-bottom:1px solid var(--line);cursor:pointer}
-#mono-features input{accent-color:var(--ink);width:19px;height:19px;margin:0;cursor:pointer;flex:none}
-#mono-features small{display:block;margin-top:4px;color:var(--dim);font-size:12px}
-#mono-features span{font-size:15px;letter-spacing:-.018em}
-#mono-features code{font:18px/1.25 var(--diagram),monospace;margin-left:auto;letter-spacing:normal;white-space:pre}
-#mono-features :checked~code{color:var(--hot)}
-#mono-features label:hover span,#mono-features label:hover small{color:var(--hot)}
-.mono-paper{container-type:inline-size;position:relative}
-#mono-proof,#mono-sample{white-space:pre;overflow:auto;letter-spacing:normal;font-family:var(--diagram),monospace;font-feature-settings:normal;
-  font-synthesis:none;font-variant-ligatures:normal;tab-size:4;display:block;margin:0;width:100%}
-#mono-proof{font-size:clamp(16px,var(--fit,8.85cqw),80px);line-height:1.35;padding:.24em 0 .4em;max-height:6.6em}
-#mono-proof span{color:var(--hot)}
-#mono-error button{text-decoration:underline;min-height:40px}
-#mono-proof:focus-visible{outline:2px solid var(--hot)}
-#mono-sample{resize:vertical;background:transparent;border:none;font-size:clamp(17px,1.55vw,22px);line-height:1.45;padding:0;min-height:4.45em;font-feature-settings:"calt" 0}
-#mono-help{margin:14px 0 20px;max-width:490px}
-.mono-caption{border-top:1px solid var(--line)}
-#mono-original{border:1px solid var(--dim);border-radius:3px;padding:10px 13px;font-size:14px;min-width:132px}
-#mono-original[aria-pressed=true],#mono-save{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-#mono-save:hover{background:var(--hot);border-color:var(--hot)}
-#mono-reset,#mono-restore{font-size:14px;text-decoration:underline;text-underline-offset:4px}
-#mono-restore{width:fit-content;border:0;padding:0;min-height:36px}
-#mono-error{color:var(--hot)}
-#mono-error:not(:empty){margin-top:14px}
-#mono-editor[aria-busy=true] #mono-proof{opacity:.45}
-#mix-compatibility{padding:16px 0;border-top:1px solid var(--line);margin-top:14px;max-width:none}
-@media(max-width:1000px){
-  #mono-editor{grid-template-columns:minmax(0,1fr) 300px}
-  #mono-features label{gap:8px}
-  #mono-features code{font-size:16px}
-  #mono-features span{font-size:14px}
-}
-@media(max-width:780px){
-  nav{gap:12px}
-  nav a{display:none}
-  #mono-editor{display:flex;flex-direction:column}
-  .mono-stage,.mono-controls{display:contents}
-  #mono-editor .row{order:1;padding:10px 0;border-block:1px solid var(--line)}
-  #mono-features{order:2;border:0;margin:0}
-  #mono-features label{min-height:53px;gap:12px}
-  #mono-features code{font-size:17px}
-  .mono-caption{order:3;border:0}
-  #mono-sample{order:4}
-  #mono-help{order:5;padding-bottom:16px;border-bottom:1px solid var(--line);max-width:none}
-  #mono-editor .note{order:8}
-  #mono-editor #mono-error{order:6;margin:0}
-  #mono-editor #mono-help{order:5}
-  #mono-editor .actions{order:7}
-  #manual .mast{display:flex;flex-wrap:wrap;gap:6px 16px;padding:20px 0 12px}
-  #manual .mast h1{font-size:clamp(35px,10vw,54px)}
-  #manual .modes{gap:20px}
-  .modes button{font-size:15px}
-  .replay-bar{flex-direction:row;align-items:center;padding:0;gap:14px}
-  .replay-note{font-size:12px}
-  .replay-bar:has([aria-expanded=false]:enabled) .replay-note{display:none}
-}
-@media(max-width:440px){
-  #manual-link span,#mixer-link span{display:none}
-  #manual-link,#mixer-link{text-transform:capitalize}
-  .replay-note{line-height:1.2}
-  #mono-features code{font-size:15px}
-  #mono-features label{gap:8px}
+@media(max-width:345px){.wordmark{font-size:19px}nav{gap:8px;font-size:12px}}
+#journal{padding-block:clamp(38px,5.2vw,95px)}
+#journal h2{margin:0 0 .7em}
+details{border-top:1px solid}
+details:last-child{border-bottom:1px solid}
+summary{display:flex;align-items:center;gap:1em;justify-content:space-between;cursor:pointer;list-style:none;font-size:clamp(22px,2.7vw,44px);
+  letter-spacing:-.049em;line-height:1.17;padding:.85em 0}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:400 1.2em/1 Chart,monospace}
+details[open] summary::after{content:"−"}
+summary:hover,.story a:hover{color:var(--blue)}
+.story{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:12px 0 clamp(35px,4vw,68px);align-items:start}
+.story p{font-size:clamp(17px,1.35vw,22px);line-height:1.5;letter-spacing:-.018em;max-width:40em}
+.story p+p{margin-top:.9em}
+.story a{text-decoration:underline;text-underline-offset:4px;white-space:nowrap}
+.probe{container-type:inline-size;min-width:0;display:grid;text-align:center;color:var(--black);background:var(--acid);justify-items:center;padding:2.1em 0 2em}
+.probe samp{font:400 11.6cqw/1.45 Chart,monospace;font-feature-settings:"ss08" 1}
+#context .probe{background:var(--blue);color:var(--stock)}
+#context samp{font:400 22cqw/1.25 Reader,sans-serif;font-feature-settings:"calt" 1}
+#join .probe{background:var(--orange)}
+#join samp{font:400 13.8cqw/1.45 Arrow,monospace;font-feature-settings:"ss06" 1}
+.probe:has(button[aria-pressed="true"]) samp{font-feature-settings:"calt" 0,"ss06" 0,"ss08" 0!important}
+.probe button{border:1px solid;border-radius:48px;min-height:44px;font-size:14px;display:flex;align-items:center;gap:.65em;
+  padding:.4em 1.25em;margin-top:1.5em}
+.probe button::before{content:"";width:10px;height:10px;border-radius:50%;border:1px solid}
+.probe button[aria-pressed=true]::before{background:currentColor}
+.probe button:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  .story{display:flex;flex-direction:column;gap:24px}
+  .probe{width:100%}
+  nav a[href="#journal"]{display:none}
 }
 
 </style>
-<header>
-  <div class="brand"><svg class="emblem" viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg><span id="brand">Beck Pairwise</span></div>
-  <nav><button id="manual-link"><span>Manual </span>settings</button><button id="mixer-link"><span>Feature </span>mixer</button><button id="fit-link" hidden>Blind fitting</button><a class="sibling" href="wayline/">Wayline</a><a href="signal/" class="signal-link">Signal</a><a href="#about">About the font</a><a id="github" href="https://github.com/uburuntu/beck-type">GitHub</a></nav>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="definitions" aria-hidden="true">
+  <symbol id="arr" viewBox="0 0 32 32"><path d="M2 16h27M17 4l12 12-12 12" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
+  <symbol id="external" viewBox="0 0 18 18"><path d="M3 15 15 3M3 3h12v12" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="monogram" viewBox="0 0 49 38"><path fill="currentColor" d="M0 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H0zM15 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H15a11 11 0 0 0 1-18A11 11 0 0 0 15 1M30 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H30a11 11 0 0 0 1-18A11 11 0 0 0 30 1"/>
+</symbol>
+</svg>
+<header class="wrap">
+  <a class="wordmark" href="./"><svg aria-hidden="true"><use href="#monogram"/></svg>Beck Type</a>
+  <nav aria-label="Main">
+    <a href="#typefaces">Typefaces</a>
+    <a href="pairwise/#mixer">Feature mixer</a>
+    <a href="#journal">Field notes</a>
+    <a href="#toolkit">Toolkit</a>
+  </nav>
+  <a class="github" href="https://github.com/uburuntu/beck-type">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
 </header>
-<noscript>Enable JavaScript to compare letterforms and download a font.</noscript>
 <main>
-<section id="exam" aria-labelledby="exam-heading" data-mode="both" data-ready="false">
-  <div class="exam-intro">
-    <h1 id="exam-heading" tabindex="-1">Which looks clearer?</h1>
-    <p>Read down each chart. After the last pair, download your font.</p>
-  </div>
-  <div class="exam-bar">
-    <div class="exam-stage"><span id="exam-progress" aria-live="polite"></span><div aria-hidden="true" id="exam-ticks"></div></div>
-    <div class="view-switch" role="group" aria-label="View charts">
-      <button type="button" id="view-both" aria-pressed="true">Both</button>
-      <button type="button" id="view-a" aria-pressed="false">A only</button>
-      <button type="button" id="view-b" aria-pressed="false">B only</button>
-    </div>
-    <label class="base-choice"><span>Base font</span><select id="fitting-base" aria-label="Base font for calibration"></select></label>
-  </div>
-  <div class="charts" aria-live="off">
-    <div class="exam-chart" id="chart-a" role="group" aria-label="Chart A"></div>
-    <div class="exam-chart" id="chart-b" role="group" aria-label="Chart B"></div>
-    <div id="exam-status" role="status"></div>
-  </div>
-  <div class="votes">
-    <button id="vote-a" disabled>A is clearer</button>
-    <button id="vote-same" disabled>No preference</button>
-    <button id="vote-b" disabled>B is clearer</button>
-  </div>
-  <div class="exam-tools">
-    <button id="exam-back" disabled><svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3m6-6-6 6 6 6"/></svg>Back</button>
-    <span id="exam-tip">No preference keeps your starting shape.</span>
-    <button id="exam-restart">Start over</button>
-  </div>
-</section>
-
-<section id="result" aria-labelledby="result-heading" hidden>
-  <div class="result-intro">
-    <h1 id="result-heading" tabindex="-1">Your font is ready.</h1>
-    <p id="result-family"></p>
-  </div>
-  <div class="result-grid">
-    <div class="reading-proof">
-      <p id="result-letters" aria-hidden="true"></p>
-      <p id="result-sample"></p>
-      <label>Reading size <input type="range" min="14" max="42" value="27" id="result-size"><output for="result-size" id="result-px"></output></label>
-    </div>
-    <div class="receipt">
-      <h2>Your letterforms</h2>
-      <ul id="result-answers"></ul>
-      <p class="note" id="result-ties"></p>
-      <div class="actions">
-        <button id="result-font">Download your font <span class="filetype">TTF</span></button>
-        <button id="result-profile">Save profile <span class="filetype">JSON</span></button>
+  <section id="press" aria-label="Featured typefaces" aria-roledescription="carousel" data-poster="0">
+    <div class="wrap stage">
+      <div class="posters" aria-live="polite">
+        <article>
+          <span class="kind">Personalized sans</span>
+          <h1>Pairwise</h1>
+          <p>Which letter looks clearer? Compare two shapes at a time, then download a font made from your choices.</p>
+          <a class="action" href="pairwise/">Start blind fitting <svg aria-hidden="true"><use href="#arr"/></svg></a>
+        </article>
+        <article hidden>
+          <span class="kind">Diagram mono</span>
+          <h1>Wayline</h1>
+          <p>Draw arrows with dashes, dots and equals signs. Every character keeps its place on the grid.</p>
+          <a class="action" href="wayline/">Draw an arrow <svg aria-hidden="true"><use href="#arr"/></svg></a>
+        </article>
+        <article hidden>
+          <span class="kind">Data mono</span>
+          <h1>Signal</h1>
+          <p>Plot a line in ten digits. The font draws your chart, and the numbers stay intact when you copy it.</p>
+          <a class="action" href="signal/">Plot a line <svg aria-hidden="true"><use href="#arr"/></svg></a>
+        </article>
       </div>
-      <p class="note">Open the downloaded file to install the font. Save the profile to reuse your choices.</p>
-    </div>
-  </div>
-  <div class="result-tools">
-    <button id="result-review">Review last choice</button>
-    <button id="result-edit">Fine-tune manually</button>
-    <button id="result-again">Start over</button>
-  </div>
-</section>
-
-<section id="manual" hidden>
-<section class="mast">
-  <div>
-    <h1 tabindex="-1">Beck Pairwise</h1>
-  </div>
-  <div class="modes" role="group" aria-label="Feature mixer">
-    <button id="letters-link" aria-pressed="true">Letterforms</button>
-    <button id="diagrams-link" aria-pressed="false">Diagrams</button>
-  </div>
-</section>
-<div id="replay"></div>
-<div id="mono-editor" hidden>
-  <div class="mono-stage">
-    <div class="section-title">
-      <h2 class="micro">Font preview</h2>
-      <button id="mono-original" aria-pressed="false">Show original</button>
-    </div>
-    <div class="mono-paper">
-      <pre id="mono-proof" aria-label="Rendered text" tabindex="0"></pre>
-    </div>
-    <div class="section-title mono-caption">
-      <label for="mono-sample" class="micro">Edit the plain text</label>
-      <button id="mono-reset">Reset example</button>
-    </div>
-    <textarea id="mono-sample" rows="3" spellcheck="false" wrap="off" autocorrect="off" autocapitalize="off" aria-describedby="mono-help"></textarea>
-    <p id="mono-help" class="note">Try &lt;--&gt;, ten digits in brackets or a status mark such as (!) or (-). Each character keeps its place.</p>
-  </div>
-  <div class="mono-controls">
-    <div class="row"><span class="micro" id="mono-base"></span><select aria-label="Font weight" id="mono-style"></select></div>
-    <div id="mono-features" role="group" aria-label="Features in your font"></div>
-    <p class="note" id="mono-error" role="alert"></p>
-    <div class="actions">
-      <button id="mono-save" disabled>Download font <span class="filetype">TTF</span></button>
-      <button id="mono-profile">Save profile <span class="filetype">JSON</span></button>
-      <button id="mono-restore">Load a saved profile</button>
-    </div>
-    <p class="note"><strong id="mono-family" aria-live="polite"></strong><br><span id="mono-setup"></span></p>
-  </div>
-</div>
-
-<div class="editor" id="letter-editor">
-  <div class="showcase">
-    <section class="optics">
-      <div class="section-title"><h2 class="micro">Letter study</h2><button id="original" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.2"/><path d="M10 2a8 8 0 0 0 0 16Z" fill="currentColor"/></svg>Show original</button></div>
-      <div class="strip" aria-label="Capital I, lowercase l, one, capital O, zero, lowercase a">
-        <div class="guide" id="cap"></div><div class="guide dash" id="mid"></div><div class="guide" id="line"></div>
-        <span><b>I</b><b>l</b>1<i class="measuring" id="baseline"></i></span><span>O<b>0</b></span><span><b>a</b></span>
+      <div id="paper" aria-hidden="true">
+        <svg viewBox="0 0 760 620" id="eyes"></svg>
+        <svg viewBox="0 0 760 620" id="turn" hidden></svg>
+        <svg viewBox="0 0 760 620" id="waves" hidden></svg>
       </div>
-      <div class="legend"><span><i></i>Adjustable letters</span><span id="id" aria-live="polite"></span></div>
-      <div class="pair">
-        <div class="words"><span>mode<b>rn</b></span><span class="divider" aria-hidden="true"></span><span>mode<b>m</b></span></div>
-        <p class="note">In <strong>modern</strong>, the r has a shorter shoulder so it leaves a gap before the n. The word keeps its width.</p>
+      <div class="steps">
+        <button aria-label="Previous typeface" id="previous"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <button aria-label="Next typeface" id="next"><svg aria-hidden="true"><use href="#arr"/></svg></button>
+        <span id="page">01</span><div class="track" aria-hidden="true"><i></i></div><span>03</span>
       </div>
-    </section>
-    <section class="reader">
-      <div class="section-title"><label class="micro" for="sample">Try your text</label>
-      <label class="group"><output for="scale" id="scale-label"></output><input aria-label="Reading size" type="range" id="scale" min="14" max="48" step="1" value="29"></label></div>
-      <textarea id="sample" spellcheck="false" aria-describedby="private"></textarea>
-      <div class="passages"><button id="another">Next passage</button><button id="my-text" hidden>Restore my text</button></div>
-      <p class="note" id="alert" role="alert"></p>
-    </section>
-  </div>
-  <aside>
-    <div class="row"><label for="base" class="micro">Base font</label><select id="base"></select></div>
-    <div id="features"></div>
-    <div class="actions">
-      <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
-      <button id="save-profile">Save profile <span class="filetype">JSON</span></button>
-      <button id="restore">Load a saved profile</button>
-
     </div>
-    <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
-  </aside>
-</div>
-<input id="profile-file" type="file" accept="application/json,.json" hidden>
-<p class="note" id="mix-compatibility"></p>
-</section>
+  </section>
+  <section id="typefaces" class="wrap">
+    <div class="rail">
+      <h2>Typefaces<sup>03</sup></h2>
+      <div class="tools">
+        <label class="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1z M13 6l5 5"/></svg><input id="sample" placeholder="Type to try all fonts" aria-label="Try text in all three fonts" maxlength="120" autocomplete="off" spellcheck="false"></label>
+        <label class="size"><output for="size">72 px</output><input id="size" type="range" aria-label="Preview size" min="18" max="120" value="72"></label>
+        <button id="reset" aria-label="Reset type previews" title="Reset type previews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11A8 8 0 1 1 6 18M4 4v7h7"/></svg></button>
+      </div>
+    </div>
+    <div class="line reader">
+      <a href="pairwise/" aria-label="Fit Pairwise"><span class="preview">Pairwise</span><span class="role">Personalized sans</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="edition" href="pairwise/#extended">10-pair fitting</a>
+    </div>
+    <div class="line arrow">
+      <a href="wayline/" aria-label="Explore Wayline"><span class="preview">Wayline</span><span class="role">Diagram mono</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="edition" href="wayline-narrow/">Narrow edition</a>
+    </div>
+    <div class="line chart">
+      <a href="signal/" aria-label="Explore Signal"><span class="preview">Signal</span><span class="role">Data mono</span><svg aria-hidden="true"><use href="#external"/></svg></a>
+      <a class="edition" href="signal/#use">Chart syntax</a>
+    </div>
+  </section>
+  <section id="toolkit">
+    <div class="wrap">
+      <div><h2>Beck Type Toolkit</h2>
+        <p>Make a font, check its shapes and publish a live specimen. Start with one change to the zero in IBM Plex Mono.</p>
+        <a class="action" href="https://github.com/uburuntu/beck-type#make-a-font">Get the toolkit <svg aria-hidden="true"><use href="#external"/></svg></a>
+      </div>
+      <div class="command">
+        <a href="https://github.com/uburuntu/beck-type/blob/main/toolkit/README.md">Developer guide <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <pre>./beck new my-font --from plexmono
+./beck dev --family my-font</pre>
+      </div>
+    </div>
+  </section>
+  <section class="wrap" id="journal">
+    <h2>Field notes</h2>
+    <details id="context">
+      <summary>When “modern” looks like “modem”</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>modern</samp>
+          <button aria-pressed="false">Show original</button>
+        </div>
+        <div>
+          <p>Watch the white space between the last two letters. When the shoulder of the r reaches too far toward the n, the two can read as an m. Adding space pushes the rest of the line to the right.</p>
+          <p>Pairwise takes a little ink off the shoulder instead. Its contextual alternates lookup calls up the shorter r just before an n. Both letters keep their widths. In “river” the original r stays put.</p>
+          <p>Try “modern modem” in <a href="pairwise/#manual">Manual settings</a>. Switch on “Show original” and see which word changes.</p>
+        </div>
+      </div>
+    </details>
+    <details id="join">
+      <summary>Ten keystrokes, one arrow</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>&lt;--------&gt;</samp>
+          <button aria-pressed="false">Show plain text</button>
+        </div>
+        <div>
+          <p>Copy the arrow and paste it into a plain text editor. You get eight hyphens between two angle brackets. Each character still owns one cell, right down to the two arrowheads.</p>
+          <p>Wayline draws each piece a little past its cell edge. That overlap closes the hairline gaps you can get when a rasterizer rounds the two sides of a join in opposite directions.</p>
+          <p>Go one hyphen further and the whole sequence stays literal. A style change can break the run, too. Try the limit in <a href="wayline/">Wayline</a> or <a href="wayline/proofs/ss06.html">inspect the outlines</a>.</p>
+        </div>
+      </div>
+    </details>
+    <details id="slope">
+      <summary>A chart with no hidden data</summary>
+      <div class="story">
+        <div class="probe">
+          <samp>[1254376589]</samp>
+          <button aria-pressed="false">Show plain text</button>
+        </div>
+        <div>
+          <p>Every digit in Signal gives the height of one point. How many outlines do you need to join two points? Ten possible starts times ten possible ends gives a hundred different line segments.</p>
+          <p>A version built from nineteen reusable slopes made the desktop files smaller. It made the compressed web files larger. The current design keeps all hundred shapes.</p>
+          <p>In <a href="signal/">Signal</a>, drag the last point down. The last digit changes along with the slope leading into it. <a href="signal/proofs/ss08.html">See the shaping proof</a>.</p>
+        </div>
+      </div>
+    </details>
+  </section>
 </main>
-<footer><span id="private">Your text stays on this device. Profiles contain only your settings.</span><span><a class="sibling" href="wayline/">Wayline</a> &nbsp; · &nbsp; <a href="signal/" class="signal-link">Signal</a> &nbsp; · &nbsp; <a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
-<details id="about">
-  <summary>How Beck Pairwise works</summary>
-  <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
-  <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
-  <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
-  <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
-  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 reading combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
-  <p>Under Diagrams, choose which Wayline and Signal features belong in your font. Each series M file uses IBM Plex Mono. Its four digits stand for arrows, progress bars, sparklines and status marks. A 1 includes that feature. The font uses contextual alternates to draw the selected marks by default. Some editors disable this setting or split a token into separate runs. Turn contextual alternates off to show literal characters.</p>
-  <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
-  <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
-</details>
-<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
-<script>
-// The proof and the downloaded file share the same bytes, including offline.
-function specimenAssets(site) {
-  const files = new Map(), faces = new Map();
-  async function cached(cache, key, make) {
-    if (!cache.has(key)) cache.set(key, make());
-    const operation = cache.get(key);
-    try { return await operation; }
-    catch (error) {
-      if (cache.get(key) === operation) cache.delete(key);
-      throw error;
-    }
-  }
-  function bytes(source) {
-    return cached(files, source, async () => {
-      if (!site) return Uint8Array.from(atob(source), c => c.charCodeAt(0));
-      const response = await fetch(source);
-      if (!response.ok) throw new Error('File unavailable');
-      return new Uint8Array(await response.arrayBuffer());
-    });
-  }
-  function load(source, name) {
-    return cached(faces, name, async () => {
-      const face = new FontFace(name, await bytes(source));
-      await face.load();
-      document.fonts.add(face);
-      return name;
-    });
-  }
-  return {bytes, load};
+<footer class="wrap"><a class="wordmark" href="./"><svg aria-hidden="true"><use href="#monogram"/></svg>Beck Type</a>
+<a href="#journal">Field notes</a>
+<a href="https://github.com/uburuntu/beck-type#sources-and-licensing">Font licenses <svg aria-hidden="true"><use href="#external"/></svg></a>
+<a href="#">Back to top ↑</a></footer>
+<script>const $ = id => document.getElementById(id);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const posters = [...document.querySelectorAll('article')];
+const blocks = [...$('paper').children];
+let current = 0;
+function show(index) {
+  current = (index + posters.length) % posters.length;
+  posters.forEach((el,i) => {el.hidden = current !== i; blocks[i].toggleAttribute("hidden",el.hidden);});
+  $('press').dataset.poster = current;
+  $('page').textContent = String(current + 1).padStart(2,'0');
+  document.querySelector('.track i').style.transform = 'translateX(' + current * 100 + '%)';
+  point(0,0);
 }
-function download(blob, name) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+$('previous').onclick = () => show(current-1);
+$('next').onclick = () => show(current+1);
+$('press').onkeydown = e => {
+  if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const action = e.target.closest('.action');
+    show(current + (e.key === 'ArrowLeft' ? -1 : 1));
+    if (action) posters[current].querySelector('.action').focus();
+  }
+};
+
+// Each print starts as one shape. Changing the spacing, angle and offset
+// between successive impressions gives it depth without images or a GPU.
+function stamp(parent, tag, attrs) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key,value] of Object.entries(attrs)) node.setAttribute(key,value);
+  parent.append(node);
+  return node;
 }
-
-/** A blind comparison of binary features, in caller-specified order. */
-class CalibrationSession {
-  #keys;
-  #initial;
-  #sideA;
-  #history = [];
-  #index = 0;
-
-  constructor({keys, initial, random = Math.random}) {
-    if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length ||
-        Array.from(keys).some(key => typeof key !== "string" || !key.trim())) {
-      throw new TypeError("Expected a nonempty list of unique feature names");
-    }
-    if (!initial || typeof initial !== "object" || Array.isArray(initial) ||
-        Reflect.ownKeys(initial).length !== keys.length) {
-      throw new TypeError("Expected one initial value per feature");
-    }
-    this.#keys = [...keys];
-    this.#initial = Object.fromEntries(this.#keys.map(key => {
-      const value = Object.getOwnPropertyDescriptor(initial, key)?.value;
-      if (typeof value !== "boolean") throw new TypeError("Expected a boolean for " + key);
-      return [key, value];
-    }));
-
-    // Shuffle the sides once. For an odd number of rounds either side can
-    // receive the extra enabled form. Navigation never rerolls a comparison.
-    if (typeof random !== "function") throw new TypeError("Expected a random function");
-    const draw = () => {
-      const value = random();
-      if (!Number.isFinite(value) || value < 0 || value >= 1) {
-        throw new RangeError("Random draws must be in [0, 1)");
-      }
-      return value;
-    };
-    const total = this.#keys.length;
-    const enabled = Math.floor(total / 2) + (total % 2 && draw() < 0.5 ? 1 : 0);
-    const sides = this.#keys.map((_, index) => index < enabled);
-    for (let i = total - 1; i > 0; i--) {
-      const j = Math.floor(draw() * (i + 1));
-      [sides[i], sides[j]] = [sides[j], sides[i]];
-    }
-    this.#sideA = sides;
+const print = 'var(--print)', ground = 'var(--sheet)', black = 'var(--black)';
+function lens(cx,cy) {
+  const group = stamp($('eyes'),'g',{transform:'translate('+cx+' '+cy+') rotate(19)'});
+  for (let i=18; i>=0; i--) {
+    const t = i/18;
+    stamp(group,'ellipse',{cx:8*t,cy:-182*t,rx:148,ry:180,
+      fill:i===0?print:ground, stroke:print,'stroke-width':5.5});
   }
-
-  round() {
-    const index = this.#index;
-    if (index === this.#keys.length) return null;
-    const key = this.#keys[index];
-    const prefix = this.choices();
-    return {
-      index, total: this.#keys.length, key,
-      a: {...prefix, [key]: this.#sideA[index]},
-      b: {...prefix, [key]: !this.#sideA[index]},
-      answer: this.#history[index]?.answer ?? null,
-    };
-  }
-
-  answer(answer) {
-    const index = this.#index;
-    if (index === this.#keys.length) throw new RangeError("Calibration is complete");
-    if (!["a", "b", "same"].includes(answer)) throw new TypeError("Expected a, b or same");
-    if (this.#history[index]?.answer !== answer) {
-      // Changing even a tie to an explicit preference invalidates later trials.
-      const key = this.#keys[index];
-      let value = this.#initial[key];
-      if (answer === "a") value = this.#sideA[index];
-      if (answer === "b") value = !this.#sideA[index];
-      this.#history.length = index;
-      this.#history.push({key, answer, value});
-    }
-    this.#index++;
-  }
-
-  back() {
-    if (this.#index === 0) return false;
-    this.#index--;
-    return true;
-  }
-
-  choices() {
-    const choices = {...this.#initial};
-    for (let i = 0; i < this.#index; i++) {
-      const {key, value} = this.#history[i];
-      choices[key] = value;
-    }
-    return choices;
-  }
-
-  results() {
-    return this.#history.slice(0, this.#index).map(result => ({...result}));
-  }
+  const iris = stamp(group,'g',{});
+  stamp(iris,'ellipse',{cx:-24,cy:18,rx:78,ry:109,fill:black});
+  stamp(iris,'ellipse',{cx:2,cy:-31,rx:19,ry:23,fill:print});
+  return iris;
 }
-
-if (typeof module !== "undefined" && module.exports) module.exports = {CalibrationSession};
-
-/**
- * Browser adapter for a single calibration surface.
- * resolve(base, choices) returns a fully loaded {face, name, font, profile}.
- * font() and profile() save the same combination that was measured.
- */
-function createFitting({container, catalog, resolve, show, edit}) {
-  const find = id => container.querySelector('#' + id);
-  const {features, fitting} = catalog;
-  const keys = fitting.rounds.map(trial => trial.key);
-  const exam = find('exam');
-  const basePicker = find('fitting-base');
-  const progress = find('exam-progress');
-  const status = find('exam-status');
-  const alternatives = ['a', 'b'];
-  const answers = [...alternatives, 'same'];
-  const modes = ['both', ...alternatives];
-  const charts = alternatives.map(side => find('chart-' + side));
-  const context = document.createElement('canvas').getContext('2d');
-  let session, base, initial, current, pairFiles, generation = 0;
-  let active = false;
-  for (const [key, entry] of Object.entries(catalog.bases)) {
-    basePicker.add(new Option(entry.label, key));
-  }
-  for (const side of alternatives) {
-    find('chart-' + side).dataset.label = side.toUpperCase();
-  }
-
-  // Match line breaks using the wider of the two settings at this size.
-  // The same breaks are used even when only one chart is displayed.
-  function wrapSentence() {
-    if (!active || !current || exam.hidden || exam.dataset.ready !== 'true') return;
-    const column = charts.find(c => c.offsetWidth);
-    if (!column) return;
-    const text = fitting.rounds[current.index].lines.at(-1);
-    const available = column.clientWidth * .92 - 6;
-    const size = getComputedStyle(column.lastElementChild).fontSize;
-    function fits(line) {
-      return charts.every(c => {
-        context.font = size + ' ' + c.style.fontFamily;
-        return context.measureText(line).width <= available;
-      });
-    }
-    const lines = [];
-    for (const word of text.split(/\s+/)) {
-      const combined = lines.length ? lines.at(-1) + ' ' + word : word;
-      if (lines.length && fits(combined)) lines[lines.length - 1] = combined;
-      else lines.push(word);
-    }
-    for (const chart of charts) chart.lastElementChild.textContent = lines.join('\n');
-  }
-  new ResizeObserver(wrapSentence).observe(exam.querySelector('.charts'));
-
-  function view(mode) {
-    exam.dataset.mode = mode;
-    for (const item of modes) {
-      find('view-' + item).setAttribute('aria-pressed', String(item === mode));
-    }
-    wrapSentence();
-  }
-
-  function ready(value) {
-    exam.dataset.ready = String(value);
-    for (const answer of answers) find('vote-' + answer).disabled = !value;
-    exam.querySelector('.charts').setAttribute('aria-busy', String(!value));
-  }
-
-  function redraw() {
-    const request = ++generation;
-    current = session.round();
-    ready(false);
-    show('exam');
-    basePicker.value = base;
-    basePicker.disabled = !current || current.index > 0;
-    find('exam-back').disabled = current?.index === 0;
-    status.textContent = 'Loading the two charts…';
-    view('both');
-    if (!current) return;
-    exam.dataset.step = String(current.index + 1);
-    progress.textContent = 'Pair ' + (current.index + 1) + ' of ' + current.total;
-    find('exam-ticks').replaceChildren(...keys.map((_, i) => {
-      const tick = document.createElement('i');
-      tick.className = i < current.index ? 'done' : i === current.index ? 'current' : '';
-      return tick;
-    }));
-    find('exam-tip').textContent = current.answer
-      ? 'Previous answer — ' + (current.answer === 'same' ? 'No preference' : current.answer.toUpperCase())
-      : 'No preference keeps your starting shape.';
-    const trial = fitting.rounds[current.index];
-    Promise.all(alternatives.map(side => resolve(base, current[side]))).then(variants => {
-      if (request !== generation) return;
-      pairFiles = {a: variants[0], b: variants[1]};
-      charts.forEach((chart, i) => {
-        chart.style.fontFamily = variants[i].face;
-        chart.replaceChildren(...trial.lines.map(line => {
-          const node = document.createElement('p');
-          node.className = 'exam-line';
-          node.textContent = line;
-          return node;
-        }));
-      });
-      status.replaceChildren();
-      ready(true);
-      wrapSentence();
-    }).catch(() => {
-      if (request !== generation) return;
-      exam.querySelector('.charts').setAttribute('aria-busy', 'false');
-      const retry = document.createElement('button');
-      retry.textContent = 'Retry this pair';
-      retry.onclick = redraw;
-      status.replaceChildren('Both fonts must load for a fair comparison.', retry);
-    });
-  }
-
-  function present(result) {
-    const rows = session.results();
-    const receipt = find('result');
-    receipt.style.setProperty('--fitted', result.face);
-    find('result-family').textContent = result.name + ' · ' + catalog.bases[base].label;
-    find('result-letters').textContent = rows.map(r => features[r.key].glyph).join(' ');
-    find('result-sample').textContent = fitting.sample;
-    find('result-answers').replaceChildren(...rows.map(({key, answer, value}) => {
-      const item = document.createElement('li');
-      const feature = features[key];
-      const glyph = document.createElement('span');
-      glyph.className = 'answer-glyph';
-      glyph.textContent = feature.glyph;
-      const title = document.createElement('span');
-      title.textContent = feature.title;
-      const detail = document.createElement('span');
-      detail.className = 'answer-detail';
-      detail.textContent = feature.options[Number(value)] + (answer === 'same' ? ' (kept)' : '');
-      item.append(glyph, title, detail);
-      return item;
-    }));
-    const ties = find('result-ties');
-    ties.hidden = !rows.some(r => r.answer === 'same');
-    ties.textContent = '“Kept” means you had no preference, so your starting shape stayed in place.';
-    find('result-font').onclick = result.font;
-    find('result-profile').onclick = result.profile;
-    show('result');
-    find('result-heading').focus({preventScroll: true});
-    window.scrollTo(0, 0);
-  }
-
-  function vote(answer) {
-    if (!active || !current || exam.dataset.ready !== 'true') return;
-    const side = answer === 'same'
-      ? (current.a[current.key] === initial[current.key] ? 'a' : 'b')
-      : answer;
-    // The download uses the exact file selected in the last comparison.
-    const selected = pairFiles[side];
-    session.answer(answer);
-    pairFiles = null;
-    current = session.round();
-    if (current) {
-      redraw();
-      find('exam-heading').focus({preventScroll: true});
-      if (exam.getBoundingClientRect().top < -10) exam.scrollIntoView({block:'start'});
-    } else {
-      present(selected);
-    }
-  }
-
-  function start(selectedBase, defaults) {
-    active = true;
-    initial = {...defaults};
-    base = selectedBase;
-    session = new CalibrationSession({keys, initial});
-    redraw();
-    window.scrollTo(0, 0);
-  }
-  function stepBack() {
-    if (session.back()) {
-      redraw();
-      find('exam-heading').focus({preventScroll:true});
-      window.scrollTo(0, 0);
-    }
-  }
-  function toEditor() {
-    generation++;
-    active = false;
-    edit(base, session.choices());
-  }
-  for (const mode of modes) find('view-' + mode).onclick = () => view(mode);
-  for (const answer of answers) find('vote-' + answer).onclick = () => vote(answer);
-  find('exam-back').onclick = stepBack;
-  find('result-review').onclick = stepBack;
-  find('exam-restart').onclick = find('result-again').onclick = () => start(base, initial);
-  find('result-edit').onclick = toEditor;
-  basePicker.onchange = () => start(basePicker.value, initial);
-  const slider = find('result-size');
-  if (innerWidth < 640) slider.value = 21;
-  slider.oninput = () => {
-    find('result-sample').style.fontSize = slider.value + 'px';
-    find('result-px').textContent = slider.value + ' px';
-  };
-  slider.oninput();
-  return {start, toEditor};
-}
-
-// Browser resolver for a finite set of prebuilt features. The recipe has no text field.
-function createMixer({catalog, bank, assets, family, alias}) {
-  const ids = Object.keys(catalog.features);
-  function resolve(input) {
-    if (!input || input.version !== 2 || input.base !== catalog.base ||
-        typeof input.style !== 'string' || !catalog.styles.includes(input.style) ||
-        !Array.isArray(input.features) || Object.keys(input).length !== 4 ||
-        input.features.some(id => !ids.includes(id)) ||
-        new Set(input.features).size !== input.features.length) {
-      throw new TypeError('Invalid mixer profile');
-    }
-    const style = input.style;
-    const features = ids.filter(id => input.features.includes(id));
-    const bits = ids.map(id => Number(features.includes(id))).join('');
-    const profile = {version:2, base:catalog.base, style, features};
-    const name = family + ' ' + catalog.series + bits;
-    const stem = name.replaceAll(' ', '') + '-' + style;
-    const source = bank[style][bits];
-    if (!source) throw new Error('Missing profile ' + bits);
-    return {
-      bits, name, profile,
-      load:() => assets.load(source, alias + style + bits),
-      async font() {
-        const bytes = await assets.bytes(source);
-        download(new Blob([bytes], {type:'font/ttf'}), stem + '.ttf');
-      },
-      save() {
-        download(new Blob([JSON.stringify(profile, null, 2)], {type:'application/json'}), stem + '.json');
-      }
-    };
-  }
-  return {ids, resolve};
-}
-
-if (typeof module !== 'undefined' && module.exports) module.exports = {createMixer};
-
-// Compare two already-loaded faces. The caller owns the profile and the fonts.
-// Explicit breaks keep each line the same in both samples, even for monospace tokens.
-function replayRound(pair, index, random = Math.random) {
-  const {selected, original, selectedSettings = '"calt" 1', originalSettings = '"calt" 0'} = pair;
-  const passages = pair.passages ?? (pair.mode === 'mono' ? [
-    'Dock --> Pier  (+)\nLoad  [#######---]\nTide  [1234321789]',
-    'Pine <--> Elm  (!)\nTrip  [####------]\nHill  [1587420156]',
-    'West ----> Bay (-)\nFuel  [##--------]\nWind  [2537589642]',
-  ] : [
-    'I lit the last lantern\nalong the canal at 7:00.\nA moth flew inside.',
-    'I saw a heron land\non a fallen branch\nat 6:10 this morning.',
-    'I found an old map\ndated 1904 in a box\nof travel journals.',
-  ]);
-  const text = passages[index % passages.length];
-  if (!selected || !original || typeof text !== 'string' || !text.trim()) {
-    throw new TypeError('Expected two loaded faces and a nonempty passage');
-  }
-  const profile = {face:selected, settings:selectedSettings};
-  const source = {face:original, settings:originalSettings};
-  return random() < 0.5
-    ? {text, a:profile, b:source, selected:'a'}
-    : {text, a:source, b:profile, selected:'b'};
-}
-
-function createReplay(container) {
-  container.classList.add('replay');
-  container.innerHTML = `
-    <div class="replay-bar">
-      <button type="button" class="replay-toggle" aria-expanded="false">Blind comparison</button>
-      <span class="replay-note">Compare your font with the original on fresh text.</span>
-    </div>
-    <div class="replay-panel" hidden>
-      <div class="replay-samples">
-        <div role="group" aria-label="Sample A"><span aria-hidden="true">A</span><p></p></div>
-        <div role="group" aria-label="Sample B"><span aria-hidden="true">B</span><p></p></div>
-      </div>
-      <div class="replay-votes" role="group" aria-label="Which is clearer?">
-        <button type="button" data-vote="a">A is clearer</button>
-        <button type="button" data-vote="b">B is clearer</button>
-        <button type="button" data-vote="tie">No preference</button>
-      </div>
-      <div class="replay-result" hidden>
-        <p class="replay-outcome" tabindex="-1"></p>
-        <button type="button" class="replay-retry">Try another passage</button>
-      </div>
-    </div>`;
-  const find = name => container.querySelector('.replay-' + name);
-  const toggle = find('toggle'), panel = find('panel'), note = find('note');
-  const samples = find('samples').querySelectorAll('p');
-  const votes = find('votes'), result = find('result'), outcome = find('outcome');
-  if (container.id) {
-    panel.id = container.id + '-panel';
-    toggle.setAttribute('aria-controls', panel.id);
-  }
-  const intro = note.textContent;
-  let pair, round, index = 0;
-
-  function close() {
-    panel.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.textContent = 'Blind comparison';
-    note.textContent = intro;
-    round = null;
-  }
-  function begin() {
-    round = replayRound(pair, index++);
-    samples.forEach((node, i) => {
-      const side = i === 0 ? round.a : round.b;
-      node.style.fontFamily = side.face;
-      node.style.fontFeatureSettings = side.settings;
-      node.textContent = round.text;
-    });
-    note.textContent = 'Which is clearer?';
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.textContent = 'Close comparison';
-    outcome.textContent = '';
-    result.hidden = true;
-    votes.hidden = panel.hidden = false;
-  }
-  toggle.onclick = () => panel.hidden ? begin() : close();
-  for (const button of votes.querySelectorAll('button')) {
-    button.onclick = () => {
-      if (!round || votes.hidden) return;
-      const vote = button.dataset.vote;
-      const answer = vote === 'tie' ? 'No preference.' : 'You chose ' + vote.toUpperCase() + '.';
-      const labels = round.selected === 'a' ? 'A was your font. B was the original.' : 'A was the original. B was your font.';
-      note.textContent = 'Your settings are unchanged.';
-      outcome.textContent = answer + ' ' + labels;
-      votes.hidden = true;
-      result.hidden = false;
-      outcome.focus();
-    };
-  }
-  find('retry').onclick = () => {
-    begin();
-    toggle.focus();
-  };
-  container.addEventListener('keydown', event => {
-    if (event.key === 'Escape' && !panel.hidden) {
-      close();
-      toggle.focus();
-    }
+const pupils = [lens(516,353),lens(170,412)];
+const shafts = [];
+for (let i=15; i>=0; i--) {
+  const t = i/15;
+  const slab = stamp($('turn'),'path',{
+    d:'M34 300H355V164L598 365 355 566V430H34Z',
+    stroke:print,'stroke-width':4,'stroke-linejoin':'round',fill:i?ground:print
   });
-  function clear() {
-    close();
-    pair = null;
-    toggle.disabled = true;
-  }
-  clear();
-  return {
-    clear,
-    set(options) {
-      clear();
-      pair = options;
-      toggle.disabled = Boolean(options.same);
-      if (options.same) note.textContent = 'Choose a change to compare against the original.';
-    },
-  };
+  shafts.push([slab,t]);
 }
-
-if (typeof module !== 'undefined' && module.exports) module.exports = {replayRound};
-
-function createDiagramEditor({mixer, family, assets, replay, uiFace, openFile}) {
-  const {catalog, bank, defaults} = mixer;
-  const {ids, resolve} = createMixer({catalog, bank, assets, family, alias:'pwmono'});
-  const get = key => document.getElementById('mono-' + key);
-  const editor = get('editor'), style = get('style'), proof = get('proof'), sample = get('sample');
-  const original = get('original'), save = get('save'), error = get('error');
-  const checks = [];
-  let generation = 0, comparing = false;
-  get('base').textContent = catalog.label;
-  for (const key of catalog.styles) style.add(new Option(key, key));
-  for (const id of ids) {
-    const entry = catalog.features[id];
-    const row = document.createElement('label');
-    const input = document.createElement('input');
-    input.type = 'checkbox';
-    input.value = id;
-    input.setAttribute('aria-label', entry.label);
-    input.onchange = () => refresh();
-    const title = document.createElement('span');
-    const detail = document.createElement('small');
-    detail.textContent = entry.origin + ' · ' + catalog.tags[id];
-    title.append(entry.label, detail);
-    const example = document.createElement('code');
-    example.setAttribute('aria-hidden', 'true');
-    example.textContent = entry.sample;
-    row.append(input, title, example);
-    checks.push(input);
-    get('features').append(row);
-  }
-  function apply(input) {
-    const {profile} = resolve(input);
-    style.value = profile.style;
-    for (const field of checks) field.checked = profile.features.includes(field.value);
-  }
-  function selection() {
-    return resolve({version:2, base:catalog.base, style:style.value,
-                    features:checks.filter(field => field.checked).map(field => field.value)});
-  }
-  function reset() {
-    // Only the example uses accent ink. User text always shapes in one uninterrupted run.
-    const rows = [['OSL ', '-->', ' CPH  ', '(+)'], ['[1342769586]', ' 9°C'], ['[#######---]', ' 70%']];
-    proof.replaceChildren();
-    for (const [i, row] of rows.entries()) {
-      if (i) proof.append('\n');
-      for (const part of row) {
-        if (part.includes(' ')) proof.append(part);
-        else {
-          const mark = document.createElement('span');
-          mark.textContent = part;
-          proof.append(mark);
-        }
+const traces = Array.from({length:29},()=>stamp($('waves'),'path',{
+  stroke:print, 'stroke-width':5, fill:'none','stroke-linecap':'round','stroke-linejoin':'round'
+}));
+function point(x,y) {
+  if (current === 0) {
+    for (const pupil of pupils)
+      pupil.setAttribute('transform','translate('+(24*x+10*y)+' '+(26*y-10*x)+')');
+  } else if (current === 1) {
+    for (const [slab,t] of shafts) slab.setAttribute('transform',
+      'translate('+(126+40*x)*t+' '+(-163+40*y)*t+') rotate('+(-14+5*t*y)+' 315 366)');
+  } else {
+    traces.forEach((tr,i)=>{
+      const t = i/(traces.length-1);
+      let d = '';
+      for (let j=0;j<=80;j++) {
+        const p = j/80, u = p*6.28 + t*2.1 + x;
+        const v = 180+t*258 - (110+34*y)*Math.sin(u*1.96) + 46*Math.cos(u*3);
+        d += (j?'L':'M')+(30+700*p)+' '+v.toFixed(1);
       }
-    }
-    sample.value = proof.textContent;
-    proof.style.removeProperty('--fit');
-    proof.scrollTop = proof.scrollLeft = 0;
+      tr.setAttribute('d',d);
+    });
   }
-  sample.oninput = () => {
-    proof.textContent = sample.value;
-    let longest = 18;
-    for (const line of sample.value.split('\n')) {
-      let width = 0;
-      for (const c of line) width += c === '\t' ? 4 - width % 4 : 1;
-      longest = Math.max(longest, width);
-    }
-    proof.style.setProperty('--fit', (159.3 / longest) + 'cqw');
-  };
-  sample.onscroll = () => {
-    for (const [axis, size] of [['Top', 'Height'], ['Left', 'Width']]) {
-      const max = node => node['scroll' + size] - node['client' + size];
-      if (max(sample) > 0) proof['scroll' + axis] = max(proof) * sample['scroll' + axis] / max(sample);
-    }
-  };
-  function hide() {
-    generation++;
-    editor.hidden = true;
-    replay.clear();
-  }
-  async function refresh(showOriginal = false) {
-    const request = ++generation;
-    comparing = showOriginal;
-    const item = selection();
-    const clean = resolve({...item.profile, features:[]});
-    replay.clear();
-    error.textContent = '';
-    save.disabled = true;
-    editor.setAttribute('aria-busy', 'true');
-    try {
-      const [selected, normal, ui] = await Promise.all([item.load(), clean.load(), uiFace()]);
-      if (request !== generation) return;
-      document.documentElement.style.setProperty('--ui', ui);
-      editor.style.setProperty('--diagram', comparing ? normal : selected);
-      original.setAttribute('aria-pressed', String(comparing));
-      original.textContent = comparing ? 'Show my mix' : 'Show original';
-      get('family').textContent = item.name + ' ' + item.profile.style;
-      get('setup').textContent = item.profile.features.length
-        ? 'Keep contextual alternates on in your editor to see your selected drawings.'
-        : 'All drawings are off. This font keeps the original letterforms.';
-      replay.set({mode:'mono', selected, original:normal, same:selected === normal});
-      save.onclick = item.font;
-      save.firstChild.textContent = comparing ? 'Download my mix ' : 'Download font ';
-      save.disabled = false;
-    } catch {
-      if (request !== generation) return;
-      editor.style.removeProperty('--diagram');
-      get('family').textContent = '';
-      get('setup').textContent = '';
-      const retry = document.createElement('button');
-      retry.textContent = 'Retry';
-      retry.onclick = () => refresh();
-      error.replaceChildren('Could not load this mix. ', retry);
-    } finally {
-      if (request === generation) editor.setAttribute('aria-busy', 'false');
-    }
-  }
-  style.onchange = () => refresh();
-  original.onclick = () => refresh(!comparing);
-  get('reset').onclick = reset;
-  get('profile').onclick = () => selection().save();
-  get('restore').onclick = openFile;
-  reset();
-  apply(defaults);
-  return {apply, hide, show() {editor.hidden = false; refresh();}};
 }
+let frame, start;
+function follow(event) {
+  if (reduced.matches) return;
+  cancelAnimationFrame(frame);
+  frame=requestAnimationFrame(()=>{
+    const b = $('paper').getBoundingClientRect();
+    const x = (event.clientX-b.left)/b.width, y=(event.clientY-b.top)/b.height;
+    point(Math.tanh(3*x-1.5), Math.tanh(3*y-1.5));
+  });
+}
+$('press').onpointermove=follow;
+$('press').onpointerleave=()=>{cancelAnimationFrame(frame);point(0,0)};
+$('paper').onpointerdown=e=>{start = [e.clientX,e.clientY];follow(e)};
+$('paper').onpointercancel=()=>{start=null};
+$('paper').onpointerup=e=>{
+  if (!start) return;
+  const dx = e.clientX-start[0], dy = e.clientY-start[1];
+  if (Math.abs(dx) > Math.max(48,Math.abs(dy)*1.5)) show(current + (dx<0 ? 1:-1));
+  else if (!current && !reduced.matches) {
+    for (const eye of pupils) {
+      eye.style.transformBox='fill-box';
+      eye.style.transformOrigin='center';
+      eye.animate([{scale:'1 1'},{scale:'1 .05'},{scale:'1 1'}],{duration:225});
+    }
+  }
+  start=null;
+};
+show(0);
 
-</script>
-<script>
-const data={"mixer":{"catalog":{"version":1,"base":"plexmono","label":"IBM Plex Mono","series":"M","features":{"wayline.arrows":{"label":"Arrows","origin":"Wayline","sample":"\u003c-->"},"signal.bars":{"label":"Progress bars","origin":"Signal","sample":"[#######---]"},"signal.sparks":{"label":"Sparklines","origin":"Signal","sample":"[1342769586]"},"signal.status":{"label":"Status marks","origin":"Signal","sample":"(+) (!) (-)"}},"lines":["input --> output \u003c--> review ----> archive","ship --> [#######---] [1342769586] (+)","[1234567890]-->[----------](!)","cache \u003c--> [0000000000] (-) [##########]","\u0421\u0431\u043e\u0440\u043a\u0430 --> [###-------] (!) [9081726354]","(+)-->[9876543210][######----](-)","a-->b---->c\u003c-->d","a -> b  -->!  \u003c--->  [[1234567890]]  ((+))","(-1) [---###----] [0] [123456789] [12345678901]","plain text 0123 / 42% = a-b, (x) and [TODO]"],"styles":["Regular","Bold"],"tags":{"wayline.arrows":"ss06","signal.bars":"ss07","signal.sparks":"ss08","signal.status":"ss09"},"contracts":{"wayline.arrows":1,"signal.bars":1,"signal.sparks":1,"signal.status":1},"defaults":"calt"},"bank":{"Regular":{"0000":"fonts/plexmono-Regular-0000-796f016fb11f.ttf","0001":"fonts/plexmono-Regular-0001-13dbde405591.ttf","0010":"fonts/plexmono-Regular-0010-e97076254d26.ttf","0011":"fonts/plexmono-Regular-0011-3c49e83acd11.ttf","0100":"fonts/plexmono-Regular-0100-797f05bfc5f4.ttf","0101":"fonts/plexmono-Regular-0101-410df37d593d.ttf","0110":"fonts/plexmono-Regular-0110-0bd623e0d32a.ttf","0111":"fonts/plexmono-Regular-0111-3d429003b17b.ttf","1000":"fonts/plexmono-Regular-1000-54b68e1d9073.ttf","1001":"fonts/plexmono-Regular-1001-f2ba67c2ce91.ttf","1010":"fonts/plexmono-Regular-1010-3ba570c5cd31.ttf","1011":"fonts/plexmono-Regular-1011-efaa2f7c7ebe.ttf","1100":"fonts/plexmono-Regular-1100-550fe332f900.ttf","1101":"fonts/plexmono-Regular-1101-87c7a86d955b.ttf","1110":"fonts/plexmono-Regular-1110-ee7f62d1cd4f.ttf","1111":"fonts/plexmono-Regular-1111-456dc0444c73.ttf"},"Bold":{"0000":"fonts/plexmono-Bold-0000-be8b30e18275.ttf","0001":"fonts/plexmono-Bold-0001-64885977ccfd.ttf","0010":"fonts/plexmono-Bold-0010-355db54ce3c8.ttf","0011":"fonts/plexmono-Bold-0011-3fd3ef93458b.ttf","0100":"fonts/plexmono-Bold-0100-90a19e619827.ttf","0101":"fonts/plexmono-Bold-0101-e38de1985ab1.ttf","0110":"fonts/plexmono-Bold-0110-693299b7444b.ttf","0111":"fonts/plexmono-Bold-0111-0f6240925f93.ttf","1000":"fonts/plexmono-Bold-1000-d8cf90173696.ttf","1001":"fonts/plexmono-Bold-1001-e4553de227ea.ttf","1010":"fonts/plexmono-Bold-1010-437844c16c19.ttf","1011":"fonts/plexmono-Bold-1011-99d374daa347.ttf","1100":"fonts/plexmono-Bold-1100-38a1ec033767.ttf","1101":"fonts/plexmono-Bold-1101-da0ece52fd1a.ttf","1110":"fonts/plexmono-Bold-1110-01c1e0d4d3b3.ttf","1111":"fonts/plexmono-Bold-1111-912834cb00c3.ttf"}},"defaults":{"version":2,"base":"plexmono","style":"Regular","features":["wayline.arrows","signal.bars","signal.sparks","signal.status"]}},"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision":"4.001","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"]}},"ss3":{"label":"Source Sans 3","series":"B","revision":"3.052","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"forms":{"barred_I":["cv01",true,"uniA7AE"],"tailed_l":["cv04",false,"l.a"],"single_storey_a":["cv02",true,"a.a"],"slashed_zero":["cv19",true,"zero.0s"]}}},"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]}},"passages":["I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.","Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.","In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."],"controls":["AV WAVE To Ty","caf\u00e9 d\u00e9j\u00e0 vu","I\u0301 a\u0308 A\u030a","modern modem rn m cl d","return corner river turn","rrn rnn rn rn r n","office file ffi fl","0O1Il! | 10:01"],"fitting":{"family":"Beck Pairwise","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]}],"sample":"I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."}},"bank":{"inter":{"0000":"fonts/inter-0000-70d53f87a32c.ttf","0001":"fonts/inter-0001-8b0a5b4eb3a4.ttf","0010":"fonts/inter-0010-a21c8907f2f3.ttf","0011":"fonts/inter-0011-148588a01a4a.ttf","0100":"fonts/inter-0100-eca2e57c2951.ttf","0101":"fonts/inter-0101-c619b1a43675.ttf","0110":"fonts/inter-0110-7809bf0c0893.ttf","0111":"fonts/inter-0111-c7e6dddd3b7b.ttf","1000":"fonts/inter-1000-eac593643e32.ttf","1001":"fonts/inter-1001-5f2a338bdf32.ttf","1010":"fonts/inter-1010-67001f33563d.ttf","1011":"fonts/inter-1011-9a8e4118b3a3.ttf","1100":"fonts/inter-1100-5e89833d77f6.ttf","1101":"fonts/inter-1101-ec28a1c39e67.ttf","1110":"fonts/inter-1110-4d7bcab7448e.ttf","1111":"fonts/inter-1111-778686b8baf7.ttf"},"ss3":{"0000":"fonts/ss3-0000-a6eb8c3d2959.ttf","0001":"fonts/ss3-0001-9e8809b2d712.ttf","0010":"fonts/ss3-0010-70243bb926bc.ttf","0011":"fonts/ss3-0011-3a78139c049c.ttf","0100":"fonts/ss3-0100-4f3aa72d5b9e.ttf","0101":"fonts/ss3-0101-bb233ad2d965.ttf","0110":"fonts/ss3-0110-1d1ac8053772.ttf","0111":"fonts/ss3-0111-cdc0d4265a4b.ttf","1000":"fonts/ss3-1000-891c0988cfd8.ttf","1001":"fonts/ss3-1001-cfc044804077.ttf","1010":"fonts/ss3-1010-53b494efb58e.ttf","1011":"fonts/ss3-1011-3677190b8ade.ttf","1100":"fonts/ss3-1100-aabf041b5b6d.ttf","1101":"fonts/ss3-1101-68ac9b01ba98.ttf","1110":"fonts/ss3-1110-3aaacfafb2fc.ttf","1111":"fonts/ss3-1111-8f0a9346c540.ttf"}},"defaults":{"version":1,"base":"inter","choices":{"barred_I":true,"tailed_l":true,"single_storey_a":false,"slashed_zero":true}},"licenses":{"inter":"Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","ss3":"Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","plexmono":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n"},"site":true};
-const $=id=>document.getElementById(id);
-const {catalog,bank,defaults}=data;
-if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
-if(!data.site) for(const link of document.querySelectorAll('.signal-link')) link.href='https://type.rmbk.me/signal/';
-const keys=Object.keys(catalog.features);
-const fields=Object.create(null);
-const assets=specimenAssets(data.site);
-const root=document.documentElement;
-const replay=createReplay($('replay'));
-const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
-  openFile:()=>$('profile-file').click()});
-for(const [id,base] of Object.entries(catalog.bases)) $('base').add(new Option(base.label,id));
-document.querySelector('a[href="#about"]').onclick=()=>{$('about').open=true};
-let passage=0, savedText=null;
-$('sample').value=catalog.passages[0];
-$('licenses').textContent=Object.values(data.licenses).join('\n\n');
-function nextPassage(){
-  if(!catalog.passages.includes($('sample').value)){
-    savedText=$('sample').value;
-    $('my-text').hidden=false;
-  }
-  passage=(passage+1)%catalog.passages.length;
-  $('sample').value=catalog.passages[passage];
-  size();
+const samples = [...document.querySelectorAll('.preview')];
+const captions = [...document.querySelectorAll('.role')];
+const roles = captions.map(el=>el.textContent);
+const names = samples.map(el=>el.textContent);
+const size = $('size'), sample = $('sample');
+function setText() {
+  samples.forEach((el,i)=>{
+    el.textContent = sample.value || names[i];
+    captions[i].textContent = sample.value ? names[i] : roles[i];
+  });
 }
-$('another').onclick=nextPassage;
-$('my-text').onclick=()=>{
-  $('sample').value=savedText;
-  savedText=null;
-  $('my-text').hidden=true;
-  size();
-  $('sample').focus();
-};
-function size(){
-  if($('manual').hidden || $('letter-editor').hidden) return;
-  const px=$('scale').value;
-  root.style.setProperty('--scale',px+'px');
-  $('scale-label').textContent=px+' px';
-  const t=$('sample');
-  t.style.height='auto';
-  t.style.height=Math.min(390, t.scrollHeight+4)+'px';
+function resize() {
+  const value = size.value + 'px';
+  document.querySelector('output').value = size.value + ' px';
+  $('typefaces').style.setProperty('--size',value);
 }
-$('scale').oninput=size;
-$('sample').oninput=size;
-if(innerWidth<640) $('scale').value=23;
-let original=false, revision=0;
-function source(key){return catalog.bases[$('base').value].forms[key]}
-function bits(isOriginal){
-  return keys.map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
+function reset() {
+  sample.value='';
+  size.value=Math.min(72,Math.floor(innerWidth*.13));
+  setText();
+  resize();
 }
-function bytes(base,id){return assets.bytes(bank[base][id])}
-function load(base,id){return assets.load(bank[base][id],'pw'+base+id)}
-function guides(){
-  if($('manual').hidden || $('letter-editor').hidden) return;
-  const strip=document.querySelector('.strip');
-  const line=$('baseline').getBoundingClientRect().top-strip.getBoundingClientRect().top;
-  const style=getComputedStyle(strip);
-  const ctx=document.createElement('canvas').getContext('2d');
-  ctx.font=style.fontSize+' '+style.fontFamily;
-  for(const [node,letter] of [['cap','H'],['mid','x'],['line',' ']]){
-    const offset=ctx.measureText(letter).actualBoundingBoxAscent;
-    $(node).style.top=(line-offset)+'px';
-  }
-}
-async function paint(){
-  const generation=revision;
-  const base=$('base').value;
-  const id=bits(false);
-  const [selected,normal,ui]=await Promise.all([load(base,id),load(base,bits(true)),uiFace()]);
-  if(generation!==revision) return;
-  root.style.setProperty('--normal',normal);
-  root.dataset.compare=String(original);
-  root.style.setProperty('--face',original?normal:selected);
-  root.style.setProperty('--ui',ui);
-  $('id').textContent=original?'Original · '+catalog.bases[base].label:'Profile '+id;
-  $('family').textContent=familyName(base,id);
-  $('original').setAttribute('aria-pressed',String(original));
-  for(const key of keys){
-    const [tag,enabled]=source(key);
-    for(const option of document.getElementsByName(key)){
-      const active=(option.value==='true')===enabled;
-      option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
-    }
-  }
-  replay.set({selected,original:normal,mode:'reading'});
-  size();guides();
-  $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
-  $('save-ttf').disabled=false;
-}
-function update(){
-  replay.clear();
-  $('alert').textContent='';
-  $('save-ttf').disabled=true;
-  const requested=++revision;
-  paint().catch(()=>{
-    if(requested!==revision) return;
-    $('alert').textContent='The font could not load. Please reload the page or use the offline specimen.';
-  })
-}
-for(const [key,entry] of Object.entries(catalog.features)){
-  const {title:label,options:[left,right]}=entry;
-  const row=document.createElement('div');
-  row.className='feature';
-  row.setAttribute('role','radiogroup');
-  row.setAttribute('aria-label',label);
-  const title=document.createElement('span');
-  title.className='text'; title.textContent=label;
-  row.append(title);
-  for(const answer of [false,true]){
-    const holder=document.createElement('label');
-    holder.className='pick';
-    const input=document.createElement('input');
-    input.name=key;input.type='radio';input.value=String(answer);
-    input.setAttribute('aria-label',answer?right:left);
-    input.checked=defaults.choices[key]===answer;
-    if(answer){fields[key]=input;input.dataset.choice=key}
-    input.onchange=choose;
-    const glyph=document.createElement('span');
-    glyph.textContent=entry.glyph;
-    holder.append(input,glyph);row.append(holder);
-  }
-  $('features').append(row);
-}
-function choose(){original=false;update()}
-$('base').onchange=choose;
-$('original').onclick=()=>{original=!original;update()};
-window.addEventListener('resize',()=>{guides();size()});
-function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
-function uiFace(){return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''))}
-function choices(){return Object.fromEntries(keys.map(key=>[key,fields[key].checked]))}
-function setChoices(base,settings){
-  $('base').value=base;
-  for(const key of keys) document.getElementsByName(key)[Number(settings[key])].checked=true;
-}
-function bundle(base,settings){
-  const ordered=Object.fromEntries(keys.map(k=>[k,settings[k]]));
-  const id=keys.map(key=>Number(settings[key])).join('');
-  const name=familyName(base,id);
-  return {
-    name,id,
-    async font(){
-      const data=await bytes(base,id);
-      download(new Blob([data],{type:'font/ttf'}),name.replaceAll(' ','')+'.ttf');
-    },
-    profile(){
-      const profile={version:1,base,choices:ordered};
-      const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
-      download(file,catalog.fitting.family.replaceAll(' ','')+'-'+base+'-'+id+'.json');
-    }
-  };
-}
-$('save-ttf').onclick=()=>bundle($('base').value,choices()).font();
-$('save-profile').onclick=()=>bundle($('base').value,choices()).profile();
-$('restore').onclick=()=>$('profile-file').click();
-let fileRequest=0;
-$('profile-file').onchange=async e=>{
-  const file=e.target.files[0];
-  if(!file) return;
-  const request=++fileRequest;
-  e.target.value='';
-  try{
-    if(file.size>16384) throw new Error('Oversized profile');
-    const p=JSON.parse(await file.text());
-    if(request!==fileRequest) return;
-    if(p.version===2){
-      diagrams.apply(p);
-      mode(true);
-      return;
-    }
-    if(p.version!==1 || Object.keys(p).length!==3 || typeof p.base!=='string' ||
-       !Object.hasOwn(catalog.bases,p.base) || Object.keys(p.choices).length!==keys.length ||
-       !keys.every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
-    setChoices(p.base,p.choices);
-    mode(false);
-  }catch{
-    if(request!==fileRequest) return;
-    $($('mono-editor').hidden?'alert':'mono-error').textContent='Choose a saved Pairwise profile with a supported base and valid settings.';
-  }
-};
+size.oninput=resize;
+sample.oninput=setText;
+$('reset').onclick=reset;
+reset();
 
-function screen(id){
-  fileRequest++;
-  for(const view of ['exam','result','manual']) $(view).hidden=view!==id;
-  $('manual-link').hidden=id!=='exam';
-  $('mixer-link').hidden=id==='manual';
-  $('fit-link').hidden=id!=='manual';
-  $('brand').textContent=id==='manual'?'Beck Type':catalog.fitting.family;
-  if(id!=='manual'){
-    revision++;
-    diagrams.hide();
-    if(data.site && ['#mixer','#manual'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
-  }
+for (const button of document.querySelectorAll('.probe button')) {
+  button.onclick = () => button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
 }
-function mode(mono){
-  screen('manual');
-  $('letter-editor').hidden=mono;
-  $('letters-link').setAttribute('aria-pressed',String(!mono));
-  $('diagrams-link').setAttribute('aria-pressed',String(mono));
-  const heading=document.querySelector('#manual h1');
-  heading.textContent=mono?'Feature mixer':'Beck Pairwise';
-  $('mix-compatibility').textContent=mono
-    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your Inter or Source Sans 3 settings.'
-    : 'Arrows and charts need equal-width cells. Inter and Source Sans 3 use proportional spacing. Choose Diagrams to mix those features on IBM Plex Mono.';
-  if(mono){revision++;diagrams.show()}
-  else{diagrams.hide();choose()}
-  if(data.site) history.replaceState(null,'',mono?'#mixer':'#manual');
-  heading.focus({preventScroll:true});
-  window.scrollTo(0,0);
+function openNote() {
+  const note = document.getElementById(location.hash.slice(1));
+  if (note instanceof HTMLDetailsElement) note.open=true;
 }
-let openDiagrams=false;
-function manual(base,settings){
-  setChoices(base,settings);
-  mode(openDiagrams);
-  openDiagrams=false;
-}
-const fitting=createFitting({
-  container:document.querySelector('main'),catalog,
-  async resolve(base,values){
-    const item=bundle(base,values);
-    const [face,ui]=await Promise.all([load(base,item.id),uiFace()]);
-    root.style.setProperty('--ui',ui);
-    return {...item,face};
-  },
-  show:screen,edit:manual
-});
-$('manual-link').onclick=fitting.toEditor;
-$('mixer-link').onclick=()=>{openDiagrams=true;fitting.toEditor()};
-$('letters-link').onclick=()=>mode(false);
-$('diagrams-link').onclick=()=>mode(true);
-$('fit-link').onclick=()=>{
-  fitting.start($('base').value,choices());
-  $('exam-heading').focus({preventScroll:true});
-};
-setChoices(defaults.base,defaults.choices);
-window.addEventListener('hashchange',()=>{
-  if(!['#mixer','#manual'].includes(location.hash)) return;
-  const mono=location.hash==='#mixer';
-  if($('manual').hidden){
-    openDiagrams=mono;
-    fitting.toEditor();
-  }else mode(mono);
-});
-if(location.hash==='#mixer') mode(true);
-else if(location.hash==='#manual') mode(false);
-else fitting.start(defaults.base,defaults.choices);
+openNote();
+addEventListener('hashchange',openNote);
 </script>
+</body>
 </html>

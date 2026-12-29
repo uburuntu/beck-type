@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Wayline · Beck Type</title>
 <meta name="description" content="Draw arrows in plain text with Beck Wayline, a monospaced family in Regular and Bold. Compare the live font with its source text and download both weights.">
-<meta name="theme-color" content="#fafaf7">
+<meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23bb3212' stroke-width='4'%3E%3Cpath d='M1 20H37M24 7L37 20L24 33'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--mono:monospace;--regular:monospace;--bold:monospace;--size:24px;color:var(--ink);background:var(--paper);font:16px/1.5 Arial,sans-serif}
@@ -31,7 +31,7 @@ nav a{text-decoration:none}
 .download{gap:18px;justify-content:center;padding:10px 18px;background:var(--ink);border-radius:3px;color:var(--paper)}
 .download:hover{background:var(--hot);color:var(--paper)}
 .download svg{width:17px;fill:none;stroke:currentColor;stroke-width:1.7}
-.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(34px,5vw,76px) 0}
+.hero{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%;padding:clamp(30px,3.7vw,48px) 0}
 h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;margin-left:-.035em}
 .intro{min-width:0}
 .widths{display:flex;gap:22px;margin-top:16px;align-items:center;font-size:15px}
@@ -41,20 +41,39 @@ h1{font:400 min(10.7vw,143px)/1 var(--bold),monospace;letter-spacing:-.052em;mar
 .narrow h1{font-size:min(6.7vw,89px);white-space:nowrap}
 .narrow .arrows,.narrow #output{font-feature-settings:"ss06" 1,"dlig" 0}
 .intro p{max-width:24em;font-size:clamp(19px,1.85vw,25px);letter-spacing:-.028em;line-height:1.35;margin:24px 0 0;text-wrap:balance}
-.plate{container-type:inline-size;text-align:center}
-#diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 32cqw/1 var(--mono),monospace;position:relative;vertical-align:top}
-.cell{grid-row:1;position:relative;height:1.18em;border-left:1px solid var(--line)}
+.plate{container-type:inline-size;text-align:center;min-width:0}
+.construction{display:grid;place-items:center;height:38cqw}
+
+#diagram{display:inline-grid;grid-template-columns:repeat(var(--cells),1ch);font:400 min(30cqw,calc(155cqw / var(--cells)))/1 var(--mono),monospace;position:relative;vertical-align:top}
+.narrow #diagram{font-size:min(30cqw,calc(186cqw / var(--cells)))}
+.cell{grid-row:1;position:relative;height:calc(1em + 7cqw);border-left:1px solid var(--line)}
 .cell:last-of-type{border-right:1px solid var(--line)}
 .cell span{display:block;color:var(--dim);font-size:clamp(16px,4.6cqw,25px);line-height:1}
 #arrow{position:absolute;z-index:1;bottom:0;left:0;color:var(--hot);line-height:1;user-select:text;white-space:pre}
-.arrows{font-feature-settings:"ss06" 1;font-variant-ligatures:normal;letter-spacing:normal}
-.plate .row{width:96%;margin:16px auto 0;font:14px var(--regular),monospace;color:var(--dim)}
+.arrows,#tokens button{font-feature-settings:"ss06" 1;font-variant-ligatures:normal;letter-spacing:normal}
+.plate .row{margin:10px auto 0;font-size:15px}
+.plate .row+.row{margin-top:6px;border-top:1px solid var(--line);padding:8px 0 0;gap:16px}
+.length{display:flex;gap:14px;align-items:center;flex:1;font-size:14px;white-space:nowrap}
+#length{flex:1;min-width:48px;width:100%;max-width:220px}
+#cells{font-variant-numeric:tabular-nums;color:var(--dim)}
+#copy-arrow{text-decoration:underline;font-size:14px;min-width:78px}
+#copy-arrow:disabled{cursor:wait}
+
 .switch{gap:23px}
 .switch button{border-bottom:2px solid transparent;color:var(--dim)}
 .switch button[aria-pressed=true]{color:var(--ink);border-color:var(--hot)}
 .switch button:hover{color:var(--hot)}
-#tokens{font:18px var(--regular),monospace}
-#tokens button{padding:0 4px}
+#tokens{font:20px var(--regular),monospace;gap:10px}
+#tokens button{padding:0 2px;min-width:39px}
+@container (max-width:400px){
+  .plate .row{font-size:13px}
+  #strokes{gap:12px}
+  #tokens{gap:4px;font-size:17px}
+  #tokens button{min-width:36px}
+  .plate .row+.row{gap:9px}
+  .length{font-size:13px;gap:8px}
+  #copy-arrow{font-size:13px}
+}
 .lab,.guide,footer{border-top:1px solid var(--ink)}
 .tools{gap:14px;flex-wrap:wrap;padding:16px 0}
 .tools .row{gap:clamp(18px,3vw,48px)}
@@ -123,8 +142,7 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
   h1{font-size:clamp(65px,18vw,105px)}
   .intro p{margin:10px auto 0;font-size:17px}
   .plate{max-width:380px;margin:24px auto 0}
-  .plate .row{margin-top:6px;font-size:13px}
-  #tokens{font-size:16px}
+  .plate .row{margin-top:6px}
   .tools{display:grid;grid-template-columns:1fr auto}
   .tools .row{display:contents}
   #presets{grid-row:2;grid-column:1/-1;justify-content:space-between}
@@ -150,18 +168,79 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
 }
 #proofs:not([hidden]){display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;font-size:15px;border-top:1px solid var(--line);padding:16px 0}
 #proofs a{line-height:32px}
+/* Shared print colors. Keep the type being compared on the same paper. */
+:root{
+  --paper:#f8f7f1;--ink:#141411;--dim:#51514d;--line:#c8c7bd;
+  --blue:#2935ec;--orange:#ff672c;--acid:#d6fa53;--hot:var(--blue)
+}
+::selection{background:var(--acid);color:var(--ink)}
+header{border-bottom:0}
+header .brand{font:700 clamp(21px,2.18vw,29px)/1 Arial,sans-serif;letter-spacing:-.067em;
+  text-decoration:none;gap:.36em;white-space:nowrap}
+header .brand svg{width:1.48em;height:1.16em;fill:currentColor;stroke:none;display:block}
+nav a,nav button{letter-spacing:-.018em}
+nav .download{border-radius:100px}
+:is(.hero,.exam-intro,.result-intro,#manual .mast){
+  background:var(--coat);box-shadow:0 0 0 100vmax var(--coat);clip-path:inset(0 -100vmax)
+}
+.hero{--dim:#292820;--line:#1414116b;--hot:var(--ink)}
+.hero.wayline{--coat:var(--orange)}
+.hero.signal{--coat:var(--acid)}
+.hero .switch button:hover,.hero .widths a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero input{accent-color:var(--ink)}
+.hero button:focus-visible,.hero a:focus-visible{outline-color:var(--ink);outline-offset:1px}
+.hero+section.lab{border-top:0}
+.hero .intro p{max-width:21em;text-wrap:pretty}
+.exam-intro,.result-intro,#manual .mast{--coat:var(--blue);color:var(--paper)}
+.exam-intro p,.result-intro p{color:inherit}
+.exam-intro,.result-intro{padding-block:clamp(22px,3.6vh,52px)}
+.exam-bar{padding-top:14px}
+.result-grid{margin-top:0;border-top:0}
+.exam-chart:before{
+  background:var(--blue);color:var(--paper);border-radius:50%;width:2em;height:2em;
+  display:grid;place-items:center;line-height:1;font:400 16px/1 monospace;left:3%;top:14px
+}
+#vote-a,#vote-b,#vote-same,.actions button:not(#restore,#mono-restore){border-radius:100px}
+#vote-a,#vote-b,#result-font,#save-ttf,#mono-save{background:var(--blue);border-color:var(--blue);color:var(--paper)}
+:is(#vote-a,#vote-b,#result-font,#save-ttf,#mono-save):enabled:hover{
+  color:var(--paper);background:var(--ink);text-decoration:none;border-color:var(--ink)
+}
+#manual .modes button{color:inherit}
+#manual .modes button[aria-pressed=true]{border-color:var(--paper)}
+#manual .modes button:focus-visible{outline:2px solid var(--paper);outline-offset:0}
+#manual .modes button:hover{text-decoration:underline;text-underline-offset:5px}
+#manual .mast h1{line-height:1.18}
+@media(max-width:900px){
+  header .brand{font-size:21px}
+  .exam-chart:before{font-size:14px}
+}
+@media(max-width:680px){
+  header .brand{font-size:20px}
+  .exam-chart:before{font-size:12px;top:9px}
+  .exam-bar{padding-top:6px}
+  .exam-intro,.result-intro{padding-block:22px}
+  #manual .mast{padding-block:21px 12px}
+}
+@media(max-width:360px){header .brand{font-size:18px}}
+@media(max-height:780px){
+  .exam-intro{padding-block:15px}
+  .exam-bar{padding-top:6px}
+}
+
 </style>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 44 32" aria-hidden="true"><circle cx="15" cy="16" r="13"/><circle cx="29" cy="16" r="13"/><path d="M22 5v22"/></svg>Beck Type</div>
-  <nav><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
+  <a class="brand" href="../" data-route="" aria-label="Beck Type collection"><svg viewBox="0 0 49 38" aria-hidden="true"><path fill="currentColor" d="M0 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H0zM15 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H15a11 11 0 0 0 1-18A11 11 0 0 0 15 1M30 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H30a11 11 0 0 0 1-18A11 11 0 0 0 30 1"/>
+</svg>Beck Type</a>
+
+  <nav><a href="../pairwise/" data-route="pairwise/" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="#use">How to use</a><a href="https://github.com/uburuntu/beck-type">GitHub</a>
     <button id="download" class="download" disabled><span>Download<span class="long"> family</span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1v13m-5-5 5 5 5-5M2 14v4h16v-4"/></svg></button>
   </nav>
 </header>
 <main>
   <noscript>Enable JavaScript to try the editable font specimen.</noscript>
   <div id="message" role="status" hidden><span id="notice"></span><button id="retry">Try again</button></div>
-  <section class="hero" aria-labelledby="title">
+  <section class="hero wayline" aria-labelledby="title">
     <div class="intro"><h1 id="title">Wayline</h1><p>A monospaced font for drawing arrows in plain text. Every character keeps its place.</p>
       <div class="widths" role="group" aria-label="Wayline family">
         <a id="standard" href="../wayline/" data-route="wayline/">Standard</a>
@@ -169,8 +248,15 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
       </div>
     </div>
     <div class="plate" aria-label="Arrow construction">
-      <div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div>
-      <div class="row"><div id="tokens" class="switch" role="group" aria-label="Arrow to inspect"></div><span id="cells"></span></div>
+      <div class="construction"><div id="diagram" style="--cells:5"><span id="arrow" class="arrows"></span></div></div>
+      <div class="row">
+        <div id="strokes" class="switch" role="group" aria-label="Line style"></div>
+        <div id="tokens" class="switch" role="group" aria-label="Arrow direction"></div>
+      </div>
+      <div class="row">
+        <label class="length">Length <input id="length" type="range" step="1" aria-describedby="cells"><output id="cells" for="length"></output></label>
+        <button id="copy-arrow" data-copy="arrow">Copy arrow</button>
+      </div>
     </div>
   </section>
   <section class="lab" aria-labelledby="try">
@@ -205,13 +291,14 @@ body:not(.loaded) :is(.plate,.panes){visibility:hidden}
     </div>
   </section>
   <details id="rules"><summary>Which sequences form arrows?</summary>
-    <p>Only <code>--&gt;</code>, <code>----&gt;</code> and <code>&lt;--&gt;</code> form arrows. A <code>&lt;</code>, <code>&gt;</code>, <code>-</code>, <code>=</code> or <code>!</code> immediately before or after the sequence blocks the arrow. Letters, spaces and ordinary punctuation are fine.</p>
+    <p>Repeat one character two to eight times. Use hyphens for a solid line, periods for dashes or equals signs for two rails. Add a <code>&lt;</code> on the left, a <code>&gt;</code> on the right or both. Try <code>&lt;---</code>, <code>....&gt;</code> or <code>&lt;====&gt;</code>.</p>
+    <p>Each whole run of <code>&lt; &gt; - . = !</code> must be a single arrow. Mixed lines, extra heads and adjacent exclamation marks stay literal. Leave a space before a sentence-ending period.</p>
     <p>Each character still occupies one cell. Use normal letter spacing and a consistent style across the token. Wrapping or syntax highlighting can split a sequence into separate runs. Each run is shaped independently.</p>
   </details>
   <div id="proofs" hidden><span>Compare before and after</span></div>
-  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with four arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
+  <details><summary>Credits and license</summary><p><span id="release"></span> is based on <a id="upstream"></a>, with eleven arrow components drawn by Beck Type. The source characters and existing stylistic sets are preserved.</p><pre id="license"></pre></details>
 </main>
-<footer><span>Your text stays in this browser.</span><span><a href="../" data-route="" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
+<footer><span>Your text stays in this browser.</span><span><a href="../pairwise/" data-route="pairwise/" class="sibling">Pairwise</a><a href="../signal/" data-route="signal/">Signal</a><a href="https://github.com/uburuntu/beck-type">GitHub</a></span></footer>
 <script>
 // The proof and the downloaded file share the same bytes, including offline.
 function specimenAssets(site) {
@@ -241,7 +328,7 @@ function specimenAssets(site) {
       return name;
     });
   }
-  return {bytes, load};
+  return {bytes, load, forget:source => files.delete(source)};
 }
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
@@ -329,7 +416,7 @@ function staticSpecimen({data, assets, prefix, onReady, copyText}) {
   load();
 }
 
-const data={"catalog":{"family":"Beck Wayline","version":"0.101","examples":[{"name":"Route","text":"Paris --> Lyon ----> Nice\n          Lyon \u003c--> Turin"},{"name":"Workflow","text":"draft --> edit ----> ship\n          edit \u003c--> proof"},{"name":"Operators","text":"x-->y   x---->y   x\u003c-->y\na-b   - >   ->   \u003c!--   =>"}],"controls":["The long-term plan is ready.","a-b","- >","\u003c!--","[file](a-b.md)","-","--","---","----","->","\u003c-","\u003c--","--->","----->","\u003c---->","-->-->","\u003c--->","-->=","=-->","\u003c-->>","a \u00e0 \u00e1 0 g \u00df"],"comparisons":{"ss06":{"label":"Wayline arrows","lines":["A --> B ----> C","East \u003c--> West","a-b   ->   \u003c!--"],"changes":12}},"upstream":"IBM Plex Mono 2.3","source":"https://github.com/google/fonts/tree/main/ofl/ibmplexmono","license":{"file":"OFL.txt","sha256":"7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"},"styles":{"Regular":{"weight":400,"file":"IBMPlexMono-Regular.ttf","sha256":"6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"},"Bold":{"weight":700,"file":"IBMPlexMono-Bold.ttf","sha256":"ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"}},"feature":{"tag":"ss06","default":false,"tokens":["-->","---->","\u003c-->"],"blocked_neighbors":"\u003c>-=!","cell":600}},"bank":{"Regular":"fonts/BeckWayline-Regular-4b4e4eb92290.ttf","Bold":"fonts/BeckWayline-Bold-fb0505b1df72.ttf"},"package":"BeckWayline-cfbb67906575.zip","license":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n","site":true};
+const data={"catalog":{"family":"Beck Wayline","version":"0.200","examples":[{"name":"Route","text":"Paris --> Lyon ----> Nice\n          Lyon \u003c--> Turin"},{"name":"Workflow","text":"draft ....> edit ==> ship\n       fix \u003c--- edit"},{"name":"Operators","text":"x\u003c==>y    x\u003c......y\na-b   - >   ->   \u003c!--   =>"}],"controls":["The long-term plan is ready.","a-b","- >","\u003c!--","[file](a-b.md)","-","--","---","----","->","\u003c-","-->-->","-->=","=-->","\u003c-->>","a \u00e0 \u00e1 0 g \u00df","\u003c.>","==","=>","...","---.>","\u003c..->","---------->","\u003c=========>","\u003c.........","-->!","=....>","\u003c--->!","a\u003c=>b","\u003c-.->","A -- > B"],"comparisons":{"ss06":{"label":"Wayline arrows","lines":["A --> B ----> C","East \u003c--> West","X \u003c----- Y","A ....> B","A \u003c====> B","a-b   ->   \u003c!--"],"changes":29}},"upstream":"IBM Plex Mono 2.3","source":"https://github.com/google/fonts/tree/main/ofl/ibmplexmono","license":{"file":"OFL.txt","sha256":"7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"},"styles":{"Regular":{"weight":400,"file":"IBMPlexMono-Regular.ttf","sha256":"6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46"},"Bold":{"weight":700,"file":"IBMPlexMono-Bold.ttf","sha256":"ac27abd6450a64dd94467580a02fe6235156d5b92f2926ebbc8e7489df64e0be"}},"feature":{"tag":"ss06","default":false,"tokens":["-------->","\u003c-------->","\u003c--------","------->","\u003c------->","\u003c-------","------>","\u003c------>","\u003c------","----->","\u003c----->","\u003c-----","---->","\u003c---->","\u003c----","--->","\u003c--->","\u003c---","-->","\u003c-->","\u003c--","........>","\u003c........>","\u003c........",".......>","\u003c.......>","\u003c.......","......>","\u003c......>","\u003c......",".....>","\u003c.....>","\u003c.....","....>","\u003c....>","\u003c....","...>","\u003c...>","\u003c...","..>","\u003c..>","\u003c..","========>","\u003c========>","\u003c========","=======>","\u003c=======>","\u003c=======","======>","\u003c======>","\u003c======","=====>","\u003c=====>","\u003c=====","====>","\u003c====>","\u003c====","===>","\u003c===>","\u003c===","==>","\u003c==>","\u003c=="],"length":[2,8],"blocked_neighbors":"\u003c>-=!.","cell":600}},"bank":{"Regular":"fonts/BeckWayline-Regular-3cf6b65c5bce.ttf","Bold":"fonts/BeckWayline-Bold-79171c536c57.ttf"},"package":"BeckWayline-e81dfb0c4c8b.zip","license":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n","site":true};
 const $=id=>document.getElementById(id);
 const {bank,catalog}=data, assets=specimenAssets(data.site);
 const root=document.documentElement, source=$('source'), output=$('output');
@@ -356,7 +443,7 @@ function choices(group, items, change, active){
   const buttons=items.map(item=>{
     const button=document.createElement('button');
     if(group.id==='tokens') button.setAttribute('aria-label',({
-      '-->':'Short right arrow','---->':'Long right arrow','<-->':'Two-way arrow'
+      '<--':'Left arrow','-->':'Right arrow','<-->':'Two-way arrow'
     })[item]);
     button.textContent=item;
     button.onclick=()=>{mark(item);change(item)};
@@ -386,7 +473,20 @@ function inspect(token){
   $('arrow').textContent=token;
   $('cells').textContent=token.length+' cells';
 }
-choices($('tokens'),catalog.feature.tokens,inspect,'---->');
+const lengthInput=$('length');
+[lengthInput.min,lengthInput.max]=catalog.feature.length;
+lengthInput.value=4;
+const strokes={Solid:'-',Dashed:'.',Double:'='};
+let direction='-->', stroke='Solid';
+function draw(){
+  const shaft=strokes[stroke].repeat(Number(lengthInput.value));
+  const token=direction.replace('--',shaft);
+  inspect(token);
+  lengthInput.setAttribute('aria-valuetext',lengthInput.value+' shaft characters, '+token.length+' cells');
+}
+choices($('tokens'),['<--','<-->','-->'],item=>{direction=item;draw()},direction);
+choices($('strokes'),Object.keys(strokes),item=>{stroke=item;draw()},stroke);
+lengthInput.oninput=draw;
 const presets=catalog.examples;
 let active=presets[0];
 function update(){
@@ -414,12 +514,20 @@ for(const [one,other] of [[source,output],[output,source]]){
 for(const name of Object.keys(bank)) $('style').add(new Option(name,name));
 $('style').onchange=()=>root.style.setProperty('--mono','wl'+$('style').value);
 const slider=$('size');
-slider.value=Math.min(26,Math.max(14,Math.floor((source.clientWidth-5)/16)));
-slider.oninput=()=>{
+const columns=Math.max(...presets[0].text.split('\n').map(line=>line.length));
+function resize(){
   root.style.setProperty('--size',slider.value+'px');
   $('px').textContent=slider.value+' px';
-};
-slider.oninput();
+}
+function fit(){
+  const width=columns*catalog.feature.cell/1000;
+  slider.value=Math.min(26,Math.floor((source.clientWidth-5)/width));
+  resize();
+}
+fit();
+const observer=new ResizeObserver(fit);
+observer.observe(source);
+slider.oninput=()=>{observer.disconnect();resize()};
 staticSpecimen({data,assets,prefix:'wl',onReady:()=> $('style').onchange(),copyText:()=>source.value});
 </script>
 </body>
