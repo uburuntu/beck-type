@@ -1,0 +1,36 @@
+;; Prototype only. Each active operation patches one big-endian 16-bit field
+;; and adds the change to its table checksum. Host supplies trusted offsets.
+(module
+  (memory (export "memory") 2)
+  (func $get (param $p i32) (result i32)
+    (i32.or
+      (i32.or (i32.shl (i32.load8_u (local.get $p)) (i32.const 24))
+              (i32.shl (i32.load8_u offset=1 (local.get $p)) (i32.const 16)))
+      (i32.or (i32.shl (i32.load8_u offset=2 (local.get $p)) (i32.const 8))
+              (i32.load8_u offset=3 (local.get $p)))))
+  (func $put (param $p i32) (param $v i32)
+    (i32.store8 (local.get $p) (i32.shr_u (local.get $v) (i32.const 24)))
+    (i32.store8 offset=1 (local.get $p) (i32.shr_u (local.get $v) (i32.const 16)))
+    (i32.store8 offset=2 (local.get $p) (i32.shr_u (local.get $v) (i32.const 8)))
+    (i32.store8 offset=3 (local.get $p) (local.get $v)))
+  (func (export "apply") (param $mask i32) (param $p i32) (param $end i32) (param $head i32)
+    (local $at i32) (local $sum i32) (local $value i32) (local $delta i32) (local $total i32)
+    (loop $next
+      (if (i32.and (local.get $mask) (i32.load (local.get $p)))
+        (then
+          (local.set $at (i32.load offset=4 (local.get $p)))
+          (local.set $value (i32.load offset=8 (local.get $p)))
+          (local.set $sum (i32.load offset=12 (local.get $p)))
+          (local.set $delta (i32.sub (local.get $value)
+            (i32.or (i32.shl (i32.load8_u (local.get $at)) (i32.const 8))
+                    (i32.load8_u offset=1 (local.get $at)))))
+          (i32.store8 (local.get $at) (i32.shr_u (local.get $value) (i32.const 8)))
+          (i32.store8 offset=1 (local.get $at) (local.get $value))
+          (if (i32.eqz (i32.and (local.get $at) (i32.const 2)))
+            (then (local.set $delta (i32.shl (local.get $delta) (i32.const 16)))))
+          (call $put (local.get $sum) (i32.add (call $get (local.get $sum)) (local.get $delta)))
+          (local.set $total (i32.add (local.get $total) (local.get $delta)))))
+      (local.set $p (i32.add (local.get $p) (i32.const 16)))
+      (br_if $next (i32.lt_u (local.get $p) (local.get $end))))
+    (call $put (local.get $head) (i32.sub (call $get (local.get $head))
+                                        (i32.mul (local.get $total) (i32.const 2))))))
