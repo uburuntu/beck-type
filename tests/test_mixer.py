@@ -11,6 +11,7 @@ import uharfbuzz as hb
 
 from families import pairwise, wayline
 from families.pairwise import mono
+from families.requirements import select
 from toolkit.fonts import ROOT, Fault, as_bytes, read_font, shape
 from toolkit.mixer import Mixer, Package
 from toolkit.outputs import Outputs
@@ -38,7 +39,7 @@ class MixerTests(unittest.TestCase):
         calls = []
         def hook(*args):
             calls.append(args)
-        first = Package(1, wayline.project.probes, hook)
+        first = Package(1, select("wayline.arrows"), hook)
         other = Package(1, {"another.feature": next(iter(first.probes.values()))}, hook)
         with self.assertRaisesRegex(Fault, "DUPLICATE_FEATURE"):
             Mixer(first, first, cell=600)

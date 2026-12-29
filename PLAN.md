@@ -12,13 +12,14 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-The [Pairwise mixer](https://type.rmbk.me/#mixer) combines Wayline and Signal on Plex. Next, use a longer Wayline connection to test how a feature package evolves. Keep existing profiles reproducible and compare opening a prebuilt mix with compiling one locally before multiplying the number of options.
+Work on four related checks. Compile an extended Inter fitting from one template, evolve standalone Wayline without changing saved mixes, make local editing faster and put rendered differences on every pull request. Preserve version 1 reading files and version 2 diagram files as compatibility controls.
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| W2 | Next | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
-| Q2 | Next | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
-| T3 | Next | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
+| P3 | Active | On-demand compilation | Fit ten independent switches without shipping 1,024 files per base. Compare local compilation and variable axes, including a WebAssembly prototype. Prove preview-to-export equivalence. |
+| W2 | Active | Wayline 0.2 · longer connections | Exercise T2 with bounded variable lengths, both directions, dashed and double lines. Check invalid runs, split styles, seams and the measured shaping cost against [the baseline](families/wayline/benchmark.json). |
+| Q2 | Active | Visual regression gate | Attach a proof to a pull request. Compare an approved baseline against the candidate. Fail unexplained changes and show the exact repro. |
+| T3 | Active | Fast local development | Provide a development server with live reload, dependency-aware rebuilds and a visible error when the latest build fails. Measure a cold start, cached rebuild and a single-feature edit. |
 
 ## What to reuse
 
@@ -53,7 +54,6 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | ID | State | Milestone | Acceptance check |
 |---|---|---|---|
 | P2 | Next | Adaptive preference testing | Explore spacing, width, weight, optical size, punctuation and numeral choices. Ask informative comparisons, check consistency and allow separate reading and coding profiles. Avoid clinical claims. |
-| P3 | Next | On-demand compilation | Fit ten independent switches without shipping 1,024 files per base. Compare local compilation and variable axes, including a WebAssembly prototype. Prove preview-to-export equivalence. |
 | S2 | Next | Signal · broader data | Test different series lengths, gaps, endpoints and scales with real examples. Preserve accessible plain text. Document ambiguous input and fallback behavior. |
 | W3 | Next | Wayline 0.3 · labeled nodes | Render bounded labels and the first single-line flowchart with predictable partial typing and plain-text fallback. |
 | W4 | Next | Wayline 0.4 · junctions | Test turns and vertical joints across line heights. Record which layout decisions require an editor integration. |

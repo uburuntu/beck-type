@@ -7,6 +7,7 @@ import re
 import uharfbuzz as hb
 
 from families import wayline, signal
+from families.requirements import select
 from families.signal import marks
 from families.wayline import arrows
 from toolkit.fonts import Fault, ROOT, as_bytes, pinned, read_font, rename_static, shape, woff2
@@ -18,7 +19,7 @@ SOURCE = wayline.project
 STYLES = SOURCE.styles
 VERSION = "0.100"
 MIXER = Mixer(
-    Package(1, wayline.project.probes, lambda font, ids: arrows.add_arrows(font)),
+    Package(1, select("wayline.arrows"), lambda font, ids: arrows.add_arrows(font)),
     Package(1, signal.project.probes, lambda font, ids: marks.install(font, signal_keys(ids))),
     cell=arrows.CELL,
 )
