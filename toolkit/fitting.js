@@ -3,10 +3,9 @@
  * resolve(base, choices) returns a fully loaded {face, name, font, profile}.
  * font() and profile() save the same combination that was measured.
  */
-function createFitting({container, catalog, resolve, show, edit}) {
+function createFitting({container, catalog, resolve, show, edit, study = () => catalog}) {
   const find = id => container.querySelector('#' + id);
-  const {features, fitting} = catalog;
-  const keys = fitting.rounds.map(trial => trial.key);
+  let features, fitting, keys;
   const exam = find('exam');
   const basePicker = find('fitting-base');
   const progress = find('exam-progress');
@@ -163,8 +162,13 @@ function createFitting({container, catalog, resolve, show, edit}) {
 
   function start(selectedBase, defaults) {
     active = true;
-    initial = {...defaults};
     base = selectedBase;
+    const selected = study(base);
+    ({features, fitting} = selected);
+    keys = fitting.rounds.map(trial => trial.key);
+    initial = Object.fromEntries(keys.map(k => [k, defaults[k] ?? selected.defaults?.[k]]));
+    exam.dataset.rounds = String(keys.length);
+    find('result').dataset.rounds = String(keys.length);
     session = new CalibrationSession({keys, initial});
     redraw();
     window.scrollTo(0, 0);

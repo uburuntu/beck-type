@@ -51,6 +51,12 @@ class InstanceTests(unittest.TestCase):
         with self.assertRaisesRegex(Fault, "INSTANCE_CHOICES"):
             instance(self.raw, self.program, {"a": 1})
 
+    def test_replay_always_includes_every_choice(self):
+        cat = extended.catalog()
+        for passage in [cat["fitting"]["sample"], *cat["replay"]]:
+            for form in cat["features"].values():
+                self.assertIn(form["glyph"], passage, form["title"])
+
     def test_collisions_have_both_keys(self):
         glyph = {"zero": "zero.slash"}
         with self.assertRaisesRegex(Fault, "INSTANCE_CONFLICT") as exc:

@@ -211,7 +211,7 @@ def mix(features, weight, out):
     return mono.build(mono.recipe(styles[weight], features), out)
 
 
-PARTS = ("calibration.js", "fitting.css", "fitting.html", "fitting.js",
+PARTS = ("instances.js", "calibration.js", "fitting.css", "fitting.html", "fitting.js",
          "mixer.js", "replay.css", "replay.js", HERE / "mono.html", HERE / "mono.css", HERE / "mono.js")
 
 

@@ -6,7 +6,7 @@
 <meta name="description" content="Choose letterforms in a blind fitting or mix arrows, charts and status marks in a monospaced font. Download the exact font you see.">
 <meta name="theme-color" content="#f8f7f1">
 <meta property="og:title" content="Beck Pairwise · Beck Type">
-<meta property="og:description" content="Four pairs of eye charts. One personalized reading font. Try Beck Pairwise in your browser.">
+<meta property="og:description" content="Choose four or ten pairs of eye charts and take home a personalized reading font. Try Beck Pairwise in your browser.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 32' fill='none' stroke='%23bc3817' stroke-width='4'%3E%3Ccircle cx='15' cy='16' r='13'/%3E%3Ccircle cx='29' cy='16' r='13'/%3E%3C/svg%3E">
 <style>
 :root{--paper:#fafaf7;--ink:#1c201e;--dim:#545955;--line:#c9ceca;--hot:#bb3212;--face:Arial;--ui:Arial;--scale:29px;color:var(--ink);background:var(--paper);font-family:var(--ui),Arial,sans-serif}
@@ -144,6 +144,17 @@ footer{border-top:1px solid var(--ink)}
 @media(max-height:740px) and (min-width:681px){header{padding:8px 0}}
 @media(max-width:900px){nav #github{display:none}}
 /*fitting.css*/
+#exam[data-rounds="10"] #exam-ticks{gap:3px}
+#exam[data-rounds="10"] #exam-ticks i{width:10px}
+#result[data-rounds="10"] #result-letters{font-size:min(10.8cqw,85px);line-height:1.3;word-spacing:-.16em}
+#result[data-rounds="10"] #result-answers li{min-height:41px}
+#extra-strip{font:400 13.2cqw/1.36 var(--face),Arial,sans-serif;letter-spacing:.015em;display:flex;justify-content:space-between;color:var(--hot);padding:0 3cqw 2cqw}
+#extended-note{padding:14px 0;border-top:1px solid var(--line)}
+#manual #base{max-width:66%}
+@media(max-width:980px){#exam[data-rounds="10"] #exam-ticks i{width:6px}}
+@media(max-width:440px){#exam[data-rounds="10"] #exam-ticks{display:none}}
+@media(max-width:780px){#extended-note{order:3}}
+
 /*replay.css*/
 /*mono.css*/
 </style>
@@ -174,6 +185,7 @@ footer{border-top:1px solid var(--ink)}
         <div class="guide" id="cap"></div><div class="guide dash" id="mid"></div><div class="guide" id="line"></div>
         <span><b>I</b><b>l</b>1<i class="measuring" id="baseline"></i></span><span>O<b>0</b></span><span><b>a</b></span>
       </div>
+      <div id="extra-strip" hidden aria-label="One, three, four, six, nine and capital G"><span>1</span><span>3</span><span>4</span><span>6</span><span>9</span><span>G</span></div>
       <div class="legend"><span><i></i>Adjustable letters</span><span id="id" aria-live="polite"></span></div>
       <div class="pair">
         <div class="words"><span>mode<b>rn</b></span><span class="divider" aria-hidden="true"></span><span>mode<b>m</b></span></div>
@@ -191,6 +203,7 @@ footer{border-top:1px solid var(--ink)}
   <aside>
     <div class="row"><label for="base" class="micro">Base font</label><select id="base"></select></div>
     <div id="features"></div>
+    <p id="extended-note" class="note" hidden>These ten forms come from Inter. Your browser builds the font locally from one template.</p>
     <div class="actions">
       <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
       <button id="save-profile">Save profile <span class="filetype">JSON</span></button>
@@ -210,8 +223,9 @@ footer{border-top:1px solid var(--ink)}
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
   <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
   <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
+  <p>Choose “Inter · 10 pairs” to fit six more forms. A single template contains all the drawings. Your browser builds your exact file locally, including its own family name, from the ten choices. You can reopen the settings in the editor and change them any time.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
-  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your four preferences and the contextual r for comparison. Your download keeps your settings. There are 32 reading combinations. Series A uses Inter and series B uses Source Sans 3. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
+  <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your preferences and the contextual r for comparison. Your download keeps your settings. Series A uses Inter and series B uses Source Sans 3. Both have four choices. Series X has ten choices on Inter, giving 1,024 possible fonts. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
   <p>Under Diagrams, choose which Wayline and Signal features belong in your font. Each series M file uses IBM Plex Mono. Its four digits stand for arrows, progress bars, sparklines and status marks. A 1 includes that feature. The font uses contextual alternates to draw the selected marks by default. Some editors disable this setting or split a token into separate runs. Turn contextual alternates off to show literal characters.</p>
   <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
@@ -219,6 +233,7 @@ footer{border-top:1px solid var(--ink)}
 <details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
 /*assets.js*/
+/*instances.js*/
 /*calibration.js*/
 /*fitting.js*/
 /*mixer.js*/
@@ -228,12 +243,17 @@ footer{border-top:1px solid var(--ink)}
 <script>
 const data=/*DATA*/null;
 const $=id=>document.getElementById(id);
-const {catalog,bank,defaults}=data;
+const {bank,defaults,extended}=data;
+const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog}};
+const study=base=>base==='inter10'?extended.catalog:catalog;
+const keysFor=base=>Object.keys(study(base).features);
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
 if(!data.site) for(const link of document.querySelectorAll('.signal-link')) link.href='https://type.rmbk.me/signal/';
 const keys=Object.keys(catalog.features);
+const allKeys=keysFor('inter10');
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
+const localFaces=createInstances(extended,assets,'pwinter10');
 const root=document.documentElement;
 const replay=createReplay($('replay'));
 const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
@@ -275,10 +295,10 @@ if(innerWidth<640) $('scale').value=23;
 let original=false, revision=0;
 function source(key){return catalog.bases[$('base').value].forms[key]}
 function bits(isOriginal){
-  return keys.map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
+  return keysFor($('base').value).map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
 }
-function bytes(base,id){return assets.bytes(bank[base][id])}
-function load(base,id){return assets.load(bank[base][id],'pw'+base+id)}
+function bytes(base,id){return base==='inter10'?localFaces.bytes(id):assets.bytes(bank[base][id])}
+function load(base,id){return base==='inter10'?localFaces.load(id):assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
   if($('manual').hidden || $('letter-editor').hidden) return;
   const strip=document.querySelector('.strip');
@@ -295,7 +315,7 @@ async function paint(){
   const generation=revision;
   const base=$('base').value;
   const id=bits(false);
-  const [selected,normal,ui]=await Promise.all([load(base,id),load(base,bits(true)),uiFace()]);
+  const [selected,normal,ui]=await Promise.all([load(base,id),load(base,bits(true)),uiFace(base)]);
   if(generation!==revision) return;
   root.style.setProperty('--normal',normal);
   root.dataset.compare=String(original);
@@ -304,14 +324,14 @@ async function paint(){
   $('id').textContent=original?'Original · '+catalog.bases[base].label:'Profile '+id;
   $('family').textContent=familyName(base,id);
   $('original').setAttribute('aria-pressed',String(original));
-  for(const key of keys){
+  for(const key of keysFor(base)){
     const [tag,enabled]=source(key);
     for(const option of document.getElementsByName(key)){
       const active=(option.value==='true')===enabled;
       option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
     }
   }
-  replay.set({selected,original:normal,mode:'reading'});
+  replay.set({selected,original:normal,mode:'reading',passages:study(base).replay});
   size();guides();
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
@@ -326,7 +346,7 @@ function update(){
     $('alert').textContent='The font could not load. Please reload the page or use the offline specimen.';
   })
 }
-for(const [key,entry] of Object.entries(catalog.features)){
+for(const [key,entry] of Object.entries(extended.catalog.features)){
   const {title:label,options:[left,right]}=entry;
   const row=document.createElement('div');
   row.className='feature';
@@ -341,7 +361,7 @@ for(const [key,entry] of Object.entries(catalog.features)){
     const input=document.createElement('input');
     input.name=key;input.type='radio';input.value=String(answer);
     input.setAttribute('aria-label',answer?right:left);
-    input.checked=defaults.choices[key]===answer;
+    input.checked=(defaults.choices[key]??false)===answer;
     if(answer){fields[key]=input;input.dataset.choice=key}
     input.onchange=choose;
     const glyph=document.createElement('span');
@@ -350,18 +370,32 @@ for(const [key,entry] of Object.entries(catalog.features)){
   }
   $('features').append(row);
 }
-function choose(){original=false;update()}
+function displayForms(){
+  const ten=$('base').value==='inter10';
+  for(const key of allKeys.slice(keys.length)){
+    fields[key].closest('.feature').hidden=!ten;
+    if(ten) fields[key].dataset.choice=key;
+    else delete fields[key].dataset.choice;
+  }
+  $('extra-strip').hidden=$('extended-note').hidden=!ten;
+}
+function choose(){displayForms();original=false;update()}
 $('base').onchange=choose;
 $('original').onclick=()=>{original=!original;update()};
 window.addEventListener('resize',()=>{guides();size()});
 function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
-function uiFace(){return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''))}
-function choices(){return Object.fromEntries(keys.map(key=>[key,fields[key].checked]))}
+function uiFace(base){
+  if(base==='inter10') return load(base,'0'.repeat(allKeys.length));
+  return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''));
+}
+function choices(){return Object.fromEntries(keysFor($('base').value).map(key=>[key,fields[key].checked]))}
 function setChoices(base,settings){
   $('base').value=base;
-  for(const key of keys) document.getElementsByName(key)[Number(settings[key])].checked=true;
+  for(const key of keysFor(base)) document.getElementsByName(key)[Number(settings[key])].checked=true;
+  displayForms();
 }
 function bundle(base,settings){
+  const keys=keysFor(base);
   const ordered=Object.fromEntries(keys.map(k=>[k,settings[k]]));
   const id=keys.map(key=>Number(settings[key])).join('');
   const name=familyName(base,id);
@@ -372,7 +406,7 @@ function bundle(base,settings){
       download(new Blob([data],{type:'font/ttf'}),name.replaceAll(' ','')+'.ttf');
     },
     profile(){
-      const profile={version:1,base,choices:ordered};
+      const profile=base==='inter10'?{version:3,base:'inter',choices:ordered}:{version:1,base,choices:ordered};
       const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
       download(file,catalog.fitting.family.replaceAll(' ','')+'-'+base+'-'+id+'.json');
     }
@@ -396,10 +430,12 @@ $('profile-file').onchange=async e=>{
       mode(true);
       return;
     }
-    if(p.version!==1 || Object.keys(p).length!==3 || typeof p.base!=='string' ||
-       !Object.hasOwn(catalog.bases,p.base) || Object.keys(p.choices).length!==keys.length ||
-       !keys.every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
-    setChoices(p.base,p.choices);
+    const base=p.version===3&&p.base==='inter'?'inter10':
+      p.version===1&&typeof p.base==='string'&&Object.hasOwn(data.catalog.bases,p.base)?p.base:null;
+    if(!base || Object.keys(p).length!==3 || !p.choices ||
+       Object.keys(p.choices).length!==keysFor(base).length ||
+       !keysFor(base).every(k=>typeof p.choices[k]==='boolean')) throw new Error('Invalid profile');
+    setChoices(base,p.choices);
     mode(false);
   }catch{
     if(request!==fileRequest) return;
@@ -417,7 +453,10 @@ function screen(id){
   if(id!=='manual'){
     revision++;
     diagrams.hide();
-    if(data.site && ['#mixer','#manual'].includes(location.hash)) history.replaceState(null,'',location.pathname+location.search);
+    if(data.site && id==='exam') {
+      const hash=$('exam').dataset.rounds==='10'?'#extended':'';
+      if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
+    }
   }
 }
 function mode(mono){
@@ -444,9 +483,13 @@ function manual(base,settings){
 }
 const fitting=createFitting({
   container:document.querySelector('main'),catalog,
+  study(base){
+    const defaults=Object.fromEntries(allKeys.map(k=>[k,fields[k].checked]));
+    return {...study(base),defaults};
+  },
   async resolve(base,values){
     const item=bundle(base,values);
-    const [face,ui]=await Promise.all([load(base,item.id),uiFace()]);
+    const [face,ui]=await Promise.all([load(base,item.id),uiFace(base)]);
     root.style.setProperty('--ui',ui);
     return {...item,face};
   },
@@ -462,6 +505,7 @@ $('fit-link').onclick=()=>{
 };
 setChoices(defaults.base,defaults.choices);
 window.addEventListener('hashchange',()=>{
+  if(location.hash==='#extended'){fitting.start('inter10',choices());return}
   if(!['#mixer','#manual'].includes(location.hash)) return;
   const mono=location.hash==='#mixer';
   if($('manual').hidden){
@@ -469,7 +513,8 @@ window.addEventListener('hashchange',()=>{
     fitting.toEditor();
   }else mode(mono);
 });
-if(location.hash==='#mixer') mode(true);
+if(location.hash==='#extended') fitting.start('inter10',defaults.choices);
+else if(location.hash==='#mixer') mode(true);
 else if(location.hash==='#manual') mode(false);
 else fitting.start(defaults.base,defaults.choices);
 </script>

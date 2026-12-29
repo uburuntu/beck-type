@@ -26,7 +26,7 @@ function specimenAssets(site) {
       return name;
     });
   }
-  return {bytes, load};
+  return {bytes, load, forget:source => files.delete(source)};
 }
 function download(blob, name) {
   const url = URL.createObjectURL(blob);
