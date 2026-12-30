@@ -13,6 +13,20 @@ A term like “playful” gives a direction. Translate it into a few editable de
 
 For spacing try `nnonoo`, `HOHO`, `AVATAR` and the project’s longest label. Set sidebearings before kerning individual pairs. For a score try `000000`, `111111`, `888888` and a changing timer. A fixed advance guarantees a fixed pen step. The visible gaps can still look uneven. See [Spacing](https://glyphsapp.com/learn/spacing).
 
+## A passing alphabet can still overflow the scoreboard
+
+The [Pixelify Sans reference](https://github.com/googlefonts/Pixelify-Sans/tree/39df74aba80df8157546034b878e8be1eb565ced) draws `PLAY`, `ИГРАТЬ`, `СЧЁТ` and `O0` without a missing glyph in this probe. At the default weight of 400, a six-digit field with a **proposed** budget of 48 px at 16 px/em gives a different result.
+
+| Text | Advance in font units | Advance at 16 px/em | Within budget |
+|---|---:|---:|---|
+| `111111` | 2,424 | 38.784 px | Yes |
+| `105080` | 3,334 | 53.344 px | No |
+| `000000` or `888888` | 3,516 | 56.256 px | No |
+
+Reproduce with [HarfBuzz](https://harfbuzz.github.io/harfbuzz-hb-shape.html) on `fonts/variable/PixelifySans[wght].ttf` in the [pinned checkout](SOURCES.md). The measured file has SHA-256 `9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5`. With HarfBuzz 10.2.0, shape each string separately with default features and a scale of 1,000 units per em. Sum horizontal advances and multiply by 16/1,000. Enabling `tnum` produced the same widths. This file has no `tnum` feature.
+
+These are pen advances before rasterization and engine rounding. Check ink bounds, clipping and the actual control separately. If the score field is fixed, try a narrower digit design or choose another basis. If the field can grow, changing the layout might preserve the design with less work. Keep that choice explicit.
+
 ## When a pixel font looks blurry
 
 1. Start with an integer design grid. At 1,024 units per em, a 64-unit cell covers one device pixel at 16 pixels per em with an aligned origin and no further scaling. This says nothing about cap height. Check the baseline, advance and sidebearings against the grid. See [Making a pixel font](https://glyphsapp.com/learn/pixelfont).

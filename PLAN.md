@@ -8,7 +8,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **First brief.** “Make a cheerful pixel font for my game.” Then ask for a more distinctive zero while preserving the score width, a hand-edited exclamation mark and every other drawing. This is a proposed trial. Use the [developer brief](INTENTS.md) to challenge the architecture before extending it.
 
-**Next action.** Inspect the path from request to target in the current checkout. Compare a compatible open font with a small original grid using [existing builders](references/SOURCES.md). Identify the least custom work needed for a convincing result, the first operation an external agent lacks and the test that would prove it. Record a short decision with evidence. Implement one route first.
+**Next action.** Inspect the path from request to target in the current checkout. Start from the [measured score-width example](references/README.md#a-passing-alphabet-can-still-overflow-the-scoreboard). Compare a compatible open font with a small original grid using [existing builders](references/SOURCES.md). Identify the least custom work needed for a convincing result, the first operation an external agent lacks and the test that would prove it. Record a short decision with evidence. Implement one route first.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
