@@ -20,7 +20,8 @@ def check():
         requests, errors = [], []
         page.on("request", lambda req: requests.append(req.url))
         page.on("pageerror", lambda err: errors.append(str(err)))
-        page.set_content("""<script>
+        page.set_content("""<meta http-equiv="Content-Security-Policy"
+          content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'"><script>
           const A = 1, g = 2, instantiate = WebAssembly.instantiate;
           let starts = 0;
           WebAssembly.instantiate = (...args) => { starts++; return instantiate(...args); };

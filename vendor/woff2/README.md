@@ -10,7 +10,10 @@ Google bindings notice, both Google libraries' licenses and runtime notices.
 
 [The Python helper](../../toolkit/webfont.py) checks both files before
 embedding them. It retains the distribution's Emscripten factory and replaces
-the eager module entry point with one lazy classic-script function. Call
+the eager module entry point with one lazy classic-script function. The helper
+also substitutes a fixed binding for Embind’s runtime JavaScript generation.
+Both exports accept a single `std::string` and return a JavaScript value.
+Review that signature on upgrade and test with string evaluation disabled. Call
 `await encodeWoff2(ttf)` on a generated TrueType font. It copies the result
 immediately because the binding returns a view into reusable WebAssembly memory.
 Neither a build nor an export requires npm, a server or a separate Wasm file.
