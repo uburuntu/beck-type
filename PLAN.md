@@ -12,7 +12,7 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-Next, package a reproducible release for an independent designer (T5). Include a portable adapter and a saved profile. Have a second checkout rebuild the same font and verify the choices without access to the original session. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
+Package a reproducible release (T5). Start with a saved adaptive Pairwise profile and its portable adapter. Give a fresh agent only the bundle, checksum and included instructions. Compare the rebuilt ZIP, TTF, WOFF2 and resolved choices with the originals. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
@@ -37,7 +37,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Acceptance check |
 |---|---|---|---|
-| T5 | Next | Reproducible releases | Supply one reviewed release bundle with source, adapter and compiler versions, digests, licenses and generated feature documentation. Prove byte equality in clean builds. Keep publication explicit. |
+| T5 | Active | Reproducible releases | Ship pinned inputs, compiler and adapter versions, licenses, digests and generated feature documentation. Check two clean builds, a rejected edit and an independent rebuild using only the docs. Keep publication explicit. |
 | Q3 | Next | Geometry and layout | Extend the reviewed examples to long connections and Series X. Compare cell joins, kerning, line breaks, missing glyphs, unwanted substitutions and coverage. Store approved exceptions with a reason. |
 | Q4 | Next | Raster and platform evidence | Render at 12, 14, 16, 24 and 48 px, with fractional scales and light and dark backgrounds. Verify actual installations, editor behavior and copy/paste on Linux, macOS and Windows. Publish measured support. |
 | Q5 | Next | Performance and packaging | Track shaping p50/p95, build latency and binary size. Reduce [Wayline’s cost on invalid runs](families/wayline/README.md#checks-and-performance) without relaxing guards or changing the drawings. Repeat on a named machine. Gate releases on licensing, names and reproducibility. |
