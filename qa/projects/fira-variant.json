@@ -1,0 +1,100 @@
+{
+  "checks": {
+    "cases": [
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "single",
+        "on_glyphs": [
+          "a.cv01"
+        ],
+        "preserve_positions": true,
+        "text": "a"
+      },
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "comparison",
+        "on_glyphs": [
+          "less.spacer",
+          "less_equal.ss02"
+        ],
+        "preserve_positions": true,
+        "text": "<="
+      },
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "arrow",
+        "on_glyphs": [
+          "hyphen_start.seq",
+          "greater_hyphen_end.seq"
+        ],
+        "preserve_positions": true,
+        "text": "->"
+      },
+      {
+        "expect": "same",
+        "feature": "calt",
+        "id": "control",
+        "on_glyphs": [
+          "b"
+        ],
+        "preserve_positions": true,
+        "text": "b"
+      }
+    ],
+    "features": [
+      "calt",
+      "ss02",
+      "cv01"
+    ],
+    "fixed_pitch": true,
+    "languages": [
+      "ru",
+      "uk",
+      "be",
+      "bg",
+      "sr-Cyrl"
+    ],
+    "upem": 2000,
+    "widths": [
+      0,
+      1200
+    ]
+  },
+  "epoch": 1796072570,
+  "family": "Fira Code cv01 ss02",
+  "glyphs": {
+    "append": [
+      {
+        "path": "features/cv01.fea",
+        "sha256": "a59a67976647318d445dbd5e83d4a9259a05b320f36fdf6c45ddb7d534574926"
+      },
+      {
+        "path": "features/ss02.fea",
+        "sha256": "66ddc1d3b3dce2d01115f4bc1d84f725e198d08b0e611847d274e389b6544602"
+      }
+    ],
+    "rename": "Fira Code cv01 ss02",
+    "widths": [
+      1200
+    ]
+  },
+  "license": "LICENSE",
+  "targets": [
+    {
+      "checks": {
+        "weight": 400
+      },
+      "file": "Custom-Regular.ttf",
+      "instance": "Fira Code cv01 ss02 Regular",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff2"
+      ]
+    }
+  ],
+  "version": 1
+}

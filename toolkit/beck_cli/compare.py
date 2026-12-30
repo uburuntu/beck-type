@@ -121,3 +121,32 @@ def compare(before: TTFont, after: TTFont, allow_additions=False) -> dict:
     return {"ok": ok, "code": None if ok else "FONT_CHANGED", "allow_additions": allow_additions,
             "before": len(old), "after": len(new), "locations": locations,
             "counts": counts, "examples": examples}
+
+
+def compare_artifacts(before, after, before_sha, after_sha, *, match="mapped", allow_additions=False, expect_additions=None):
+    """Compare freshly read files, retaining container and sfnt differences as evidence."""
+    def table(font, tag):
+        if tag not in font.reader:
+            return None
+        raw = font.reader[tag]
+        # The checksum adjustment depends on table order, sfnt padding and container.
+        return raw[:8] + raw[12:] if tag == "head" else raw
+
+    changed = [str(tag) for tag in sorted(set(before.reader.keys()) | set(after.reader.keys()))
+               if table(before, tag) != table(after, tag)]
+    report = compare(before, after, allow_additions or expect_additions is not None)
+    if expect_additions is not None:
+        expected = set(map(ord, expect_additions))
+        actual = _mapped(after).keys() - _mapped(before).keys()
+        report["additions"] = {"expected": [f"U+{cp:04X}" for cp in sorted(expected)],
+                               "missing": [f"U+{cp:04X}" for cp in sorted(expected - actual)],
+                               "unexpected": [f"U+{cp:04X}" for cp in sorted(actual - expected)]}
+        if expected != actual:
+            report.update(ok=False, code="ADDITIONS_MISMATCH")
+    report.update(match=match, byte_equal=before_sha == after_sha, changed_tables=changed,
+                  before_sha256=before_sha, after_sha256=after_sha)
+    if match == "bytes" and before_sha != after_sha:
+        report.update(ok=False, code="BYTES_CHANGED")
+    elif match == "tables" and changed:
+        report.update(ok=False, code="TABLES_CHANGED")
+    return report

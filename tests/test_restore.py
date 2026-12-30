@@ -6,6 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from fontTools.misc import plistlib
+from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.ufoLib import UFOReader
 
 from toolkit.beck_cli.project import inputs
@@ -145,3 +146,112 @@ class RestoreTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "write failed"):
                 restore(self.source, self.reference, "Ґ", self.out)
         self.assertFalse(self.out.exists())
+
+    def designspace(self):
+        current, previous = self.root / "sources", self.root / "prior"
+        for style, filename in [("Regular", "Regular.ufo"), ("Bold", "masters/Bold.ufo")]:
+            for original, folder in [(self.source, current), (self.reference, previous)]:
+                shutil.copytree(original, folder / filename)
+                (folder / filename / "fontinfo.plist").write_bytes(
+                    plistlib.dumps({**self.info, "styleName": style}))
+        glyph(previous / "masters/Bold.ufo", "Ghe", "Ґ", width=580)
+        source = current / "Probe.designspace"
+        source.write_text("""<designspace format="4.1">
+          <axes><axis tag="wght" name="Weight" minimum="400" default="400" maximum="700"/></axes>
+          <sources>
+            <source filename="Regular.ufo">
+              <location><dimension name="Weight" xvalue="400"/></location>
+            </source>
+            <source filename="masters/Bold.ufo">
+              <location><dimension name="Weight" xvalue="700"/></location>
+            </source>
+          </sources>
+        </designspace>""")
+        return source, previous, self.root / "repair"
+
+    def test_designspace_dry_run_then_recover_both_masters(self):
+        source, previous, out = self.designspace()
+        before = snapshot(self.root)
+        names = ["Regular.ufo", "masters/Bold.ufo"]
+        plan = restore(source, previous, "ҐЇ")
+        self.assertEqual(plan["blockers"], [])
+        self.assertEqual(plan["changed"], [])
+        self.assertEqual(list(plan["masters"]), names)
+        for master in plan["masters"].values():
+            self.assertIsNone(master["out"])
+            self.assertEqual([m["glyph"] for m in master["missing"]], ["Ghe", "Yi"])
+        self.assertEqual(before, snapshot(self.root))
+
+        result = restore(source, previous, "ҐЇ", out)
+        self.assertEqual(result["changed"], names)
+        self.assertEqual(result["out"], str(out / source.name))
+        self.assertEqual((out / source.name).read_bytes(), source.read_bytes())
+        reopened = DesignSpaceDocument.fromfile(result["out"])
+        self.assertEqual([Path(s.path) for s in reopened.sources], [out / n for n in names])
+        for name in names:
+            report = result["masters"][name]
+            self.assertEqual(report["changed"], ["Ghe", "Yi"])
+            self.assertEqual(report["out"], str(out / name))
+            self.assertEqual(report["output_sha256"], tree_sha256(out / name))
+            expected = snapshot(source.parent / name)
+            for key in ("glyphs/Ghe.glif", "glyphs/Yi.glif", "glyphs/contents.plist"):
+                expected[key] = (previous / name / key).read_bytes()
+            self.assertEqual(snapshot(out / name), expected)
+        self.assertEqual(before, {k: v for k, v in snapshot(self.root).items() if not k.startswith("repair/")})
+
+    def test_designspace_one_conflict_blocks_all_masters(self):
+        source, previous, out = self.designspace()
+        glyph(source.parent / "masters/Bold.ufo", "Existing", "Ґ")
+        before = snapshot(self.root)
+        result = restore(source, previous, "ҐЇ", out)
+        self.assertEqual(result["blockers"], [
+            {"code": "UNICODE_CONFLICT", "codepoint": "U+0490", "master": "masters/Bold.ufo"}])
+        self.assertEqual(result["changed"], [])
+        self.assertEqual(result["masters"]["Regular.ufo"]["changed"], [])
+        self.assertFalse(out.exists())
+        self.assertEqual(before, snapshot(self.root))
+
+    def test_designspace_different_glyph_names_and_disabled_exports(self):
+        source, previous, out = self.designspace()
+        design = DesignSpaceDocument.fromfile(source)
+        design.lib["public.skipExportGlyphs"] = ["Yi"]
+        design.write(source)
+        disabled = restore(source, previous, "Ї", out)
+        self.assertEqual([b["code"] for b in disabled["blockers"]], ["EXPORT_DISABLED"] * 2)
+        glyph(previous / "masters/Bold.ufo", "Ghe")
+        glyph(previous / "masters/Bold.ufo", "Alternate", "Ґ")
+        self.assertEqual(restore(source, previous, "Ґ", out)["blockers"], [{"code": "GLYPH_NAMES_DIFFER"}])
+        self.assertFalse(out.exists())
+
+    def test_designspace_rejects_bad_master_paths_and_nondefault_layers(self):
+        source, previous, out = self.designspace()
+        xml = source.read_text()
+        for value in ('filename="../Current.ufo"', 'filename="/Regular.ufo"', 'filename="Regular.ufo"',
+                      'filename="C:/Bold.ufo"', 'filename="masters/Bold.ufo" layer="sketch"'):
+            source.write_text(xml.replace('filename="masters/Bold.ufo"', value))
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "default-layer"):
+                restore(source, previous, "Ґ", out)
+            self.assertFalse(out.exists())
+
+    def test_designspace_rejects_existing_nested_and_linked_destinations(self):
+        source, previous, out = self.designspace()
+        link = self.root / "link"
+        link.symlink_to(self.root, target_is_directory=True)
+        for path in (self.root, self.root / "absent" / "child", self.root / "bad.ufo",
+                     source.parent / "new", previous / "new", self.source / "new", link / "new"):
+            with self.subTest(out=path), self.assertRaises(ValueError):
+                restore(source, previous, "Ґ", path)
+        with self.assertRaises(ValueError):
+            restore(source.with_name("missing.designspace"), previous, "Ґ", out)
+        self.assertFalse(out.exists())
+
+    def test_designspace_rolls_back_a_second_master_write_failure(self):
+        source, previous, out = self.designspace()
+        before = snapshot(self.root)
+        folders = set(self.root.iterdir())
+        first = (previous / "Regular.ufo/glyphs/contents.plist").read_bytes()
+        with patch("toolkit.beck_cli.restore.plistlib.dumps", side_effect=[first, OSError("second failed")]):
+            with self.assertRaisesRegex(ValueError, "second failed"):
+                restore(source, previous, "ҐЇ", out)
+        self.assertEqual(before, snapshot(self.root))
+        self.assertEqual(folders, set(self.root.iterdir()))

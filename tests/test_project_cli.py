@@ -85,6 +85,19 @@ class MaintainerTests(unittest.TestCase):
         self.assertEqual([i["code"] for f in report["fonts"] for i in f["issues"]],
                          ["FONT_MISSING", "FORMAT_MISMATCH"])
 
+    def test_metadata_change_can_be_gated_separately(self):
+        after = self.root / "After.ttf"
+        with TTFont(self.font, recalcTimestamp=False) as candidate:
+            candidate["head"].fontRevision += 0.5
+            candidate.save(after)
+        delta = self.cli("compare", self.font, after)
+        self.assertEqual(delta["changed_tables"], ["head"])
+        self.assertFalse(delta["byte_equal"])
+        for policy, code in (("tables", "TABLES_CHANGED"), ("bytes", "BYTES_CHANGED")):
+            self.assertEqual(self.cli("compare", self.font, after, "--match", policy, status=1)["code"], code)
+        self.project()
+        self.cli("check", self.manifest, "--match", "tables", status=2)
+
     def test_real_regressions_block_publication(self):
         p = self.project()
         p["checks"]["languages"] = ["uk"]
@@ -104,6 +117,21 @@ class MaintainerTests(unittest.TestCase):
         self.assertEqual({i["code"] for i in result["fonts"][0]["issues"]},
                          {"LANGUAGE_INCOMPLETE", "EXPECTED_CHANGE", "WIDTH_UNEXPECTED"})
         self.assertNotIn("B0B", str(result))
+
+    def test_require_only_reviewed_additions(self):
+        before = self.root / "Before.ttf"
+        with TTFont(self.font) as f:
+            for table in f["cmap"].tables:
+                if table.isUnicode():
+                    for c in "ҐґЇї":
+                        table.cmap.pop(ord(c), None)
+            f.save(before)
+        self.cli("compare", before, self.font, "--expect-additions", "ҐґЇї")
+        report = self.cli("compare", before, self.font, "--expect-additions", "ҐґA", status=1)
+        self.assertEqual(report["code"], "ADDITIONS_MISMATCH")
+        self.assertEqual(report["additions"]["missing"], ["U+0041"])
+        self.assertEqual(report["additions"]["unexpected"], ["U+0407", "U+0457"])
+
 
     def test_project_rejects_misconfiguration(self):
         p = self.project()

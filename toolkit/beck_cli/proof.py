@@ -50,12 +50,13 @@ footer{font-size:14px}
 
 
 def _word(font, word, lang, gaps, local):
-    # Require every component before shaping. Normalization could otherwise
-    # conceal a missing combining mark by selecting a precomposed glyph.
+    # Distinguish missing direct mappings from usable canonical composition.
     missing = [f"U+{ord(c):04X}" for c in dict.fromkeys(word)
                if c in gaps or not font.get_nominal_glyph(ord(c))]
-    if missing:
+    if missing and any(c in gaps or not font.get_nominal_glyph(ord(c))
+                       for c in unicodedata.normalize("NFC", word)):
         return f'<span class="gap">Missing {" · ".join(missing)}</span>'
+    note = f'<small>Composed without direct {" · ".join(missing)}</small>' if missing else ""
     run = _shape(font, word, lang, "locl", local)
     if not run or any(not 0 < g["gid"] < font.face.glyph_count for g in run):
         return '<span class="gap">Missing shaped glyph</span>'
@@ -76,7 +77,7 @@ def _word(font, word, lang, gaps, local):
     # The shared em sets the display size. Keep accents and overhangs visible.
     return (f'<svg role="img" aria-label="{escape(word)}" viewBox="0 {-1.16*em:g} {x} {1.52*em:g}" '
             f'width="{x/em:.6g}em" overflow="visible"><g transform="scale(1 -1)">'
-            + "".join(paths) + "</g></svg>")
+            + "".join(paths) + "</g></svg>" + note)
 
 
 def _pair(items):
@@ -114,6 +115,9 @@ def _language(sources, fonts, lang):
         label = f'{item["covered"]} / {item["required"]} letters'
         if item["missing"]:
             label += ' · <span class="gap">Missing ' + " ".join(g["codepoint"] for g in item["missing"]) + "</span>"
+        if item["review"]["optional_missing"]:
+            codes = " · ".join(g["codepoint"] for g in item["review"]["optional_missing"])
+            label += f"<br><small>Optional direct mappings · Missing {codes}</small>"
         return f"<p>{label}</p>"
 
     alphabet = profile["alphabet"]

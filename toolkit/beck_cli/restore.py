@@ -1,10 +1,12 @@
-"""Restore explicitly requested default-layer drawings from a trusted UFO 3 master."""
+"""Restore named default-layer drawings in a UFO 3 master or a Designspace set."""
 from collections import defaultdict
 from pathlib import Path
 import shutil
+from tempfile import TemporaryDirectory
 from types import SimpleNamespace
 from xml.parsers.expat import ExpatError
 
+from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.misc import plistlib
 from fontTools.pens.areaPen import AreaPen
 from fontTools.pens.recordingPen import RecordingPointPen
@@ -14,13 +16,15 @@ from fontTools.ufoLib.errors import UFOLibError
 from .project import digest, encode
 
 
-def _path(path):
-    if not isinstance(path, (str, Path)):
-        raise ValueError("Expected a path to a UFO directory")
-    path = Path(path).absolute()
+def _checked_path(path):
+    path = path.absolute()
     if any(part.is_symlink() for part in (path, *path.parents)):
-        raise ValueError("UFO paths cannot contain symbolic links")
-    path = path.resolve()
+        raise ValueError("Restoration paths cannot contain symbolic links")
+    return path.resolve()
+
+
+def _path(path):
+    path = _checked_path(path)
     if path.suffix.lower() != ".ufo" or any(p.suffix.lower() == ".ufo" for p in path.parents):
         raise ValueError("Use a standalone .ufo directory")
     return path
@@ -174,16 +178,30 @@ def _write(out, source, reference, additions, contents, report):
 
 
 def restore(source: Path, reference: Path, chars: str, out: Path | None = None) -> dict:
-    """Plan a repair, writing a new UFO only if explicitly requested and unblocked."""
+    """Plan a repair. Write a fresh copy only when every requested change is safe."""
     if (not isinstance(chars, str) or not chars or len(set(chars)) != len(chars)
             or any(not char.isprintable() or char.isspace() for char in chars)):
         raise ValueError("Provide distinct, visible Unicode characters")
+    try:
+        source, reference = Path(source), Path(reference)
+        out = Path(out) if out is not None else None
+    except TypeError as exc:
+        raise ValueError("Expected source, reference and optional destination paths") from exc
+    try:
+        if source.suffix.lower() == ".designspace":
+            return _designspace(source, reference, chars, out)
+        return _one(source, reference, chars, out)
+    except OSError as exc:
+        raise ValueError(f"Cannot complete restoration: {exc}") from exc
+
+
+def _one(source, reference, chars, out, *, staged=False):
     source, reference = _path(source), _path(reference)
     if source == reference:
         raise ValueError("Use a separate reference UFO")
     if out is not None:
         out = _path(out)
-        if out.parent != source.parent or out.exists():
+        if (not staged and out.parent != source.parent) or out.exists():
             raise ValueError("Output must be a new sibling .ufo directory")
     try:
         report = {"source_sha256": tree_sha256(source), "reference_sha256": tree_sha256(reference),
@@ -198,3 +216,72 @@ def restore(source: Path, reference: Path, chars: str, out: Path | None = None) 
     except (OSError, UFOLibError, ExpatError, KeyError, TypeError, NotImplementedError,
             AssertionError, IndexError, RecursionError) as exc:
         raise ValueError(f"Cannot restore UFO drawings: {exc}") from exc
+
+
+def _designspace(source, reference, chars, out):
+    """Recover the same missing set in every master or leave the destination absent."""
+    source, reference = _checked_path(source), _checked_path(reference)
+    if not source.is_file() or not reference.is_dir():
+        raise ValueError("Use a Designspace file with a trusted master directory")
+    if out is not None:
+        destination = _checked_path(out)
+        if (destination.exists() or not out.parent.is_dir()
+                or any(p.suffix.lower() == ".ufo" for p in (destination, *destination.parents))
+                or destination.is_relative_to(source.parent) or destination.is_relative_to(reference)):
+            raise ValueError("Choose a fresh directory outside the source and reference "
+                             "trees, under an existing parent")
+    xml = source.read_bytes()
+    try:
+        document = DesignSpaceDocument.fromstring(xml)
+    except Exception as exc:
+        raise ValueError("Cannot parse Designspace") from exc
+    skipped = document.lib.get("public.skipExportGlyphs", [])
+    if not isinstance(skipped, list) or any(not isinstance(name, str) for name in skipped):
+        raise ValueError("Expected a list of glyph names in public.skipExportGlyphs")
+    names, seen = [], set()
+    for master in document.sources:
+        name = master.filename
+        if (not name or not name.endswith(".ufo") or "\\" in name or ":" in name
+                or any(part in ("", ".", "..") for part in name.split("/")) or master.layerName
+                or name.casefold() in seen):
+            raise ValueError("Expected distinct project-relative default-layer UFO masters")
+        names.append(name)
+        seen.add(name.casefold())
+    if not names:
+        raise ValueError("Designspace contains no masters")
+    masters = {name: _one(source.parent / name, reference / name, chars, None) for name in names}
+    for master in document.sources:
+        plan = masters[master.filename]
+        disabled = set(skipped).union(master.mutedGlyphNames)
+        for item in plan["missing"]:
+            if item["glyph"] in disabled:
+                plan["blockers"].append({"code": "EXPORT_DISABLED", "glyph": item["glyph"]})
+    blockers = [{**issue, "master": name} for name in names for issue in masters[name]["blockers"]]
+    if not blockers and any(masters[n]["missing"] != masters[names[0]]["missing"] for n in names):
+        blockers.append({"code": "GLYPH_NAMES_DIFFER"})
+    report = {"masters": masters, "blockers": blockers, "designspace_sha256": digest(xml),
+              "changed": [], "out": None}
+    if blockers or out is None:
+        return report
+    with TemporaryDirectory(dir=out.parent, prefix=".beck-") as temp:
+        stage = Path(temp) / "sources"
+        stage.mkdir()
+        (stage / source.name).write_bytes(xml)
+        for name in names:
+            target = stage / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            result = _one(source.parent / name, reference / name, chars, target, staged=True)
+            if result["blockers"] or any(result[k] != masters[name][k]
+                                         for k in ("source_sha256", "reference_sha256", "missing")):
+                raise ValueError("Master changed during restoration")
+            masters[name] = {**result, "out": str(out / name)}
+        # An early master could change while later ones are staged.
+        for name, result in masters.items():
+            if (tree_sha256(_path(source.parent / name)) != result["source_sha256"]
+                    or tree_sha256(_path(reference / name)) != result["reference_sha256"]):
+                raise ValueError("Master changed during restoration")
+        if source.read_bytes() != xml or out.exists() or out.is_symlink():
+            raise ValueError("Designspace or destination changed during restoration")
+        stage.rename(out)
+    report.update(changed=names, out=str(out / source.name))
+    return report

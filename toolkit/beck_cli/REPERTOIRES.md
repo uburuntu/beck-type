@@ -59,3 +59,7 @@ The repository's Source Sans 3 Roman passes these two cases. Inter Roman
 also covers the Bulgarian alphabet, but the same Bulgarian probe found
 no change. A font can already have the intended shapes by default.
 Choose expectations from the design and inspect the rendered result.
+
+## Read the normalization report
+
+`inspect --language uk` checks both direct letters and canonical spellings. A project can enforce them independently with `"checks": {"languages": ["uk"], "normalization": ["uk"]}`. The second check shapes every required letter with a canonical decomposition in both forms. It compares glyphs, advances and offsets. Cluster indices can legitimately differ between input strings. A zero glyph in either result fails. A passing pair with an unmapped standalone mark appears in `composed_without_direct_marks`. That result applies to the sampled pair only. Standalone marks and arbitrary combinations need their own tests.

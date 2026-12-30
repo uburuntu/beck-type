@@ -85,8 +85,9 @@ def unique(items, path, predicate):
 
 
 def tests(options, path):
-    fields(options, path, ("languages", "widths", "features", "cases", "upem", "weight", "fixed_pitch"))
-    unique(options.get("languages", []), path + ".languages", lambda x: isinstance(x, str) and x in PROFILES)
+    fields(options, path, ("languages", "normalization", "widths", "features", "cases", "upem", "weight", "fixed_pitch"))
+    for key in ("languages", "normalization"):
+        unique(options.get(key, []), path + "." + key, lambda x: isinstance(x, str) and x in PROFILES)
     unique(options.get("features", []), path + ".features",
            lambda x: line(x) and re.fullmatch(r"[a-zA-Z0-9]{4}", x))
     if "widths" in options:
@@ -110,7 +111,7 @@ def merged(project, target):
     """Per-target checks can add cases, never silently turn off global cases."""
     common, extra = project.get("checks", {}), target.get("checks", {})
     checks = {**common, **extra}
-    for key in ("cases", "languages", "features"):
+    for key in ("cases", "languages", "normalization", "features"):
         checks[key] = common.get(key, []) + extra.get(key, [])
     return checks
 
@@ -121,7 +122,7 @@ def filenames(target):
 
 
 def validate(project):
-    fields(project, "project", ("version", "family", "epoch", "license", "checks", "targets"),
+    fields(project, "project", ("version", "family", "epoch", "license", "checks", "targets", "glyphs"),
            ("version", "targets"))
     require(type(project["version"]) is int and project["version"] == VERSION, "version", "Expected 1")
     if "family" in project:
@@ -132,6 +133,33 @@ def validate(project):
         relative(project["license"], "license")
     tests(project.get("checks", {}), "checks")
     require(isinstance(project["targets"], list) and project["targets"], "targets", "Provide at least one target")
+    if "glyphs" in project:
+        options = project["glyphs"]
+        fields(options, "glyphs", ("widths", "rename", "append", "feature"))
+        require(options, "glyphs", "Provide a Glyphs source policy")
+        if "widths" in options:
+            tests({"widths": options["widths"]}, "glyphs")
+        if "rename" in options:
+            require(line(options["rename"]) and options["rename"] == project.get("family"),
+                    "glyphs.rename", "Use the same name as the required output family")
+        if "feature" in options:
+            require(options.get("append") and line(options["feature"])
+                    and re.fullmatch("[a-zA-Z0-9]{4}", options["feature"]),
+                    "glyphs.feature", "Provide a four-character tag and rules to append")
+        if "append" in options:
+            rules = options["append"]
+            require(isinstance(rules, list) and rules and "rename" in options, "glyphs.append",
+                    "Use a distinct family name and a nonempty list of feature inputs")
+            paths = set()
+            for i, rule in enumerate(rules):
+                field = f"glyphs.append[{i}]"
+                fields(rule, field, ("path", "sha256"), ("path", "sha256"))
+                relative(rule["path"], field + ".path")
+                require(rule["path"].endswith(".fea") and rule["path"] not in paths,
+                        field + ".path", "Use distinct .fea files")
+                paths.add(rule["path"])
+                require(line(rule["sha256"]) and re.fullmatch("[a-f0-9]{64}", rule["sha256"]),
+                        field + ".sha256", "Expected a lowercase SHA-256 digest")
     outputs = set()
     for i, t in enumerate(project["targets"]):
         key = f"targets[{i}]"
@@ -147,6 +175,8 @@ def validate(project):
             require(line(t["sha256"]) and re.fullmatch("[a-f0-9]{64}", t["sha256"]), key + ".sha256",
                     "Expected a lowercase SHA-256 digest")
         unique(t.get("web", []), key + ".web", lambda x: x in ("woff", "woff2"))
+        if "glyphs" in project:
+            require(src == ".glyphs", key + ".source", "Glyphs policies require only .glyphs sources")
         if src in BINARIES:
             require(src == suffix, key + ".file", "An existing font keeps its format")
             require(not any(opt in t for opt in ("instance", "variable", "exclude_instances", "hint", "keep_overlaps")),
@@ -169,7 +199,7 @@ def validate(project):
                         key + ".hint", "Use ttfautohint on a static TTF or nonhinting on a variable TTF")
         tests(t.get("checks", {}), key + ".checks")
         checks = merged(project, t)
-        for field in ("features", "languages", "cases"):
+        for field in ("features", "languages", "normalization", "cases"):
             values = [c["id"] for c in checks[field]] if field == "cases" else checks[field]
             require(len(values) == len(set(values)), key + ".checks." + field, "Duplicate check")
         for name in filenames(t):
@@ -225,6 +255,11 @@ def inputs(root, project):
         add(name)
         if "sha256" in target and target["sha256"] != result[name]:
             raise Problem("SOURCE_CHANGED", path=name, expected=target["sha256"], actual=result[name])
+    for rule in project.get("glyphs", {}).get("append", []):
+        name = rule["path"]
+        add(name)
+        if rule["sha256"] != result[name]:
+            raise Problem("SOURCE_CHANGED", path=name, expected=rule["sha256"], actual=result[name])
     if "license" in project:
         add(project["license"])
     return result

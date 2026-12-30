@@ -38,20 +38,6 @@ def invoke(work, epoch, name, tool, *args):
                       log=result.stdout[-1800:].decode("utf8", errors="replace").strip())
 
 
-def exclude(source, work, names):
-    import openstep_plist as plist
-
-    data = plist.loads(source.read_text(encoding="utf8"), use_numbers=True)
-    for name in names:
-        matches = [i for i in data.get("instances", []) if i.get("name") == name]
-        if len(matches) != 1:
-            raise Problem("INSTANCE_UNKNOWN", name=name, matches=len(matches))
-        matches[0]["exports"] = 0
-    scratch = work / source.name
-    scratch.write_text(plist.dumps(data), encoding="utf8")
-    return scratch
-
-
 def nonhinting(path):
     # GASP smoothing and symmetric grid fitting at every ppem. This sets
     # scan conversion defaults only. Never overwrite an existing hint program.
@@ -66,10 +52,16 @@ def nonhinting(path):
     font.save(path)
 
 
-def compile_target(source, target, output, work, epoch):
+def compile_target(src, target, output, work, epoch, policy):
+    source = src / target["source"]
     fmt = "variable" if target.get("variable") else output.suffix[1:]
-    if target.get("exclude_instances"):
-        source = exclude(source, work, target["exclude_instances"])
+    if target.get("exclude_instances") or policy.get("rename"):
+        from .glyphs import prepare
+        prepared = work / source.name
+        prepare(source, prepared, exclude_instances=target.get("exclude_instances", []),
+                family=policy.get("rename"), features=[src / r["path"] for r in policy.get("append", [])],
+                tag=policy.get("feature", "calt"))
+        source = prepared
     options = [SOURCES[source.suffix.lower()], source, "-o", fmt, "--output-path", output]
     if "instance" in target:
         options += ["-i", "^" + re.escape(target["instance"]) + "$"]
@@ -102,7 +94,7 @@ def package(stage, metadata):
     return digest(archive.read_bytes())
 
 
-def build(root, project, project_sha, fingerprints, out, baseline=None):
+def build(root, project, project_sha, fingerprints, out, baseline=None, match="mapped"):
     if "license" not in project or not (root / project["license"]).is_file():
         raise Problem("LICENSE_REQUIRED", hint="Set license to the project-relative redistribution terms")
     if not (root / project["license"]).read_bytes().strip():
@@ -136,14 +128,14 @@ def build(root, project, project_sha, fingerprints, out, baseline=None):
             if source.suffix.lower() in SOURCES:
                 temp = work / str(i)
                 temp.mkdir()
-                compile_target(source, target, output, temp, epoch)
+                compile_target(src, target, output, temp, epoch, project.get("glyphs", {}))
             else:
                 shutil.copyfile(source, output)
             for web in filenames(target)[1:]:
                 font, _ = read(output)
                 font.flavor = Path(web).suffix[1:]
                 font.save(stage / web)
-        report = check(root, project, stage, baseline)
+        report = check(root, project, stage, baseline, match)
         if not report["ok"]:
             return report
         if inputs(root, project) != fingerprints:

@@ -76,7 +76,9 @@ A working example for a family with contextual programming ligatures follows. Re
 
 - `version` and a nonempty `targets` array are required. Unknown keys, duplicate checks, output collisions and paths outside the project fail. `epoch` sets SOURCE_DATE_EPOCH, default 1577836800. `family` matches the preferred family name. Each target declares `source`, a flat output `file` and optional `sha256`. A UFO digest covers all regular files by relative path. A Designspace pin covers its XML only. Review the separate master digests in `inputs`.
 - Each TTF or OTF can add `web` formats. An existing binary keeps its format. For editable sources choose a static instance, a standalone UFO or `"variable": true`. Variable Glyphs targets can specify `"exclude_instances": ["Retina"]`. Use `"keep_overlaps": true` where the source requires it. Explicit hint policies are `ttfautohint` for static TTFs and `nonhinting` for variable TTFs without hint programs. Otherwise the compiler uses its source defaults.
-- Global and per-target languages, features and cases accumulate. A target overrides individual metric expectations. `widths` allows every listed advance across all glyphs at default axes. `features` checks GSUB and GPOS tags. A case tests actual HarfBuzz behavior with a tag off and on. Set `expect` to `same` or `change`. Use synthetic text. Reports include glyph IDs and positions. Optional `language`, `at` (for example `{"wght": 700}`), `preserve_positions` and `on_glyphs` constrain the run. Named outputs need retained glyph names.
+- For a Glyphs 3 project, optional top-level `"glyphs": {"widths": [1200]}` checks every exported glyph, master and auxiliary layer. It requires consistent widths per glyph. A variant can set `glyphs.rename` to the new output family and `glyphs.append` to an ordered array of objects with project-relative `path` and `sha256`. The compiler adds reviewed `.fea` substitutions to the end of `calt` or a different `glyphs.feature` in a temporary source. Only literal `sub old by new;` lines, blank lines and # comments are supported. Update the instance name to include the renamed family.
+- Global and per-target languages, normalization profiles, features and cases accumulate. A target overrides individual metric expectations. `widths` allows every listed advance across all glyphs at default axes. `features` checks GSUB and GPOS tags. A case tests actual HarfBuzz behavior with a tag off and on. Set `expect` to `same` or `change`. Use synthetic text. Reports include glyph IDs and positions. Optional `language`, `at` (for example `{"wght": 700}`), `preserve_positions` and `on_glyphs` constrain the run. Named outputs need retained glyph names. Missing direct marks can still compose. The original text goes to the shaper and the report identifies the unresolved input code points.
+- `"languages": ["uk"]` requires direct letter mappings. `"normalization": ["uk"]` separately requires the precomposed and decomposed versions of each applicable letter to shape to identical glyphs, advances and offsets at default, named and extreme positions. `inspect --language uk` reports both. A profile with no decomposable letters reports zero comparisons.
 - Reports are JSON on stdout. Check the process exit status first. Zero means success, one indicates a failed check or operation and two indicates invalid arguments. Read `error.code`, `fonts[].issues` or restoration `blockers`. An unsuccessful compile or check publishes no candidate. Use a fresh directory for each attempt.
 - Successful builds write all checked fonts, an unchanged license as `LICENSE.txt`, a `build.json` report and a deterministic `fonts.zip` containing those files. Store the archive digest separately. Keep your sources and manifest in version control. Compare rebuilt bytes in your own pinned environment.
 
@@ -87,7 +89,7 @@ beck compare previous/Regular.ttf candidate/Regular.ttf
 beck proof previous/Regular.ttf candidate/Regular.ttf --language uk --out review.html
 ```
 
-`compare` exits one on changes to mapped drawings, advances, selected names, metrics, axis definitions, named instances or feature tags. It samples defaults, shared axis endpoints and named locations when axes match. `--allow-additions` accepts all new mappings, so review the inventory. Check hints, unencoded alternates, layout rules, intermediate values and external application behavior separately. Use `check --baseline` to apply the comparison to every output. Retain the previous artifacts and revert the build job if any change is unexplained.
+`compare` exits one on changes to mapped drawings, advances, selected names, metrics, axis definitions, named instances or feature tags. It samples defaults, shared axis endpoints and named locations when axes match. Use `--expect-additions ҐґЇї` to require exactly those additions and no other mapped changes. `--allow-additions` accepts any new mappings. Inspect `changed_tables` for differences outside this comparison. With `--match tables`, every decoded sfnt table must agree except the four bytes of `head.checkSumAdjustment`. With `--match bytes`, the files must be identical. These two stricter modes are also available with `check --baseline` and `build --baseline`. Check hints, unencoded alternates, layout rules, intermediate values and external application behavior separately. Use `check --baseline` to apply the comparison to every output. Retain the previous artifacts and revert the build job if any change is unexplained.
 
 For a missing Ukrainian letter, start with `beck inspect` on each affected style. Check the [repertoire definitions](REPERTOIRES.md) and distinguish missing source drawings from export failures. For lost glyphs from the same master, use a trusted, licensed reference and a fresh sibling directory. Repeat for every affected master, keeping the originals.
 
@@ -97,3 +99,27 @@ beck restore sources/Regular.ufo --reference prior/Regular.ufo --chars ҐґЇї 
 ```
 
 Read the [repair limits](RESTORE.md). Build a separate project pointing at the recovered source, compare it with the reference and damaged builds, and inspect the offline proof. Check spacing, decomposition, mark attachment, localization and italic forms with native readers before signing off. For a genuinely new drawing, stop at the design brief. Never import unrelated outlines to fill a coverage count.
+
+## Recover a variable family
+
+Suppose the same four letters were lost in every upright UFO. Start in the directory containing `sources/`, the approved matching master directory `prior/`, and `OFL.txt`. Use a fresh directory for the repaired tree. To see the gaps, build the damaged font once before adding mandatory language checks.
+
+```sh
+beck init sources/Example.designspace --project before.json --license OFL.txt --web woff2
+beck build before.json --out before
+beck inspect before/Example-VF.ttf --language uk
+beck restore sources/Example.designspace --reference prior --chars ҐґЇї
+beck restore sources/Example.designspace --reference prior --chars ҐґЇї --out recovered
+beck init recovered/Example.designspace --project after.json --license OFL.txt --web woff2 --language uk
+```
+
+Add `"normalization": ["uk"]` inside `checks` in `after.json`, along with your existing metrics, features and controls. The two manifest files use identical output names. Run the following from the same directory.
+
+```sh
+beck build after.json --out after
+beck compare before/Example-VF.ttf after/Example-VF.ttf --expect-additions ҐґЇї
+beck compare before/Example-VF.woff2 after/Example-VF.woff2 --expect-additions ҐґЇї
+beck proof before/Example-VF.ttf after/Example-VF.ttf --language uk --out ukrainian.html
+```
+
+Where an approved clean rebuild exists, also run `beck check after.json --artifacts after --baseline reference --match bytes`. For a recovery that includes other intentional edits, inspect the mapped comparison and explain all differences before replacing the old pipeline. Repeat separately for italic sources.

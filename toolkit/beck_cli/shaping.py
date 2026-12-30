@@ -3,6 +3,7 @@ from copy import deepcopy
 from io import BytesIO
 import math
 import re
+import unicodedata
 from struct import error as StructError
 
 from fontTools.ttLib import TTFont, TTLibError
@@ -109,7 +110,12 @@ def _probe(face, features, axes, glyphs, case):
     text = case["text"]
     missing = [i for i, ch in enumerate(text) if not font.get_nominal_glyph(ord(ch))]
     if missing:
-        return finish("GLYPH_MISSING", indices=missing)
+        unmapped = [f"U+{ord(text[i]):04X}" for i in missing]
+        # A missing mark can still shape correctly through canonical composition.
+        # Feed the original run to HarfBuzz and still reject .notdef below.
+        if any(not font.get_nominal_glyph(ord(ch)) for ch in unicodedata.normalize("NFC", text)):
+            return finish("GLYPH_MISSING", indices=missing, codepoints=unmapped)
+        result["unmapped_input"] = unmapped
     try:
         for key, enabled in (("off", False), ("on", True)):
             run = _shape(font, text, result["language"], case["feature"], enabled)

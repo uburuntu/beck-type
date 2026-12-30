@@ -5,7 +5,7 @@ import sys
 
 from . import VERSION
 from .builder import build
-from .compare import compare
+from .compare import compare_artifacts
 from .project import (BINARIES, SOURCES, Problem, digest, encode, filenames, inputs,
                       load, validate)
 from .repertoire import PROFILES
@@ -36,19 +36,27 @@ def parser():
     init.add_argument("--web", choices=("woff", "woff2"), action="append")
     init.add_argument("--pin", action="store_true", help="Require the initial source digests")
     init.add_argument("--keep-overlaps", action="store_true")
+    def match(sub):
+        sub.add_argument("--match", choices=("mapped", "tables", "bytes"),
+                         help="Require mapped properties (default), decoded tables or byte identity")
+
     for command, description in (("plan", "Check inputs and enumerate outputs"),
                                  ("check", "Enforce the project contract on existing files"),
                                  ("build", "Compile, check and package a fresh release candidate")):
         sub = commands.add_parser(command, help=description)
         sub.add_argument("project", nargs="?", default=Path("beck.json"), type=Path)
         if command != "plan":
+            match(sub)
             sub.add_argument("--baseline", type=Path, help="Compare against files with the same names")
         if command == "build":
             sub.add_argument("--out", required=True, type=Path)
         if command == "check":
             sub.add_argument("--artifacts", type=Path, help="Directory of previously built outputs")
     diff = commands.add_parser("compare", help="Detect changes to mapped outlines, spacing and metadata")
-    diff.add_argument("--allow-additions", action="store_true")
+    match(diff)
+    changes = diff.add_mutually_exclusive_group()
+    changes.add_argument("--allow-additions", action="store_true")
+    changes.add_argument("--expect-additions", metavar="CHARS", help="Require exactly these new mappings")
     restore = commands.add_parser("restore", help="Plan a UFO recovery or write a new sibling master")
     restore.add_argument("source", type=Path)
     restore.add_argument("--reference", type=Path, required=True)
@@ -137,17 +145,33 @@ def run(args, commands):
     if args.command == "compare":
         before, a = read(args.before)
         after, b = read(args.after)
-        return {"before_sha256": a, "after_sha256": b, **compare(before, after, args.allow_additions)}
+        additions = args.expect_additions
+        if additions is not None and (not additions or not additions.isprintable()
+                                      or len(additions) != len(set(additions))):
+            raise Problem("USAGE", reason="Provide distinct, printable characters")
+        if (args.allow_additions or additions) and args.match not in (None, "mapped"):
+            raise Problem("USAGE", reason="Additions require mapped comparison")
+        return compare_artifacts(before, after, a, b, match=args.match or "mapped",
+                                 allow_additions=args.allow_additions, expect_additions=additions)
     root = args.project.resolve().parent
     project, sha = load(args.project)
     fingerprints = inputs(root, project)
     base = {"inputs": fingerprints, "project_sha256": sha}
+    if "widths" in project.get("glyphs", {}):
+        from .glyphs import layer_widths
+        reports = {name: layer_widths(root / name, project["glyphs"]["widths"])
+                   for name in sorted({t["source"] for t in project["targets"]})}
+        base["layers"] = reports
+        if not all(item["ok"] for item in reports.values()):
+            return {**base, "ok": False, "error": {"code": "SOURCE_WIDTHS"}}
     if args.command == "plan":
         return {**base, "files": [name for t in project["targets"] for name in filenames(t)],
                 "project": project, "license_declared": "license" in project}
+    if args.match and args.baseline is None:
+        raise Problem("USAGE", reason="--match requires --baseline for a project")
     if args.command == "build":
-        return {**base, **build(root, project, sha, fingerprints, args.out, args.baseline)}
-    return {**base, **check(root, project, args.artifacts, args.baseline)}
+        return {**base, **build(root, project, sha, fingerprints, args.out, args.baseline, args.match or "mapped")}
+    return {**base, **check(root, project, args.artifacts, args.baseline, args.match or "mapped")}
 
 
 def main(argv=None):

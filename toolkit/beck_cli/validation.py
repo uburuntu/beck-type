@@ -5,7 +5,8 @@ from pathlib import Path
 
 from fontTools.ttLib import TTFont
 
-from .compare import compare
+from .compare import compare_artifacts
+from .normalization import normalization
 from .project import Problem, digest, filenames, local, merged
 from .repertoire import coverage
 from .shaping import probe_all
@@ -53,12 +54,13 @@ def inventory(font):
     }
 
 
-def audit(path, checks, *, family=None, variable=None, baseline=None, survey=False):
+def audit(path, checks, *, family=None, variable=None, baseline=None, match="mapped", survey=False):
     font, sha = read(path)
     issues = []
     try:
         info = inventory(font)
         languages = [coverage(font, lang) for lang in checks.get("languages", [])]
+        spelling = normalization(font, checks.get("languages" if survey else "normalization", []))
         cases = probe_all(font, checks["cases"]) if checks.get("cases") else []
         for key in ("upem", "fixed_pitch", "weight"):
             if key in checks and info[key] != checks[key]:
@@ -80,12 +82,16 @@ def audit(path, checks, *, family=None, variable=None, baseline=None, survey=Fal
         if not survey:
             issues.extend({"code": "LANGUAGE_INCOMPLETE", "language": item["language"]}
                           for item in languages if not item["complete"])
+            issues.extend({"code": "NORMALIZATION_FAILED", "language": item["language"]}
+                          for item in spelling if not item["ok"])
         issues.extend({"code": case["code"], "id": case["id"]} for case in cases if not case["ok"])
         report = {"file": path.name, "sha256": sha, **info, "languages": languages, "cases": cases}
+        if spelling:
+            report["normalization"] = spelling
         if baseline is not None:
             previous, previous_sha = read(baseline)
-            delta = compare(previous, font)
-            report["comparison"] = {"baseline_sha256": previous_sha, **delta}
+            delta = compare_artifacts(previous, font, previous_sha, sha, match=match)
+            report["comparison"] = delta
             if not delta["ok"]:
                 issues.append({"code": delta["code"]})
         return {**report, "ok": not issues, "issues": issues}
@@ -95,7 +101,7 @@ def audit(path, checks, *, family=None, variable=None, baseline=None, survey=Fal
         raise Problem("FONT_INVALID", path=str(path), reason=type(exc).__name__) from exc
 
 
-def check(root, project, artifacts=None, baseline=None):
+def check(root, project, artifacts=None, baseline=None, match="mapped"):
     results = []
     for target in project["targets"]:
         editable = Path(target["source"]).suffix.lower() in (".glyphs", ".designspace", ".ufo")
@@ -106,7 +112,7 @@ def check(root, project, artifacts=None, baseline=None):
             try:
                 report = audit(path, merged(project, target), family=project.get("family"),
                                variable=target.get("variable", False) if editable else None,
-                               baseline=local(baseline, name) if baseline is not None else None)
+                               match=match, baseline=local(baseline, name) if baseline is not None else None)
                 results.append({**report, "file": name})
             except Problem as exc:
                 results.append({"ok": False, "file": name, "issues": [exc.error]})
