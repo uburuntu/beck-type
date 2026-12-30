@@ -34,7 +34,7 @@ For a website, keep the WOFF2 and OFL together. An export named Garden Mono can 
 
 ## What can change
 
-This version edits IBM Plex Mono Regular. You can reshape the 94 printable non-space ASCII characters and ß. The four alternate families of drawings are a, g, 0 and ß. The remaining source coverage stays available. Every cell advances 600 units in a 1000-unit em. Coordinates are whole units from 0 to 600 horizontally and −250 to 900 vertically. Sliders transform the existing control points. You cannot add contours, draw a missing character or import a different font.
+This version edits IBM Plex Mono Regular. You can reshape the 94 printable non-space ASCII characters and ß. The characters a, g, 0 and ß have alternate drawings. The remaining source coverage stays available. Every cell advances 600 units in a 1000-unit em. Coordinates are whole units from 0 to 600 horizontally and −250 to 900 vertically. Sliders transform the existing control points. You cannot add contours, draw a missing character or import a different font.
 
 Moving points redirects that character to a separate, unhinted outline. Accented composites keep their source components. Substitutions and positioning rules targeting the original glyph may no longer apply to the edited character. Check combining marks, small sizes and crowded strokes yourself. The editor rejects collapsed contours but cannot judge legibility, intersections or clipping.
 

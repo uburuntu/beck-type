@@ -6,3 +6,5 @@ vendor/*/OFL.txt -text -whitespace
 *.css text eol=lf
 *.html text eol=lf
 families/*/USAGE.txt text eol=lf
+examples/field-notes/*/OFL.txt -text -whitespace
+*.beck text eol=lf

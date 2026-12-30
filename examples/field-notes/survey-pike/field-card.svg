@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="560" viewBox="0 0 900 560">
+  <title>Survey Pike sample field card</title>
+  <desc>Fictional measurements for testing a field notes font. Install Survey Pike before editing the card.</desc>
+  <rect width="900" height="560" fill="#faf6e9"/>
+  <g stroke="#103933" fill="none">
+    <path stroke-width="2" d="M36 78H864M36 244H864M36 480H864"/>
+    <path d="M36 128H864M36 298H864M36 357H864M36 416H864M555 78V244M250 244V480M460 244V480M668 244V480"/>
+    <path id="ticks" d="M36 36v28m10-10v10m10-10v10m10-10v10m10-10v10m10-17v17m10-10v10m10-10v10m10-10v10m10-10v10m10-28v28"/>
+    <use href="#ticks" x="100"/><use href="#ticks" x="200"/>
+  </g>
+  <g font-family="Survey Pike" fill="#103933">
+    <text x="864" y="60" text-anchor="end" font-size="21">FIELD RECORD   /   WATER LEVELS</text>
+    <text x="36" y="111" font-size="20">Site name</text>
+    <text x="577" y="111" font-size="20">Station ID</text>
+    <text x="32" y="215" font-size="89">Pike Lake</text>
+    <text id="changed" x="570" y="215" font-size="76" fill="#c13913">O0-l15</text>
+    <g font-size="19">
+      <text x="36" y="279">Sample</text>
+      <text x="273" y="279">Local time</text>
+      <text x="481" y="279">Depth / m</text>
+      <text x="689" y="279">Temp / °C</text>
+    </g>
+    <g font-size="32">
+      <text x="36" y="339">01 / edge</text><text x="273" y="339">08:15</text><text x="481" y="339">0.15</text><text x="689" y="339">15.1</text>
+      <text x="36" y="398">02 / pool</text><text x="273" y="398">08:31</text><text x="481" y="398">1.05</text><text x="689" y="398">14.5</text>
+      <text x="36" y="458">03 / log</text><text x="273" y="458">08:51</text><text x="481" y="458">0.51</text><text x="689" y="458">15.0</text>
+    </g>
+    <text id="control" x="36" y="524" font-size="21">TRAY B 248</text>
+    <text x="864" y="524" text-anchor="end" font-size="21" fill="#c13913">Survey Pike   /   Sample 01</text>
+  </g>
+</svg>

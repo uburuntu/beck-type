@@ -83,3 +83,24 @@ uv run --locked --with playwright==1.62.0 python tests/starter_browser.py dist/f
 ```
 
 These two projects adapt existing IBM Plex Mono Regular drawings. The trials leave original outline design, unfamiliar operating systems, installation of prerequisites and unaided human onboarding unmeasured.
+
+## Survey Pike in the workbench
+
+A fresh agent received only an early offline workbench and a request to design a field-notes font for serial numbers and measurements. It worked through the visible controls and help. This was a separate exercise with a prepared page and a different task. Its timing cannot be compared directly with the two source trials above.
+
+**The initial handoff failed.** By 4m 50s the agent had [a project](../examples/field-notes/survey-pike/SurveyPike.beck) and a desktop TTF. It chose a slashed zero and a single-storey g, changed the flag and foot on 1, drew an angled hook on l, squared the top of 5 and enlarged the decimal point. The page’s security policy blocked the web encoder from generating JavaScript, so the WOFF2 and ZIP were missing. Clicking the canvas also lost keyboard focus, Enter could reopen the rename dialog and tall drawings clipped.
+
+The [fixed encoder](../toolkit/webfont.py) uses static bindings under the same policy. The [editor test](../tests/workbench_browser.py) covers focus, rename, fit, private proof text and complete kit replay. The observer opened the agent’s saved project in the corrected editor and exported the ZIP. Its TTF matched the original agent download byte for byte. The ZIP now includes a CSS example and instructions for checking which font rendered.
+
+### Try the handoff
+
+Open the project in the [workbench](../toolkit/workbench/), export the font kit and install the TTF. Open the [editable field card](../examples/field-notes/survey-pike/field-card.svg) in Inkscape. Compare the station ID `O0-l15` and the tray number `TRAY B 248` with IBM Plex Mono. The readings are fictional. Keep [OFL.txt](../examples/field-notes/survey-pike/OFL.txt) alongside redistributed font data.
+
+On Linux with fontconfig and Chromium, run the [replay](../tests/workbench_installed.py). Install Inkscape for the optional document check.
+
+```sh
+./beck workbench
+uv run --locked --with playwright==1.62.0 python tests/workbench_installed.py
+```
+
+The replay writes `dist/workbench-example/SurveyPike.zip` and `proof.html`. The proof delivered the same TTF. In a temporary fontconfig directory, Chromium’s installed font matched the directly loaded TTF and WOFF2 at 14, 18 and 24 px. Inkscape 1.4 saved the card with editable text, reopened it in a fresh process and exported `field-card.png`. The outlined station ID differed from the source while the tray number matched. This checks one Linux application through its command line. We still need a first-time human to find, install and use the design unaided and tell us whether the distinctions help.

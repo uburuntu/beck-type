@@ -15,6 +15,8 @@ uv sync --locked
 
 Open `dist/workbench.html`. Pick a drawing for `g`, drag a point and try **Both** in the live proof. Click the name to rename your font. **Export font → Font kit** downloads a TTF, WOFF2, editable project, interactive proof and license. **Open** resumes a saved `.beck` project. The page works offline. This first editor supports 95 characters in IBM Plex Mono Regular.
 
+For a working example, open [Survey Pike](examples/field-notes/survey-pike/SurveyPike.beck) in the editor. Install its TTF and try the [editable field card](examples/field-notes/survey-pike/field-card.svg). The [handoff notes](qa/ADOPTION.md#survey-pike-in-the-workbench) include a Linux check for the installed font and Inkscape.
+
 ## Make a font
 
 Start with a word you want to see differently. The starter uses the licensed drawings in IBM Plex Mono Regular. Choose a single-storey `a` or `g`, a rounded `ß` or a slashed `0`. Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. In a fresh checkout, pick an unused lowercase project name.
