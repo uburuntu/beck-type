@@ -192,6 +192,11 @@ def plan(profile):
             "source_sha256": BASES[base]["sha256"]}
 
 
+def release_recipe(profile):
+    from .release import describe
+    return describe(profile)
+
+
 def build(profile, out):
     if package := adapter(profile):
         return package.build(profile, out)

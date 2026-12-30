@@ -122,6 +122,22 @@ class Starter:
         settings = (json.dumps(plan["profile"], indent=2, sort_keys=True) + "\n").encode()
         return ttf, woff2(ttf, verify), settings, license_data
 
+    def release_recipe(self, profile):
+        self.plan(profile)
+        cat = self.catalog
+        selected = profile["alternate"]
+        source = dict(self.source)
+        source["path"] = source.pop("font")
+        return {"profile": {"version": 1, "family": self.id, "alternate": selected},
+                "adapter": {"id": self.id, "version": 1, "sha256": source["sha256"],
+                            "bindings": {"alternate": {"kind": "tag", "default": False, "active": True,
+                                                       "tag": cat["tag"], "glyph": cat["glyph"]}}},
+                "features": [{"id": "alternate", "title": cat["label"],
+                              "value": "Alternate" if selected else "Original",
+                              "detail": cat["tag"] + (" on" if selected else " off"),
+                              "sample": cat["positive"], "control": cat["control"], "settings": {}}],
+                "sources": [source]}
+
     def build(self, profile, out):
         plan = self.plan(profile)
         artifacts = self._compile(plan)

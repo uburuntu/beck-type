@@ -37,7 +37,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Acceptance check |
 |---|---|---|---|
-| T5 | Active | Reproducible releases | Ship pinned inputs, compiler and adapter versions, licenses, digests and generated feature documentation. Check two clean builds, a rejected edit and an independent rebuild using only the docs. Keep publication explicit. |
+| T5 | Active | Reproducible releases | Use the [family recipes](toolkit/README.md#release-inputs-and-integrity) and [archive checks](tests/test_integrity.py) to ship pinned inputs, compiler and adapter versions, licenses, digests and generated feature documentation. Check two clean builds and an independent rebuild using only the docs. Keep publication explicit. |
 | Q3 | Next | Geometry and layout | Extend the reviewed examples to long connections and Series X. Compare cell joins, kerning, line breaks, missing glyphs, unwanted substitutions and coverage. Store approved exceptions with a reason. |
 | Q4 | Next | Raster and platform evidence | Render at 12, 14, 16, 24 and 48 px, with fractional scales and light and dark backgrounds. Verify actual installations, editor behavior and copy/paste on Linux, macOS and Windows. Publish measured support. |
 | Q5 | Next | Performance and packaging | Track shaping p50/p95, build latency and binary size. Reduce [Wayline’s cost on invalid runs](families/wayline/README.md#checks-and-performance) without relaxing guards or changing the drawings. Repeat on a named machine. Gate releases on licensing, names and reproducibility. |

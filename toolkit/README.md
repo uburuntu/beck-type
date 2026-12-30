@@ -133,6 +133,14 @@ The [version 3 profile](../examples/extended.json) carries the base and named bo
 
 Pairwise checks the two extremes and ten isolated switches during each collection build. The [release probe](../qa/instances/README.md) compares all 1,024 exports and 5,120 pairs that differ by one setting. The [browser test](../tests/extended_browser.py) verifies the template request, blind rounds, saved profiles, downloads and CLI reproduction.
 
+## Release inputs and integrity
+
+A trusted family exposes `release_recipe(profile)` on its project or package. Validate with the same plan used for building, then return a canonical `profile`, a versioned `adapter` with an ID, a `sources` list and ordered `features`. [Pairwise](../families/pairwise/release.py) uses checked adapters for reading and coding and a separate contract for the diagram mixer. [StaticFamily](static.py) uses reviewed comparisons and canonical style order. [Starter](starter.py) describes the single alternate. Use the optional `ink` value to select an existing proof color.
+
+Each source needs a name and version in `name`, an upstream `url`, a local `path` and `license` relative to the checkout, plus pinned `sha256` and `license_sha256` values. Each feature needs an `id`, `title`, selected `value`, build `detail`, a short `sample`, a nearby `control` and output `settings`. Settings are OpenType switches on the finished font. A baked-in choice uses an empty object. A global axis change can affect both samples.
+
+[The verifier](integrity.py) reads a bounded, canonical ZIP without extracting files or importing its compiler. It checks the file set, sizes, digests, source references, adapter identity and matching TTF and WOFF2 names. It rejects duplicate paths and JSON keys, symlinks and ambiguous names. The limits are 64 MiB, 512 entries, 255 characters per path and 2 MiB per JSON file. The manifest covers every other file. Only a separately trusted whole-archive digest establishes that this is the expected delivery. [Integrity tests](../tests/test_integrity.py) exercise both layers.
+
 ## Review a font change
 
 Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.

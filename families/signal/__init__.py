@@ -42,7 +42,7 @@ def verify(font, result, style, source):
 
 
 project = StaticFamily(
-    __file__, parts=IDENTITY, source="plexmono", install=marks.install, verify=verify,
+    __file__, parts=IDENTITY, ink="acid", source="plexmono", install=marks.install, verify=verify,
     probes=select(["signal." + key for key in marks.FEATURES]),
     description="Based on IBM Plex Mono 2.3. Enable ss07, ss08 or ss09 for Signal data marks.",
     feature={"tags": marks.FEATURES, "default": False, "cell": marks.CELL},

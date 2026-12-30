@@ -4,13 +4,13 @@ import json
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
-from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+from zipfile import ZIP_DEFLATED, ZIP_STORED, ZipFile, ZipInfo
 from io import BytesIO
 
 from .fonts import Fault, ROOT, sha256
 
 
-def archive(files):
+def archive(files, *, stored=False):
     """Sorted filenames, stable timestamps and permissions across builds."""
     buffer = BytesIO()
     with ZipFile(buffer, "w") as z:
@@ -18,7 +18,7 @@ def archive(files):
             info = ZipInfo(name)
             info.create_system = 3
             info.external_attr = 0o100644 << 16
-            z.writestr(info, data, compress_type=ZIP_DEFLATED)
+            z.writestr(info, data, compress_type=ZIP_STORED if stored else ZIP_DEFLATED)
     return buffer.getvalue()
 
 

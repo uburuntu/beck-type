@@ -97,7 +97,7 @@ def verify(font, result, style, source):
 
 
 project = StaticFamily(
-    __file__, parts=IDENTITY, source="plexmono", install=install, verify=verify,
+    __file__, parts=IDENTITY, ink="orange", source="plexmono", install=install, verify=verify,
     probes=CONNECTIONS,
     description=f"Based on IBM Plex Mono 2.3. Enable {TAG} for arrows and {nodes.TAG} for labels.",
     feature=features(arrows.PLEX),

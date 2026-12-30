@@ -15,9 +15,10 @@ class StaticFamily:
     """Keep source pins, output formats and naming separate from the feature code."""
 
     def __init__(self, module_file, *, source, feature, description, install, verify, template=None, probes=None,
-                 parts=()):
+                 parts=(), ink="blue"):
         self.folder = Path(module_file).resolve().parent
         self.parts = tuple(parts)
+        self.ink = ink
         self.template = Path(template) if template else self.folder / "lab.html"
         self.id = self.folder.name
         self.vendor = ROOT / "vendor" / source
@@ -68,6 +69,35 @@ class StaticFamily:
         return {"family": self.name, "styles": styles, "feature": self.feature,
                 "outputs": [f"{self.stem}-{s}.{ext}" for s in styles for ext in ("ttf", "woff2")]
                            + [self.stem + "-OFL.txt", self.stem + ".zip"]}
+
+    def release_recipe(self, profile):
+        """Use the reviewed comparison examples and preserve the source style order."""
+        styles = self.plan(profile)["styles"]
+        pins = self.catalog
+        license = pins["license"]
+        base = self.vendor.relative_to(ROOT)
+        sources = []
+        for spec in styles.values():
+            path = (base / spec["file"]).as_posix()
+            if not any(source["path"] == path for source in sources):
+                sources.append({"path": path, "sha256": spec["sha256"], "name": pins["upstream"],
+                                "url": pins["source"], "license": (base / license["file"]).as_posix(),
+                                "license_sha256": license["sha256"]})
+        contracts = {key: value[0] for key, value in (self.probes or {}).items()}
+        if not contracts:
+            contracts = {self.id: self.feature["tag"]}
+        conflicts = {tag: False for tag in self.feature.get("conflicts", [])}
+        features = []
+        for key, tag in contracts.items():
+            case = pins["comparisons"][tag]
+            features.append({"id": key, "title": case["label"], "value": "Opt-in",
+                             "detail": ", ".join([tag + " on", *(t + " off" for t in conflicts)]),
+                             "sample": case["lines"][0], "control": case["lines"][-1],
+                             "settings": {tag: True, **conflicts}})
+        return {"profile": {"version": 1, "family": self.id, "styles": list(styles)},
+                "adapter": {"id": self.id, "version": 1, "styles": styles, "contracts": contracts,
+                            "feature": self.feature},
+                "sources": sources, "features": features, "ink": self.ink}
 
     def _check(self, data, style, source, reference):
         font = read_font(data)
