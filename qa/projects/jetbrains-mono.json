@@ -1,0 +1,49 @@
+{
+  "checks": {
+    "cases": [
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "substitute",
+        "preserve_positions": true,
+        "text": "->"
+      },
+      {
+        "expect": "same",
+        "feature": "calt",
+        "id": "control",
+        "preserve_positions": true,
+        "text": "BECK"
+      }
+    ],
+    "fixed_pitch": true,
+    "languages": [
+      "ru",
+      "uk",
+      "bg",
+      "be",
+      "sr-Cyrl"
+    ],
+    "upem": 1000,
+    "weight": 400,
+    "widths": [
+      0,
+      600
+    ]
+  },
+  "epoch": 1796072570,
+  "family": "JetBrains Mono",
+  "license": "OFL.txt",
+  "targets": [
+    {
+      "file": "JetBrainsMono-Regular.ttf",
+      "instance": "JetBrains Mono Regular",
+      "sha256": "f5abee1c1e8bad8bc5f79d9b7982005f548d8f20efa6a632be12e5c7c4e31805",
+      "source": "JetBrainsMono.glyphs",
+      "web": [
+        "woff2"
+      ]
+    }
+  ],
+  "version": 1
+}

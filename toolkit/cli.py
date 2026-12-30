@@ -3,6 +3,7 @@ import argparse
 from dataclasses import asdict, dataclass
 from importlib import import_module
 import json
+import sys
 from pathlib import Path
 
 from .fonts import Fault, ROOT
@@ -11,6 +12,8 @@ from .proofs import FittingError
 
 COMMANDS = ("list", "workbench", "agent", "dev", "new", "diff", "compatibility", "mix", "adapters", "migrate",
             "schema", "inspect", "plan", "build", "release", "verify", "rebuild", "check", "proof", "site")
+if (ROOT / "toolkit/beck_cli/cli.py").is_file():
+    COMMANDS += ("project",)
 MATRIX = ("check", "proof", "site")
 
 
@@ -208,6 +211,9 @@ def run(families, args, *, site_index=None):
 
 
 def main(families, *, site_index=None):
+    if sys.argv[1:2] == ["project"] and "project" in COMMANDS:
+        from .beck_cli.cli import main as project_main
+        return project_main(sys.argv[2:])
     cli = argparse.ArgumentParser(description="Build and prove the Beck Type collection.")
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")

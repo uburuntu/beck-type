@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "cases": [
+      {
+        "expect": "change",
+        "feature": "smcp",
+        "id": "substitute",
+        "preserve_positions": true,
+        "text": "a"
+      },
+      {
+        "expect": "same",
+        "feature": "smcp",
+        "id": "control",
+        "preserve_positions": true,
+        "text": "->"
+      }
+    ],
+    "fixed_pitch": false,
+    "languages": [
+      "ru",
+      "uk",
+      "bg",
+      "be",
+      "sr-Cyrl"
+    ],
+    "upem": 2048,
+    "weight": 400,
+    "widths": [
+      1229
+    ]
+  },
+  "epoch": 1796072570,
+  "family": "Roboto Mono",
+  "license": "OFL.txt",
+  "targets": [
+    {
+      "file": "RobotoMono-Regular.ttf",
+      "keep_overlaps": true,
+      "sha256": "295497c117ea7f26e0f41618c3acb52cc91adff55c5e5393121582f19d65a9dc",
+      "source": "sources/RobotoMono-Regular.ufo",
+      "web": [
+        "woff2"
+      ]
+    },
+    {
+      "file": "RobotoMono-VF.ttf",
+      "sha256": "43e2bf1173ce106ba88525493d7d85c24c21cad60a1ea22fd15c387e4d6c337e",
+      "source": "sources/RobotoMono.designspace",
+      "variable": true,
+      "web": [
+        "woff2"
+      ]
+    }
+  ],
+  "version": 1
+}

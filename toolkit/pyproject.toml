@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "beck-type"
+version = "0.8.0"
+description = "Build and check fonts in a maintainer's own repository."
+requires-python = ">=3.11"
+dependencies = ["fonttools==4.69.1", "uharfbuzz==0.57.0", "brotli==1.2.1"]
+
+[project.optional-dependencies]
+build = ["fontmake==3.12.2", "glyphsLib==6.17.2", "ufo2ft==3.11.0", "ttfautohint-py==0.6.1"]
+
+[project.scripts]
+beck = "beck_cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["beck_cli"]
+
+[tool.hatch.build.targets.sdist]
+include = ["beck_cli", "uv.lock"]

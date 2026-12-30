@@ -4,6 +4,15 @@
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
+## Maintain an existing font
+
+[Install the standalone Beck CLI](toolkit/beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. With a checkout and uv, start here.
+
+```sh
+./beck project describe
+./beck project inspect vendor/plexmono/IBMPlexMono-Regular.ttf --language uk
+```
+
 ## [Take the 15-minute font challenge](https://type.rmbk.me/challenge/)
 
 The night shift needs a zero that stands apart from O in a tide log. Draw one, compare it at 16 px and send a colleague an [editable link or kit](toolkit/workbench/#share-a-font). A week later, [tell us whether either of you chose it again](https://type.rmbk.me/challenge/#follow-up). Anyone can try this without an account. Submitting a public report requires GitHub.

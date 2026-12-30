@@ -1,0 +1,342 @@
+{
+  "checks": {
+    "cases": [
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "arrow",
+        "on_glyphs": [
+          "hyphen_start.seq",
+          "greater_hyphen_end.seq"
+        ],
+        "preserve_positions": true,
+        "text": "->"
+      },
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "unequal",
+        "on_glyphs": [
+          "exclam.spacer",
+          "exclam_equal.liga"
+        ],
+        "preserve_positions": true,
+        "text": "!="
+      },
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "triple",
+        "on_glyphs": [
+          "equal.spacer",
+          "equal.spacer",
+          "equal_equal_equal.liga"
+        ],
+        "preserve_positions": true,
+        "text": "==="
+      },
+      {
+        "expect": "change",
+        "feature": "calt",
+        "id": "multiply",
+        "on_glyphs": [
+          "one",
+          "x.multiply",
+          "two"
+        ],
+        "preserve_positions": true,
+        "text": "1x2"
+      },
+      {
+        "expect": "same",
+        "feature": "calt",
+        "id": "control",
+        "on_glyphs": [
+          "a",
+          "x",
+          "b"
+        ],
+        "preserve_positions": true,
+        "text": "axb"
+      },
+      {
+        "expect": "change",
+        "feature": "cv01",
+        "id": "single",
+        "on_glyphs": [
+          "a.cv01"
+        ],
+        "preserve_positions": true,
+        "text": "a"
+      },
+      {
+        "expect": "change",
+        "feature": "ss02",
+        "id": "comparison",
+        "on_glyphs": [
+          "less.spacer",
+          "less_equal.ss02"
+        ],
+        "preserve_positions": true,
+        "text": "<="
+      }
+    ],
+    "features": [
+      "calt",
+      "ss02",
+      "cv01"
+    ],
+    "fixed_pitch": true,
+    "languages": [
+      "ru",
+      "uk",
+      "be",
+      "bg",
+      "sr-Cyrl"
+    ],
+    "upem": 2000,
+    "widths": [
+      0,
+      1200
+    ]
+  },
+  "epoch": 1796072570,
+  "family": "Fira Code",
+  "license": "LICENSE",
+  "targets": [
+    {
+      "checks": {
+        "weight": 400
+      },
+      "file": "FiraCode-Regular.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code Regular",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff",
+        "woff2"
+      ]
+    },
+    {
+      "checks": {
+        "weight": 400
+      },
+      "file": "FiraCode-Regular.otf",
+      "instance": "Fira Code Regular",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    },
+    {
+      "checks": {
+        "cases": [
+          {
+            "at": {
+              "wght": 400
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-400",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          },
+          {
+            "at": {
+              "wght": 300
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-300",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          },
+          {
+            "at": {
+              "wght": 450
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-450",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          },
+          {
+            "at": {
+              "wght": 500
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-500",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          },
+          {
+            "at": {
+              "wght": 600
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-600",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          },
+          {
+            "at": {
+              "wght": 700
+            },
+            "expect": "change",
+            "feature": "calt",
+            "id": "arrow-700",
+            "on_glyphs": [
+              "hyphen_start.seq",
+              "greater_hyphen_end.seq"
+            ],
+            "preserve_positions": true,
+            "text": "->"
+          }
+        ]
+      },
+      "exclude_instances": [
+        "Retina"
+      ],
+      "file": "FiraCode-VF.ttf",
+      "hint": "nonhinting",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "variable": true
+    },
+    {
+      "checks": {
+        "weight": 300
+      },
+      "file": "FiraCode-Light.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code Light",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff",
+        "woff2"
+      ]
+    },
+    {
+      "checks": {
+        "weight": 300
+      },
+      "file": "FiraCode-Light.otf",
+      "instance": "Fira Code Light",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    },
+    {
+      "checks": {
+        "weight": 450
+      },
+      "file": "FiraCode-Retina.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code Retina",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": []
+    },
+    {
+      "checks": {
+        "weight": 450
+      },
+      "file": "FiraCode-Retina.otf",
+      "instance": "Fira Code Retina",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    },
+    {
+      "checks": {
+        "weight": 500
+      },
+      "file": "FiraCode-Medium.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code Medium",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff",
+        "woff2"
+      ]
+    },
+    {
+      "checks": {
+        "weight": 500
+      },
+      "file": "FiraCode-Medium.otf",
+      "instance": "Fira Code Medium",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    },
+    {
+      "checks": {
+        "weight": 600
+      },
+      "file": "FiraCode-SemiBold.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code SemiBold",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff",
+        "woff2"
+      ]
+    },
+    {
+      "checks": {
+        "weight": 600
+      },
+      "file": "FiraCode-SemiBold.otf",
+      "instance": "Fira Code SemiBold",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    },
+    {
+      "checks": {
+        "weight": 700
+      },
+      "file": "FiraCode-Bold.ttf",
+      "hint": "ttfautohint",
+      "instance": "Fira Code Bold",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs",
+      "web": [
+        "woff",
+        "woff2"
+      ]
+    },
+    {
+      "checks": {
+        "weight": 700
+      },
+      "file": "FiraCode-Bold.otf",
+      "instance": "Fira Code Bold",
+      "sha256": "d4f2f32a1a796745944e40bb57bf63ef899f818fd7810ff2db8d40ffe49ff98b",
+      "source": "FiraCode.glyphs"
+    }
+  ],
+  "version": 1
+}

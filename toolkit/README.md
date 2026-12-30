@@ -1,5 +1,16 @@
 # Beck Type toolkit
 
+## Maintain an existing font
+
+[Install the standalone Beck CLI](beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. With a checkout and uv, start here.
+
+```sh
+./beck project describe
+./beck project inspect vendor/plexmono/IBMPlexMono-Regular.ttf --language uk
+```
+
+## Work with the collection
+
 Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates letterform choices on three base designs and contextual features on a fourth. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
 
 ## Edit outlines in the browser
