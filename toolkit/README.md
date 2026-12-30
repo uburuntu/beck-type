@@ -21,6 +21,12 @@ Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mo
 
 The [generator](scaffold.py) checks the upstream license and font digests before writing. It refuses an unsafe ID or existing project. The generated package lives under `families/<id>/`. The final file written is its registration record, `family.json`. The next command discovers it automatically. The [isolated test](../tests/test_scaffold.py) exercises this workflow including a failed write and a changed mapping.
 
+### Keep a saved choice stable
+
+A starter’s version 1 `example.json` is an editable switch. It follows the current catalog. Check the mapping before reusing older unpinned profiles. The browser and compiler now save version 2 with a `binding` containing `source_sha256`, `character`, `tag` and `glyph`. The proof opens on the example’s selection. Changing the passage keeps a saved profile valid. Changing the mapping or the source returns `PROFILE_BINDING` before writing. Restore the original project or save a new choice. Keep the ZIP for exact reproduction.
+
+The exported mapping applies to one Unicode character. For example, switching `g` leaves `ğ` alone even though the source’s `ss02` covers both. Compare installed A and B with `diff` using their defaults. Adding `--feature ss02` would enable the broader upstream set. Starter adapter keys use the code point and source tag, such as `u0067.ss02`.
+
 ## Edit one live proof
 
 Run `./beck dev --family my-font --port 0` in a trusted checkout and open the loopback address in the first JSON line. The development server watches the inputs of one offline specimen. It rebuilds when a tracked source changes and reuses checked font bytes for template edits. A failed build displays its error over the last successful proof. A successful change reloads the page, clearing local text.

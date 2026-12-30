@@ -56,7 +56,7 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual(entry, dict(created["family"], module="families.my-font"))
         family = ("--family", "my-font")
         example = json.loads((self.root / entry["example"]).read_text())
-        self.assertEqual(set(self.cli("schema", *family)["required"]), set(example))
+        self.assertEqual(set(self.cli("schema", *family)["oneOf"][0]["required"]), set(example))
         self.assertEqual(self.cli("inspect", *family)["source"], created["source"])
         plan = self.cli("plan", *family)
         self.assertEqual(self.cli("check", *family)["fonts"], 2)
@@ -66,7 +66,11 @@ class ScaffoldTests(unittest.TestCase):
         self.assertEqual([Path(f["path"]).name for f in build["files"]], plan["outputs"])
         self.assertEqual(build, self.cli("build", *family))
         payload = (out / "BeckMyFontB-Regular.ttf").read_bytes()
-        self.assertEqual(json.loads((out / "BeckMyFontB.json").read_text()), example)
+        saved = json.loads((out / "BeckMyFontB.json").read_text())
+        self.assertEqual(saved, plan["profile"])
+        self.assertEqual(saved["version"], 2)
+        self.assertEqual(saved["binding"]["character"], "0")
+        self.assertEqual(build, self.cli("build", *family, "--profile", str(out / "BeckMyFontB.json")))
         self.assertEqual((out / "BeckMyFontB-OFL.txt").read_bytes(), (self.vendor / "OFL.txt").read_bytes())
         for ext in ("ttf", "woff2"):
             font = read_font((out / f"BeckMyFontB-Regular.{ext}").read_bytes())
@@ -114,6 +118,34 @@ class ScaffoldTests(unittest.TestCase):
                 runpy.run_path(str(self.folder / "__init__.py"))
             self.assertEqual(error.exception.detail[key], detail)
             self.assertEqual(error.exception.detail["path"], "families/my-font/catalog.json")
+
+    def test_saved_selection_follows_only_its_binding(self):
+        from toolkit.adapters import SourceAdapter
+        scaffold(self.root, "my-font", "plexmono", "g")
+        def project():
+            return runpy.run_path(str(self.folder / "__init__.py"))["project"]
+        original = project()
+        recipe = original.release_recipe(json.loads((self.folder / "example.json").read_bytes()))
+        profile = recipe["profile"]
+        self.assertEqual(profile["binding"]["source_sha256"], original.source["sha256"])
+        path = self.folder / "catalog.json"
+        path.write_text(json.dumps(dict(original.catalog, sample="g and ğ", control="ğ")))
+        out = Outputs(".")
+        project().build(profile, out)
+        for ext in ("ttf", "woff2"):
+            font = read_font(out.files[Path("BeckMyFontB-Regular." + ext)])
+            self.assertEqual(font.getBestCmap()[ord("ğ")], "gbreve")
+        for field in ("glyph", "source_sha256", "tag", "character"):
+            stale = dict(profile, binding={**profile["binding"], field: "changed"})
+            with self.assertRaisesRegex(Fault, "PROFILE_BINDING"):
+                original.plan(stale)
+        path.write_text(json.dumps(next(c for c in choices() if c["character"] == "a")))
+        updated = project()
+        with self.assertRaisesRegex(Fault, "PROFILE_BINDING"):
+            updated.release_recipe(profile)
+        current = updated.release_recipe(json.loads((self.folder / "example.json").read_bytes()))
+        a, b = [SourceAdapter.from_dict(item["adapter"]) for item in (recipe, current)]
+        self.assertFalse(a.migrate({"u0067.ss02": True}, b)["compatible"])
 
     def test_reject_paths_collisions_and_existing_files(self):
         for name in ("", "../escape", "/tmp/escape", "a.b", "bad\\x", "a--b", "a_", "2b", "Å",

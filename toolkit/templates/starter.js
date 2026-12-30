@@ -2,6 +2,7 @@ const $ = id => document.getElementById(id);
 const assets = specimenAssets(data.site);
 const selected = () => Number(document.querySelector('input[name="style"]:checked').value);
 const face = index => 'Variant' + index;
+document.querySelectorAll('input[name="style"]')[data.selected].checked = true;
 $('sample').value = data.feature.sample;
 $('label').textContent = data.feature.label;
 $('terms').textContent = data.license;

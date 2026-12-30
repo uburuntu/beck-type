@@ -20,7 +20,7 @@ Open `dist/@ID@.html` to compare A and B. If your browser restricts local files,
 
 ## Deliver the design
 
-Set `alternate` to false in [example.json](example.json) to build A. To use a profile saved from the proof instead, add `--profile path/to/profile.json` to build and release. Keep `--family @ID@` in both commands.
+Set `alternate` to false in [example.json](example.json) to build A and open the proof on A. This file follows your catalog. Saved profiles lock the source and drawing. If a mapping changes, save a new profile or restore the original project. To use a profile saved from the proof instead, add `--profile path/to/profile.json` to build and release. Keep `--family @ID@` in both commands.
 
 ```sh
 ./beck release --family @ID@ --out dist/share

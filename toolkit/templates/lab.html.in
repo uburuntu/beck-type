@@ -15,7 +15,7 @@
     <legend>Choose a letterform to try it in the passage below.</legend>
     <div class="pair">
       <label><span class="proof" id="a"></span><span><input type="radio" name="style" value="0">A · Original</span></label>
-      <label><span class="proof" id="b"></span><span><input type="radio" name="style" value="1" checked>B · <span id="label"></span></span></label>
+      <label><span class="proof" id="b"></span><span><input type="radio" name="style" value="1">B · <span id="label"></span></span></label>
     </div>
   </fieldset>
   <div class="bar">
