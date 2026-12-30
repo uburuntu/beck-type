@@ -34,7 +34,7 @@ bundle=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["files"][0]["pa
 
 `release` prints JSON with the exact paths and SHA-256 digests. For automation take `files[0].path` from that response. Each ZIP has a matching `.sha256` file. Use `--sha256 DIGEST` with `verify` or `rebuild` when you have a digest from a trusted channel. `verify` checks the package as data. `rebuild` uses your installed checkout, compiles from the saved choices and checks the entire ZIP for byte equality before writing anything.
 
-To reproduce the release without a checkout, send the ZIP and checksum. The [included instructions](toolkit/REBUILD.md.in) extract only the pinned sources, compiler and profile for the build. Use Python 3.12 and uv. The first run needs PyPI or a populated uv cache. The offline `specimen.html` works without either. It previews the shipped fonts, shows the resolved settings and lets you try new text.
+To reproduce the release without a checkout, send the ZIP and checksum. The [included instructions](toolkit/REBUILD.md.in) used in the [independent rebuild](qa/HANDOFF.md) extract only the pinned sources, compiler and profile for the build. Use Python 3.12 and uv. The first run needs PyPI or a populated uv cache. The offline `specimen.html` works without either. It previews the shipped fonts, shows the resolved settings and lets you try new text.
 
 ```sh
 ./beck release --family wayline --out dist/diagrams
