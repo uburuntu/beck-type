@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Type — Interactive typefaces</title>
-<meta name="description" content="Fit a font to your eye, draw arrows with dashes, or turn ten digits into a chart. Try and download the Beck Type collection.">
+<meta name="description" content="Try Survey Pike and Saltmarsh Ledger, design a font in the browser, fit Pairwise to your eye and draw diagrams or charts in plain text.">
+<link rel="alternate" href="skill.md" type="text/markdown" title="Beck Type agent skill">
+<link rel="alternate" href="fonts.json" type="application/json" title="Font catalog">
 <meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232a32fa'/%3E%3Cpath d='M5 20Q20 2 35 20Q20 38 5 20' fill='white'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/svg%3E">
 <script>
@@ -19,6 +21,8 @@ addEventListener('hashchange',openBookmark);
 @font-face{font-family:Reader;src:url('pairwise/fonts/inter-1101-ec28a1c39e67.ttf');font-display:swap}
 @font-face{font-family:Arrow;src:url('wayline/fonts/BeckWayline-Bold-15824db5656d.ttf');font-display:swap}
 @font-face{font-family:Chart;src:url('signal/fonts/BeckSignal-Regular-0e43509a048b.ttf');font-display:swap}
+@font-face{font-family:Survey;src:url('survey-pike/SurveyPike-Regular.woff2') format('woff2');font-display:swap}
+@font-face{font-family:Ledger;src:url('saltmarsh-ledger/SaltmarshLedger-Regular.woff2') format('woff2');font-display:swap}
 :root{
   --stock:#f8f7f1;--black:#141411;--blue:#2935ec;--orange:#ff672c;--acid:#d6fa53;
   --gap:clamp(22px,5.1vw,92px);
@@ -124,6 +128,7 @@ footer{padding:28px 0}
 footer .wordmark{margin-right:auto}
 @media(max-width:960px){
   header,footer{font-size:14px}
+  nav{gap:15px}
   .wordmark{font-size:24px;gap:8px}
   .stage{min-height:495px}
   .posters{padding:44px 0 112px}
@@ -166,6 +171,10 @@ footer .wordmark{margin-right:auto}
   footer{flex-wrap:wrap;gap:8px 16px}
   footer .wordmark{flex-basis:100%}
 }
+@media(max-width:500px){
+  header .wordmark span{display:none}
+  header .wordmark svg{width:38px;height:30px}
+}
 @media(max-width:400px){
   .wordmark{font-size:21px;gap:6px}
   nav{font-size:13px;gap:12px}
@@ -206,6 +215,54 @@ summary:hover,.story a:hover{color:var(--blue)}
   nav a[href="#journal"]{display:none}
 }
 
+/* Each edition is an actual font in the collection tester. */
+#editions{border-top:1px solid}
+#editions .wrap{display:flex;align-items:stretch;font:15px/1.3 Chart,monospace;gap:32px}
+#editions span{margin-right:auto}
+#editions :is(span,a){padding:13px 0}
+#editions a:hover,.field-actions a:hover,.field-name:hover{color:var(--blue)}
+#editions a:first-of-type{font-family:Survey,monospace}
+#editions a:last-of-type{font-family:Ledger,monospace}
+#editions a::before{content:"";display:inline-block;width:.85em;height:.85em;border:1px solid;vertical-align:-.05em;margin-right:10px;background:#e8f0ae}
+#editions a:last-child::before{background:#d5ceff}
+.field-row,.field-name,.field-actions{display:flex;align-items:center}
+.field-row,.field-name{justify-content:space-between;gap:16px;min-width:0}
+.field-row{border-bottom:1px solid}
+.field-name{flex:1;padding:28px 0}
+.field-row .preview{font-family:Survey,monospace;min-width:0;letter-spacing:normal}
+.saltmarsh-ledger .preview{font-family:Ledger,monospace}
+#typefaces:not(.testing) .field-row .preview{letter-spacing:-.065em;font-size:min(var(--size,72px),5.35vw)}
+.field-row .role{flex:none;width:min(16.16vw,292px)}
+.field-actions{width:calc(18% + 50px);gap:12px;justify-content:space-between}
+.field-actions a,.command button,.offline{text-decoration:underline;text-underline-offset:.28em;padding:10px 0}
+.offline{display:block;margin-top:10px;width:fit-content}
+#toolkit .command p{font-size:17px;max-width:none;letter-spacing:-.012em;margin-top:1.45em}
+#toolkit .command pre{padding:12px 0 20px;font-size:clamp(14px,1.35vw,23px)}
+#curl{font:inherit;user-select:all}
+.agent-links{display:flex;justify-content:space-between;gap:10px}
+.command .agent-links a{border:0}
+.agent-links button:hover,.offline:hover{color:var(--acid)}
+@media(max-width:1000px){
+  .field-row{font-size:14px}
+  #typefaces:not(.testing) .field-row .preview{font-size:min(var(--size,72px),4.75vw)}
+}
+@media(max-width:760px){
+  #editions .wrap{justify-content:space-between;gap:8px;font-size:clamp(12px,3.25vw,15px)}
+  #editions span{display:none}
+  #editions a::before{margin-right:5px}
+  .field-row{display:block;position:relative}
+  .field-name{display:block;padding:0}
+  .field-row .preview{display:block;padding:21px 0 7px}
+  #typefaces:not(.testing) .field-row .preview{font-size:min(var(--size,72px),9.8vw)}
+  .field-actions{position:absolute;bottom:10px;right:0;width:auto;gap:14px}
+  .field-row .role{display:block;width:auto;padding:10px 0 20px}
+}
+@media(max-width:500px){
+  .field-name .role{display:none}
+  .testing .field-row .role{display:block;padding-bottom:0;font-weight:bold}
+  .field-actions{position:static;width:100%;padding-bottom:10px}
+}
+
 </style>
 </head>
 <body>
@@ -216,16 +273,22 @@ summary:hover,.story a:hover{color:var(--blue)}
 </symbol>
 </svg>
 <header class="wrap">
-  <a class="wordmark" href="./"><svg aria-hidden="true"><use href="#monogram"/></svg>Beck Type</a>
+  <a class="wordmark" href="./" aria-label="Beck Type"><svg aria-hidden="true"><use href="#monogram"/></svg><span>Beck Type</span></a>
   <nav aria-label="Main">
     <a href="#typefaces">Typefaces</a>
     <a href="pairwise/#mixer">Feature mixer</a>
     <a href="#journal">Field notes</a>
+    <a href="workbench/">Workbench</a>
     <a href="#toolkit">Toolkit</a>
   </nav>
   <a class="github" href="https://github.com/uburuntu/beck-type">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
 </header>
 <main>
+  <div id="editions"><div class="wrap">
+    <span>From the workbench</span>
+    <a href="survey-pike/">Survey Pike ↗</a>
+    <a href="saltmarsh-ledger/">Saltmarsh Ledger ↗</a>
+  </div></div>
   <section id="press" aria-label="Featured typefaces" aria-roledescription="carousel" data-poster="0">
     <div class="wrap stage">
       <div class="posters" aria-live="polite">
@@ -262,11 +325,29 @@ summary:hover,.story a:hover{color:var(--blue)}
   </section>
   <section id="typefaces" class="wrap">
     <div class="rail">
-      <h2>Typefaces<sup>03</sup></h2>
+      <h2>Typefaces<sup>05</sup></h2>
       <div class="tools">
-        <label class="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1z M13 6l5 5"/></svg><input id="sample" placeholder="Type to try all fonts" aria-label="Try text in all three fonts" maxlength="120" autocomplete="off" spellcheck="false"></label>
+        <label class="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1z M13 6l5 5"/></svg><input id="sample" placeholder="Type to try all fonts" aria-label="Try text in all five fonts" maxlength="120" autocomplete="off" spellcheck="false"></label>
         <label class="size"><output for="size">72 px</output><input id="size" type="range" aria-label="Preview size" min="18" max="120" value="72"></label>
         <button id="reset" aria-label="Reset type previews" title="Reset type previews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11A8 8 0 1 1 6 18M4 4v7h7"/></svg></button>
+      </div>
+    </div>
+    <div class="field-row survey-pike">
+      <a class="field-name" href="survey-pike/"><span class="preview">Survey Pike</span>
+        <span class="role">Field mono</span></a>
+      <div class="field-actions">
+        <a href="survey-pike/" aria-label="Try Survey Pike">Try</a>
+        <a href="workbench/?font=survey-pike" aria-label="Customize Survey Pike">Customize</a>
+        <a href="survey-pike/SurveyPike.zip" aria-label="Download Survey Pike ZIP" download>ZIP ↓</a>
+      </div>
+    </div>
+<div class="field-row saltmarsh-ledger">
+      <a class="field-name" href="saltmarsh-ledger/"><span class="preview">Saltmarsh Ledger</span>
+        <span class="role">Ledger mono</span></a>
+      <div class="field-actions">
+        <a href="saltmarsh-ledger/" aria-label="Try Saltmarsh Ledger">Try</a>
+        <a href="workbench/?font=saltmarsh-ledger" aria-label="Customize Saltmarsh Ledger">Customize</a>
+        <a href="saltmarsh-ledger/SaltmarshLedger.zip" aria-label="Download Saltmarsh Ledger ZIP" download>ZIP ↓</a>
       </div>
     </div>
     <div class="line reader">
@@ -285,13 +366,17 @@ summary:hover,.story a:hover{color:var(--blue)}
   <section id="toolkit">
     <div class="wrap">
       <div><h2>Beck Type Toolkit</h2>
-        <p>Make a font, check its shapes and publish a live specimen. Start with one change to the zero in IBM Plex Mono.</p>
-        <a class="action" href="https://github.com/uburuntu/beck-type#make-a-font">Get the toolkit <svg aria-hidden="true"><use href="#external"/></svg></a>
+        <p>Choose a letter, move its points and try it in a word. Export a font and an interactive proof right in your browser.</p>
+        <a class="action" href="workbench/">Open the workbench <svg aria-hidden="true"><use href="#arr"/></svg></a>
+        <a class="offline" href="workbench/workbench.html" download="Beck-Type-Workbench.html">Save the offline editor ↓</a>
       </div>
       <div class="command">
         <a href="https://github.com/uburuntu/beck-type/blob/main/toolkit/README.md">Developer guide <svg aria-hidden="true"><use href="#external"/></svg></a>
-        <pre>./beck new my-font --from plexmono
-./beck dev --family my-font</pre>
+        <a href="skill.md" download="SKILL.md">Download the agent skill <span>↓</span></a>
+        <p>Give your agent this command and a font brief.</p>
+        <pre><code id="curl">curl -fsSL https://type.rmbk.me/skill.md</code></pre>
+        <div class="agent-links"><button type="button" id="copy">Copy command</button>
+          <a href="fonts.json">Font catalog <svg aria-hidden="true"><use href="#external"/></svg></a></div>
       </div>
     </div>
   </section>
@@ -458,6 +543,7 @@ const roles = captions.map(el=>el.textContent);
 const names = samples.map(el=>el.textContent);
 const size = $('size'), sample = $('sample');
 function setText() {
+  $('typefaces').classList.toggle('testing',Boolean(sample.value));
   samples.forEach((el,i)=>{
     el.textContent = sample.value || names[i];
     captions[i].textContent = sample.value ? names[i] : roles[i];
@@ -488,6 +574,19 @@ function openNote() {
 }
 openNote();
 addEventListener('hashchange',openNote);
+
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('curl').textContent);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy command'; }, 2500);
+  } catch {
+    const selection = getSelection();
+    selection.selectAllChildren($('curl'));
+    $('copy').textContent = 'Copy selected text';
+  }
+};
 </script>
 </body>
 </html>

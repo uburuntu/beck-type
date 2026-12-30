@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "skill": "skill.md",
+  "workbench": "workbench/",
+  "offline": {
+    "url": "workbench/workbench.html",
+    "bytes": 1385830,
+    "sha256": "fd010939583a0f12aec49e11b54c796be313e63121ab1b4e9ca64cf5bebe7949"
+  },
+  "agent": {
+    "url": "workbench/beck-0c278e46d082a9d68ca55d7b564f901704569cb48ac7e1d512935c8773b2cb8a.cjs",
+    "sha256": "0c278e46d082a9d68ca55d7b564f901704569cb48ac7e1d512935c8773b2cb8a",
+    "bytes": 1336261
+  },
+  "fonts": {
+    "survey-pike": {
+      "name": "Survey Pike",
+      "specimen": "survey-pike/",
+      "customize": "workbench/?font=survey-pike",
+      "description": "A hooked l, a broad foot on 1 and a larger decimal point for field notes.",
+      "sample": "Plot O0-l15   5.01 m",
+      "edited": [
+        ".",
+        "0",
+        "1",
+        "5",
+        "g",
+        "l"
+      ],
+      "source": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+      "files": {
+        "kit": {
+          "url": "survey-pike/SurveyPike.zip",
+          "sha256": "ca39073b54dc38634ef03d6d7189f9d5f8a0f9f506338d6b7646e5e2120d6a33",
+          "bytes": 659510
+        },
+        "project": {
+          "url": "survey-pike/SurveyPike.beck",
+          "sha256": "52ecad16a4604aceaa43d152cd5853abc7dd8c36306195524546726627f157c1",
+          "bytes": 9106
+        },
+        "ttf": {
+          "url": "survey-pike/SurveyPike-Regular.ttf",
+          "sha256": "11e6591f61c7da9346c4c372ecf05c08a13611f5ae4e5a138ba7d62e32d57b8e",
+          "bytes": 161164
+        },
+        "woff2": {
+          "url": "survey-pike/SurveyPike-Regular.woff2",
+          "sha256": "0144e2c96802db762a380293f79fd128225edd650a6ac826795e4cac5edbae79",
+          "bytes": 42072
+        },
+        "proof": {
+          "url": "survey-pike/proof.html",
+          "sha256": "7218d4bdae00a2de2edfde3cb7626dd6b647e6bb4d684fa0054f01a5b1b3fe24",
+          "bytes": 441283
+        },
+        "license": {
+          "url": "survey-pike/OFL.txt",
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+          "bytes": 4456
+        },
+        "readme": {
+          "url": "survey-pike/README.txt",
+          "sha256": "4bc1a5054b80a69d422d1bb1785d1326080cea0be879fa2929674e291056b2da",
+          "bytes": 775
+        }
+      }
+    },
+    "saltmarsh-ledger": {
+      "name": "Saltmarsh Ledger",
+      "specimen": "saltmarsh-ledger/",
+      "customize": "workbench/?font=saltmarsh-ledger",
+      "description": "A heavier slash through zero for codes and columns of figures.",
+      "sample": "O0O-07   10.08 m",
+      "edited": [
+        "0"
+      ],
+      "source": "6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46",
+      "files": {
+        "kit": {
+          "url": "saltmarsh-ledger/SaltmarshLedger.zip",
+          "sha256": "1bb2d9ce9d58d665228d63d57ffef51af7ef094759a1cb2e9a4fa67454c83ef6",
+          "bytes": 652487
+        },
+        "project": {
+          "url": "saltmarsh-ledger/SaltmarshLedger.beck",
+          "sha256": "6970fbfe47e9c14d77b1a36dae5021fd00ebd7b04e1eb040eaba6ffa0764ad54",
+          "bytes": 2498
+        },
+        "ttf": {
+          "url": "saltmarsh-ledger/SaltmarshLedger-Regular.ttf",
+          "sha256": "33cb65b663e7199b736b85163c76a5598b3f2581fa647e4b7ef9229d80f15a36",
+          "bytes": 161164
+        },
+        "woff2": {
+          "url": "saltmarsh-ledger/SaltmarshLedger-Regular.woff2",
+          "sha256": "3b378825e14b3c0b42631d613521464f9f1fd082902ea7ba8a099d784f70da01",
+          "bytes": 41968
+        },
+        "proof": {
+          "url": "saltmarsh-ledger/proof.html",
+          "sha256": "e76f886e17a9b50218a64feb7f0804a7b261c02bf452c3ca2d39f402bd0f9471",
+          "bytes": 440907
+        },
+        "license": {
+          "url": "saltmarsh-ledger/OFL.txt",
+          "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
+          "bytes": 4456
+        },
+        "readme": {
+          "url": "saltmarsh-ledger/README.txt",
+          "sha256": "3be1e8b61b6708b06d6c07bd1a3c4fa786f18846b28b2b325586baee5be62893",
+          "bytes": 810
+        }
+      }
+    }
+  },
+  "families": {
+    "pairwise": {
+      "specimen": "pairwise/"
+    },
+    "wayline": {
+      "specimen": "wayline/",
+      "kit": {
+        "url": "wayline/BeckWayline-c0e279aaa5b5.zip",
+        "bytes": 228662,
+        "sha256": "c0e279aaa5b5f452728512413eb2cfac2601433d20cc9b82195fb4e96306382c"
+      }
+    },
+    "wayline-narrow": {
+      "specimen": "wayline-narrow/",
+      "kit": {
+        "url": "wayline-narrow/BeckWaylineNarrow-e29d44709810.zip",
+        "bytes": 217206,
+        "sha256": "e29d4470981087c3108c75b2d573bd2ed49c3d64aa3950d76cc230bbf062e23f"
+      }
+    },
+    "signal": {
+      "specimen": "signal/",
+      "kit": {
+        "url": "signal/BeckSignal-3dae486bfb2a.zip",
+        "bytes": 216895,
+        "sha256": "3dae486bfb2a47befce2a5f3103b3287636062c75659586869c34bfe85135cba"
+      }
+    }
+  }
+}

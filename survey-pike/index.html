@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A hooked l, a broad foot on 1 and a larger decimal point for field notes. Try Survey Pike, edit the drawings and download a font kit.">
+<link rel="alternate" type="text/markdown" href="../skill.md" title="Beck Type agent skill">
+<link rel="alternate" type="application/json" href="../fonts.json" title="Font catalog">
+<link rel="icon" href="data:,">
+<title>Survey Pike · Beck Type</title>
+<style>
+@font-face{font-family:"Survey Pike";src:url("SurveyPike-Regular.woff2") format("woff2");font-display:swap}
+@font-face{font-family:"Plex";src:url("../workbench/source/IBMPlexMono-Regular.ttf") format("truetype");font-display:swap}
+:root{--font:"Survey Pike",monospace}
+:root{--paper:#faf7ed;--rule:#b6b7a8;--gap:clamp(18px,5.1vw,90px)}
+*{box-sizing:border-box}
+body{--sheet:#e8f0ae;--ink:#102e22;--accent:#fa5226;color:var(--ink);background:var(--paper);
+  font:16px/1.4 Arial,sans-serif}
+.saltmarsh-ledger{--sheet:#d5ceff;--ink:#17134b;--accent:#5749fe}
+body,h1,h2,p,textarea{margin:0}
+button,textarea,input,a{color:inherit;font:inherit;background:none;border:none;padding:0}
+a,button{text-decoration:none;cursor:pointer}
+a:hover,button:hover{text-decoration:underline;text-underline-offset:.22em}
+:focus-visible{outline:3px solid currentColor;outline-offset:4px}
+[hidden]{display:none!important}
+.wrap{width:min(1620px,100% - 2 * var(--gap));margin:auto}
+header,nav,.brand,.small,.actions,.actions a,.bar,.tools,.tools label,.choices,.files a,footer .wrap,footer .wrap div{display:flex;align-items:center}
+header,.bar,footer .wrap,.files a,.small{justify-content:space-between}
+header{min-height:clamp(66px,5.8vw,92px);color:#141411}
+.brand{gap:10px;font-weight:700;font-size:clamp(21px,2.25vw,30px);letter-spacing:-.07em}
+.brand svg{width:1.48em;height:1.16em}
+nav,footer .wrap div{gap:clamp(17px,3vw,54px)}
+nav a{padding:10px 0}
+.sheet{background:var(--sheet);border-block:1px solid}
+.spread{display:grid;grid-template-columns:52% 48%;align-items:stretch}
+.headline{padding:clamp(26px,2.8vw,54px) var(--gap) clamp(38px,3.5vw,77px) 0;display:flex;flex-direction:column}
+.small,.legend,.proof label,.proof span,.tools output,.choices button,.files span,strong{font:14px/1.3 var(--font)}
+.small{border-bottom:1px solid;padding-bottom:12px;text-transform:uppercase}
+h1{font:clamp(80px,min(9.6vw,172px),172px)/.93 var(--font);letter-spacing:-.066em;word-spacing:-.12em;
+  margin:.37em 0 .3em -.04em;max-width:7ch}
+.saltmarsh-ledger h1{font-size:min(8.65vw,156px)}
+.headline p{max-width:29em;font-size:clamp(19px,1.65vw,30px);line-height:1.32;letter-spacing:-.03em;text-wrap:pretty;margin-bottom:1.6em}
+.actions{gap:12px;flex-wrap:wrap;margin-top:auto}
+.actions a{font-size:clamp(16px,1.26vw,21px);padding:0 1.15em;min-height:3em;gap:1em;border:1px solid var(--ink);border-radius:100px;justify-content:center}
+.actions span{font-size:1.35em}
+.primary{color:var(--sheet);background:var(--ink)}
+.actions a:hover{background:var(--paper);color:var(--ink);text-decoration:none}
+.primary:focus-visible{outline-color:var(--ink)}
+.plate{position:relative;border-left:1px solid;min-height:clamp(450px,41vw,750px);background-image:
+  linear-gradient(90deg,color-mix(in srgb,var(--ink) 12%,transparent) 1px,transparent 1px),
+  linear-gradient(color-mix(in srgb,var(--ink) 12%,transparent) 1px,transparent 1px);background-size:10% 10%}
+.ruler{position:absolute;inset:0 auto 0 0;width:18px;background:
+  repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 2%) 0 0 / 6px 100% no-repeat,
+  repeating-linear-gradient(var(--ink) 0 1px,transparent 1px 10%)}
+.print{position:absolute;top:3%;left:4%;width:96%;height:85%;fill:var(--sheet);stroke:var(--ink);stroke-width:4.6;stroke-linejoin:round}
+.print use:last-child{fill:var(--accent)}
+.series,.legend{position:absolute;bottom:4%}
+.series{left:6%;display:flex;gap:5px}
+.series button{display:grid;place-items:center;font:21px var(--font);background:var(--sheet);border:1px solid;width:clamp(34px,3vw,52px);aspect-ratio:1}
+.series button[aria-pressed=true]{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.legend{right:0;letter-spacing:-.045em}
+.tester,.downloads{padding-block:clamp(36px,4.1vw,72px)}
+.bar,.choices,.tools,footer .wrap{flex-wrap:wrap;gap:18px}
+h2{font-size:clamp(30px,3.45vw,60px);letter-spacing:-.065em;font-weight:400;line-height:1.1}
+.bar{padding-bottom:1.6em;border-bottom:1px solid}
+.tools label{gap:10px}
+input{width:clamp(89px,11vw,180px);accent-color:var(--ink)}
+.tools button,.choices button{min-height:38px}
+.tools button,.downloads a:not(.files a){text-decoration:underline;text-underline-offset:.27em}
+.tools button[aria-pressed=true]{font-weight:bold}
+.proof{padding-block:20px}
+.proof label,.proof span{display:block;margin-bottom:8px}
+#draft,#reference{display:block;resize:none;font:var(--size,44px)/1.32 var(--font);width:100%;white-space:pre-wrap;overflow-wrap:anywhere;max-height:55vh;overflow:auto}
+#reference{font-family:Plex,monospace}
+#base{border-top:1px solid var(--rule);padding-top:20px;margin-top:20px}
+#draft:focus-visible{outline:1px solid}
+.choices{border-top:1px solid var(--rule);padding-top:13px;gap:8px 24px}
+.choices button{white-space:pre-wrap}
+.choices span{margin-left:auto;color:#565850;font-size:14px}
+.downloads{border-top:1px solid;display:grid;grid-template-columns:1fr 1fr;gap:8%}
+.downloads p{max-width:25em;margin:1em 0}
+.files a{padding:18px 0;border-bottom:1px solid var(--rule);font-size:19px}
+.files a:first-child{border-top:1px solid var(--rule)}
+footer{background:var(--ink);color:var(--paper);padding-block:32px}
+footer .wrap>a{font-size:clamp(20px,2vw,32px);letter-spacing:-.045em}
+@media(max-width:960px){
+  .actions a{padding:0 .9em;font-size:15px;gap:.55em}
+  .small,.legend{font-size:12px}
+  .choices span{margin:0;flex-basis:100%}
+  .series button{width:32px}
+}
+@media(max-width:760px){
+  nav{font-size:14px}
+  .spread,.downloads{display:block}
+  .spread{position:relative}
+  .headline{padding:24px 0}
+  .headline p{max-width:26em;font-size:18px;margin-bottom:18px}
+  h1,.saltmarsh-ledger h1{font-size:min(18vw,96px);margin:.32em 0 .3em -.04em}
+  .plate{border-block:1px solid;min-height:0;height:clamp(265px,75vw,380px);margin:0 0 24px}
+  .print{height:96%;width:78%;left:0;top:2%}
+  .series{left:auto;right:3%;top:0;bottom:0;flex-direction:column;align-items:center;justify-content:center}
+  .legend{display:none}
+  .tools{gap:12px}
+  .bar{padding-bottom:12px}
+  .tools button,.tools output{font-size:14px}
+  .choices{gap:0 16px}
+  .choices button{font-size:13px}
+  .choices span{margin-top:10px}
+  .files{margin-top:28px}
+  .actions{gap:8px}
+  .actions a{flex:1}
+  footer .wrap div{flex-wrap:wrap;gap:18px}
+}
+@media(max-width:480px){
+  nav a:first-child{display:none}
+  .tools label{width:100%}
+  .tools input{flex:1}
+  .brand{gap:6px}
+  .actions a{font-size:14px;padding:0 .5em}
+}
+
+.up{display:inline-block;fill:none;stroke:currentColor;stroke-width:1.6;width:.86em;height:.86em;vertical-align:-.04em}
+.guide{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.guide label:last-child{font-family:Arial,sans-serif;color:#565850;cursor:text}
+#font-error{color:#882413}
+strong{white-space:nowrap}
+@media(max-width:760px){
+  .saltmarsh-ledger .print{width:100%}
+}
+
+</style>
+</head>
+<body class="survey-pike">
+<header class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 49 38" aria-hidden="true"><path fill="currentColor" d="M0 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H0zM15 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H15a11 11 0 0 0 1-18A11 11 0 0 0 15 1M30 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H30a11 11 0 0 0 1-18A11 11 0 0 0 30 1"/>
+</svg>Beck Type</a>
+  <nav><a href="../#typefaces">All typefaces</a><a href="../workbench/?font=survey-pike">Workbench <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a></nav>
+</header>
+<main>
+  <section class="sheet">
+    <div class="wrap spread">
+      <div class="headline">
+        <div class="small"><span>Field series / 01</span><span>Field mono</span></div>
+        <h1>Survey Pike</h1>
+        <p>A hooked l, a broad foot on 1 and a larger decimal point for field notes.</p>
+        <div class="actions">
+          <a class="primary" href="../workbench/?font=survey-pike">Customize <span><svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></span></a>
+          <a class="secondary" href="SurveyPike.zip" download>Download kit <span>↓</span></a>
+        </div>
+      </div>
+      <div class="plate">
+        <div class="ruler"></div>
+        <svg class="print" viewBox="0 0 960 900" aria-hidden="true">
+          <defs><path id="cut-0" d="M48 0V73H285V636H278L50 445V545L238 698H369V73H553V0Z" transform="translate(390 505) scale(0.981375 -0.981375) translate(-300.5 -349.0)"/><path id="cut-1" d="M210 114V672H80V740H290V146L368 68H520V0H324Z" transform="translate(390 505) scale(0.925676 -0.925676) translate(-300.0 -370.0)"/><path id="cut-2" d="M300 -12Q236 -12 190.0 12.5Q144 37 114.0 83.0Q84 129 70.0 196.0Q56 263 56 349Q56 434 70.0 501.5Q84 569 114.0 615.0Q144 661 190.0 685.5Q236 710 300 710Q364 710 410.0 685.5Q456 661 486.0 615.0Q516 569 530.0 501.5Q544 434 544 349Q544 263 530.0 196.0Q516 129 486.0 83.0Q456 37 410.0 12.5Q364 -12 300 -12ZM300 637Q258 637 228.0 620.5Q198 604 179.5 574.0Q161 544 152.0 501.0Q143 458 143 406V292Q143 275 144.0 258.5Q145 242 147 227L436 543Q419 588 385.5 612.5Q352 637 300 637ZM300 61Q342 61 372.0 77.5Q402 94 420.5 124.0Q439 154 448.0 196.5Q457 239 457 292V406Q457 423 456.0 439.5Q455 456 453 471L164 155Q181 110 214.5 85.5Q248 61 300 61Z" transform="translate(390 505) scale(0.948753 -0.948753) translate(-300.0 -349.0)"/><path id="cut-3" d="M531 625H169V358H176Q202 393 234.0 413.5Q266 434 322 434Q368 434 406.5 419.5Q445 405 473.0 377.0Q501 349 517.0 309.5Q533 270 533 219Q533 168 517.0 125.5Q501 83 470.0 52.5Q439 22 395.0 5.0Q351 -12 295 -12Q251 -12 216.5 -2.0Q182 8 155.5 25.0Q129 42 109.0 63.0Q89 84 73 107L136 155Q150 134 164.5 117.0Q179 100 198.0 87.5Q217 75 241.0 68.0Q265 61 297 61Q369 61 407.5 100.0Q446 139 446 208V216Q446 285 407.0 324.0Q368 363 295 363Q245 363 217.5 346.0Q190 329 167 304H96V698H531Z" transform="translate(390 505) scale(0.964789 -0.964789) translate(-303.0 -343.0)"/><path id="cut-4" d="M505 17Q505 -90 446.0 -151.0Q387 -212 278 -212Q215 -212 169.5 -192.5Q124 -173 93 -141L140 -86Q166 -113 200.0 -127.5Q234 -142 279 -142Q425 -142 425 12V98H421Q371 2 262 2Q215 2 177.5 20.5Q140 39 114.0 73.0Q88 107 74.0 155.5Q60 204 60 265Q60 326 74.0 374.5Q88 423 114.0 457.0Q140 491 177.5 509.5Q215 528 262 528Q371 528 421 432H425V516H505ZM293 73Q320 73 344.0 80.0Q368 87 386.0 100.5Q404 114 414.5 133.5Q425 153 425 179V351Q425 377 414.5 396.5Q404 416 386.0 429.5Q368 443 344.0 450.0Q320 457 293 457Q223 457 184.5 414.5Q146 372 146 302V228Q146 158 184.5 115.5Q223 73 293 73Z" transform="translate(390 505) scale(0.925676 -0.925676) translate(-282.5 -158.0)"/><path id="cut-5" d="M301 -11Q251 -11 231.0 10.0Q211 31 211 63V85Q211 117 231.0 138.0Q251 159 301 159Q350 159 370.0 138.0Q390 117 390 85V63Q390 31 370.0 10.0Q350 -11 301 -11Z" transform="translate(390 505) scale(3.184358 -3.184358) translate(-300.5 -74.0)"/></defs><use href="#cut-0" transform="translate(171 -114)"/><use href="#cut-0" transform="translate(162 -108)"/><use href="#cut-0" transform="translate(153 -102)"/><use href="#cut-0" transform="translate(144 -96)"/><use href="#cut-0" transform="translate(135 -90)"/><use href="#cut-0" transform="translate(126 -84)"/><use href="#cut-0" transform="translate(117 -78)"/><use href="#cut-0" transform="translate(108 -72)"/><use href="#cut-0" transform="translate(99 -66)"/><use href="#cut-0" transform="translate(90 -60)"/><use href="#cut-0" transform="translate(81 -54)"/><use href="#cut-0" transform="translate(72 -48)"/><use href="#cut-0" transform="translate(63 -42)"/><use href="#cut-0" transform="translate(54 -36)"/><use href="#cut-0" transform="translate(45 -30)"/><use href="#cut-0" transform="translate(36 -24)"/><use href="#cut-0" transform="translate(27 -18)"/><use href="#cut-0" transform="translate(18 -12)"/><use href="#cut-0" transform="translate(9 -6)"/><use href="#cut-0" transform="translate(0 0)"/>
+        </svg>
+        <div class="series" role="group" aria-label="Changed drawings"><button data-cut="0" aria-pressed="true" aria-label="Show 1">1</button><button data-cut="1" aria-pressed="false" aria-label="Show l">l</button><button data-cut="2" aria-pressed="false" aria-label="Show 0">0</button><button data-cut="3" aria-pressed="false" aria-label="Show 5">5</button><button data-cut="4" aria-pressed="false" aria-label="Show g">g</button><button data-cut="5" aria-pressed="false" aria-label="Show .">.</button></div>
+        <span class="legend">600 / 1000</span>
+      </div>
+    </div>
+  </section>
+  <section class="wrap tester" id="try">
+    <div class="bar">
+      <h2>Try Survey Pike</h2>
+      <div class="tools">
+        <label><output for="size">48 px</output><input type="range" min="12" max="120" id="size" aria-label="Type size" value="48"></label>
+        <button id="compare" aria-pressed="false">Compare original</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="proof">
+      <div class="guide"><label for="draft">Survey Pike</label><label for="draft">Type here to try it</label></div>
+      <p id="font-error" role="alert" hidden>Couldn’t load the fonts. Reload the page or use the offline proof from the kit.</p>
+      <textarea id="draft" aria-label="Type to test Survey Pike" rows="1" spellcheck="false" autocomplete="off" maxlength="1600" placeholder="Type your text…">Plot O0-l15   5.01 m</textarea>
+      <div id="base" hidden><span>IBM Plex Mono</span><p id="reference"></p></div>
+    </div>
+    <div class="choices">
+      <button data-text>Station O0-l15   Log 05</button><button data-text>Pike Lake   0.51 m</button><button data-text>O0 I1l 5S gq</button>
+      <span>Your text stays in this tab.</span>
+    </div>
+  </section>
+  <section id="downloads" class="wrap downloads">
+    <div>
+      <h2>Use the font</h2>
+      <p>Regular · 400 · Fixed width</p>
+      <p>Based on IBM Plex Mono. Look for changes to <strong>1 l 0 5 g</strong> and the decimal point. Keep the <a href="OFL.txt" download>OFL license</a> with the files you share.</p>
+      <a href="proof.html">Open the standalone proof <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a>
+    </div>
+    <div class="files">
+      <a href="SurveyPike.zip" download>All files and proof <span>ZIP ↓</span></a>
+      <a href="SurveyPike-Regular.ttf" download>Desktop font <span>TTF ↓</span></a>
+      <a href="SurveyPike-Regular.woff2" download>Web font <span>WOFF2 ↓</span></a>
+      <a href="SurveyPike.beck" download>Editable project <span>.beck ↓</span></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="../saltmarsh-ledger/">Try Saltmarsh Ledger →</a>
+    <div><a href="../skill.md">Agent skill</a><a href="../workbench/?font=survey-pike">Customize Survey Pike <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a></div>
+  </div>
+</footer>
+<script>const $ = id => document.getElementById(id);
+const draft = $('draft'), size = $('size'), compare = $('compare');
+function measure() {
+  draft.style.height = 'auto';
+  draft.style.height = draft.scrollHeight + 'px';
+}
+function render() {
+  $('reference').textContent = draft.value;
+  $('try').style.setProperty('--size',size.value+'px');
+  document.querySelector('output').value = size.value+' px';
+  measure();
+}
+function reset() {
+  size.value = Math.min(64,Math.floor((draft.clientWidth-10) / (.61*draft.defaultValue.length)));
+  draft.value = draft.defaultValue;
+  render();
+}
+compare.onclick = () => {
+  $('base').hidden = !$('base').hidden;
+  compare.setAttribute('aria-pressed',String(!$('base').hidden));
+  compare.textContent = $('base').hidden ? 'Compare original' : 'Hide original';
+};
+for (const button of document.querySelectorAll('[data-text]')) {
+  button.onclick = () => {
+    draft.value = button.textContent;
+    render();
+  };
+}
+for (const button of document.querySelectorAll('[data-cut]')) {
+  button.onclick = () => {
+    for (const b of document.querySelectorAll('[data-cut]')) b.setAttribute('aria-pressed',String(b===button));
+    for (const layer of document.querySelectorAll('.print use')) layer.setAttribute('href','#cut-'+button.dataset.cut);
+  };
+}
+size.oninput = draft.oninput = render;
+$('reset').onclick = reset;
+reset();
+Promise.all([...document.fonts].map(face => face.load())).then(measure, () => {
+  $('font-error').hidden = false;
+});
+window.addEventListener('resize',measure);
+</script>
+</body>
+</html>
