@@ -122,7 +122,7 @@ def filenames(target):
 
 
 def validate(project):
-    fields(project, "project", ("version", "family", "epoch", "license", "checks", "targets", "glyphs"),
+    fields(project, "project", ("version", "family", "epoch", "license", "checks", "targets", "glyphs", "pins"),
            ("version", "targets"))
     require(type(project["version"]) is int and project["version"] == VERSION, "version", "Expected 1")
     if "family" in project:
@@ -131,6 +131,11 @@ def validate(project):
     require(type(epoch) is int and 0 <= epoch <= 2147483647, "epoch", "Expected a Unix timestamp in 0..2147483647")
     if "license" in project:
         relative(project["license"], "license")
+    if "pins" in project:
+        require(isinstance(project["pins"], dict) and project["pins"], "pins", "Provide all input digests")
+        for path, sha in project["pins"].items():
+            relative(path, "pins")
+            require(line(sha) and re.fullmatch("[a-f0-9]{64}", sha), "pins." + path, "Expected SHA-256")
     tests(project.get("checks", {}), "checks")
     require(isinstance(project["targets"], list) and project["targets"], "targets", "Provide at least one target")
     if "glyphs" in project:
@@ -221,11 +226,15 @@ def inputs(root, project):
         if name in result:
             return
         path = local(root, name)
-        if path.suffix.lower() == ".ufo" and path.is_dir():
+        if path.suffix.lower() == ".ufo" and not path.is_dir():
+            raise Problem("UFO_INVALID", path=name)
+        if path.suffix.lower() == ".ufo":
             tree = {}
             for file in sorted(path.rglob("*")):
                 if file.is_symlink():
                     raise Problem("PATH_SYMLINK", path=str(file.relative_to(root)))
+                if not file.is_file() and not file.is_dir():
+                    raise Problem("INPUT_NOT_REGULAR", path=str(file.relative_to(root)))
                 if file.is_file():
                     tree[file.relative_to(path).as_posix()] = digest(file.read_bytes())
             if not tree or "metainfo.plist" not in tree:
@@ -242,8 +251,11 @@ def inputs(root, project):
                 design = DesignSpaceDocument.fromfile(path)
             except Exception as exc:
                 raise Problem("DESIGNSPACE_INVALID", path=name) from exc
+            if not design.sources:
+                raise Problem("DESIGNSPACE_MASTER", path=name)
             for master in design.sources:
-                if not master.path or Path(master.path).suffix.lower() != ".ufo":
+                if (not master.path or not master.filename or Path(master.filename).is_absolute()
+                        or Path(master.path).suffix.lower() != ".ufo"):
                     raise Problem("DESIGNSPACE_MASTER", path=name)
                 file = Path(master.path).resolve()
                 if not file.is_relative_to(root.resolve()):
@@ -262,4 +274,12 @@ def inputs(root, project):
             raise Problem("SOURCE_CHANGED", path=name, expected=rule["sha256"], actual=result[name])
     if "license" in project:
         add(project["license"])
+    if "pins" in project:
+        pins = project["pins"]
+        if pins.keys() != result.keys():
+            raise Problem("INPUT_SET_CHANGED", missing=sorted(pins.keys() - result.keys()),
+                          unpinned=sorted(result.keys() - pins.keys()))
+        for name, expected in sorted(pins.items()):
+            if result[name] != expected:
+                raise Problem("SOURCE_CHANGED", path=name, expected=expected, actual=result[name])
     return result

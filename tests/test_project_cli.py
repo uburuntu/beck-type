@@ -10,7 +10,7 @@ from zipfile import ZipFile
 
 from fontTools.ttLib import TTFont
 
-from toolkit.beck_cli.project import Problem, digest, encode, inputs, load, validate
+from toolkit.beck_cli.project import Problem, digest, encode, filenames, inputs, load, validate
 from toolkit.fonts import ROOT
 
 
@@ -57,6 +57,24 @@ class MaintainerTests(unittest.TestCase):
         self.font.write_bytes(b"broken")
         self.assertEqual(self.cli("check", self.manifest, status=1)["error"]["code"], "SOURCE_CHANGED")
         self.assertEqual(self.cli("inspect", self.font, status=1)["error"]["code"], "FONT_INVALID")
+
+    def test_project_pin_covers_designspace_masters_and_license(self):
+        master = self.src / "Regular.ufo"
+        master.mkdir()
+        (master / "metainfo.plist").write_bytes(b"one")
+        design = self.src / "Test.designspace"
+        design.write_text('<designspace format="4.1"><sources><source filename="Regular.ufo"/>'
+                          '</sources></designspace>')
+        report = self.cli("init", design, "--project", self.manifest, "--license", self.src / "OFL.txt", "--pin")
+        self.assertEqual(set(report["project"]["pins"]), {"Test.designspace", "Regular.ufo", "OFL.txt"})
+        (master / "metainfo.plist").write_bytes(b"two")
+        self.assertEqual(self.cli("plan", self.manifest, status=1)["error"]["path"], "Regular.ufo")
+        (master / "metainfo.plist").write_bytes(b"one")
+        (self.src / "OFL.txt").write_bytes(b"new")
+        self.assertEqual(self.cli("plan", self.manifest, status=1)["error"]["path"], "OFL.txt")
+        del report["project"]["pins"]["Regular.ufo"]
+        self.manifest.write_bytes(encode(report["project"]))
+        self.assertEqual(self.cli("plan", self.manifest, status=1)["error"]["code"], "INPUT_SET_CHANGED")
 
     def test_replay_and_decoded_exports(self):
         self.project(web=["woff", "woff2"])
@@ -154,6 +172,13 @@ class MaintainerTests(unittest.TestCase):
             inputs(self.src, {"targets": [{"source": "link.ttf"}]})
 
     def test_projects_load(self):
-        for name in ("fira-code", "jetbrains-mono", "roboto-mono"):
-            p, _ = load(ROOT / "qa/projects" / (name + ".json"))
-            self.assertTrue(all(t["sha256"] for t in p["targets"]))
+        examples = ROOT / "qa/projects"
+        controls = json.loads((examples / "controls.json").read_text())
+        self.assertEqual(set(controls), {"fira-code", "fira-variant", "jetbrains-mono", "roboto-mono"})
+        for name, record in controls.items():
+            p, _ = load(examples / (name + ".json"))
+            self.assertEqual({file for t in p["targets"] for file in filenames(t)}, set(record["outputs"]))
+            for t in p["targets"]:
+                self.assertEqual(t["sha256"], record["inputs"][t["source"]])
+            for rule in p.get("glyphs", {}).get("append", []):
+                self.assertEqual(rule["sha256"], record["inputs"][rule["path"]])

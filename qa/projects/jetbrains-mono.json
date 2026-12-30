@@ -39,7 +39,7 @@
       "file": "JetBrainsMono-Regular.ttf",
       "instance": "JetBrains Mono Regular",
       "sha256": "f5abee1c1e8bad8bc5f79d9b7982005f548d8f20efa6a632be12e5c7c4e31805",
-      "source": "JetBrainsMono.glyphs",
+      "source": "sources/JetBrainsMono.glyphs",
       "web": [
         "woff2"
       ]

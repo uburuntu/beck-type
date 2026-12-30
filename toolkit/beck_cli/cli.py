@@ -36,6 +36,7 @@ def parser():
     init.add_argument("--web", choices=("woff", "woff2"), action="append")
     init.add_argument("--pin", action="store_true", help="Require the initial source digests")
     init.add_argument("--keep-overlaps", action="store_true")
+
     def match(sub):
         sub.add_argument("--match", choices=("mapped", "tables", "bytes"),
                          help="Require mapped properties (default), decoded tables or byte identity")
@@ -57,7 +58,7 @@ def parser():
     changes = diff.add_mutually_exclusive_group()
     changes.add_argument("--allow-additions", action="store_true")
     changes.add_argument("--expect-additions", metavar="CHARS", help="Require exactly these new mappings")
-    restore = commands.add_parser("restore", help="Plan a UFO recovery or write a new sibling master")
+    restore = commands.add_parser("restore", help="Recover trusted UFO or Designspace drawings")
     restore.add_argument("source", type=Path)
     restore.add_argument("--reference", type=Path, required=True)
     restore.add_argument("--chars", required=True)
@@ -112,8 +113,7 @@ def initialize(args):
         project["family"] = args.family
     fingerprints = inputs(root, validate(project))
     if args.pin:
-        for target in targets:
-            target["sha256"] = fingerprints[target["source"]]
+        project["pins"] = fingerprints
     write_new(args.project, encode(project))
     return {"path": str(args.project), "project": project, "inputs": fingerprints}
 
