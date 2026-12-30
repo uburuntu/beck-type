@@ -141,6 +141,50 @@ Each source needs a name and version in `name`, an upstream `url`, a local `path
 
 [The verifier](integrity.py) reads a bounded, canonical ZIP without extracting files or importing its compiler. It checks the file set, sizes, digests, source references, adapter identity and matching TTF and WOFF2 names. It rejects duplicate paths and JSON keys, symlinks and ambiguous names. The limits are 64 MiB, 512 entries, 255 characters per path and 2 MiB per JSON file. The manifest covers every other file. Only a separately trusted whole-archive digest establishes that this is the expected delivery. [Integrity tests](../tests/test_integrity.py) exercise both layers.
 
+### Create and reproduce a delivery
+
+`uv run --locked python becktype.py release --family my-font` uses the registered example unless you pass `--profile`. The CLI stages the ZIP and its checksum together with [Outputs](outputs.py). It prints `files`, `fonts`, `sha256`, `bytes`, `entries`, `family`, `name`, `font_version`, `adapter` and `compiler`. Record the full ZIP digest. The twelve characters in a filename are a convenient identifier.
+
+In Python, start from a trusted, registered package. Only declare source files that a recipient needs to build that profile. Do not enumerate the working tree, include private text or copy previously built fonts. The [registry](../families/release.json) lists the inputs for each built-in family and dependencies between families. [New projects](../families/release.py) start with their module, catalog, manifest and example. Add any new imports and data dependencies explicitly. Update [COMPILER](releases.py) for changes shared across all projects.
+
+```python
+import json
+from pathlib import Path
+from families import collection
+from families.release import compiler_inputs
+from toolkit.outputs import Outputs
+from toolkit.releases import release, check
+
+family = next(f for f in collection() if f.id == "pairwise")
+profile = json.loads(Path("examples/adaptive-coding.json").read_text())
+out = Outputs("dist/coding")
+receipt = release(family, profile, compiler_inputs(family.id), out)
+out.publish()
+verified = check(receipt["files"][0]["path"], receipt["sha256"])
+assert verified["pinned"]
+```
+
+| Member | Contract |
+|---|---|
+| `profile.json`, `schema.json`, `adapter.json` | Canonical choices, accepted input schema and the source-specific mapping used by the build |
+| `compiler/` | Reproduction snapshot with Python sources, templates, project metadata, lockfile and only the selected donor binaries and licenses under `vendor/` |
+| `fonts/` | Installable TTF and decoded-and-checked WOFF2 pairs with a copy of the matching OFL notice |
+| `features.json`, `FEATURES.md`, `specimen.html` | Machine-readable examples, resolved choices and an interactive proof with the exact TTFs embedded |
+| `manifest.json` | Format `beck-type.release`, version 1, versions and digests for the font sources, adapter and compiler, and an inventory with sizes and SHA-256 for every other member |
+| `README.md` | Recipient instructions for a clean build using only `compiler/` and `profile.json` |
+
+The compiler identity covers declared compiler files, templates, catalogs and dependency lock. Vendor inputs have separate pins. The outer archive stores sorted members without compression, uses the ZIP epoch and fixed file modes, and omits timestamps from the host, Git state and output paths. Editing a release template can change the ZIP digest while leaving all font digests unchanged. The snapshot supports `release`, `plan` and `build` with its supplied profile. Use the project checkout for the complete specimen site and development tools.
+
+A successful `verify` checks structure and hashes. It never runs the supplied code. `rebuild` checks those hashes, reads the profile, selects a trusted local family from the registry and compares the full regenerated file. An unrecognized family is rejected. A trusted original snapshot is the way to reproduce older compiler versions. Review its code before use. Publishing is a separate action. The project has not granted a general software license for this snapshot.
+
+| Failure | Recovery |
+|---|---|
+| `RELEASE_DIGEST`, `SOURCE_CHANGED` | Recheck the trusted digest, then replace the named input with the pinned version |
+| `RELEASE_PATH`, `RELEASE_ARCHIVE`, `RELEASE_LIMIT`, `RELEASE_JSON`, `RELEASE_MANIFEST`, `RELEASE_FILES` | Obtain a fresh, unmodified release. Repacking can change paths, metadata or file order. |
+| `RELEASE_INPUT`, `RELEASE_DEPENDENCY` | Check the input list and run `uv sync --locked` in the correct project |
+| `RELEASE_EXAMPLE`, `RELEASE_SWITCH` | Reproduce the named feature and case in both formats. Check shaping and the documented switch. |
+| `RELEASE_MISMATCH` | Compare the first differing member and `compiler_changed`. Use the pinned snapshot when your checkout has moved on. |
+
 ## Review a font change
 
 Generate a self-contained specimen and a machine-readable report with [diff](diff.py). In the first example the two files are deliberately the same. Turn on just one feature in the second column.

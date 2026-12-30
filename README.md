@@ -20,6 +20,30 @@ Open `dist/my-font.html` to compare two real font files, switch the default zero
 
 For a live proof, run `./beck dev --family my-font` in the same checkout and open the local address it prints. Edit the specimen and save. The page reloads with the checked fonts. Change a drawing and the server rebuilds the font too. Errors appear over the last good proof. Stop with Ctrl+C. The [development guide](toolkit/DEVELOPMENT.md) explains which files the server follows and when to clear its cache.
 
+## Package a reproducible release
+
+Use a profile from the [reading fitting](https://type.rmbk.me/pairwise/#adaptive) or the example below. Run from the repository root after `uv sync --locked`. The last two commands accept the same ZIP.
+
+```sh
+mkdir -p dist
+./beck release --profile examples/adaptive-reading.json --out dist/hand-off > dist/release.json
+bundle=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["files"][0]["path"])' < dist/release.json)
+./beck verify "$bundle"
+./beck rebuild "$bundle" --out dist/rebuilt
+```
+
+`release` prints JSON with the exact paths and SHA-256 digests. For automation take `files[0].path` from that response. Each ZIP has a matching `.sha256` file. Use `--sha256 DIGEST` with `verify` or `rebuild` when you have a digest from a trusted channel. `verify` checks the package as data. `rebuild` uses your installed checkout, compiles from the saved choices and checks the entire ZIP for byte equality before writing anything.
+
+To reproduce the release without a checkout, send the ZIP and checksum. The [included instructions](toolkit/REBUILD.md.in) extract only the pinned sources, compiler and profile for the build. Use Python 3.12 and uv. The first run needs PyPI or a populated uv cache. The offline `specimen.html` works without either. It previews the shipped fonts, shows the resolved settings and lets you try new text.
+
+```sh
+./beck release --family wayline --out dist/diagrams
+./beck release --family wayline-narrow --out dist/narrow
+./beck release --family signal --out dist/charts
+```
+
+All Pairwise profile versions and new `./beck new` projects use the same commands. Release files stay local. See the [toolkit contract](toolkit/README.md#release-inputs-and-integrity) for extending the format and the [reproduction check](qa/README.md#rebuild-the-release-collection) for all nine examples.
+
 ## Check a candidate source
 
 ```sh

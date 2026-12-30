@@ -1,0 +1,68 @@
+# Rebuild @NAME@
+
+This bundle contains the original source font, its license, the exact compiler source, a locked dependency list and a saved profile. The compiler can regenerate the entire ZIP from those inputs. The output fonts and specimen are unnecessary for that build.
+
+## Check the delivery
+
+Use a trusted copy of the release and compare its whole ZIP digest with a value received independently before running the included code or opening the HTML. The bundled manifest detects damage. It cannot authenticate its own publisher. Review the compiler as you would any downloaded software.
+
+The commands below use a POSIX shell, Python 3.12, uv 0.13.9, sha256sum and cmp. Run them from a directory containing just one ZIP and its matching .sha256 file. On macOS use shasum -a 256 in place of sha256sum. Start in an empty directory if a prior test left a source or rebuilt folder here.
+
+```sh
+set -eu
+archive=$(echo ./*.zip)
+sha256sum -c "$archive.sha256"
+sha256sum "$archive"
+```
+
+## Build using source inputs only
+
+Run in the same shell. This extracts only the compiler, vendor inputs and profile. It leaves the original outputs inside the ZIP apart from the license text shared with the source. No Git checkout, editor, browser or installed font is required. The first run needs access to PyPI for the locked Python packages unless uv already has them cached. With cached dependencies and Python installed, set UV_OFFLINE=1 and export it before running uv.
+
+```sh
+mkdir source
+python3 - "$archive" <<'PY'
+from pathlib import Path
+from sys import argv
+from zipfile import ZipFile
+
+with ZipFile(argv[1]) as bundle:
+    for member in bundle.namelist():
+        if member == "profile.json" or member.startswith("compiler/"):
+            bundle.extract(member, Path("source"))
+PY
+uv run --locked --python 3.12 --project source/compiler python source/compiler/becktype.py release \
+  --family @FAMILY@ --profile source/profile.json --out rebuilt
+```
+
+## Prove equality and inspect the choices
+
+The successful release command prints JSON with the archive digest and a digest for each font. Compare the whole files, then the individual TTF and WOFF2 entries. The last command prints the name, settings and sample for each feature. Compare these with the resolved build plan and the document in FEATURES.md. Each example is shaped in both formats during the build.
+
+```sh
+copy=$(echo rebuilt/*.zip)
+cmp "$archive" "$copy"
+sha256sum "$archive" "$copy"
+uv run --locked --python 3.12 --project source/compiler python source/compiler/becktype.py plan \
+  --family @FAMILY@ --profile source/profile.json
+python3 - "$archive" "$copy" <<'PY'
+import hashlib
+import json
+import sys
+from zipfile import ZipFile
+
+with ZipFile(sys.argv[1]) as original, ZipFile(sys.argv[2]) as rebuilt:
+    for name in sorted(rebuilt.namelist()):
+        if name.startswith("fonts/") and name.endswith((".ttf", ".woff2")):
+            data = rebuilt.read(name)
+            if data != original.read(name):
+                raise SystemExit("Different font " + name)
+            print(hashlib.sha256(data).hexdigest(), name)
+    for row in json.loads(rebuilt.read("features.json")):
+        print(row["title"], row["value"], row["detail"], row["sample"], sep=" | ")
+PY
+```
+
+Open specimen.html after extracting the complete trusted ZIP. The specimen embeds the actual TTF files and works offline. Install the TTF files under fonts/ or use WOFF2 on the web. All source and derived fonts use SIL OFL 1.1. Keep the matching OFL file in fonts/ with redistributed fonts. Each original source and license is also in compiler/vendor/. The compiler snapshot is supplied for reproduction. The project has not selected a software license.
+
+If the archive digest differs, check the Python packages against manifest.json and use a clean source directory. Keep the original files unchanged. A trusted Beck Type checkout can also run ./beck verify FILE.zip --sha256 DIGEST for a read-only check or ./beck rebuild FILE.zip --sha256 DIGEST to compare against its own local compiler. A different compiler snapshot can change the archive even when font bytes are identical.

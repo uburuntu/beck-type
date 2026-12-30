@@ -36,6 +36,10 @@ class ScaffoldTests(unittest.TestCase):
         shutil.copy(ROOT / "becktype.py", self.root)
         shutil.copy(ROOT / "families/__init__.py", self.parent)
         shutil.copytree(ROOT / "toolkit", self.root / "toolkit", ignore=shutil.ignore_patterns("__pycache__"))
+        for filename in ("pyproject.toml", "uv.lock", "families/release.py", "families/release.json",
+                         "families/requirements.py", "families/cover/__init__.py", "families/cover/monogram.html"):
+            (self.root / filename).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / filename, self.root / filename)
         created = self.cli("new", "my-font", "--from", "plexmono")
         self.assertTrue(all((self.root / file).is_file() for file in created["files"]))
         self.assertEqual(created["family"], json.loads((self.folder / "family.json").read_text()))
@@ -61,6 +65,10 @@ class ScaffoldTests(unittest.TestCase):
             self.assertIn("SIL OPEN FONT LICENSE", font["name"].getDebugName(13))
             self.assertEqual(font.getBestCmap()[ord("0")], "zero.alt01")
             self.assertEqual(font.getBestCmap()[ord("O")], "O")
+        release = self.cli("release", *family)
+        self.assertEqual(release["adapter"]["id"], "my-font")
+        result = self.cli("rebuild", release["files"][0]["path"], "--sha256", release["sha256"])
+        self.assertTrue(result["identical"])
         self.cli("proof", *family)
         self.assertIn(base64.b64encode(payload), (out / "my-font.html").read_bytes())
         self.cli("site", *family)

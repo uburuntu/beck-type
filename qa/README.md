@@ -2,6 +2,18 @@
 
 Run from the root of a clean Beck Type checkout. These tools are optional for local development. A normal font build works offline after dependency setup.
 
+## Rebuild the release collection
+
+```sh
+uv sync --locked
+uv run --locked python qa/reproduce.py
+uv run --locked --with playwright==1.62.0 python tests/bundle_browser.py dist/releases/*/*.zip
+```
+
+The [reproduction check](reproduce.py) builds the four Pairwise profile generations on every supported source, both Wayline widths and Signal. For each release it checks the sidecar, copies only the compiler inputs and saved profile into an empty directory and runs the pinned build offline in a fresh environment. A different time zone, hash seed and a path containing spaces exercise the packaging assumptions. No prebuilt font, adapter export, specimen or manifest enters the second build. The test compares the entire archive and names differing files. It only runs code from the current trusted checkout.
+
+Inspect `dist/releases/reproducibility.json` for per-archive, compiler and font digests. The [offline browser test](../tests/bundle_browser.py) checks the embedded fonts, controls, feature changes and downloaded bytes at desktop and phone widths. It also tries a damaged font digest. [CLI tests](../tests/test_bundles.py) exercise malformed requests, input ordering and a repackaged foreign compiler. The [scaffold check](../tests/test_scaffold.py) releases a newly generated family.
+
 ## Compare the active releases
 
 On Linux x86-64 the [installer](install-tools.sh) fetches [Fontspector 1.9.3](https://github.com/fonttools/fontspector/releases/tag/fontspector-v1.9.3) and [Diffenator3 1.1.4](https://github.com/googlefonts/diffenator3/releases/tag/v1.1.4), verifies the release digests and extracts only the two executables into the ignored build directory. Elsewhere put the native executables on PATH and skip the installer and export lines.

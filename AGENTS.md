@@ -18,6 +18,10 @@ Start with what the reader should see. Make the smallest useful feature real in 
 3. For a specimen, generate `proof` and `site`. Run the relevant browser checks in [README.md](README.md) and inspect desktop and mobile proofs. Test keyboard interaction, narrow widths, errors, a real download and its default behavior. For shared work run the whole collection, including the Node tests.
 4. On failure, report the command, stable error code when available, expected and actual behavior and a minimal synthetic example. Keep private reader text out of profiles, fixtures, logs and shareable reports.
 
+## Review a release
+
+For release changes, run `uv run --locked python qa/reproduce.py` and the [offline proof checks](qa/README.md#rebuild-the-release-collection). Include new compiler inputs explicitly. Require equality of the full archive before calling a release reproducible. For a docs-only trial give a fresh participant the ZIP, checksum and trusted digest, with no commands or prior session. Record failures and distinguish an agent trial from a designer study. Publishing an archive or assigning a software license requires a separate decision.
+
 ## Engineering boundaries
 
 Keep family logic in `families/`, reusable code in `toolkit/`, licensed upstream files beside their licenses in `vendor/`, and generated artifacts in `dist/`. Review executable family packages before running them. Pin source digests. Version choices by their meaning and resolve tags per source. For source changes, compare both a successful and a blocked migration with `./beck migrate`. Run `uv run --locked python qa/probes/transfers.py` after generating the site when changing transfer semantics. Keep unsupported operations explicit. Preserve default text, upstream features and cell positions where promised. Distinguish measured results, visual judgment and proposed budgets.

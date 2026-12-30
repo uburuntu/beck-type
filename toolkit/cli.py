@@ -10,7 +10,7 @@ from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
 COMMANDS = ("list", "dev", "new", "diff", "compatibility", "mix", "adapters", "migrate",
-            "schema", "inspect", "plan", "build", "check", "proof", "site")
+            "schema", "inspect", "plan", "build", "release", "verify", "rebuild", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
 
@@ -25,6 +25,9 @@ class Family:
 
 def run(families, args, *, site_index=None):
     inputs = getattr(args, "inputs", [])
+    digest = getattr(args, "sha256", None)
+    if digest is not None and args.command not in ("verify", "rebuild"):
+        raise Fault("DIGEST_UNUSED")
     target = getattr(args, "to", None)
     if args.command != "migrate" and target is not None:
         raise Fault("TARGET_UNUSED")
@@ -84,7 +87,14 @@ def run(families, args, *, site_index=None):
             if summary["changed_clusters"] or summary["metrics_changed"]:
                 raise Fault("DIFF_CHANGED", summary=summary, files=result["files"])
         return result
-    if inputs and args.command != "mix":
+    if args.command in ("verify", "rebuild"):
+        if (len(inputs) != 1 or args.family is not None or args.profile is not None
+                or (args.out is not None and args.command == "verify")):
+            raise Fault("RELEASE_USAGE", command=args.command)
+        if args.command == "verify":
+            from .releases import check
+            return check(inputs[0], digest)
+    elif inputs and args.command != "mix":
         raise Fault("UNEXPECTED_INPUTS", command=args.command)
     if callable(families):
         families = families()
@@ -93,12 +103,28 @@ def run(families, args, *, site_index=None):
         raise Fault("FAMILY_REGISTRY")
     if args.family and args.family not in by_id:
         raise Fault("UNKNOWN_FAMILY", supported=list(by_id))
-    if args.profile is not None and args.command not in ("plan", "build", "migrate"):
-        raise Fault("PROFILE_UNUSED", supported=["plan", "build", "migrate"])
+    if args.profile is not None and args.command not in ("plan", "build", "migrate", "release"):
+        raise Fault("PROFILE_UNUSED", supported=["plan", "build", "migrate", "release"])
     if args.command == "list":
         return {"families": [asdict(f) for f in families], "commands": COMMANDS, "default": families[0].id}
     out = Outputs(args.out or Path("dist"))
     selected = by_id[args.family] if args.family else families[0]
+    if args.command in ("release", "rebuild"):
+        from families.release import compiler_inputs
+        from . import releases
+
+        def local_build(name, profile):
+            if name not in by_id:
+                raise Fault("UNKNOWN_FAMILY", supported=list(by_id))
+            return releases.assemble(by_id[name], profile, compiler_inputs(name))
+
+        if args.command == "rebuild":
+            report = releases.check(inputs[0], digest, rebuild=local_build, out=out if args.out else None)
+        else:
+            profile = json.loads((args.profile or ROOT / selected.example).read_text(encoding="utf8"))
+            report = releases.release(selected, profile, compiler_inputs(selected.id), out)
+        out.publish()
+        return report
     if args.command == "dev":
         if args.out is not None:
             raise Fault("OPTION_UNUSED", command="dev")
@@ -167,6 +193,7 @@ def main(families, *, site_index=None):
     cli = argparse.ArgumentParser(description="Build and prove the Beck Type collection.")
     cli.add_argument("command", choices=COMMANDS)
     cli.add_argument("--family", help="Project ID from list. Check, proof and site default to all families.")
+    cli.add_argument("--sha256", help="Trusted whole-ZIP digest for verify or rebuild")
     cli.add_argument("--profile", type=Path)
     cli.add_argument("--to", help="Target adapter ID for migrate. See adapters for supported IDs.")
     cli.add_argument("--port", type=int, help="Local dev port, 0 chooses an available port")

@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Release proof · Beck Type</title>
+<style>
+:root{--paper:#f8f7f1;--ink:#141411;--rule:#c8c7bd;--dim:#51514d;--blue:#2935ec;--coat:var(--blue);
+  --print:var(--paper);background:var(--paper);color:var(--ink);font:16px/1.4 Arial,sans-serif}
+:root[data-ink=orange]{--coat:#ff672c;--print:var(--ink)}
+:root[data-ink=acid]{--coat:#d6fa53;--print:var(--ink)}
+*{box-sizing:border-box}
+body,h1,h2,p,dl,dd{margin:0}
+body{max-width:1380px;padding:0 clamp(16px,4vw,60px);margin:auto;overflow-wrap:anywhere}
+header,.brand,.tools,.caption,.editor,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.caption,.editor,footer{justify-content:space-between}
+header{padding:19px 0;font-size:.9rem}
+.brand{font-size:clamp(20px,2.2vw,30px);letter-spacing:-.065em;gap:.36em;line-height:1}
+.brand svg{width:1.48em}
+input,button,select{font:inherit;color:inherit}
+select,button{background:none;cursor:pointer;min-height:42px;padding:0;border:none}
+select{border-bottom:1px solid;max-width:100%}
+button{text-decoration:underline;text-underline-offset:4px}
+button:hover,select:hover{color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+#save{background:var(--ink);color:var(--paper);padding:0 21px;border-radius:100px;text-decoration:none}
+#save:hover{background:var(--blue)}
+h1,h2{font-weight:400;line-height:1.12;letter-spacing:-.045em}
+h1{font-size:clamp(24px,3.25vw,48px)}
+h2{font-size:clamp(29px,3vw,42px);margin-bottom:16px}
+#sheet{background:var(--coat);box-shadow:0 0 0 100vmax var(--coat);clip-path:inset(0 -100vmax);
+  color:var(--print);padding:clamp(20px,3vw,38px) 0 20px}
+.face{font:400 29px/1.2 var(--font),sans-serif;font-synthesis:none;text-rendering:geometricPrecision}
+#window{overflow:auto;position:relative}
+#stage{position:relative;text-align:center;white-space:nowrap;min-width:100%;width:max-content;padding:22px 0}
+#baseline{display:inline-block;width:0}
+.guide{position:absolute;left:0;right:0;opacity:.45;border-top:1px solid;pointer-events:none}
+#xheight{border-top-style:dashed}
+#text{white-space:pre}
+#text,#baseline{position:relative}
+.caption{font-size:14px;gap:6px 20px}
+.caption strong{font-weight:400;font-size:17px}
+.tools{padding-top:15px;gap:10px 28px}
+.tools label{display:flex;align-items:center;min-width:0;gap:10px}
+#scale{width:clamp(84px,15vw,245px);accent-color:var(--blue)}
+#px{font-variant-numeric:tabular-nums;min-width:49px}
+#effect{accent-color:var(--blue);width:17px;height:17px;margin:0}
+.editor{border-block:1px solid var(--ink);padding:12px 0;margin-top:14px;gap:12px}
+#sample{min-width:0;flex:1;background:transparent;border:none;font-family:monospace;padding:7px 0}
+#reset{min-height:36px}
+.note,footer,small,dt{color:var(--dim);font-size:14px}
+.note{margin-top:9px}
+section+section{padding-top:clamp(34px,4vw,62px)}
+.row{display:grid;grid-template-columns:1fr 1fr 1.65fr 1.65fr;gap:12px;align-items:center;
+  border-bottom:1px solid var(--rule);padding:13px 0}
+.row>*{min-width:0}
+.row small{display:block;font-family:monospace}
+.row button{text-align:left;justify-self:start}
+.row button[aria-pressed=true]{font-weight:600;color:var(--blue);text-decoration-thickness:2px}
+.row .face{white-space:pre;overflow:auto;padding:3px 0}
+.labels{border-bottom:1px solid var(--ink);color:var(--dim);padding:0 0 9px;font-size:14px}
+dl{border-top:1px solid var(--ink)}
+dl>div{display:grid;grid-template-columns:1fr 4.3fr;gap:15px;padding:11px 0;border-bottom:1px solid var(--rule)}
+footer{padding:24px 0 32px}
+[hidden]{display:none!important}
+@media(max-width:780px){
+  header{font-size:14px;padding:13px 0}
+  .tools{gap:5px 20px}
+  .row{grid-template-columns:1fr 1fr;gap:8px}
+  .row.wide .face{grid-column:1/-1}
+  .row .face::before{content:attr(data-label);display:block;font:14px/1.8 Arial,sans-serif;color:var(--dim)}
+  .labels{display:none}
+  #rows{border-top:1px solid var(--ink)}
+  dl>div{grid-template-columns:6rem 1fr}
+  .editor{display:grid;grid-template-columns:1fr auto;gap:4px}
+  .editor label{font-size:14px;color:var(--dim)}
+  #reset{grid-area:1/2}
+  #sample{grid-column:1/-1}
+}
+@media(max-width:460px){
+  header{display:grid;grid-template-columns:1fr auto;gap:4px}
+  #proof-label{grid-area:2/1;font-size:13px}
+  #save{grid-area:1/2/3/3;padding:0 12px}
+  .tools{gap:6px 16px}
+  .tools label,.editor{font-size:15px}
+  #stage{padding:28px 0}
+  .caption strong{font-size:15px}
+}
+</style>
+<header>
+  <strong class="brand"><svg viewBox="0 0 49 38" aria-hidden="true"><!--monogram.html--></svg>Beck Type</strong>
+  <span id="proof-label">Release proof</span>
+  <button id="save" hidden>Save TTF</button>
+</header>
+<noscript>Enable JavaScript to inspect the bundled fonts.</noscript>
+<p id="status" role="status">Loading the release…</p>
+<main hidden>
+  <section aria-label="Try the font">
+    <div id="sheet">
+      <h1 id="family"></h1>
+      <div id="window" tabindex="0" aria-label="Type sample">
+        <div id="stage" class="face">
+          <i class="guide" id="cap"></i><i class="guide" id="xheight"></i><i class="guide" id="base"></i>
+          <span id="text"></span><i id="baseline"></i>
+        </div>
+      </div>
+      <div class="caption"><strong id="label"></strong><span id="setting"></span></div>
+    </div>
+    <div class="tools">
+      <label>Feature <select id="feature"></select></label>
+      <label id="styles">Style <select id="style"></select></label>
+      <label>Size <input id="scale" type="range" min="12" max="220"><output id="px" for="scale"></output></label>
+      <button id="fit">Fit to width</button>
+      <label id="toggle"><input type="checkbox" id="effect" checked><span id="tags"></span></label>
+    </div>
+    <div class="editor">
+      <label for="sample">Try your text</label>
+      <input id="sample" autocomplete="off" spellcheck="false" maxlength="512" placeholder="Type a line">
+      <button id="reset">Restore sample</button>
+    </div>
+    <p class="note">Your text stays on this device. Edits leave the font file unchanged.</p>
+  </section>
+  <section>
+    <h2>Feature samples</h2>
+    <div class="labels row"><span>Inspect</span><span>Setting</span><span>Sample</span><span>Comparison</span></div>
+    <div id="rows"></div>
+  </section>
+  <section>
+    <h2>Release details</h2>
+    <dl>
+      <div><dt>Source</dt><dd id="source"></dd></div>
+      <div><dt>Adapter</dt><dd id="adapter"></dd></div>
+      <div><dt>Compiler</dt><dd id="compiler"></dd></div>
+      <div><dt>Selected file</dt><dd id="file"></dd></div>
+      <div><dt>SHA-256</dt><dd><code id="digest"></code></dd></div>
+    </dl>
+  </section>
+</main>
+<footer>Keep the bundled font license with any files you share.</footer>
+<script>
+const data=/*DATA*/null;
+const $=id=>document.getElementById(id);
+const root=document.documentElement;
+const canvas=document.createElement('canvas').getContext('2d');
+const stage=$('stage'), text=$('text'), sample=$('sample'), picker=$('feature');
+let auto=true;
+function render(){
+  text.textContent=sample.value;
+  if(auto){
+    stage.style.fontSize='100px';
+    const limit=Math.min(220,Math.max(80,innerWidth*.18));
+    const fit=($('window').clientWidth-10)*100/Math.max(text.getBoundingClientRect().width,1);
+    $('scale').value=Math.floor(Math.min(limit,fit));
+  }
+  const size=$('scale').value;
+  stage.style.fontSize=size+'px';
+  $('px').value=size+' px';
+  canvas.font=size+'px '+getComputedStyle(stage).fontFamily;
+  const base=$('baseline').getBoundingClientRect().top-stage.getBoundingClientRect().top;
+  for(const [id,glyph] of [['cap','H'],['xheight','x'],['base',' ']]){
+    $(id).style.top=(base-canvas.measureText(glyph).actualBoundingBoxAscent)+'px';
+  }
+}
+function settings(entry,enabled=true){
+  return Object.entries(entry.settings).map(([tag,on])=>'"'+tag+'" '+Number(enabled&&on)).join(', ')||'normal';
+}
+function preview(){
+  const entry=data.features[picker.selectedIndex];
+  stage.style.fontFeatureSettings=settings(entry,$('effect').checked);
+  $('setting').textContent=$('effect').checked?entry.detail:'Preview with feature off';
+  render();
+}
+function choose(){
+  const item=data.features[picker.selectedIndex];
+  $('label').textContent=item.title+' · '+item.value;
+  const tags=Object.keys(item.settings).filter(k=>item.settings[k]);
+  $('toggle').hidden=!tags.length;
+  $('tags').textContent='Enable '+tags.join(' + ');
+  $('effect').checked=true;
+  $('rows').querySelectorAll('button').forEach((button,i)=>button.setAttribute('aria-pressed',i===picker.selectedIndex));
+  sample.value=item.sample;
+  auto=true;
+  preview();
+}
+function rows(){
+  data.features.forEach((item,i)=>{
+    picker.add(new Option(item.title,i));
+    const row=document.createElement('div');
+    row.className=Math.max(item.sample.length,item.control.length)>12?'row wide':'row';
+    const button=document.createElement('button');
+    button.textContent=item.title;
+    button.onclick=()=>{picker.selectedIndex=i;choose();picker.focus({preventScroll:true});$('sheet').scrollIntoView()};
+    const value=document.createElement('div'),note=document.createElement('small');
+    note.textContent=item.detail;
+    value.append(item.value,note);
+    row.append(button,value);
+    for(const [label,line] of [['Sample',item.sample],['Comparison',item.control]]){
+      const example=document.createElement('div');
+      example.className='face';
+      example.textContent=line;
+      example.dataset.label=label;
+      example.style.fontFeatureSettings=settings(item);
+      row.append(example);
+    }
+    $('rows').append(row);
+  });
+}
+function fitRows(){
+  // Keep both examples in each row at one size. Measure the actual drawings.
+  const pairs=[...document.querySelectorAll('#rows .row')].map(row=>[...row.querySelectorAll('.face')]);
+  for(const pair of pairs) for(const line of pair) line.style.fontSize='';
+  const sizes=pairs.map(pair=>Math.min(...pair.map(line=>line.clientWidth/line.scrollWidth)));
+  pairs.forEach((pair,i)=>{
+    for(const line of pair) line.style.fontSize=Math.max(14,Math.floor(29*sizes[i]))+'px';
+  });
+}
+function applyStyle(){
+  const i=$('style').selectedIndex;
+  const font=data.fonts[i];
+  root.style.setProperty('--font','Proof'+i);
+  $('file').textContent=font.name;
+  $('digest').textContent=font.sha256;
+  $('save').onclick=()=>{
+    const link=document.createElement('a');
+    link.download=font.name;
+    link.href=URL.createObjectURL(new Blob([bytes(font)],{type:'font/ttf'}));
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  };
+  render();
+  fitRows();
+}
+function bytes(font){return Uint8Array.from(atob(font.data),c=>c.charCodeAt(0))}
+async function load(){
+  for(const [i,font] of data.fonts.entries()){
+    const raw=bytes(font);
+    if(window.crypto?.subtle){
+      const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',raw));
+      if(Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('')!==font.sha256) throw Error('Digest mismatch');
+    }
+    const face=new FontFace('Proof'+i,raw);
+    document.fonts.add(await face.load());
+    $('style').add(new Option(font.style,i));
+  }
+  $('styles').hidden=data.fonts.length<2;
+  $('style').onchange=applyStyle;
+  sample.oninput=render;
+  $('reset').onclick=choose;
+  $('fit').onclick=()=>{auto=true;render()};
+  $('scale').oninput=()=>{auto=false;render()};
+  $('effect').onchange=preview;
+  picker.onchange=choose;
+  for(const key of ['source','adapter','compiler','family']) $(key).textContent=data[key];
+  $('proof-label').textContent='Release '+data.version;
+  document.title=data.family+' · Release proof';
+  root.dataset.ink=data.ink||'blue';
+  rows();
+  $('status').hidden=true;
+  document.querySelector('main').hidden=$('save').hidden=false;
+  applyStyle();
+  choose();
+  window.addEventListener('resize',()=>{render();fitRows()});
+}
+load().catch(()=>{
+  $('status').hidden=false;
+  $('status').textContent='Unable to load the embedded font. Verify this release before using it.';
+  document.querySelector('main').hidden=$('save').hidden=true;
+});
+</script>
+</html>

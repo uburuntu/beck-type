@@ -1,0 +1,30 @@
+{
+  "shared": [
+    "families/__init__.py", "families/cover/__init__.py", "families/cover/monogram.html",
+    "families/release.json", "families/requirements.py", "vendor/plexmono/source.json"
+  ],
+  "projects": {
+    "pairwise": [
+      "families/pairwise/__init__.py", "families/pairwise/adapters.py",
+      "families/pairwise/catalog.json", "families/pairwise/charts.py",
+      "families/pairwise/extended.json", "families/pairwise/extended.py",
+      "families/pairwise/mono.json", "families/pairwise/mono.py",
+      "families/pairwise/release.py", "families/pairwise/rn.py", "families/pairwise/studies.py",
+      "families/pairwise/trials.json", "vendor/inconsolata/source.json"
+    ],
+    "wayline": [
+      "families/wayline/__init__.py", "families/wayline/arrows.py", "families/wayline/extended.py",
+      "families/wayline/nodes.py", "families/wayline/catalog.json", "families/wayline/USAGE.txt"
+    ],
+    "wayline-narrow": [
+      "families/wayline-narrow/__init__.py", "families/wayline-narrow/USAGE.txt",
+      "families/wayline-narrow/catalog.json", "families/wayline-narrow/example.json",
+      "families/wayline-narrow/family.json", "vendor/inconsolata/source.json"
+    ],
+    "signal": [
+      "families/signal/__init__.py", "families/signal/catalog.json", "families/signal/marks.py",
+      "families/signal/USAGE.txt", "families/signal/example.json", "families/signal/family.json"
+    ]
+  },
+  "dependencies": {"pairwise": ["wayline", "signal"], "wayline-narrow": ["wayline"]}
+}
