@@ -69,7 +69,7 @@ input[type=range]{accent-color:var(--hot);width:100px}
 aside{padding:24px 0 24px 29px}
 aside .row{margin:0 0 20px}
 #base{font-size:15px;margin-right:-3px}
-#features{border-top:1px solid var(--line)}
+:is(#features,#study-controls){border-top:1px solid var(--line)}
 .feature{padding:12px 0;display:grid;grid-template-columns:auto 52px 52px;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
 .feature .text{font-size:15px;line-height:1.4;letter-spacing:-.015em}
 .pick{position:relative;display:block;cursor:pointer;text-align:center}
@@ -112,7 +112,7 @@ nav{gap:14px}nav a,#github{font-size:12px}.brand{font-size:19px}
 .optics{order:0}
 aside{padding:19px 0 0;border-top:1px solid var(--line);display:contents}
 aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
-#features{order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+:is(#features,#study-controls){order:2;display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
 .feature{grid-template-columns:1fr 1fr;gap:7px;padding:12px 0}
 .feature .text{font-size:14px;grid-column:1/-1}
 .pick span{font-size:28px;line-height:43px}
@@ -125,7 +125,7 @@ aside .row{order:1;padding:16px 0;border-top:1px solid var(--line);margin:0}
 #original{font-size:13px}
 #scale{width:75px}
 }
-@media(max-width:375px){nav a:first-child{display:none}#features{gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
+@media(max-width:375px){nav a:first-child{display:none}:is(#features,#study-controls){gap:0 8px}.group{gap:5px}.mast-info{font-size:12px}}
 nav button{font-size:14px;min-height:40px}
 nav a{display:inline-flex;align-items:center;min-height:40px}
 #manual-link,#fit-link{text-decoration:underline;text-underline-offset:4px}
@@ -297,7 +297,52 @@ footer{border-top:1px solid var(--ink)}
   .exam-chart{padding:8px 0 12px;gap:2px;--large:105px;--middle:54px;--small:32px;--reading:18px}
   .votes{padding:12px 0 4px}
 }
+#exam[data-adaptive=true] #exam-ticks{gap:2px;flex:1;max-width:140px}
+#exam[data-adaptive=true] #exam-ticks i{flex:1}
+#result[data-adaptive=true] #result-sample{white-space:pre-wrap}
+#result[data-adaptive=true] #result-letters{font-size:10cqw;letter-spacing:0;word-spacing:-.1em}
+.evidence{display:block;font-size:12px;color:var(--dim);margin-top:2px}
+.evidence[data-status=confirmed]{color:var(--hot)}
+@media(max-width:900px){#exam[data-adaptive=true] #exam-ticks{display:none}}
+@media(max-width:400px){#exam[data-adaptive=true] #fitting-base{font-size:13px}}
 
+#result[data-adaptive=true] .reading-proof{align-self:start}
+#result[data-adaptive=true] .reading-proof .actions{max-width:430px;margin:30px 0 0}
+@media(min-width:981px) and (min-height:680px){
+  #result[data-adaptive=true] .reading-proof{position:sticky;top:0;padding-block:52px}
+}
+
+#transfer{margin:0;padding:14px 0;font-size:15px}
+.transfer-grid{display:grid;grid-template-columns:4fr 5fr;gap:4%;align-items:start;padding:18px 0 14px}
+.transfer-to{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.transfer-to strong{font-weight:500}
+#transfer-target{padding:5px 1px;color:var(--hot);border-bottom:1px solid;font-weight:500}
+#transfer-preview p{margin:10px 0;text-wrap:pretty}
+#transfer-preview ul{list-style:none;padding:0}
+#transfer-preview li{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding:7px 0;font-size:14px}
+#transfer-preview code{white-space:nowrap;font-size:13px}
+#transfer-apply,#transfer-save{min-height:42px}
+#transfer-apply{background:var(--hot);color:var(--paper);padding:11px 18px;margin:5px 14px 0 0}
+#transfer-apply:enabled:hover{background:var(--ink)}
+#transfer-apply:disabled{cursor:default}
+#transfer-save{text-decoration:underline;text-underline-offset:4px;font-size:13px}
+#transfer-drawings{container-type:inline-size}
+#transfer-drawings div{border-top:1px solid var(--ink);padding:14px 0}
+#transfer-drawings span{font-size:14px}
+#transfer-drawings p{font-size:8.4cqw;line-height:1.35;margin:10px 0;white-space:pre-wrap}
+@media(max-width:780px){
+  .transfer-grid{display:block}
+  #transfer-drawings{margin-top:18px}
+  #transfer-drawings div{padding:10px 0 0}
+}
+
+#study-controls .feature{padding-block:5px}
+#study-controls .pick span{line-height:38px;font-size:26px}
+#study-controls .metric .pick span{font:13px/38px var(--ui),Arial,sans-serif}
+@media(min-width:781px){#study-controls .metric{grid-template-columns:auto 74px 74px}}
+@media(max-width:780px){#study-controls .metric{grid-column:1/-1}}
+#letter-editor[data-base=coding] .strip{font-size:17cqw;letter-spacing:0}
+#result[data-base=coding] #result-letters{font-size:19cqw}
 #exam[data-rounds="10"] #exam-ticks{gap:3px}
 #exam[data-rounds="10"] #exam-ticks i{width:10px}
 #result[data-rounds="10"] #result-letters{font-size:min(10.8cqw,85px);line-height:1.3;word-spacing:-.16em}
@@ -555,6 +600,22 @@ nav .download{border-radius:100px}
   </div>
 </section>
 <div id="replay"></div>
+<details id="transfer">
+  <summary>Transfer choices to another font</summary>
+  <div class="transfer-grid">
+    <div>
+      <label class="transfer-to">From <strong id="transfer-from"></strong> to <select id="transfer-target" aria-label="Transfer target"></select></label>
+      <div id="transfer-preview" role="status"></div>
+      <button id="transfer-apply" disabled>Use these settings</button>
+      <button id="transfer-save">Save source adapter</button>
+    </div>
+    <div id="transfer-drawings" hidden>
+      <div><span></span><p></p></div>
+      <div><span></span><p></p></div>
+    </div>
+  </div>
+</details>
+
 <div id="mono-editor" hidden>
   <div class="mono-stage">
     <div class="section-title">
@@ -610,6 +671,7 @@ nav .download{border-radius:100px}
   <aside>
     <div class="row"><label for="base" class="micro">Base font</label><select id="base"></select></div>
     <div id="features"></div>
+    <div id="study-controls" hidden></div>
     <p id="extended-note" class="note" hidden>These ten forms come from Inter. Your browser builds the font locally from one template.</p>
     <div class="actions">
       <button id="save-ttf">Download font <span class="filetype">TTF</span></button>
@@ -617,7 +679,7 @@ nav .download{border-radius:100px}
       <button id="restore">Load a saved profile</button>
 
     </div>
-    <p class="note"><strong id="family"></strong><br>Regular · Latin subset · SIL OFL 1.1</p>
+    <p class="note"><strong id="family"></strong><br><span id="font-origin">Regular · Latin subset</span> · SIL OFL 1.1</p>
   </aside>
 </div>
 <input id="profile-file" type="file" accept="application/json,.json" hidden>
@@ -628,8 +690,9 @@ nav .download{border-radius:100px}
 <details id="about">
   <summary>How Beck Pairwise works</summary>
   <p>In the blind fitting you see the same text in two real font files. Only one setting differs. A and B hide the names of the shapes until you finish. Use “A only” and “B only” to switch between them in the same spot. Your previous choices carry forward.</p>
-  <p>“No preference” retains your starting setting for that pair. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
-  <p>With contextual alternates enabled, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
+  <p>In a fixed fitting, “No preference” keeps your starting setting. You can set your starting choices in Manual settings, including by loading a saved profile. The base font stays fixed after your first answer. Choose Back to reconsider a pair or Start over to fit another base.</p>
+  <p>Choose Adaptive · Reading for Inter (14–26 comparisons) or Adaptive · Coding for Inconsolata (7–12). We revisit every “No preference” and up to two other choices with different text and reversed sides. If two votes conflict, you get a third look. A tie counts as no vote. Without a majority, your starting setting stays. The profile saves only the final choices.</p>
+  <p>With contextual alternates enabled in the reading fonts, the font draws a shorter shoulder on the r in “modern”. The same r keeps its usual shape in “river”. The spacing stays fixed for this change. The two letters remain individually selectable and searchable.</p>
   <p>Choose “Inter · 10 pairs” to fit six more forms. A single template contains all the drawings. Your browser builds your exact file locally, including its own family name, from the ten choices. You can reopen the settings in the editor and change them any time.</p>
   <p>You can carry your choices between Inter and Source Sans 3. The original designers drew the alternate letters. A tailed l, for instance, requires an alternate in Inter and is already standard in Source Sans 3.</p>
   <p>In Manual settings the preview uses your downloadable TrueType file. “Show original” turns off your preferences and the contextual r for comparison. Your download keeps your settings. Series A uses Inter and series B uses Source Sans 3. Both have four choices. Series X has ten choices on Inter, giving 1,024 possible fonts. Each profile has its own name so you can install several side by side. Support covers basic Latin text and selected accents. Other characters may fall back to system fonts. Your computer may render the same file differently in other applications.</p>
@@ -637,7 +700,7 @@ nav .download{border-radius:100px}
   <p>Try a blind comparison after mixing. Both sides use the same text at the same size. One uses your settings and the other uses the original shapes. We reveal the sides after you vote. This comparison leaves your profile alone.</p>
   <p>This is a personal preference exercise. The examples are derived from existing designs. No reading speed or clinical benefit is implied.</p>
 </details>
-<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
+<details><summary>Credits and font licenses</summary><p>Inter by Rasmus Andersson and contributors. Inconsolata by Raph Levien and contributors. Source Sans 3 by Paul D. Hunt and contributors. Beck Pairwise uses renamed static subsets with remapped letterforms and a new contextual r. The diagrams build uses IBM Plex Mono by IBM with original Wayline and Signal drawings. The original licenses are included below and in the downloaded fonts.</p><pre id="licenses"></pre></details>
 <script>
 // The proof and the downloaded file share the same bytes, including offline.
 function specimenAssets(site) {
@@ -751,6 +814,16 @@ function createInstances({source, program}, assets, prefix) {
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {instanceBytes};
 
+// Fixed outlines and metrics live in templates, independent letter choices in
+// the suffix. A shared prefix keeps the face name equal to the full profile ID.
+function createInstanceBank(bank, assets, prefix) {
+  const length = Object.keys(bank)[0].length;
+  const templates = Object.fromEntries(Object.entries(bank).map(([key, spec]) =>
+    [key, createInstances(spec, assets, prefix + key)]));
+  const run = method => bits => templates[bits.slice(0, length)][method](bits.slice(length));
+  return {bytes:run('bytes'), load:run('load')};
+}
+
 /** A blind comparison of binary features, in caller-specified order. */
 class CalibrationSession {
   #keys;
@@ -847,6 +920,140 @@ class CalibrationSession {
 if (typeof module !== "undefined" && module.exports) module.exports = {CalibrationSession};
 
 /**
+ * Blind binary trials with a bounded second pass and a decider for split votes.
+ * Callers supply a new example for each (key, visit) pair. No text is stored.
+ */
+class AdaptiveSession {
+  #initial;
+  #first;
+  #priority;
+  #decider;
+  #history = [];
+  #index = 0;
+
+  constructor({keys, initial, random = Math.random}) {
+    if (!Array.isArray(keys) || !keys.length || new Set(keys).size !== keys.length ||
+        Array.from(keys).some(k => typeof k !== "string" || !k.trim())) {
+      throw new TypeError("Expected a nonempty list of unique feature names");
+    }
+    if (!initial || typeof initial !== "object" || Array.isArray(initial) ||
+        Reflect.ownKeys(initial).length !== keys.length) {
+      throw new TypeError("Expected one initial value per feature");
+    }
+    this.#initial = Object.fromEntries(keys.map(key => {
+      const value = Object.getOwnPropertyDescriptor(initial, key)?.value;
+      if (typeof value !== "boolean") throw new TypeError("Expected a boolean for " + key);
+      return [key, value];
+    }));
+
+    // Draw once, including priorities for checks that may never be needed.
+    if (typeof random !== "function") throw new TypeError("Expected a random function");
+    function draw() {
+      const x = random();
+      if (!Number.isFinite(x) || x < 0 || x >= 1) throw new RangeError("Random draws must be in [0, 1)");
+      return x;
+    }
+    function shuffle(list) {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(draw() * (i + 1));
+        [list[j], list[i]] = [list[i], list[j]];
+      }
+      return list;
+    }
+    const extra = draw() < .5;
+    const sides = shuffle(keys.map((_, i) => i % 2 ? !extra : extra));
+    this.#first = keys.map((key, i) => ({key, onA: sides[i], visit: 0}));
+    this.#priority = shuffle(keys.map((_, i) => i));
+    this.#decider = draw() < .5;
+  }
+
+  // Derive the schedule from the answered prefix only. Back hides future
+  // answers but preserves the exact schedule when the same vote is repeated.
+  #next() {
+    const n = this.#first.length;
+    const ties = [];
+    for (let i = 0; i < Math.min(n, this.#index); i++) {
+      if (this.#history[i].answer === "same") ties.push(i);
+    }
+    if (this.#index < n) {
+      return {...this.#first[this.#index], total: n + Math.min(n, ties.length + 2)};
+    }
+    const checks = this.#priority.filter(i => this.#history[i].answer !== "same").slice(0, 2);
+    const repeats = [...ties, ...checks].map(i => {
+      const {key, onA} = this.#first[i];
+      return {key, onA: !onA, visit: 1};
+    });
+    let onA = this.#decider;
+    for (const [j, i] of checks.entries()) {
+      const second = n + ties.length + j;
+      if (second >= this.#index) break;
+      const a = this.#history[i], b = this.#history[second];
+      if (b.answer !== "same" && a.value !== b.value) {
+        repeats.push({key: a.key, onA, visit: 2});
+        onA = !onA;
+      }
+    }
+    const next = repeats[this.#index - n];
+    return next ? {...next, total: n + repeats.length} : null;
+  }
+
+  round() {
+    const trial = this.#next();
+    if (!trial) return null;
+    const {key, visit, onA, total} = trial;
+    const prefix = this.choices();
+    return {
+      index: this.#index, total, key, visit,
+      a: {...prefix, [key]: onA}, b: {...prefix, [key]: !onA},
+      answer: this.#history[this.#index]?.answer ?? null,
+    };
+  }
+
+  answer(answer) {
+    const trial = this.#next();
+    if (!trial) throw new RangeError("Calibration is complete");
+    if (!["a", "b", "same"].includes(answer)) throw new TypeError("Expected a, b or same");
+    if (this.#history[this.#index]?.answer !== answer) {
+      const value = answer === "same" ? null : answer === "a" ? trial.onA : !trial.onA;
+      this.#history.length = this.#index;
+      this.#history.push({key: trial.key, answer, value});
+    }
+    this.#index++;
+  }
+
+  back() {
+    if (this.#index === 0) return false;
+    this.#index--;
+    return true;
+  }
+
+  choices() {
+    const choices = {...this.#initial};
+    for (const {key, value} of this.results()) choices[key] = value;
+    return choices;
+  }
+
+  results() {
+    const groups = new Map();
+    for (const vote of this.#history.slice(0, this.#index)) {
+      if (!groups.has(vote.key)) groups.set(vote.key, []);
+      groups.get(vote.key).push(vote);
+    }
+    return Array.from(groups, ([key, trials]) => {
+      // A tie abstains. Two opposing votes cancel until an explicit decider.
+      const votes = trials.filter(v => v.value !== null);
+      const split = votes.length >= 2 && votes[0].value !== votes[1].value;
+      const status = split ? "mixed" : ["kept", "chosen", "confirmed"][votes.length];
+      const last = split && votes.length === 2 ? null : votes.at(-1);
+      return {key, trials: trials.length, status,
+        answer: last?.answer ?? "same", value: last?.value ?? this.#initial[key]};
+    });
+  }
+}
+
+if (typeof module !== "undefined" && module.exports) module.exports = {AdaptiveSession};
+
+/**
  * Browser adapter for a single calibration surface.
  * resolve(base, choices) returns a fully loaded {face, name, font, profile}.
  * font() and profile() save the same combination that was measured.
@@ -856,6 +1063,8 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
   let features, fitting, keys;
   const exam = find('exam');
   const basePicker = find('fitting-base');
+  const intro = exam.querySelector('.exam-intro p');
+  const introText = intro.textContent;
   const progress = find('exam-progress');
   const status = find('exam-status');
   const alternatives = ['a', 'b'];
@@ -874,11 +1083,32 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
 
   // Match line breaks using the wider of the two settings at this size.
   // The same breaks are used even when only one chart is displayed.
+  function trialLines() {
+    const row = fitting.rounds.find(row => row.key === current.key);
+    return fitting.adaptive ? row.visits[current.visit] : row.lines;
+  }
   function wrapSentence() {
     if (!active || !current || exam.hidden || exam.dataset.ready !== 'true') return;
     const column = charts.find(c => c.offsetWidth);
     if (!column) return;
-    const text = fitting.rounds[current.index].lines.at(-1);
+    const text = trialLines().at(-1);
+    // Set a single size from the wider drawing, including word spacing.
+    // Keep both options the same size even in single-side view.
+    if (fitting.adaptive) {
+      for (let i = 0; i < 3; i++) {
+        const rows = charts.map(c => c.children[i]);
+        for (const row of rows) row.style.fontSize = '';
+        const style = getComputedStyle(column.children[i]);
+        const size = parseFloat(style.fontSize);
+        const width = Math.max(...charts.map(c => {
+          context.font = style.fontSize + ' ' + c.style.fontFamily;
+          const line = c.children[i].textContent;
+          return context.measureText(line).width + (parseFloat(style.wordSpacing) || 0) * (line.split(' ').length - 1);
+        }));
+        const fit = column.clientWidth * (i === 2 ? .76 : .9) / width;
+        if (fit < 1) for (const row of rows) row.style.fontSize = size * fit + 'px';
+      }
+    }
     const available = column.clientWidth * .92 - 6;
     const size = getComputedStyle(column.lastElementChild).fontSize;
     function fits(line) {
@@ -923,22 +1153,24 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
     view('both');
     if (!current) return;
     exam.dataset.step = String(current.index + 1);
-    progress.textContent = 'Pair ' + (current.index + 1) + ' of ' + current.total;
-    find('exam-ticks').replaceChildren(...keys.map((_, i) => {
+    const phase = current.visit ? 'recheck' : 'first pass';
+    progress.textContent = 'Pair ' + (current.index + 1) +
+      (fitting.adaptive ? ' · ' + phase : ' of ' + current.total);
+    find('exam-ticks').replaceChildren(...Array.from({length:current.total}, (_, i) => {
       const tick = document.createElement('i');
       tick.className = i < current.index ? 'done' : i === current.index ? 'current' : '';
       return tick;
     }));
     find('exam-tip').textContent = current.answer
       ? 'Previous answer — ' + (current.answer === 'same' ? 'No preference' : current.answer.toUpperCase())
-      : 'No preference keeps your starting shape.';
-    const trial = fitting.rounds[current.index];
+      : !fitting.adaptive ? 'No preference keeps your starting shape.'
+      : current.visit ? 'A fresh example. Choose again.' : 'Unsure? We’ll revisit it.';
     Promise.all(alternatives.map(side => resolve(base, current[side]))).then(variants => {
       if (request !== generation) return;
       pairFiles = {a: variants[0], b: variants[1]};
       charts.forEach((chart, i) => {
         chart.style.fontFamily = variants[i].face;
-        chart.replaceChildren(...trial.lines.map(line => {
+        chart.replaceChildren(...trialLines().map(line => {
           const node = document.createElement('p');
           node.className = 'exam-line';
           node.textContent = line;
@@ -950,6 +1182,7 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
       wrapSentence();
     }).catch(() => {
       if (request !== generation) return;
+      ready(false);
       exam.querySelector('.charts').setAttribute('aria-busy', 'false');
       const retry = document.createElement('button');
       retry.textContent = 'Retry this pair';
@@ -962,10 +1195,13 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
     const rows = session.results();
     const receipt = find('result');
     receipt.style.setProperty('--fitted', result.face);
+    const actions = receipt.querySelector('.actions');
+    if (fitting.adaptive) receipt.querySelector('.reading-proof').append(actions);
+    else find('result-ties').after(actions);
     find('result-family').textContent = result.name + ' · ' + catalog.bases[base].label;
-    find('result-letters').textContent = rows.map(r => features[r.key].glyph).join(' ');
+    find('result-letters').textContent = fitting.letters ?? rows.map(r => features[r.key].glyph).join(' ');
     find('result-sample').textContent = fitting.sample;
-    find('result-answers').replaceChildren(...rows.map(({key, answer, value}) => {
+    find('result-answers').replaceChildren(...rows.map(({key, answer, value, status}) => {
       const item = document.createElement('li');
       const feature = features[key];
       const glyph = document.createElement('span');
@@ -976,12 +1212,21 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
       const detail = document.createElement('span');
       detail.className = 'answer-detail';
       detail.textContent = feature.options[Number(value)] + (answer === 'same' ? ' (kept)' : '');
+      if (fitting.adaptive) {
+        const note = document.createElement('small');
+        note.className = 'evidence';
+        note.dataset.status = status;
+        note.textContent = {mixed:'Split vote', kept:'No preference', chosen:'One vote', confirmed:'Agreed twice'}[status];
+        title.append(note);
+      }
       item.append(glyph, title, detail);
       return item;
     }));
     const ties = find('result-ties');
     ties.hidden = !rows.some(r => r.answer === 'same');
-    ties.textContent = '“Kept” means you had no preference, so your starting shape stayed in place.';
+    ties.textContent = fitting.adaptive
+      ? 'Without a deciding vote, we kept the setting you started with.'
+      : '“Kept” means you had no preference, so your starting shape stayed in place.';
     find('result-font').onclick = result.font;
     find('result-profile').onclick = result.profile;
     show('result');
@@ -991,12 +1236,11 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
 
   function vote(answer) {
     if (!active || !current || exam.dataset.ready !== 'true') return;
-    const side = answer === 'same'
-      ? (current.a[current.key] === initial[current.key] ? 'a' : 'b')
-      : answer;
-    // The download uses the exact file selected in the last comparison.
-    const selected = pairFiles[side];
     session.answer(answer);
+    // On a recheck, an abstention can preserve a previous explicit vote.
+    // Take the file matching the resolved setting from the pair on screen.
+    const side = current.a[current.key] === session.choices()[current.key] ? 'a' : 'b';
+    const selected = pairFiles[side];
     pairFiles = null;
     current = session.round();
     if (current) {
@@ -1015,9 +1259,17 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
     ({features, fitting} = selected);
     keys = fitting.rounds.map(trial => trial.key);
     initial = Object.fromEntries(keys.map(k => [k, defaults[k] ?? selected.defaults?.[k]]));
-    exam.dataset.rounds = String(keys.length);
-    find('result').dataset.rounds = String(keys.length);
-    session = new CalibrationSession({keys, initial});
+    for (const panel of [exam, find('result')]) {
+      panel.dataset.rounds = String(keys.length);
+      panel.dataset.base = base;
+      panel.dataset.adaptive = String(!!fitting.adaptive);
+    }
+    intro.textContent = fitting.adaptive
+      ? 'Pick the clearer chart. We’ll check uncertain choices on fresh text.'
+      : introText;
+    find('result').querySelector('h2').textContent = fitting.adaptive ? 'Your choices' : 'Your letterforms';
+    const Session = fitting.adaptive ? AdaptiveSession : CalibrationSession;
+    session = new Session({keys, initial});
     redraw();
     window.scrollTo(0, 0);
   }
@@ -1039,7 +1291,10 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
   find('result-review').onclick = stepBack;
   find('exam-restart').onclick = find('result-again').onclick = () => start(base, initial);
   find('result-edit').onclick = toEditor;
-  basePicker.onchange = () => start(basePicker.value, initial);
+  basePicker.onchange = () => {
+    const separate = fitting.adaptive || study(basePicker.value).fitting.adaptive;
+    start(basePicker.value, separate ? {} : initial);
+  };
   const slider = find('result-size');
   if (innerWidth < 640) slider.value = 21;
   slider.oninput = () => {
@@ -1049,6 +1304,125 @@ function createFitting({container, catalog, resolve, show, edit, study = () => c
   slider.oninput();
   return {start, toEditor};
 }
+
+// Only trusted, pinned descriptors from the current build can be targets.
+// Keep parity with SourceAdapter.migrate, including defaults on either side.
+function transferPlan(source, target, choices) {
+  const from = source.bindings, to = target.bindings;
+  const keys = Object.keys(from);
+  if (Object.keys(choices).length !== keys.length || keys.some(k => typeof choices[k] !== 'boolean')) {
+    throw new TypeError('Expected one choice for each source setting');
+  }
+  const preserved = keys.filter(k => Object.hasOwn(to,k)).sort();
+  const missing = keys.filter(k => !Object.hasOwn(to,k)).sort();
+  const unsupported = missing.filter(k => choices[k] !== from[k].default);
+  const dropped = missing.filter(k => choices[k] === from[k].default);
+  const defaults = Object.fromEntries(Object.keys(to).filter(k => !Object.hasOwn(from,k)).map(k => [k,to[k].default]));
+  const compatible = preserved.length > 0 && !unsupported.length;
+  return {preserved, unsupported, dropped, defaults, compatible,
+    choices:compatible ? Object.fromEntries(Object.keys(to).map(k=>[k,choices[k] ?? to[k].default])) : null};
+}
+
+function createTransfer({panel, adapters, label, features, resolve, apply, save, sample}) {
+  const find = id => panel.querySelector('#transfer-' + id);
+  const picker = find('target'), preview = find('preview'), submit = find('apply');
+  const drawings = find('drawings');
+  let source, choices, revision = 0;
+
+  function node(tag, text) {
+    const el = document.createElement(tag);
+    el.textContent = text;
+    return el;
+  }
+  function describe(target, report) {
+    preview.replaceChildren();
+    preview.dataset.compatible = String(report.compatible);
+    const before = adapters[source], after = adapters[target];
+    const title = k => features(source)[k].title;
+    if (!report.compatible) {
+      const list = document.createElement('ul');
+      preview.append(node('p',report.preserved.length
+        ? 'This font can’t keep the following choices. Change them or try another font.'
+        : 'These fonts have no shared choices.'), list);
+      for (const k of report.unsupported) {
+        const entry = node('li',title(k));
+        entry.dataset.unsupported = k;
+        entry.append(node('span',features(source)[k].options[Number(choices[k])]));
+        list.append(entry);
+      }
+      return;
+    }
+    const rows = document.createElement('ul');
+    const setting = (b, k) => b.tag + (choices[k] === b.active ? ' on' : ' off');
+    for (const key of report.preserved) {
+      const b = before.bindings[key], a = after.bindings[key];
+      if (b.kind !== 'tag' || a.kind !== 'tag' || setting(b,key) === setting(a,key)) continue;
+      const row = node('li',title(key));
+      row.append(node('code',setting(b,key) + ' → ' + setting(a,key)));
+      rows.append(row);
+    }
+    const n = report.preserved.length;
+    preview.append(node('p',n + (n === 1 ? ' shared choice.' : ' shared choices.') +
+      (rows.childElementCount ? ' Here’s how the font switches change.' : ' Your choices carry over.')));
+    if (rows.childElementCount) preview.append(rows);
+    if (report.dropped.length) preview.append(node('p','Only available in the original and already at their defaults · ' +
+      report.dropped.map(title).join(', ')));
+    const added = Object.keys(report.defaults);
+    if (added.length) preview.append(node('p','New settings start at their defaults · ' +
+      added.map(k=>features(target)[k].title).join(', ')));
+    if (Object.keys(before.contextual ?? {}).length !== Object.keys(after.contextual ?? {}).length) {
+      preview.append(node('p',Object.keys(after.contextual ?? {}).length
+        ? 'The new font adds a contextual drawing.' : 'The new font omits a contextual drawing.'));
+    }
+  }
+
+  async function refresh() {
+    const request = ++revision;
+    drawings.hidden = true;
+    submit.disabled = true;
+    if (!panel.open || !source || panel.hidden) return;
+    const target = picker.value;
+    const report = transferPlan(adapters[source], adapters[target], choices);
+    describe(target,report);
+    if (!report.compatible) return;
+    try {
+      const names = [source,target];
+      const faces = await Promise.all([resolve(source,choices),resolve(target,report.choices)]);
+      if (revision !== request) return;
+      [...drawings.children].forEach((column,i)=>{
+        column.querySelector('span').textContent = label(names[i]);
+        const line = column.querySelector('p');
+        line.textContent = sample;
+        line.style.fontFamily = faces[i];
+      });
+      drawings.hidden = false;
+      submit.disabled = false;
+      submit.onclick = () => {
+        if (revision !== request) return;
+        panel.open = false;
+        apply(target,report.choices);
+        panel.querySelector('summary').focus();
+      };
+    } catch {
+      if (revision === request) preview.append(node('p','Preview unavailable. Reopen to retry.'));
+    }
+  }
+
+  picker.onchange = panel.ontoggle = refresh;
+  find('save').onclick = () => save(adapters[source]);
+  return function set(base, values) {
+    if (source !== base) {
+      find('from').textContent = label(base);
+      picker.replaceChildren(...Object.keys(adapters).filter(k=>k!==base).map(k=>new Option(label(k),k)));
+      if (source) picker.value = source;
+      source = base;
+    }
+    choices = {...values};
+    refresh();
+  };
+}
+
+if (typeof module !== 'undefined' && module.exports) module.exports = {transferPlan};
 
 // Browser resolver for a finite set of prebuilt features. The recipe has no text field.
 function createMixer({catalog, bank, assets, family, alias}) {
@@ -1335,11 +1709,13 @@ function createDiagramEditor({mixer, family, assets, replay, uiFace, openFile}) 
 
 </script>
 <script>
-const data={"extended":{"source":"fonts/inter-extended-c3e9a16b3d62.ttf","program":{"version":1,"size":107860,"sha256":"c3e9a16b3d62cc866d54598d433918c424dfd4f0b85aa6315317a19ff3f09232","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45560,49,208],[45642,49,208],[45708,49,208],[45796,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45562,49,208],[45644,49,208],[45710,49,208],[45798,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45564,49,208],[45646,49,208],[45712,49,208],[45800,49,208]],"slashed_zero":[[4196,500,80],[45566,49,208],[45648,49,208],[45714,49,208],[45802,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45568,49,208],[45650,49,208],[45716,49,208],[45804,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45570,49,208],[45652,49,208],[45718,49,208],[45806,49,208]],"open_four":[[4204,503,80],[45572,49,208],[45654,49,208],[45720,49,208],[45808,49,208]],"open_six":[[4208,504,80],[45574,49,208],[45656,49,208],[45722,49,208],[45810,49,208]],"open_nine":[[4214,505,80],[45576,49,208],[45658,49,208],[45724,49,208],[45812,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45578,49,208],[45660,49,208],[45726,49,208],[45814,49,208]]}},"catalog":{"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]},"alternate_one":{"title":"One","glyph":"1","options":["Standard","Alternate"],"positive":"11","control":"Il","adapter":["cv01",true,"one.ss01"],"lines":["1","l 1 I","11 miles","A train left at 11:15."]},"flat_three":{"title":"Three","glyph":"3","options":["Round","Flat top"],"positive":"33","control":"8B","adapter":["cv09",true,"three.1"],"lines":["3","8 3 B","3 birds","I counted 33 geese."]},"open_four":{"title":"Four","glyph":"4","options":["Closed","Open"],"positive":"44","control":"A7","adapter":["cv02",true,"four.ss01"],"lines":["4","A 4 7","Gate 44","Use gate 4 after dark."]},"open_six":{"title":"Six","glyph":"6","options":["Closed","Open"],"positive":"66","control":"b8","adapter":["cv03",true,"six.ss01"],"lines":["6","b 6 8","June 6","We set sail at 6:06."]},"open_nine":{"title":"Nine","glyph":"9","options":["Closed","Open"],"positive":"99","control":"gq","adapter":["cv04",true,"nine.ss01"],"lines":["9","q 9 g","9 days","The tide rose at 9:19."]},"spurred_G":{"title":"Capital G","glyph":"G","options":["Plain","Spur"],"positive":"GG","control":"CO","adapter":["cv10",true,"G.1"],"lines":["G","C G O","Go west","Gina left for Goa."]}},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"],"alternate_one":["cv01",true,"one.ss01"],"flat_three":["cv09",true,"three.1"],"open_four":["cv02",true,"four.ss01"],"open_six":["cv03",true,"six.ss01"],"open_nine":["cv04",true,"nine.ss01"],"spurred_G":["cv10",true,"G.1"]},"series":"X","label":"Inter \u00b7 10 pairs","fitting":{"family":"Beck Pairwise","sample":"I left Glasgow at 06:49 on train 310. In the early morning light, the lake below the old mill looked like glass.","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]},{"key":"alternate_one","lines":["1","l 1 I","11 miles","A train left at 11:15."]},{"key":"flat_three","lines":["3","8 3 B","3 birds","I counted 33 geese."]},{"key":"open_four","lines":["4","A 4 7","Gate 44","Use gate 4 after dark."]},{"key":"open_six","lines":["6","b 6 8","June 6","We set sail at 6:06."]},{"key":"open_nine","lines":["9","q 9 g","9 days","The tide rose at 9:19."]},{"key":"spurred_G","lines":["G","C G O","Go west","Gina left for Goa."]}]},"replay":["I saw 46 gulls by Gate 3\nat 09:10 in the morning.\nThe pier was empty.","I left Galway at 4:19\nwith 360 miles to go.\nA tern flew overhead.","I walked to Green Lane\nat 06:34 on October 19.\nThe lamps burned low."]}},"mixer":{"catalog":{"version":1,"base":"plexmono","label":"IBM Plex Mono","series":"M","features":{"wayline.arrows":{"label":"Arrows","origin":"Wayline","sample":"\u003c-->"},"signal.bars":{"label":"Progress bars","origin":"Signal","sample":"[#######---]"},"signal.sparks":{"label":"Sparklines","origin":"Signal","sample":"[1342769586]"},"signal.status":{"label":"Status marks","origin":"Signal","sample":"(+) (!) (-)"}},"lines":["input --> output \u003c--> review ----> archive","ship --> [#######---] [1342769586] (+)","[1234567890]-->[----------](!)","cache \u003c--> [0000000000] (-) [##########]","\u0421\u0431\u043e\u0440\u043a\u0430 --> [###-------] (!) [9081726354]","(+)-->[9876543210][######----](-)","a-->b---->c\u003c-->d","a -> b  -->!  \u003c--->  [[1234567890]]  ((+))","(-1) [---###----] [0] [123456789] [12345678901]","plain text 0123 / 42% = a-b, (x) and [TODO]"],"styles":["Regular","Bold"],"tags":{"wayline.arrows":"ss06","signal.bars":"ss07","signal.sparks":"ss08","signal.status":"ss09"},"contracts":{"wayline.arrows":1,"signal.bars":1,"signal.sparks":1,"signal.status":1},"defaults":"calt"},"bank":{"Regular":{"0000":"fonts/plexmono-Regular-0000-796f016fb11f.ttf","0001":"fonts/plexmono-Regular-0001-13dbde405591.ttf","0010":"fonts/plexmono-Regular-0010-e97076254d26.ttf","0011":"fonts/plexmono-Regular-0011-3c49e83acd11.ttf","0100":"fonts/plexmono-Regular-0100-797f05bfc5f4.ttf","0101":"fonts/plexmono-Regular-0101-410df37d593d.ttf","0110":"fonts/plexmono-Regular-0110-0bd623e0d32a.ttf","0111":"fonts/plexmono-Regular-0111-3d429003b17b.ttf","1000":"fonts/plexmono-Regular-1000-54b68e1d9073.ttf","1001":"fonts/plexmono-Regular-1001-f2ba67c2ce91.ttf","1010":"fonts/plexmono-Regular-1010-3ba570c5cd31.ttf","1011":"fonts/plexmono-Regular-1011-efaa2f7c7ebe.ttf","1100":"fonts/plexmono-Regular-1100-550fe332f900.ttf","1101":"fonts/plexmono-Regular-1101-87c7a86d955b.ttf","1110":"fonts/plexmono-Regular-1110-ee7f62d1cd4f.ttf","1111":"fonts/plexmono-Regular-1111-456dc0444c73.ttf"},"Bold":{"0000":"fonts/plexmono-Bold-0000-be8b30e18275.ttf","0001":"fonts/plexmono-Bold-0001-64885977ccfd.ttf","0010":"fonts/plexmono-Bold-0010-355db54ce3c8.ttf","0011":"fonts/plexmono-Bold-0011-3fd3ef93458b.ttf","0100":"fonts/plexmono-Bold-0100-90a19e619827.ttf","0101":"fonts/plexmono-Bold-0101-e38de1985ab1.ttf","0110":"fonts/plexmono-Bold-0110-693299b7444b.ttf","0111":"fonts/plexmono-Bold-0111-0f6240925f93.ttf","1000":"fonts/plexmono-Bold-1000-d8cf90173696.ttf","1001":"fonts/plexmono-Bold-1001-e4553de227ea.ttf","1010":"fonts/plexmono-Bold-1010-437844c16c19.ttf","1011":"fonts/plexmono-Bold-1011-99d374daa347.ttf","1100":"fonts/plexmono-Bold-1100-38a1ec033767.ttf","1101":"fonts/plexmono-Bold-1101-da0ece52fd1a.ttf","1110":"fonts/plexmono-Bold-1110-01c1e0d4d3b3.ttf","1111":"fonts/plexmono-Bold-1111-912834cb00c3.ttf"}},"defaults":{"version":2,"base":"plexmono","style":"Regular","features":["wayline.arrows","signal.bars","signal.sparks","signal.status"]}},"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision":"4.001","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"]}},"ss3":{"label":"Source Sans 3","series":"B","revision":"3.052","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"forms":{"barred_I":["cv01",true,"uniA7AE"],"tailed_l":["cv04",false,"l.a"],"single_storey_a":["cv02",true,"a.a"],"slashed_zero":["cv19",true,"zero.0s"]}}},"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]}},"passages":["I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.","Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.","In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."],"controls":["AV WAVE To Ty","caf\u00e9 d\u00e9j\u00e0 vu","I\u0301 a\u0308 A\u030a","modern modem rn m cl d","return corner river turn","rrn rnn rn rn r n","office file ffi fl","0O1Il! | 10:01"],"fitting":{"family":"Beck Pairwise","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]}],"sample":"I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."}},"bank":{"inter":{"0000":"fonts/inter-0000-70d53f87a32c.ttf","0001":"fonts/inter-0001-8b0a5b4eb3a4.ttf","0010":"fonts/inter-0010-a21c8907f2f3.ttf","0011":"fonts/inter-0011-148588a01a4a.ttf","0100":"fonts/inter-0100-eca2e57c2951.ttf","0101":"fonts/inter-0101-c619b1a43675.ttf","0110":"fonts/inter-0110-7809bf0c0893.ttf","0111":"fonts/inter-0111-c7e6dddd3b7b.ttf","1000":"fonts/inter-1000-eac593643e32.ttf","1001":"fonts/inter-1001-5f2a338bdf32.ttf","1010":"fonts/inter-1010-67001f33563d.ttf","1011":"fonts/inter-1011-9a8e4118b3a3.ttf","1100":"fonts/inter-1100-5e89833d77f6.ttf","1101":"fonts/inter-1101-ec28a1c39e67.ttf","1110":"fonts/inter-1110-4d7bcab7448e.ttf","1111":"fonts/inter-1111-778686b8baf7.ttf"},"ss3":{"0000":"fonts/ss3-0000-a6eb8c3d2959.ttf","0001":"fonts/ss3-0001-9e8809b2d712.ttf","0010":"fonts/ss3-0010-70243bb926bc.ttf","0011":"fonts/ss3-0011-3a78139c049c.ttf","0100":"fonts/ss3-0100-4f3aa72d5b9e.ttf","0101":"fonts/ss3-0101-bb233ad2d965.ttf","0110":"fonts/ss3-0110-1d1ac8053772.ttf","0111":"fonts/ss3-0111-cdc0d4265a4b.ttf","1000":"fonts/ss3-1000-891c0988cfd8.ttf","1001":"fonts/ss3-1001-cfc044804077.ttf","1010":"fonts/ss3-1010-53b494efb58e.ttf","1011":"fonts/ss3-1011-3677190b8ade.ttf","1100":"fonts/ss3-1100-aabf041b5b6d.ttf","1101":"fonts/ss3-1101-68ac9b01ba98.ttf","1110":"fonts/ss3-1110-3aaacfafb2fc.ttf","1111":"fonts/ss3-1111-8f0a9346c540.ttf"}},"defaults":{"version":1,"base":"inter","choices":{"barred_I":true,"tailed_l":true,"single_storey_a":false,"slashed_zero":true}},"licenses":{"inter":"Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","ss3":"Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","plexmono":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n"},"site":true};
+const data={"extended":{"source":"fonts/inter-extended-c3e9a16b3d62.ttf","program":{"version":1,"size":107860,"sha256":"c3e9a16b3d62cc866d54598d433918c424dfd4f0b85aa6315317a19ff3f09232","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45560,49,208],[45642,49,208],[45708,49,208],[45796,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45562,49,208],[45644,49,208],[45710,49,208],[45798,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45564,49,208],[45646,49,208],[45712,49,208],[45800,49,208]],"slashed_zero":[[4196,500,80],[45566,49,208],[45648,49,208],[45714,49,208],[45802,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45568,49,208],[45650,49,208],[45716,49,208],[45804,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45570,49,208],[45652,49,208],[45718,49,208],[45806,49,208]],"open_four":[[4204,503,80],[45572,49,208],[45654,49,208],[45720,49,208],[45808,49,208]],"open_six":[[4208,504,80],[45574,49,208],[45656,49,208],[45722,49,208],[45810,49,208]],"open_nine":[[4214,505,80],[45576,49,208],[45658,49,208],[45724,49,208],[45812,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45578,49,208],[45660,49,208],[45726,49,208],[45814,49,208]]}},"catalog":{"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]},"alternate_one":{"title":"One","glyph":"1","options":["Standard","Alternate"],"positive":"11","control":"Il","adapter":["cv01",true,"one.ss01"],"lines":["1","l 1 I","11 miles","A train left at 11:15."]},"flat_three":{"title":"Three","glyph":"3","options":["Round","Flat top"],"positive":"33","control":"8B","adapter":["cv09",true,"three.1"],"lines":["3","8 3 B","3 birds","I counted 33 geese."]},"open_four":{"title":"Four","glyph":"4","options":["Closed","Open"],"positive":"44","control":"A7","adapter":["cv02",true,"four.ss01"],"lines":["4","A 4 7","Gate 44","Use gate 4 after dark."]},"open_six":{"title":"Six","glyph":"6","options":["Closed","Open"],"positive":"66","control":"b8","adapter":["cv03",true,"six.ss01"],"lines":["6","b 6 8","June 6","We set sail at 6:06."]},"open_nine":{"title":"Nine","glyph":"9","options":["Closed","Open"],"positive":"99","control":"gq","adapter":["cv04",true,"nine.ss01"],"lines":["9","q 9 g","9 days","The tide rose at 9:19."]},"spurred_G":{"title":"Capital G","glyph":"G","options":["Plain","Spur"],"positive":"GG","control":"CO","adapter":["cv10",true,"G.1"],"lines":["G","C G O","Go west","Gina left for Goa."]}},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"],"alternate_one":["cv01",true,"one.ss01"],"flat_three":["cv09",true,"three.1"],"open_four":["cv02",true,"four.ss01"],"open_six":["cv03",true,"six.ss01"],"open_nine":["cv04",true,"nine.ss01"],"spurred_G":["cv10",true,"G.1"]},"series":"X","label":"Inter \u00b7 10 pairs","fitting":{"family":"Beck Pairwise","sample":"I left Glasgow at 06:49 on train 310. In the early morning light, the lake below the old mill looked like glass.","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]},{"key":"alternate_one","lines":["1","l 1 I","11 miles","A train left at 11:15."]},{"key":"flat_three","lines":["3","8 3 B","3 birds","I counted 33 geese."]},{"key":"open_four","lines":["4","A 4 7","Gate 44","Use gate 4 after dark."]},{"key":"open_six","lines":["6","b 6 8","June 6","We set sail at 6:06."]},{"key":"open_nine","lines":["9","q 9 g","9 days","The tide rose at 9:19."]},{"key":"spurred_G","lines":["G","C G O","Go west","Gina left for Goa."]}]},"replay":["I saw 46 gulls by Gate 3\nat 09:10 in the morning.\nThe pier was empty.","I left Galway at 4:19\nwith 360 miles to go.\nA tern flew overhead.","I walked to Green Lane\nat 06:34 on October 19.\nThe lamps burned low."]}},"mixer":{"catalog":{"version":1,"base":"plexmono","label":"IBM Plex Mono","series":"M","features":{"wayline.arrows":{"label":"Arrows","origin":"Wayline","sample":"\u003c-->"},"signal.bars":{"label":"Progress bars","origin":"Signal","sample":"[#######---]"},"signal.sparks":{"label":"Sparklines","origin":"Signal","sample":"[1342769586]"},"signal.status":{"label":"Status marks","origin":"Signal","sample":"(+) (!) (-)"}},"lines":["input --> output \u003c--> review ----> archive","ship --> [#######---] [1342769586] (+)","[1234567890]-->[----------](!)","cache \u003c--> [0000000000] (-) [##########]","\u0421\u0431\u043e\u0440\u043a\u0430 --> [###-------] (!) [9081726354]","(+)-->[9876543210][######----](-)","a-->b---->c\u003c-->d","a -> b  -->!  \u003c--->  [[1234567890]]  ((+))","(-1) [---###----] [0] [123456789] [12345678901]","plain text 0123 / 42% = a-b, (x) and [TODO]"],"styles":["Regular","Bold"],"tags":{"wayline.arrows":"ss06","signal.bars":"ss07","signal.sparks":"ss08","signal.status":"ss09"},"contracts":{"wayline.arrows":1,"signal.bars":1,"signal.sparks":1,"signal.status":1},"defaults":"calt"},"bank":{"Regular":{"0000":"fonts/plexmono-Regular-0000-796f016fb11f.ttf","0001":"fonts/plexmono-Regular-0001-13dbde405591.ttf","0010":"fonts/plexmono-Regular-0010-e97076254d26.ttf","0011":"fonts/plexmono-Regular-0011-3c49e83acd11.ttf","0100":"fonts/plexmono-Regular-0100-797f05bfc5f4.ttf","0101":"fonts/plexmono-Regular-0101-410df37d593d.ttf","0110":"fonts/plexmono-Regular-0110-0bd623e0d32a.ttf","0111":"fonts/plexmono-Regular-0111-3d429003b17b.ttf","1000":"fonts/plexmono-Regular-1000-54b68e1d9073.ttf","1001":"fonts/plexmono-Regular-1001-f2ba67c2ce91.ttf","1010":"fonts/plexmono-Regular-1010-3ba570c5cd31.ttf","1011":"fonts/plexmono-Regular-1011-efaa2f7c7ebe.ttf","1100":"fonts/plexmono-Regular-1100-550fe332f900.ttf","1101":"fonts/plexmono-Regular-1101-87c7a86d955b.ttf","1110":"fonts/plexmono-Regular-1110-ee7f62d1cd4f.ttf","1111":"fonts/plexmono-Regular-1111-456dc0444c73.ttf"},"Bold":{"0000":"fonts/plexmono-Bold-0000-be8b30e18275.ttf","0001":"fonts/plexmono-Bold-0001-64885977ccfd.ttf","0010":"fonts/plexmono-Bold-0010-355db54ce3c8.ttf","0011":"fonts/plexmono-Bold-0011-3fd3ef93458b.ttf","0100":"fonts/plexmono-Bold-0100-90a19e619827.ttf","0101":"fonts/plexmono-Bold-0101-e38de1985ab1.ttf","0110":"fonts/plexmono-Bold-0110-693299b7444b.ttf","0111":"fonts/plexmono-Bold-0111-0f6240925f93.ttf","1000":"fonts/plexmono-Bold-1000-d8cf90173696.ttf","1001":"fonts/plexmono-Bold-1001-e4553de227ea.ttf","1010":"fonts/plexmono-Bold-1010-437844c16c19.ttf","1011":"fonts/plexmono-Bold-1011-99d374daa347.ttf","1100":"fonts/plexmono-Bold-1100-38a1ec033767.ttf","1101":"fonts/plexmono-Bold-1101-da0ece52fd1a.ttf","1110":"fonts/plexmono-Bold-1110-01c1e0d4d3b3.ttf","1111":"fonts/plexmono-Bold-1111-912834cb00c3.ttf"}},"defaults":{"version":2,"base":"plexmono","style":"Regular","features":["wayline.arrows","signal.bars","signal.sparks","signal.status"]}},"catalog":{"bases":{"inter":{"label":"Inter","series":"A","revision":"4.001","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"]}},"ss3":{"label":"Source Sans 3","series":"B","revision":"3.052","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"forms":{"barred_I":["cv01",true,"uniA7AE"],"tailed_l":["cv04",false,"l.a"],"single_storey_a":["cv02",true,"a.a"],"slashed_zero":["cv19",true,"zero.0s"]}}},"features":{"barred_I":{"label":"Barred capital I","glyph":"I","sample":"Illini","positive":"I \u00cd \u00ce \u00cf","control":"l1 | ! 11","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"label":"Tailed lowercase l","glyph":"l","sample":"lilac","positive":"l ll \u00e9l\u00e8ve","control":"I1 | ! 11","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"label":"Single-storey a","glyph":"a","sample":"atlas","positive":"a \u00e1 \u00e0 \u00e4 \u00e5","control":"A o e g","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"label":"Slashed zero","glyph":"0","sample":"O01","positive":"0 00 010","control":"O Q o 123","title":"Zero","options":["Plain","Slashed"]}},"passages":["I turned left at 10 Oak Lane. In the morning light, the old mill looked almost modern.","Isla and Alan read the timetable at platform 10. Their train leaves at 11.04.","In April, 101 islands appeared on a map of the Atlantic. Only a handful had names."],"controls":["AV WAVE To Ty","caf\u00e9 d\u00e9j\u00e0 vu","I\u0301 a\u0308 A\u030a","modern modem rn m cl d","return corner river turn","rrn rnn rn rn r n","office file ffi fl","0O1Il! | 10:01"],"fitting":{"family":"Beck Pairwise","rounds":[{"key":"barred_I","lines":["I","I l 1","Iris in Italy","In May, I met Ian in Inverness."]},{"key":"tailed_l","lines":["l","1 l I","lilac hills","A little bell rang in the hall."]},{"key":"single_storey_a","lines":["a","o a e","paper atlas","Mara packed a map and a camera."]},{"key":"slashed_zero","lines":["0","O 0 1","Room 204","At 10:05, Owen opened locker 30."]}],"sample":"I left the library at 10:20 with a small stack of postcards. On the way home, I stopped at 40 Olive Lane to mail one to Isabel. It showed a lighthouse in a pale blue bay."}},"bank":{"inter":{"0000":"fonts/inter-0000-70d53f87a32c.ttf","0001":"fonts/inter-0001-8b0a5b4eb3a4.ttf","0010":"fonts/inter-0010-a21c8907f2f3.ttf","0011":"fonts/inter-0011-148588a01a4a.ttf","0100":"fonts/inter-0100-eca2e57c2951.ttf","0101":"fonts/inter-0101-c619b1a43675.ttf","0110":"fonts/inter-0110-7809bf0c0893.ttf","0111":"fonts/inter-0111-c7e6dddd3b7b.ttf","1000":"fonts/inter-1000-eac593643e32.ttf","1001":"fonts/inter-1001-5f2a338bdf32.ttf","1010":"fonts/inter-1010-67001f33563d.ttf","1011":"fonts/inter-1011-9a8e4118b3a3.ttf","1100":"fonts/inter-1100-5e89833d77f6.ttf","1101":"fonts/inter-1101-ec28a1c39e67.ttf","1110":"fonts/inter-1110-4d7bcab7448e.ttf","1111":"fonts/inter-1111-778686b8baf7.ttf"},"ss3":{"0000":"fonts/ss3-0000-a6eb8c3d2959.ttf","0001":"fonts/ss3-0001-9e8809b2d712.ttf","0010":"fonts/ss3-0010-70243bb926bc.ttf","0011":"fonts/ss3-0011-3a78139c049c.ttf","0100":"fonts/ss3-0100-4f3aa72d5b9e.ttf","0101":"fonts/ss3-0101-bb233ad2d965.ttf","0110":"fonts/ss3-0110-1d1ac8053772.ttf","0111":"fonts/ss3-0111-cdc0d4265a4b.ttf","1000":"fonts/ss3-1000-891c0988cfd8.ttf","1001":"fonts/ss3-1001-cfc044804077.ttf","1010":"fonts/ss3-1010-53b494efb58e.ttf","1011":"fonts/ss3-1011-3677190b8ade.ttf","1100":"fonts/ss3-1100-aabf041b5b6d.ttf","1101":"fonts/ss3-1101-68ac9b01ba98.ttf","1110":"fonts/ss3-1110-3aaacfafb2fc.ttf","1111":"fonts/ss3-1111-8f0a9346c540.ttf"}},"defaults":{"version":1,"base":"inter","choices":{"barred_I":true,"tailed_l":true,"single_storey_a":false,"slashed_zero":true}},"licenses":{"inter":"Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttps://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","ss3":"Copyright 2010-2020 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\n\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","inconsolata":"Copyright 2006 The Inconsolata Project Authors\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\nThis license is copied below, and is also available with a FAQ at:\nhttp://scripts.sil.org/OFL\n\n\n-----------------------------------------------------------\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\n-----------------------------------------------------------\n\nPREAMBLE\nThe goals of the Open Font License (OFL) are to stimulate worldwide\ndevelopment of collaborative font projects, to support the font creation\nefforts of academic and linguistic communities, and to provide a free and\nopen framework in which fonts may be shared and improved in partnership\nwith others.\n\nThe OFL allows the licensed fonts to be used, studied, modified and\nredistributed freely as long as they are not sold by themselves. The\nfonts, including any derivative works, can be bundled, embedded, \nredistributed and/or sold with any software provided that any reserved\nnames are not used by derivative works. The fonts and derivatives,\nhowever, cannot be released under any other type of license. The\nrequirement for fonts to remain under this license does not apply\nto any document created using the fonts or their derivatives.\n\nDEFINITIONS\n\"Font Software\" refers to the set of files released by the Copyright\nHolder(s) under this license and clearly marked as such. This may\ninclude source files, build scripts and documentation.\n\n\"Reserved Font Name\" refers to any names specified as such after the\ncopyright statement(s).\n\n\"Original Version\" refers to the collection of Font Software components as\ndistributed by the Copyright Holder(s).\n\n\"Modified Version\" refers to any derivative made by adding to, deleting,\nor substituting -- in part or in whole -- any of the components of the\nOriginal Version, by changing formats or by porting the Font Software to a\nnew environment.\n\n\"Author\" refers to any designer, engineer, programmer, technical\nwriter or other person who contributed to the Font Software.\n\nPERMISSION & CONDITIONS\nPermission is hereby granted, free of charge, to any person obtaining\na copy of the Font Software, to use, study, copy, merge, embed, modify,\nredistribute, and sell modified and unmodified copies of the Font\nSoftware, subject to the following conditions:\n\n1) Neither the Font Software nor any of its individual components,\nin Original or Modified Versions, may be sold by itself.\n\n2) Original or Modified Versions of the Font Software may be bundled,\nredistributed and/or sold with any software, provided that each copy\ncontains the above copyright notice and this license. These can be\nincluded either as stand-alone text files, human-readable headers or\nin the appropriate machine-readable metadata fields within text or\nbinary files as long as those fields can be easily viewed by the user.\n\n3) No Modified Version of the Font Software may use the Reserved Font\nName(s) unless explicit written permission is granted by the corresponding\nCopyright Holder. This restriction only applies to the primary font name as\npresented to the users.\n\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\nSoftware shall not be used to promote, endorse or advertise any\nModified Version, except to acknowledge the contribution(s) of the\nCopyright Holder(s) and the Author(s) or with their explicit written\npermission.\n\n5) The Font Software, modified or unmodified, in part or in whole,\nmust be distributed entirely under this license, and must not be\ndistributed under any other license. The requirement for fonts to\nremain under this license does not apply to any document created\nusing the Font Software.\n\nTERMINATION\nThis license becomes null and void if any of the above conditions are\nnot met.\n\nDISCLAIMER\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\nOTHER DEALINGS IN THE FONT SOFTWARE.\n","plexmono":"Copyright \u00a9 2017 IBM Corp. with Reserved Font Name \"Plex\"\r\n\r\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.\r\n\r\nThis license is copied below, and is also available with a FAQ at: http://scripts.sil.org/OFL\r\n\r\n\r\n-----------------------------------------------------------\r\nSIL OPEN FONT LICENSE Version 1.1 - 26 February 2007\r\n-----------------------------------------------------------\r\n\r\nPREAMBLE\r\nThe goals of the Open Font License (OFL) are to stimulate worldwide\r\ndevelopment of collaborative font projects, to support the font creation\r\nefforts of academic and linguistic communities, and to provide a free and\r\nopen framework in which fonts may be shared and improved in partnership\r\nwith others.\r\n\r\nThe OFL allows the licensed fonts to be used, studied, modified and\r\nredistributed freely as long as they are not sold by themselves. The\r\nfonts, including any derivative works, can be bundled, embedded, \r\nredistributed and/or sold with any software provided that any reserved\r\nnames are not used by derivative works. The fonts and derivatives,\r\nhowever, cannot be released under any other type of license. The\r\nrequirement for fonts to remain under this license does not apply\r\nto any document created using the fonts or their derivatives.\r\n\r\nDEFINITIONS\r\n\"Font Software\" refers to the set of files released by the Copyright\r\nHolder(s) under this license and clearly marked as such. This may\r\ninclude source files, build scripts and documentation.\r\n\r\n\"Reserved Font Name\" refers to any names specified as such after the\r\ncopyright statement(s).\r\n\r\n\"Original Version\" refers to the collection of Font Software components as\r\ndistributed by the Copyright Holder(s).\r\n\r\n\"Modified Version\" refers to any derivative made by adding to, deleting,\r\nor substituting -- in part or in whole -- any of the components of the\r\nOriginal Version, by changing formats or by porting the Font Software to a\r\nnew environment.\r\n\r\n\"Author\" refers to any designer, engineer, programmer, technical\r\nwriter or other person who contributed to the Font Software.\r\n\r\nPERMISSION & CONDITIONS\r\nPermission is hereby granted, free of charge, to any person obtaining\r\na copy of the Font Software, to use, study, copy, merge, embed, modify,\r\nredistribute, and sell modified and unmodified copies of the Font\r\nSoftware, subject to the following conditions:\r\n\r\n1) Neither the Font Software nor any of its individual components,\r\nin Original or Modified Versions, may be sold by itself.\r\n\r\n2) Original or Modified Versions of the Font Software may be bundled,\r\nredistributed and/or sold with any software, provided that each copy\r\ncontains the above copyright notice and this license. These can be\r\nincluded either as stand-alone text files, human-readable headers or\r\nin the appropriate machine-readable metadata fields within text or\r\nbinary files as long as those fields can be easily viewed by the user.\r\n\r\n3) No Modified Version of the Font Software may use the Reserved Font\r\nName(s) unless explicit written permission is granted by the corresponding\r\nCopyright Holder. This restriction only applies to the primary font name as\r\npresented to the users.\r\n\r\n4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font\r\nSoftware shall not be used to promote, endorse or advertise any\r\nModified Version, except to acknowledge the contribution(s) of the\r\nCopyright Holder(s) and the Author(s) or with their explicit written\r\npermission.\r\n\r\n5) The Font Software, modified or unmodified, in part or in whole,\r\nmust be distributed entirely under this license, and must not be\r\ndistributed under any other license. The requirement for fonts to\r\nremain under this license does not apply to any document created\r\nusing the Font Software.\r\n\r\nTERMINATION\r\nThis license becomes null and void if any of the above conditions are\r\nnot met.\r\n\r\nDISCLAIMER\r\nTHE FONT SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND,\r\nEXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF\r\nMERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT\r\nOF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE\r\nCOPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,\r\nINCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL\r\nDAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING\r\nFROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM\r\nOTHER DEALINGS IN THE FONT SOFTWARE.\r\n"},"studies":{"reading":{"series":"R","base":"inter","forms":{"barred_I":["cv08",true,"I.1"],"tailed_l":["cv05",true,"l.ss02"],"single_storey_a":["cv11",true,"a.1"],"slashed_zero":["zero",true,"zero.slash"],"alternate_one":["cv01",true,"one.ss01"],"flat_three":["cv09",true,"three.1"],"open_four":["cv02",true,"four.ss01"],"open_six":["cv03",true,"six.ss01"],"open_nine":["cv04",true,"nine.ss01"],"spurred_G":["cv10",true,"G.1"]},"keys":["display_size","open_spacing","barred_I","tailed_l","single_storey_a","slashed_zero","alternate_one","flat_three","open_four","open_six","open_nine","spurred_G"],"bank":{"00":{"source":"fonts/adaptive-reading-00-6125618bc3ba.ttf","program":{"version":1,"size":107884,"sha256":"6125618bc3ba0315d432682050504dabf2eef2479c1b548faf9bf8a28244d9ba","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45564,49,208],[45650,49,208],[45720,49,208],[45812,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45566,49,208],[45652,49,208],[45722,49,208],[45814,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45568,49,208],[45654,49,208],[45724,49,208],[45816,49,208]],"slashed_zero":[[4196,500,80],[45570,49,208],[45656,49,208],[45726,49,208],[45818,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45572,49,208],[45658,49,208],[45728,49,208],[45820,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45574,49,208],[45660,49,208],[45730,49,208],[45822,49,208]],"open_four":[[4204,503,80],[45576,49,208],[45662,49,208],[45732,49,208],[45824,49,208]],"open_six":[[4208,504,80],[45578,49,208],[45664,49,208],[45734,49,208],[45826,49,208]],"open_nine":[[4214,505,80],[45580,49,208],[45666,49,208],[45736,49,208],[45828,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45582,49,208],[45668,49,208],[45738,49,208],[45830,49,208]]}}},"01":{"source":"fonts/adaptive-reading-01-f2ecd2c059dc.ttf","program":{"version":1,"size":107884,"sha256":"f2ecd2c059dc30cb77fd1d84a228b33a3e1dd754343acf07b595b5701aeb9ade","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45564,49,208],[45650,49,208],[45720,49,208],[45812,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45566,49,208],[45652,49,208],[45722,49,208],[45814,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45568,49,208],[45654,49,208],[45724,49,208],[45816,49,208]],"slashed_zero":[[4196,500,80],[45570,49,208],[45656,49,208],[45726,49,208],[45818,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45572,49,208],[45658,49,208],[45728,49,208],[45820,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45574,49,208],[45660,49,208],[45730,49,208],[45822,49,208]],"open_four":[[4204,503,80],[45576,49,208],[45662,49,208],[45732,49,208],[45824,49,208]],"open_six":[[4208,504,80],[45578,49,208],[45664,49,208],[45734,49,208],[45826,49,208]],"open_nine":[[4214,505,80],[45580,49,208],[45666,49,208],[45736,49,208],[45828,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45582,49,208],[45668,49,208],[45738,49,208],[45830,49,208]]}}},"10":{"source":"fonts/adaptive-reading-10-d23015325c07.ttf","program":{"version":1,"size":107880,"sha256":"d23015325c073842626b1f1bca236b1fdc9606f8c5633a35c3dc12557a4b4492","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45560,49,208],[45646,49,208],[45716,49,208],[45808,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45562,49,208],[45648,49,208],[45718,49,208],[45810,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45564,49,208],[45650,49,208],[45720,49,208],[45812,49,208]],"slashed_zero":[[4196,500,80],[45566,49,208],[45652,49,208],[45722,49,208],[45814,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45568,49,208],[45654,49,208],[45724,49,208],[45816,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45570,49,208],[45656,49,208],[45726,49,208],[45818,49,208]],"open_four":[[4204,503,80],[45572,49,208],[45658,49,208],[45728,49,208],[45820,49,208]],"open_six":[[4208,504,80],[45574,49,208],[45660,49,208],[45730,49,208],[45822,49,208]],"open_nine":[[4214,505,80],[45576,49,208],[45662,49,208],[45732,49,208],[45824,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45578,49,208],[45664,49,208],[45734,49,208],[45826,49,208]]}}},"11":{"source":"fonts/adaptive-reading-11-412a4433bfae.ttf","program":{"version":1,"size":107880,"sha256":"412a4433bfaeaad141bbcc8d2a7293b41b81e9322fd5a62cb6bd0ce036e462ab","adjustment":260,"writes":{"barred_I":[[4246,104,80],[4440,107,80],[4442,108,80],[4444,109,80],[4446,105,80],[4624,110,80],[4628,111,80],[4632,112,80],[4636,113,80],[4640,114,80],[45560,49,208],[45646,49,208],[45716,49,208],[45808,49,208]],"tailed_l":[[4316,369,80],[4660,372,80],[4664,373,80],[4668,374,80],[4672,371,80],[4676,370,80],[45562,49,208],[45648,49,208],[45718,49,208],[45810,49,208]],"single_storey_a":[[4294,270,80],[4480,279,80],[4482,271,80],[4484,274,80],[4486,284,80],[4488,276,80],[4490,283,80],[4546,281,80],[4550,272,80],[4554,282,80],[45564,49,208],[45650,49,208],[45720,49,208],[45812,49,208]],"slashed_zero":[[4196,500,80],[45566,49,208],[45652,49,208],[45722,49,208],[45814,49,208]],"alternate_one":[[4198,501,80],[4402,622,80],[45568,49,208],[45654,49,208],[45724,49,208],[45816,49,208]],"flat_three":[[4202,502,80],[4390,625,80],[45570,49,208],[45656,49,208],[45726,49,208],[45818,49,208]],"open_four":[[4204,503,80],[45572,49,208],[45658,49,208],[45728,49,208],[45820,49,208]],"open_six":[[4208,504,80],[45574,49,208],[45660,49,208],[45730,49,208],[45822,49,208]],"open_nine":[[4214,505,80],[45576,49,208],[45662,49,208],[45732,49,208],[45824,49,208]],"spurred_G":[[4242,74,80],[4600,75,80],[4604,76,80],[4608,77,80],[4612,78,80],[45578,49,208],[45664,49,208],[45734,49,208],[45826,49,208]]}}}},"label":"Adaptive \u00b7 Reading","features":{"display_size":{"glyph":"A","title":"Optical size","options":["Text","Display"]},"open_spacing":{"glyph":"n","title":"Spacing","options":["Standard","Roomier"]},"barred_I":{"glyph":"I","title":"Capital I","options":["Plain","Barred"]},"tailed_l":{"glyph":"l","title":"Lowercase l","options":["Straight","Tailed"]},"single_storey_a":{"glyph":"a","title":"Lowercase a","options":["Double-storey","Single-storey"]},"slashed_zero":{"glyph":"0","title":"Zero","options":["Plain","Slashed"]},"alternate_one":{"glyph":"1","title":"One","options":["Standard","Alternate"]},"flat_three":{"glyph":"3","title":"Three","options":["Round","Flat top"]},"open_four":{"glyph":"4","title":"Four","options":["Closed","Open"]},"open_six":{"glyph":"6","title":"Six","options":["Closed","Open"]},"open_nine":{"glyph":"9","title":"Nine","options":["Closed","Open"]},"spurred_G":{"glyph":"G","title":"Capital G","options":["Plain","Spur"]}},"replay":["At 06:49 I left Gate 3\nfor a morning walk\nto Pier 1.","I found a worn map\nof Glasgow, dated\nApril 30, 1964.","A bell rang at 10:39.\nI turned to see 46\ngeese over Green Lake."],"fitting":{"adaptive":true,"rounds":[{"key":"display_size","visits":[["A","A V a","At sea","A wave hit the pier."],["A","T A Y","Atlas","An atlas lay open."],["A","H A N","April","April came late."]]},{"key":"open_spacing","visits":[["nn","n i n","dinner","We ate in the inn."],["rn","r n m","turning","Turn at the bend."],["in","i n u","ink","Ink ran in the rain."]]},{"key":"barred_I","visits":[["I","I 1 l","Isle","I sailed to Iona."],["I","l I i","In ink","I wrote Ivy in ink."],["I","J I T","Iris","Iris lit a lamp."]]},{"key":"tailed_l","visits":[["l","I l 1","lily","Lilies lined the lake."],["l","i l t","still","All was still."],["l","h l k","bell","A bell called us in."]]},{"key":"single_storey_a","visits":[["a","o a e","a sail","A sail came into view."],["a","q a d","canal","We sat by the canal."],["a","u a n","map","A map lay on my lap."]]},{"key":"slashed_zero","visits":[["0","O 0 o","Row 10","Our seats are in row 10."],["0","Q 0 D","10:05","We left at 10:05."],["0","8 0 6","20 km","Only 20 km to go."]]},{"key":"alternate_one","visits":[["1","I 1 l","11 am","Meet me at 11 am."],["1","7 1 4","Pier 1","Walk to pier 1."],["1","1 i I","Room 11","I slept in room 11."]]},{"key":"flat_three","visits":[["3","8 3 B","3 keys","I found 3 brass keys."],["3","2 3 5","13 steps","Climb all 13 steps."],["3","S 3 8","3:30","Tea starts at 3:30."]]},{"key":"open_four","visits":[["4","A 4 7","Gate 4","Gate 4 is open."],["4","1 4 9","4 miles","I ran 4 miles."],["4","h 4 A","Bus 44","Bus 44 stops here."]]},{"key":"open_six","visits":[["6","b 6 8","6 knots","Wind fell to 6 knots."],["6","9 6 0","June 6","We sail on June 6."],["6","5 6 G","16 seats","The van has 16 seats."]]},{"key":"open_nine","visits":[["9","q 9 g","9 days","We stayed for 9 days."],["9","8 9 6","9:09","The clock read 9:09."],["9","P 9 0","Line 9","Take line 9 north."]]},{"key":"spurred_G","visits":[["G","C G O","Go east","Go east at the fork."],["G","O G Q","Green","I live on Green Hill."],["G","6 G C","Gulls","Gulls circled the bay."]]}],"sample":"At 06:49 I took train 310 to Glasgow. Anna met me on the platform with a warm loaf from the corner bakery.","letters":"I l a 0 1 3 4 6 9 G"}},"coding":{"series":"C","base":"inconsolata","forms":{"slashed_zero":["ss02",false,"zero.ss02"],"alternate_quotes":["ss03",true,"quotesingle.ss03"],"raised_symbols":["ss01",true,"asterisk.ss01"]},"keys":["heavier","wide_cells","slashed_zero","alternate_quotes","raised_symbols"],"bank":{"00":{"source":"fonts/adaptive-coding-00-c0d0a31319ff.ttf","program":{"version":1,"size":106816,"sha256":"c0d0a31319ff467b38a484a1b95bb62d7dd8e8e3cb3459406f6f89c63dd6f0e3","adjustment":292,"writes":{"slashed_zero":[[5464,474,80],[6660,516,80],[6678,486,80],[77188,49,240],[77260,49,240],[77316,49,240],[77394,49,240]],"alternate_quotes":[[5436,582,80],[5446,583,80],[77190,49,240],[77262,49,240],[77318,49,240],[77396,49,240]],"raised_symbols":[[5452,555,80],[5556,650,80],[5620,649,80],[77192,49,240],[77264,49,240],[77320,49,240],[77398,49,240]]}}},"01":{"source":"fonts/adaptive-coding-01-c03dd0fdf1a5.ttf","program":{"version":1,"size":107176,"sha256":"c03dd0fdf1a55de6b9b566421150762a20710628df2ad76a557698c61197b30b","adjustment":292,"writes":{"slashed_zero":[[5464,474,80],[6660,516,80],[6678,486,80],[77332,49,240],[77404,49,240],[77460,49,240],[77538,49,240]],"alternate_quotes":[[5436,582,80],[5446,583,80],[77334,49,240],[77406,49,240],[77462,49,240],[77540,49,240]],"raised_symbols":[[5452,555,80],[5556,650,80],[5620,649,80],[77336,49,240],[77408,49,240],[77464,49,240],[77542,49,240]]}}},"10":{"source":"fonts/adaptive-coding-10-ca33b39d965b.ttf","program":{"version":1,"size":107308,"sha256":"ca33b39d965bb285f0c01e87d3f10e364d56d80fa9aa639f4bba9e4c2c29ad05","adjustment":292,"writes":{"slashed_zero":[[5464,474,80],[6660,516,80],[6678,486,80],[77312,49,240],[77384,49,240],[77440,49,240],[77518,49,240]],"alternate_quotes":[[5436,582,80],[5446,583,80],[77314,49,240],[77386,49,240],[77442,49,240],[77520,49,240]],"raised_symbols":[[5452,555,80],[5556,650,80],[5620,649,80],[77316,49,240],[77388,49,240],[77444,49,240],[77522,49,240]]}}},"11":{"source":"fonts/adaptive-coding-11-bee539bf8703.ttf","program":{"version":1,"size":107544,"sha256":"bee539bf87030adeb0ba4971fb30a98e568ab0bc81f3bdb568e8e4795cf13227","adjustment":292,"writes":{"slashed_zero":[[5464,474,80],[6660,516,80],[6678,486,80],[77452,49,240],[77524,49,240],[77580,49,240],[77658,49,240]],"alternate_quotes":[[5436,582,80],[5446,583,80],[77454,49,240],[77526,49,240],[77582,49,240],[77660,49,240]],"raised_symbols":[[5452,555,80],[5556,650,80],[5620,649,80],[77456,49,240],[77528,49,240],[77584,49,240],[77662,49,240]]}}}},"label":"Adaptive \u00b7 Coding","features":{"heavier":{"glyph":"x","title":"Weight","options":["Regular","Heavier"]},"wide_cells":{"glyph":"m","title":"Cell width","options":["Standard","Wider"]},"slashed_zero":{"glyph":"0","title":"Zero","options":["Plain","Slashed"]},"alternate_quotes":{"glyph":"\"","title":"Quotes","options":["Straight","Curved"]},"raised_symbols":{"glyph":"*","title":"Symbols","options":["Standard","Raised"]}},"replay":["x = km[0]\nprint(\"m\", x * 1000)","x = max(nums)\nprint(\"top\", x * 10)","x = mem[0]\nsize = x * 8\nprint(\"bits\", size)"],"fitting":{"adaptive":true,"rounds":[{"key":"heavier","visits":[["x","i x j","x += 1","x = len(rows) + 1"],["x","k x y","x \u003c 10","while x \u003c max_x:"],["x","+ x *","x // 2","x = abs(x - 2)"]]},{"key":"wide_cells","visits":[["m","n m w","sum(xs)","m = max(ys) - 1"],["m","i m l","min(a,b)","if m in names:"],["m","w m M","m ** 2","return m + n"]]},{"key":"slashed_zero","visits":[["0","O 0 o","0x0F","mask = 0x0F"],["0","8 0 6","id[0]","head = items[0]"],["0","0 O 1","n == 0","if count == 0:"]]},{"key":"alternate_quotes","visits":[["\"","' \" '","\"ok\"","tag = \"local\""],["\"","[ \" ]","\"A1\"","if key == \"A1\":"],["\"","( \" )","\"7.0\"","print(\"v\", ver)"]]},{"key":"raised_symbols","visits":[["*","+ * -","x * y","area = w * h"],["*","/ * %","2 ** n","n = 2 ** bits"],["*","~ * ^","*.txt","if \"*\" in tag:"]]}],"sample":"x = max(points[0], 1)\narea = x * x\nprint(\"area\", area)","letters":"0 \" *"}}},"adapters":{"inter":{"version":1,"id":"inter","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"bindings":{"barred_I":{"kind":"tag","default":false,"tag":"cv08","active":true,"glyph":"I.1"},"tailed_l":{"kind":"tag","default":false,"tag":"cv05","active":true,"glyph":"l.ss02"},"single_storey_a":{"kind":"tag","default":false,"tag":"cv11","active":true,"glyph":"a.1"},"slashed_zero":{"kind":"tag","default":false,"tag":"zero","active":true,"glyph":"zero.slash"}},"contextual":{"rn":{"tag":"calt","glyph":"r.pairwise"}}},"ss3":{"version":1,"id":"ss3","sha256":"042fe2cc0b933e328410d7acbd0aa6a1873dca5aef81875f4bc214b08825c7b9","axes":{"wght":400},"bindings":{"barred_I":{"kind":"tag","default":false,"tag":"cv01","active":true,"glyph":"uniA7AE"},"tailed_l":{"kind":"tag","default":false,"tag":"cv04","active":false,"glyph":"l.a"},"single_storey_a":{"kind":"tag","default":false,"tag":"cv02","active":true,"glyph":"a.a"},"slashed_zero":{"kind":"tag","default":false,"tag":"cv19","active":true,"glyph":"zero.0s"}},"contextual":{"rn":{"tag":"calt","glyph":"r.pairwise"}}},"inter10":{"version":1,"id":"inter10","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400,"opsz":14},"bindings":{"barred_I":{"kind":"tag","default":false,"tag":"cv08","active":true,"glyph":"I.1"},"tailed_l":{"kind":"tag","default":false,"tag":"cv05","active":true,"glyph":"l.ss02"},"single_storey_a":{"kind":"tag","default":false,"tag":"cv11","active":true,"glyph":"a.1"},"slashed_zero":{"kind":"tag","default":false,"tag":"zero","active":true,"glyph":"zero.slash"},"alternate_one":{"kind":"tag","default":false,"tag":"cv01","active":true,"glyph":"one.ss01"},"flat_three":{"kind":"tag","default":false,"tag":"cv09","active":true,"glyph":"three.1"},"open_four":{"kind":"tag","default":false,"tag":"cv02","active":true,"glyph":"four.ss01"},"open_six":{"kind":"tag","default":false,"tag":"cv03","active":true,"glyph":"six.ss01"},"open_nine":{"kind":"tag","default":false,"tag":"cv04","active":true,"glyph":"nine.ss01"},"spurred_G":{"kind":"tag","default":false,"tag":"cv10","active":true,"glyph":"G.1"}},"contextual":{"rn":{"tag":"calt","glyph":"r.pairwise"}}},"reading":{"version":1,"id":"reading","sha256":"29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031","axes":{"wght":400},"bindings":{"display_size":{"kind":"axis","default":false,"tag":"opsz","values":[14,24]},"open_spacing":{"kind":"advance","default":false,"values":[0,0.025]},"barred_I":{"kind":"tag","default":false,"tag":"cv08","active":true,"glyph":"I.1"},"tailed_l":{"kind":"tag","default":false,"tag":"cv05","active":true,"glyph":"l.ss02"},"single_storey_a":{"kind":"tag","default":false,"tag":"cv11","active":true,"glyph":"a.1"},"slashed_zero":{"kind":"tag","default":false,"tag":"zero","active":true,"glyph":"zero.slash"},"alternate_one":{"kind":"tag","default":false,"tag":"cv01","active":true,"glyph":"one.ss01"},"flat_three":{"kind":"tag","default":false,"tag":"cv09","active":true,"glyph":"three.1"},"open_four":{"kind":"tag","default":false,"tag":"cv02","active":true,"glyph":"four.ss01"},"open_six":{"kind":"tag","default":false,"tag":"cv03","active":true,"glyph":"six.ss01"},"open_nine":{"kind":"tag","default":false,"tag":"cv04","active":true,"glyph":"nine.ss01"},"spurred_G":{"kind":"tag","default":false,"tag":"cv10","active":true,"glyph":"G.1"}},"contextual":{"rn":{"tag":"calt","glyph":"r.pairwise"}}},"coding":{"version":1,"id":"coding","sha256":"23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb","axes":{},"bindings":{"heavier":{"kind":"axis","default":false,"tag":"wght","values":[400,550]},"wide_cells":{"kind":"axis","default":false,"tag":"wdth","values":[100,115]},"slashed_zero":{"kind":"tag","default":false,"tag":"ss02","active":false,"glyph":"zero.ss02"},"alternate_quotes":{"kind":"tag","default":false,"tag":"ss03","active":true,"glyph":"quotesingle.ss03"},"raised_symbols":{"kind":"tag","default":false,"tag":"ss01","active":true,"glyph":"asterisk.ss01"}},"contextual":{}}},"site":true};
 const $=id=>document.getElementById(id);
-const {bank,defaults,extended}=data;
-const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog}};
-const study=base=>base==='inter10'?extended.catalog:catalog;
+const {bank,defaults,extended,studies}=data;
+const catalog={...data.catalog,bases:{...data.catalog.bases,inter10:extended.catalog,...studies}};
+const study=base=>studies[base] ?? (base==='inter10'?extended.catalog:catalog);
+const routes={inter10:'#extended',reading:'#adaptive',coding:'#coding'};
+const currentRoute=()=>Object.keys(routes).find(k=>routes[k]===location.hash);
 const keysFor=base=>Object.keys(study(base).features);
 if(!data.site) document.querySelector('.brand').href='https://type.rmbk.me/';
 if(!data.site) for(const link of document.querySelectorAll('.sibling')) link.href='https://type.rmbk.me/wayline/';
@@ -1348,7 +1724,16 @@ const keys=Object.keys(catalog.features);
 const allKeys=keysFor('inter10');
 const fields=Object.create(null);
 const assets=specimenAssets(data.site);
-const localFaces=createInstances(extended,assets,'pwinter10');
+const localFaces={inter10:createInstances(extended,assets,'pwinter10')};
+for(const [id,spec] of Object.entries(studies)){
+  localFaces[id]=createInstanceBank(spec.bank,assets,'pw'+id);
+}
+const studyChoices=Object.fromEntries(Object.keys(studies).map(id=>[id,
+  Object.fromEntries(keysFor(id).map(key=>[key,false]))]));
+const strip=document.querySelector('.strip');
+const readingStrip=[...strip.querySelectorAll(':scope > span')].map(el=>el.innerHTML);
+const readingLabel=strip.getAttribute('aria-label');
+const passages=()=>study($('base').value).replay ?? catalog.passages;
 const root=document.documentElement;
 const replay=createReplay($('replay'));
 const diagrams=createDiagramEditor({mixer:data.mixer,family:catalog.fitting.family,assets,replay,uiFace,
@@ -1360,12 +1745,12 @@ let passage=0, savedText=null;
 $('sample').value=catalog.passages[0];
 $('licenses').textContent=Object.values(data.licenses).join('\n\n');
 function nextPassage(){
-  if(!catalog.passages.includes($('sample').value)){
+  if(study($('base').value).fitting.sample!==$('sample').value && !passages().includes($('sample').value)){
     savedText=$('sample').value;
     $('my-text').hidden=false;
   }
-  passage=(passage+1)%catalog.passages.length;
-  $('sample').value=catalog.passages[passage];
+  passage=(passage+1)%passages().length;
+  $('sample').value=passages()[passage];
   size();
 }
 $('another').onclick=nextPassage;
@@ -1391,10 +1776,12 @@ if(innerWidth<640) $('scale').value=23;
 let original=false, revision=0;
 function source(key){return catalog.bases[$('base').value].forms[key]}
 function bits(isOriginal){
-  return keysFor($('base').value).map(k=>Number(isOriginal?!source(k)[1]:fields[k].checked)).join('');
+  const base=$('base').value;
+  const settings=choices();
+  return keysFor(base).map(k=>Number(isOriginal?source(k)?.[1]===false:settings[k])).join('');
 }
-function bytes(base,id){return base==='inter10'?localFaces.bytes(id):assets.bytes(bank[base][id])}
-function load(base,id){return base==='inter10'?localFaces.load(id):assets.load(bank[base][id],'pw'+base+id)}
+function bytes(base,id){return localFaces[base]?localFaces[base].bytes(id):assets.bytes(bank[base][id])}
+function load(base,id){return localFaces[base]?localFaces[base].load(id):assets.load(bank[base][id],'pw'+base+id)}
 function guides(){
   if($('manual').hidden || $('letter-editor').hidden) return;
   const strip=document.querySelector('.strip');
@@ -1421,18 +1808,28 @@ async function paint(){
   $('family').textContent=familyName(base,id);
   $('original').setAttribute('aria-pressed',String(original));
   for(const key of keysFor(base)){
+    if(!source(key)) continue;
     const [tag,enabled]=source(key);
-    for(const option of document.getElementsByName(key)){
-      const active=(option.value==='true')===enabled;
+    for(const option of document.getElementsByName(studies[base]?'study-'+key:key)){
+      const active=(['true','1'].includes(option.value))===enabled;
       option.nextElementSibling.style.fontFeatureSettings='"'+tag+'" '+Number(active);
     }
   }
-  replay.set({selected,original:normal,mode:'reading',passages:study(base).replay});
+  replay.set({selected,original:normal,same:base==='coding'&&selected===normal,mode:base==='coding'?'mono':'reading',passages:study(base).replay});
   size();guides();
   $('save-ttf').firstChild.textContent=original?'Download my profile font ':'Download font ';
   $('save-ttf').disabled=false;
 }
+const transfer=createTransfer({
+  panel:$('transfer'),adapters:data.adapters,
+  label:key=>catalog.bases[key].label,features:key=>study(key).features,
+  resolve:(key,values)=>load(key,bundle(key,values).id),
+  apply:(key,values)=>{setChoices(key,values);choose()},
+  save:doc=>download(new Blob([JSON.stringify(doc,null,2)],{type:'application/json'}),doc.id+'.json'),
+  sample:'Illiana 013469G\nmodern * "x"'
+});
 function update(){
+  transfer($('base').value,choices());
   replay.clear();
   $('alert').textContent='';
   $('save-ttf').disabled=true;
@@ -1442,10 +1839,11 @@ function update(){
     $('alert').textContent='The font could not load. Please reload the page or use the offline specimen.';
   })
 }
-for(const [key,entry] of Object.entries(extended.catalog.features)){
+function featureRow(key,entry,base){
   const {title:label,options:[left,right]}=entry;
   const row=document.createElement('div');
-  row.className='feature';
+  const metric=base && !source(key);
+  row.className=metric?'feature metric':'feature';
   row.setAttribute('role','radiogroup');
   row.setAttribute('aria-label',label);
   const title=document.createElement('span');
@@ -1455,25 +1853,61 @@ for(const [key,entry] of Object.entries(extended.catalog.features)){
     const holder=document.createElement('label');
     holder.className='pick';
     const input=document.createElement('input');
-    input.name=key;input.type='radio';input.value=String(answer);
+    input.name=base?'study-'+key:key;
+    input.type='radio';input.value=base?String(Number(answer)):String(answer);
     input.setAttribute('aria-label',answer?right:left);
-    input.checked=(defaults.choices[key]??false)===answer;
-    if(answer){fields[key]=input;input.dataset.choice=key}
-    input.onchange=choose;
+    if(base){
+      input.checked=studyChoices[base][key]===answer;
+      input.onchange=()=>{studyChoices[base][key]=answer;choose()};
+    }else{
+      input.checked=(defaults.choices[key]??false)===answer;
+      if(answer){fields[key]=input;input.dataset.choice=key}
+      input.onchange=choose;
+    }
     const glyph=document.createElement('span');
-    glyph.textContent=entry.glyph;
+    glyph.textContent=metric?entry.options[Number(answer)]:entry.glyph;
     holder.append(input,glyph);row.append(holder);
   }
-  $('features').append(row);
+  return row;
+}
+for(const [key,entry] of Object.entries(extended.catalog.features)){
+  $('features').append(featureRow(key,entry));
 }
 function displayForms(){
-  const ten=$('base').value==='inter10';
+  const base=$('base').value;
+  const ten=base==='inter10';
+  const adaptive=!!studies[base];
+  const code=base==='coding';
+  const previous=$('letter-editor').dataset.base;
+  if(previous!==base){
+    // Preserve reader text when switching sources, including after import.
+    const sample=$('sample');
+    if(!previous || sample.value===study(previous).fitting.sample ||
+        (study(previous).replay??catalog.passages).includes(sample.value)){
+      sample.value=adaptive?study(base).fitting.sample:catalog.passages[0];
+      passage=0;
+    }
+    $('letter-editor').dataset.base=base;
+    $('features').hidden=adaptive;
+    $('study-controls').hidden=!adaptive;
+    $('study-controls').replaceChildren(...(adaptive?keysFor(base).map(key=>
+      featureRow(key,study(base).features[key],base)):[]));
+    const codingStrip=['O<b>0</b><i class="measuring" id="baseline"></i>', '&apos;<b>"</b>', '<b>*~^</b>'];
+    strip.setAttribute('aria-label',code?'Capital O, zero, quotes, asterisk, tilde and caret':readingLabel);
+    strip.querySelectorAll(':scope > span').forEach((el,i)=>el.innerHTML=(code?codingStrip:readingStrip)[i]);
+    document.querySelector('.optics .pair').hidden=code;
+    $('font-origin').textContent=code?'Inconsolata · Mono':adaptive?'Inter · Latin subset':'Regular · Latin subset';
+  }
+  if(adaptive) for(const key of keysFor(base)){
+    document.getElementsByName('study-'+key)[Number(studyChoices[base][key])].checked=true;
+  }
   for(const key of allKeys.slice(keys.length)){
     fields[key].closest('.feature').hidden=!ten;
     if(ten) fields[key].dataset.choice=key;
     else delete fields[key].dataset.choice;
   }
-  $('extra-strip').hidden=$('extended-note').hidden=!ten;
+  $('extra-strip').hidden=!(ten||base==='reading');
+  $('extended-note').hidden=!ten;
 }
 function choose(){displayForms();original=false;update()}
 $('base').onchange=choose;
@@ -1481,13 +1915,17 @@ $('original').onclick=()=>{original=!original;update()};
 window.addEventListener('resize',()=>{guides();size()});
 function familyName(base,id){return catalog.fitting.family+' '+catalog.bases[base].series+id}
 function uiFace(base){
-  if(base==='inter10') return load(base,'0'.repeat(allKeys.length));
+  if(base==='inter10') return load(base,'0'.repeat(keysFor(base).length));
   return load(defaults.base,keys.map(key=>Number(!catalog.bases[defaults.base].forms[key][1])).join(''));
 }
-function choices(){return Object.fromEntries(keysFor($('base').value).map(key=>[key,fields[key].checked]))}
+function choices(base=$('base').value){
+  if(studies[base]) return {...studyChoices[base]};
+  return Object.fromEntries(keysFor(base).map(key=>[key,fields[key].checked]));
+}
 function setChoices(base,settings){
   $('base').value=base;
-  for(const key of keysFor(base)) document.getElementsByName(key)[Number(settings[key])].checked=true;
+  if(studies[base]) studyChoices[base]={...settings};
+  else for(const key of keysFor(base)) document.getElementsByName(key)[Number(settings[key])].checked=true;
   displayForms();
 }
 function bundle(base,settings){
@@ -1502,7 +1940,8 @@ function bundle(base,settings){
       download(new Blob([data],{type:'font/ttf'}),name.replaceAll(' ','')+'.ttf');
     },
     profile(){
-      const profile=base==='inter10'?{version:3,base:'inter',choices:ordered}:{version:1,base,choices:ordered};
+      const profile=studies[base]?{version:4,base:studies[base].base,choices:ordered}:
+        base==='inter10'?{version:3,base:'inter',choices:ordered}:{version:1,base,choices:ordered};
       const file=new Blob([JSON.stringify(profile,null,2)],{type:'application/json'});
       download(file,catalog.fitting.family.replaceAll(' ','')+'-'+base+'-'+id+'.json');
     }
@@ -1526,7 +1965,8 @@ $('profile-file').onchange=async e=>{
       mode(true);
       return;
     }
-    const base=p.version===3&&p.base==='inter'?'inter10':
+    const base=p.version===4?Object.keys(studies).find(id=>studies[id].base===p.base):
+      p.version===3&&p.base==='inter'?'inter10':
       p.version===1&&typeof p.base==='string'&&Object.hasOwn(data.catalog.bases,p.base)?p.base:null;
     if(!base || Object.keys(p).length!==3 || !p.choices ||
        Object.keys(p.choices).length!==keysFor(base).length ||
@@ -1549,21 +1989,22 @@ function screen(id){
     revision++;
     diagrams.hide();
     if(data.site && id==='exam') {
-      const hash=$('exam').dataset.rounds==='10'?'#extended':'';
+      const hash=routes[$('exam').dataset.base]??'';
       if(location.hash!==hash) history.replaceState(null,'',location.pathname+location.search+hash);
     }
   }
 }
 function mode(mono){
   screen('manual');
-  $('letter-editor').hidden=mono;
+  $('letter-editor').hidden=$('transfer').hidden=mono;
+  if(mono) $('transfer').open=false;
   $('letters-link').setAttribute('aria-pressed',String(!mono));
   $('diagrams-link').setAttribute('aria-pressed',String(mono));
   const heading=document.querySelector('#manual h1');
   heading.textContent=mono?'Feature mixer':'Beck Pairwise';
   $('mix-compatibility').textContent=mono
-    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your Inter or Source Sans 3 settings.'
-    : 'Arrows and charts need equal-width cells. Inter and Source Sans 3 use proportional spacing. Choose Diagrams to mix those features on IBM Plex Mono.';
+    ? 'Plex Mono has its own letterforms. Switch to Letterforms to return to your reading or coding settings.'
+    : 'Choose Diagrams to mix arrows and charts on IBM Plex Mono. Each drawing is fitted to its six-hundred-unit cells.';
   if(mono){revision++;diagrams.show()}
   else{diagrams.hide();choose()}
   if(data.site) history.replaceState(null,'',mono?'#mixer':'#manual');
@@ -1579,8 +2020,7 @@ function manual(base,settings){
 const fitting=createFitting({
   container:document.querySelector('main'),catalog,
   study(base){
-    const defaults=Object.fromEntries(allKeys.map(k=>[k,fields[k].checked]));
-    return {...study(base),defaults};
+    return {...study(base),defaults:choices(base)};
   },
   async resolve(base,values){
     const item=bundle(base,values);
@@ -1600,7 +2040,7 @@ $('fit-link').onclick=()=>{
 };
 setChoices(defaults.base,defaults.choices);
 window.addEventListener('hashchange',()=>{
-  if(location.hash==='#extended'){fitting.start('inter10',choices());return}
+  if(currentRoute()){fitting.start(currentRoute(),choices(currentRoute()));return}
   if(!['#mixer','#manual'].includes(location.hash)) return;
   const mono=location.hash==='#mixer';
   if($('manual').hidden){
@@ -1608,7 +2048,7 @@ window.addEventListener('hashchange',()=>{
     fitting.toEditor();
   }else mode(mono);
 });
-if(location.hash==='#extended') fitting.start('inter10',defaults.choices);
+if(currentRoute()) fitting.start(currentRoute(),choices(currentRoute()));
 else if(location.hash==='#mixer') mode(true);
 else if(location.hash==='#manual') mode(false);
 else fitting.start(defaults.base,defaults.choices);

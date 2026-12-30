@@ -3,7 +3,7 @@
   "harfbuzz": "14.2.1",
   "before": {
     "name": "Beck Wayline Narrow",
-    "sha256": "941afd85beeaddd9b670445fd63914c168f1f8210a9d2222fbbe3365d3377247",
+    "sha256": "facfd6cbbe84c9db0e3c3b653ba3b4ec21960f79a7c836adeddfefdbf4c01850",
     "upem": 1000,
     "metrics": {
       "ascent": 859,
@@ -14,7 +14,7 @@
   },
   "after": {
     "name": "Beck Wayline Narrow",
-    "sha256": "941afd85beeaddd9b670445fd63914c168f1f8210a9d2222fbbe3365d3377247",
+    "sha256": "facfd6cbbe84c9db0e3c3b653ba3b4ec21960f79a7c836adeddfefdbf4c01850",
     "upem": 1000,
     "metrics": {
       "ascent": 859,

@@ -1,0 +1,2530 @@
+{
+  "version": 1,
+  "harfbuzz": "14.2.1",
+  "before": {
+    "name": "Beck Wayline Narrow",
+    "sha256": "facfd6cbbe84c9db0e3c3b653ba3b4ec21960f79a7c836adeddfefdbf4c01850",
+    "upem": 1000,
+    "metrics": {
+      "ascent": 859,
+      "descent": -190,
+      "line_gap": 0
+    },
+    "feature_present": true
+  },
+  "after": {
+    "name": "Beck Wayline Narrow",
+    "sha256": "facfd6cbbe84c9db0e3c3b653ba3b4ec21960f79a7c836adeddfefdbf4c01850",
+    "upem": 1000,
+    "metrics": {
+      "ascent": 859,
+      "descent": -190,
+      "line_gap": 0
+    },
+    "feature_present": true
+  },
+  "feature": "ss10",
+  "both_on": false,
+  "summary": {
+    "lines": 3,
+    "clusters": 64,
+    "changed_clusters": 31,
+    "glyph_changes": 31,
+    "outline_changes": 31,
+    "cluster_changes": 0,
+    "advance_changes": 0,
+    "offset_changes": 0,
+    "position_changes": 0,
+    "width_changes": 0,
+    "metrics_changed": [],
+    "missing_before": 0,
+    "missing_after": 0
+  },
+  "lines": [
+    {
+      "text": "[Plan]-->[Build]-->[Ship]",
+      "clusters": [
+        {
+          "start": 0,
+          "end": 1,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 0,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5B",
+              "gid": 975,
+              "cluster": 0,
+              "outline": "542299fa9b7cc263baabef3a46a894db95d0d61ec959b3992904dc6001560eff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "before": [
+            {
+              "glyph": "P",
+              "gid": 155,
+              "cluster": 1,
+              "outline": "e99468aea6a5c88a26597a7611b50e20d672a59af084e8148bff6325b9bf9712",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node50",
+              "gid": 1017,
+              "cluster": 1,
+              "outline": "16a6e1bc5bf60cebef08279e099619b480f54cb174f379b9db73ecbc6fee2a35",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "before": [
+            {
+              "glyph": "l",
+              "gid": 335,
+              "cluster": 2,
+              "outline": "a95ba9d7a1fc32e67d0e34a6d2a41d4096342bc9fe3509671855ff383c48a290",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node6C",
+              "gid": 987,
+              "cluster": 2,
+              "outline": "565e4314184fda5e46786984e36b36e019ee93067436aaa024294b5b31de83c7",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "before": [
+            {
+              "glyph": "a",
+              "gid": 232,
+              "cluster": 3,
+              "outline": "6a9844fed443da5742eb205713b1fe70d3ac1fdbf4fb3c4c28261bf702a70d92",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node61",
+              "gid": 976,
+              "cluster": 3,
+              "outline": "1965a87564b228481fb29c867f2f76fb1eb6fa89e7da85ba6df51413eff0753a",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "before": [
+            {
+              "glyph": "n",
+              "gid": 346,
+              "cluster": 4,
+              "outline": "fce213f2bef1269adedef6d793a8aefc803b7df2542e39496c8f01a2a47ebb01",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node6E",
+              "gid": 989,
+              "cluster": 4,
+              "outline": "86901fa93bbc39cc24e34d1b985e34d4ede57b523245b915935f8448551b23e4",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 5,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5D",
+              "gid": 1039,
+              "cluster": 5,
+              "outline": "e0b68ee1401156523017de2ba0e81ba8f0983dbbe352eeee90a511d4e0ff3268",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "before": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 6,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 6,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "before": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 7,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 7,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "before": [
+            {
+              "glyph": "greater",
+              "gid": 627,
+              "cluster": 8,
+              "outline": "33ca16064539f6ff6111c652788f95d1a2585e8d86b5155d95294f7c746ef4e6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "greater",
+              "gid": 627,
+              "cluster": 8,
+              "outline": "33ca16064539f6ff6111c652788f95d1a2585e8d86b5155d95294f7c746ef4e6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 9,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5B",
+              "gid": 975,
+              "cluster": 9,
+              "outline": "542299fa9b7cc263baabef3a46a894db95d0d61ec959b3992904dc6001560eff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "before": [
+            {
+              "glyph": "B",
+              "gid": 28,
+              "cluster": 10,
+              "outline": "32a0b9f1ee365f73435828372bb9e80003c346d6920d83bad7d4ada4adde096c",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node42",
+              "gid": 1003,
+              "cluster": 10,
+              "outline": "8fddb7c106505ff0fdceb9337156e0f7aa4b20e9e681f6d8c67d8da8cb3fb6b9",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "before": [
+            {
+              "glyph": "u",
+              "gid": 423,
+              "cluster": 11,
+              "outline": "426e89952039fc1ef601cabbbcb6a16c7babf875cb8ec84e2159a3f8343b3318",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node75",
+              "gid": 996,
+              "cluster": 11,
+              "outline": "32ba2bfc10ae7a8c265b3f1d8e26acbb8b0ab883a15fc19eeefe897e56bd745f",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "before": [
+            {
+              "glyph": "i",
+              "gid": 313,
+              "cluster": 12,
+              "outline": "3a06a2d9f5d333bc2b284723c0da550cac482eab2164e039bdc31bf096800549",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node69",
+              "gid": 984,
+              "cluster": 12,
+              "outline": "f0558fbfcbd0032565e3d69cfd867e049432a15304d0c7808c7ed2810dea6ed5",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "before": [
+            {
+              "glyph": "l",
+              "gid": 335,
+              "cluster": 13,
+              "outline": "a95ba9d7a1fc32e67d0e34a6d2a41d4096342bc9fe3509671855ff383c48a290",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node6C",
+              "gid": 987,
+              "cluster": 13,
+              "outline": "565e4314184fda5e46786984e36b36e019ee93067436aaa024294b5b31de83c7",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "before": [
+            {
+              "glyph": "d",
+              "gid": 268,
+              "cluster": 14,
+              "outline": "bbac26e42bb7ed02afa23896e417818c51da0b06761fa54702f33404a3bb45a2",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node64",
+              "gid": 979,
+              "cluster": 14,
+              "outline": "0eab6814c0cb5da59b8f029195ffba9fc72e5517adf5abf3b4435b61aabb5e1e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 15,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5D",
+              "gid": 1039,
+              "cluster": 15,
+              "outline": "e0b68ee1401156523017de2ba0e81ba8f0983dbbe352eeee90a511d4e0ff3268",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "before": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 16,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 16,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "before": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 17,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "hyphen",
+              "gid": 562,
+              "cluster": 17,
+              "outline": "e45e1d5ee8c292d1f79fd526a3db4e78f92cef10854ea103c29203287f61f608",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "before": [
+            {
+              "glyph": "greater",
+              "gid": 627,
+              "cluster": 18,
+              "outline": "33ca16064539f6ff6111c652788f95d1a2585e8d86b5155d95294f7c746ef4e6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "greater",
+              "gid": 627,
+              "cluster": 18,
+              "outline": "33ca16064539f6ff6111c652788f95d1a2585e8d86b5155d95294f7c746ef4e6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 19,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5B",
+              "gid": 975,
+              "cluster": 19,
+              "outline": "542299fa9b7cc263baabef3a46a894db95d0d61ec959b3992904dc6001560eff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "before": [
+            {
+              "glyph": "S",
+              "gid": 166,
+              "cluster": 20,
+              "outline": "6ad4d0761ca37bd9ca1eb1123d912648df66107882592cb3668f84600ecfd1b1",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node53",
+              "gid": 1020,
+              "cluster": 20,
+              "outline": "c321a6aaadbc1ef6a6df981003412af46b71cda9929a0bd2d226f8e744d5f674",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "before": [
+            {
+              "glyph": "h",
+              "gid": 308,
+              "cluster": 21,
+              "outline": "67ef77165e1de311b8c6de0ac205c9344261b8864cc46fa67d6b1b26458d3560",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node68",
+              "gid": 983,
+              "cluster": 21,
+              "outline": "a5999edf6d897913a8589313be4e63f217f2b6c45f156f9621bb067e01a7808a",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "before": [
+            {
+              "glyph": "i",
+              "gid": 313,
+              "cluster": 22,
+              "outline": "3a06a2d9f5d333bc2b284723c0da550cac482eab2164e039bdc31bf096800549",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node69",
+              "gid": 984,
+              "cluster": 22,
+              "outline": "f0558fbfcbd0032565e3d69cfd867e049432a15304d0c7808c7ed2810dea6ed5",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 23,
+          "end": 24,
+          "before": [
+            {
+              "glyph": "p",
+              "gid": 390,
+              "cluster": 23,
+              "outline": "d8982462f238ee26c7f6d4d9398472d35b88affaa22c08b4bf742cdf89558e2e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node70",
+              "gid": 991,
+              "cluster": 23,
+              "outline": "761a61de343c99d7eb6b00a8fd8fb41bb53e4269f44a118bf7b2f379edaa4598",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 24,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5D",
+              "gid": 1039,
+              "cluster": 24,
+              "outline": "e0b68ee1401156523017de2ba0e81ba8f0983dbbe352eeee90a511d4e0ff3268",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        }
+      ],
+      "before_width": 12500,
+      "after_width": 12500,
+      "width_changed": false
+    },
+    {
+      "text": "[Test 2] [QA]",
+      "clusters": [
+        {
+          "start": 0,
+          "end": 1,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 0,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5B",
+              "gid": 975,
+              "cluster": 0,
+              "outline": "542299fa9b7cc263baabef3a46a894db95d0d61ec959b3992904dc6001560eff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "before": [
+            {
+              "glyph": "T",
+              "gid": 179,
+              "cluster": 1,
+              "outline": "70bcb3db2410797a231fc06efeb4f375470d2107c8392b586de688178c8c1872",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node54",
+              "gid": 1021,
+              "cluster": 1,
+              "outline": "84d3a8708564b723fde0544ae17c08b70566d0237e625a0cf416938d6089a046",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "before": [
+            {
+              "glyph": "e",
+              "gid": 274,
+              "cluster": 2,
+              "outline": "858bf3785550a398459a51372b8ac6b41813512a27427d509ec82d0a39b2df87",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node65",
+              "gid": 980,
+              "cluster": 2,
+              "outline": "f2426bcc68c0e9e0beefdbb77bb5fe344bd798636e64dd7181fcf79e28c08c18",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "before": [
+            {
+              "glyph": "s",
+              "gid": 403,
+              "cluster": 3,
+              "outline": "7276c943a5fe12e4078e8b586544cfc4b97f21b469ab3f223256abaaa1efa914",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node73",
+              "gid": 994,
+              "cluster": 3,
+              "outline": "90cac4204a8120c61b22107f2c46867178f91741e23663af02e752ab806d00bc",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "before": [
+            {
+              "glyph": "t",
+              "gid": 415,
+              "cluster": 4,
+              "outline": "2291c477161cc006b7ba87a5f222e2456ee55329d4e6669ef2718150e51cb3c0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node74",
+              "gid": 995,
+              "cluster": 4,
+              "outline": "4b8ee251f6f3782a6f9a89b87eb757f3db8643d0c0746dee8eab63d7804d1662",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 5,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node20",
+              "gid": 1038,
+              "cluster": 5,
+              "outline": "d5aae44cd0c1e65e540ed9826ad18935942251f96ec8a29659ae12feb754d7dc",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "before": [
+            {
+              "glyph": "two",
+              "gid": 476,
+              "cluster": 6,
+              "outline": "d1d5c51648b193c2ceef9a1e54cfa8291ce700841c152af3e96fdffc910e3cff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node32",
+              "gid": 1030,
+              "cluster": 6,
+              "outline": "817a7b4c4585df85e67d9ad917d4de6bed2e26f1d07d1abd36977293e6d6bd07",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 7,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5D",
+              "gid": 1039,
+              "cluster": 7,
+              "outline": "e0b68ee1401156523017de2ba0e81ba8f0983dbbe352eeee90a511d4e0ff3268",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 8,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 8,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 9,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5B",
+              "gid": 975,
+              "cluster": 9,
+              "outline": "542299fa9b7cc263baabef3a46a894db95d0d61ec959b3992904dc6001560eff",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "before": [
+            {
+              "glyph": "Q",
+              "gid": 157,
+              "cluster": 10,
+              "outline": "9e4283d758fba7aa8b3f0c7c567be5d82b238aa2c7cc14bb1d90e0a22ce0b593",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node51",
+              "gid": 1018,
+              "cluster": 10,
+              "outline": "d1989abca59ff227e544c652e52e54ffdae93316558259148d9231aac430ace7",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "before": [
+            {
+              "glyph": "A",
+              "gid": 1,
+              "cluster": 11,
+              "outline": "7b7e4f98b31788ceffc1081f19ff1bad5fa0ee90f4490b9e4b80e272fe2a87d0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node41",
+              "gid": 1002,
+              "cluster": 11,
+              "outline": "6d8dacfafbb403cf1ee828ecb8b71b5366b46324d474ea5878447f94c0e1ff16",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 12,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "wayline.node5D",
+              "gid": 1039,
+              "cluster": 12,
+              "outline": "e0b68ee1401156523017de2ba0e81ba8f0983dbbe352eeee90a511d4e0ff3268",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": [
+            "glyph",
+            "outline"
+          ]
+        }
+      ],
+      "before_width": 6500,
+      "after_width": 6500,
+      "width_changed": false
+    },
+    {
+      "text": "[Broken [] [ A] [A!] [[B]]",
+      "clusters": [
+        {
+          "start": 0,
+          "end": 1,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 0,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 0,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "before": [
+            {
+              "glyph": "B",
+              "gid": 28,
+              "cluster": 1,
+              "outline": "32a0b9f1ee365f73435828372bb9e80003c346d6920d83bad7d4ada4adde096c",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "B",
+              "gid": 28,
+              "cluster": 1,
+              "outline": "32a0b9f1ee365f73435828372bb9e80003c346d6920d83bad7d4ada4adde096c",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "before": [
+            {
+              "glyph": "r",
+              "gid": 393,
+              "cluster": 2,
+              "outline": "30dd5e31df92dd0ae7fc159537f81db7914c358481f8014d8b424cc8e6d06568",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "r",
+              "gid": 393,
+              "cluster": 2,
+              "outline": "30dd5e31df92dd0ae7fc159537f81db7914c358481f8014d8b424cc8e6d06568",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "before": [
+            {
+              "glyph": "o",
+              "gid": 355,
+              "cluster": 3,
+              "outline": "4517d2b2f0946c2af9a667c7bb1a915bbd25b5c986782aefed186dc609cc9774",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "o",
+              "gid": 355,
+              "cluster": 3,
+              "outline": "4517d2b2f0946c2af9a667c7bb1a915bbd25b5c986782aefed186dc609cc9774",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "before": [
+            {
+              "glyph": "k",
+              "gid": 332,
+              "cluster": 4,
+              "outline": "dc37a1a183548c13e535a07540957ba4c3aabc353d9a7acdcb1eb3d81b287fd6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "k",
+              "gid": 332,
+              "cluster": 4,
+              "outline": "dc37a1a183548c13e535a07540957ba4c3aabc353d9a7acdcb1eb3d81b287fd6",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "before": [
+            {
+              "glyph": "e",
+              "gid": 274,
+              "cluster": 5,
+              "outline": "858bf3785550a398459a51372b8ac6b41813512a27427d509ec82d0a39b2df87",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "e",
+              "gid": 274,
+              "cluster": 5,
+              "outline": "858bf3785550a398459a51372b8ac6b41813512a27427d509ec82d0a39b2df87",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "before": [
+            {
+              "glyph": "n",
+              "gid": 346,
+              "cluster": 6,
+              "outline": "fce213f2bef1269adedef6d793a8aefc803b7df2542e39496c8f01a2a47ebb01",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "n",
+              "gid": 346,
+              "cluster": 6,
+              "outline": "fce213f2bef1269adedef6d793a8aefc803b7df2542e39496c8f01a2a47ebb01",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 7,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 7,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 8,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 8,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 9,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 9,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 10,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 10,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 11,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 11,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 12,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 12,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "before": [
+            {
+              "glyph": "A",
+              "gid": 1,
+              "cluster": 13,
+              "outline": "7b7e4f98b31788ceffc1081f19ff1bad5fa0ee90f4490b9e4b80e272fe2a87d0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "A",
+              "gid": 1,
+              "cluster": 13,
+              "outline": "7b7e4f98b31788ceffc1081f19ff1bad5fa0ee90f4490b9e4b80e272fe2a87d0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 14,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 14,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 15,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 15,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 16,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 16,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 17,
+          "end": 18,
+          "before": [
+            {
+              "glyph": "A",
+              "gid": 1,
+              "cluster": 17,
+              "outline": "7b7e4f98b31788ceffc1081f19ff1bad5fa0ee90f4490b9e4b80e272fe2a87d0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "A",
+              "gid": 1,
+              "cluster": 17,
+              "outline": "7b7e4f98b31788ceffc1081f19ff1bad5fa0ee90f4490b9e4b80e272fe2a87d0",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "before": [
+            {
+              "glyph": "exclam",
+              "gid": 543,
+              "cluster": 18,
+              "outline": "0dcc5c83025dc6601ad173536653a0661aa613159b9dcc2ff90ecf4a48245303",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "exclam",
+              "gid": 543,
+              "cluster": 18,
+              "outline": "0dcc5c83025dc6601ad173536653a0661aa613159b9dcc2ff90ecf4a48245303",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 19,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 19,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "before": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 20,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "space",
+              "gid": 589,
+              "cluster": 20,
+              "outline": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 21,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 21,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "before": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 22,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketleft",
+              "gid": 560,
+              "cluster": 22,
+              "outline": "bac2145ef7e03090b3794134fc96a43d1f9652e6b34cd5f62424950dee805b7e",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 23,
+          "end": 24,
+          "before": [
+            {
+              "glyph": "B",
+              "gid": 28,
+              "cluster": 23,
+              "outline": "32a0b9f1ee365f73435828372bb9e80003c346d6920d83bad7d4ada4adde096c",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "B",
+              "gid": 28,
+              "cluster": 23,
+              "outline": "32a0b9f1ee365f73435828372bb9e80003c346d6920d83bad7d4ada4adde096c",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 24,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 24,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        },
+        {
+          "start": 25,
+          "end": 26,
+          "before": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 25,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "after": [
+            {
+              "glyph": "bracketright",
+              "gid": 561,
+              "cluster": 25,
+              "outline": "67659ec54fa87ea8702b4699a2cbf76f05311f216d0f3b07d1361de1077f0c41",
+              "advance": [
+                500,
+                0
+              ],
+              "offset": [
+                0,
+                0
+              ]
+            }
+          ],
+          "changes": []
+        }
+      ],
+      "before_width": 13000,
+      "after_width": 13000,
+      "width_changed": false
+    }
+  ]
+}
