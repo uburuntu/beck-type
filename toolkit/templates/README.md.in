@@ -16,7 +16,7 @@ To choose another drawing, run `./beck inspect --from plexmono` and replace the 
 ./beck proof --family @ID@
 ```
 
-Open `dist/@ID@.html` to compare A and B. If your browser restricts local files, `./beck dev --family @ID@ --port 0` serves a live preview at the local address it prints. Use Ctrl+C to stop. Run `./beck proof --family @ID@` after editing to refresh the portable file.
+Open `dist/@ID@.html` to compare A and B. Pick **Changed** and switch between the drawings. Repeat with **Unchanged** to check the control. After editing the passage, choose **My text** to return to your draft. The draft stays in the tab. If your browser restricts local files, `./beck dev --family @ID@ --port 0` serves a live preview at the local address it prints. Use Ctrl+C to stop. Run `./beck proof --family @ID@` after editing to refresh the portable file.
 
 ## Deliver the design
 
@@ -26,6 +26,6 @@ Set `alternate` to false in [example.json](example.json) to build A and open the
 ./beck release --family @ID@ --out dist/share
 ```
 
-Send the ZIP and matching checksum from `dist/share/` with the offline comparison in `dist/@ID@.html`. Give the recipient the trusted digest separately. Start with `README.md` inside the ZIP to reproduce the release. Review the [source license](../../vendor/plexmono/OFL.txt) before sharing. The name Plex is reserved.
+Send the ZIP and matching checksum from `dist/share/`. Inside the ZIP, `comparison.html` shows both choices and `specimen.html` shows the released font. For a quick review share `dist/@ID@.html` on its own. Give the recipient the trusted digest separately. Start with `README.md` inside the ZIP to reproduce the release. Review the [source license](../../vendor/plexmono/OFL.txt) before sharing. The name Plex is reserved.
 
 For a hosted proof run `./beck site --family @ID@` and serve `dist/site/` at the root. Visit `/@ID@/`. For contextual changes extend the [starter](../../toolkit/starter.py) in [__init__.py](__init__.py) and add shaping cases.

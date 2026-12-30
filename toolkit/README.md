@@ -152,7 +152,7 @@ Each source needs a name and version in `name`, an upstream `url`, a local `path
 
 `uv run --locked python becktype.py release --family my-font` uses the registered example unless you pass `--profile`. The CLI stages the ZIP and its checksum together with [Outputs](outputs.py). It prints `files`, `fonts`, `sha256`, `bytes`, `entries`, `family`, `name`, `font_version`, `adapter` and `compiler`. Record the full ZIP digest. The twelve characters in a filename are a convenient identifier.
 
-In Python, start from a trusted, registered package. Only declare source files that a recipient needs to build that profile. Do not enumerate the working tree, include private text or copy previously built fonts. The [registry](../families/release.json) lists the inputs for each built-in family and dependencies between families. [New projects](../families/release.py) start with their module, catalog, manifest and example. Add any new imports and data dependencies explicitly. Update [COMPILER](releases.py) for changes shared across all projects.
+In Python, start from a trusted, registered package. Only declare source files that a recipient needs to build that profile. Do not enumerate the working tree, include private text or copy previously built fonts. The [registry](../families/release.json) lists the inputs for each built-in family and dependencies between families. [New projects](../families/release.py) include their module, catalog, manifest, example and the HTML, CSS and JavaScript inputs for the comparison. The optional `release_comparison(profile, built)` hook returns a self-contained HTML document. Use the canonical profile and the staged `Outputs` to reuse the selected font bytes. Add any new imports and data dependencies explicitly. Update [COMPILER](releases.py) for changes shared across all projects.
 
 ```python
 import json
@@ -177,6 +177,7 @@ assert verified["pinned"]
 | `compiler/` | Reproduction snapshot with Python sources, templates, project metadata, lockfile and only the selected donor binaries and licenses under `vendor/` |
 | `fonts/` | Installable TTF and decoded-and-checked WOFF2 pairs with a copy of the matching OFL notice |
 | `features.json`, `FEATURES.md`, `specimen.html` | Machine-readable examples, resolved choices and an interactive proof with the exact TTFs embedded |
+| `comparison.html` (starter) | Original and alternate drawings, example and control, plus both pinned profile downloads. Opens on the release choice. |
 | `manifest.json` | Format `beck-type.release`, version 1, versions and digests for the font sources, adapter and compiler, and an inventory with sizes and SHA-256 for every other member |
 | `README.md` | Recipient instructions for a clean build using only `compiler/` and `profile.json` |
 
@@ -201,7 +202,7 @@ Generate a self-contained specimen and a machine-readable report with [diff](dif
 ./beck diff dist/BeckSignal-Regular.ttf dist/BeckSignal-Regular.ttf --feature ss08 --text '[1254376589]' --out dist/review
 ```
 
-Open `dist/review/diff.html` for the comparison at 48, 24, 16, 14 and 12 px, an outline overlay for the first changed line and per-cluster details. Read `dist/review/diff.json` for the exact inputs, coordinates, outline digests and affected clusters. The HTML embeds the font files. Both outputs retain the text. Use licensed fonts and synthetic examples when sharing reports.
+Open `dist/review/diff.html` for the comparison at 48, 24, 16, 14 and 12 px, an outline overlay for the first changed line and per-cluster details. Read `dist/review/diff.json` for the exact inputs, coordinates, outline digests and affected clusters. The HTML embeds the font files. Both outputs retain the text. Focus a marked sample to scroll horizontally with the arrow keys. **Wrap long lines** reflows both views at shared cluster boundaries. A line break can affect the displayed shaping. Measurements always use the original lines. Use licensed fonts and synthetic examples when sharing reports.
 
 | Mode | Behavior |
 |---|---|

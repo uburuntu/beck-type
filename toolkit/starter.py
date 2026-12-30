@@ -191,13 +191,27 @@ class Starter:
         return {"family": plan["install_name"],
                 "files": [out.add(name, data) for name, data in zip(plan["outputs"], artifacts, strict=True)]}
 
+    def release_comparison(self, profile, built):
+        """Use the selected release bytes and compile just the other side."""
+        from .outputs import Outputs, Specimen
+
+        page = Specimen(Outputs("."), self, False)
+        self._variants(page, profile, built)
+        return page.outputs.files[page.path]
+
     def matrix(self, page=None):
-        default = self.plan(json.loads((self.folder / "example.json").read_bytes()))["profile"]
+        example = json.loads((self.folder / "example.json").read_bytes())
+        return self._variants(page, self.plan(example)["profile"])
+
+    def _variants(self, page, default, built=None):
         report = {"fonts": 2, "cases_per_format": 4, "feature": self.catalog["tag"]}
         bank = []
         for flag in (False, True):
             plan = self.plan({"version": 1, "family": self.id, "alternate": flag})
-            ttf, _, profile, license_data = self._compile(plan)
+            if built is not None and flag == default["alternate"]:
+                ttf, _, profile, license_data = (built.files[Path(k)] for k in plan["outputs"])
+            else:
+                ttf, _, profile, license_data = self._compile(plan)
             if page:
                 filename, _, settings, _ = plan["outputs"]
                 bank.append({"name": plan["install_name"], "font": page.asset("fonts/" + filename, ttf),

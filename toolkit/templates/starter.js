@@ -2,22 +2,49 @@ const $ = id => document.getElementById(id);
 const assets = specimenAssets(data.site);
 const selected = () => Number(document.querySelector('input[name="style"]:checked').value);
 const face = index => 'Variant' + index;
+const passage = $('sample'), examples = document.querySelectorAll('[data-case]');
 document.querySelectorAll('input[name="style"]')[data.selected].checked = true;
-$('sample').value = data.feature.sample;
+passage.value = data.feature.sample;
 $('label').textContent = data.feature.label;
 $('terms').textContent = data.license;
 $('source').textContent = data.source.name + ' · ' + data.feature.label + ' (' + data.feature.tag + ')';
 document.querySelector('a[href="#license"]').onclick = () => { $('license').open = true; };
+
+function resize() {
+  passage.style.height = 'auto';
+  passage.style.height = passage.scrollHeight + 'px';
+}
+function show(which) {
+  for (const button of examples) {
+    button.setAttribute('aria-pressed', String(button.dataset.case === which));
+    if (which === 'custom' && button.dataset.case === which) button.hidden = false;
+  }
+  resize();
+}
+let draft = '';
+for (const button of examples) button.onclick = () => {
+  const key = button.dataset.case;
+  passage.value = key === 'custom' ? draft : data.feature[key];
+  show(key);
+};
+passage.oninput = () => {
+  draft = passage.value;
+  show('custom');
+};
 $('size').oninput = () => {
   $('value').textContent = $('size').value + ' px';
-  $('sample').style.fontSize = $('size').value + 'px';
+  passage.style.fontSize = $('size').value + 'px';
+  resize();
 };
 if (innerWidth < 600) $('size').value = 22;
 $('size').oninput();
+window.addEventListener('resize', resize);
 function choose() {
   const index = selected();
-  $('sample').style.fontFamily = face(index) + ', monospace';
+  passage.style.fontFamily = face(index) + ', monospace';
+  document.querySelector('h1').style.fontFamily = passage.style.fontFamily;
   $('status').textContent = data.bank[index].name + ' · Regular';
+  resize();
 }
 $('options').onchange = choose;
 $('settings').onclick = () => {

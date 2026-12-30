@@ -9,6 +9,7 @@ import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
+from zipfile import ZipFile
 
 from toolkit.fonts import Fault, ROOT, read_font
 from toolkit.outputs import Outputs
@@ -27,9 +28,9 @@ class ScaffoldTests(unittest.TestCase):
         self.vendor = self.root / "vendor/plexmono"
         shutil.copytree(ROOT / "vendor/plexmono", self.vendor)
 
-    def cli(self, *args):
+    def cli(self, *args, cwd=None):
         result = subprocess.run([sys.executable, "-B", "becktype.py", *args],
-                                cwd=self.root, capture_output=True, text=True)
+                                cwd=cwd or self.root, capture_output=True, text=True)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         return json.loads(result.stdout)
 
@@ -84,6 +85,20 @@ class ScaffoldTests(unittest.TestCase):
         self.assertTrue(result["identical"])
         self.cli("proof", *family)
         self.assertIn(base64.b64encode(payload), (out / "my-font.html").read_bytes())
+        with ZipFile(self.root / release["files"][0]["path"]) as bundle:
+            self.assertEqual(bundle.read("comparison.html"), (out / "my-font.html").read_bytes())
+            self.assertIn(b"comparison.html", bundle.read("README.md"))
+            self.assertEqual(json.loads(bundle.read("profile.json")), saved)
+            # Recompile using the bundled sources alone, without checkout templates.
+            fresh = self.root / "clean source"
+            for name in bundle.namelist():
+                if name.startswith("compiler/") or name == "profile.json":
+                    bundle.extract(name, fresh)
+        rebuilt = self.cli("release", *family, "--profile", "../profile.json", cwd=fresh / "compiler")
+        self.assertEqual(rebuilt["sha256"], release["sha256"])
+        (self.folder / "example.json").write_text(json.dumps(dict(example, alternate=False)))
+        self.cli("proof", *family)
+        self.assertIn(b'"selected":0', (out / "my-font.html").read_bytes())
         self.cli("site", *family)
         site = out / "site/my-font"
         for letter, glyph in (("A", "zero"), ("B", "zero.alt01")):

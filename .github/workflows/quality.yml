@@ -33,6 +33,12 @@ jobs:
         run: uv run --locked python qa/reproduce.py
       - name: Exercise every standalone release proof and download
         run: uv run --locked --with playwright==1.62.0 python tests/bundle_browser.py dist/releases/*/*.zip
+      - name: Compare both starter downloads with the selected release
+        run: |
+          ./beck new trial-g --character g
+          echo '{"family":"trial-g","version":1,"alternate":false}' > dist/original.json
+          ./beck release --family trial-g --profile dist/original.json --out dist/first-project
+          uv run --locked --with playwright==1.62.0 python tests/starter_browser.py dist/first-project/*.zip
       - name: Attach reproducibility evidence
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
@@ -74,6 +80,7 @@ jobs:
           ./beck build --family wayline-narrow
           ./beck build --family signal
           ./beck site
+          uv run --locked --with playwright==1.62.0 python tests/diff_browser.py
           uv run --locked --with playwright==1.62.0 --with pillow==13.0.0 python tests/node_raster.py
           ./beck compatibility vendor/plexmono/IBMPlexMono-Regular.ttf 'vendor/inconsolata/Inconsolata[wdth,wght].ttf' --require wayline.arrows --out dist/compatibility
       - name: Compare reviewed drawings and placement

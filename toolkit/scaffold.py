@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import re
 
-from .fonts import Fault
+from .fonts import ROOT, Fault
 from .starter import choices, source_files, source_spec
 
 
@@ -51,6 +51,9 @@ def scaffold(root: Path, name: str, source: str, character: str = "0") -> dict:
     files = {}
     for template in ("__init__.py", "lab.html", "README.md"):
         text = (TEMPLATES / (template + ".in")).read_text(encoding="utf8")
+        if template == "lab.html":
+            mark = (ROOT / "families/cover/monogram.html").read_text(encoding="utf8")
+            text = text.replace("<!--monogram.html-->", mark.strip())
         files[template] = text.replace("@NAME@", display).replace("@ID@", name)
     files["catalog.json"] = json.dumps(options[character], indent=2, ensure_ascii=False) + "\n"
     files["example.json"] = json.dumps(profile, indent=2) + "\n"

@@ -164,6 +164,19 @@ def _details(report):
     <tbody>""" + "".join(items) + "</tbody></table></div>"
 
 
+def _wrap_points(report):
+    """Keep paired previews aligned by budgeting the wider advance at each shared cluster."""
+    def advance(group, role):
+        units = sum(g["advance"][0] for g in group[role])
+        return abs(units) / report[role]["upem"]
+
+    return [
+        [[group["end"], max(advance(group, "before"), advance(group, "after"))]
+         for group in line["clusters"]]
+        for line in report["lines"]
+    ]
+
+
 def _proof(report, inputs):
     feature, summary = report["feature"], report["summary"]
     rules, headers, metrics = [], [], []
@@ -192,6 +205,7 @@ def _proof(report, inputs):
     for size in (48, 24, 16, 14, 12):
         sides = "".join(
             f'<div class="{role}"><small aria-hidden="true">{role.title()} · {size} px</small>'
+            f'<span class="hint" hidden>↔ Scroll horizontally</span>'
             f'<pre class="scroll" role="region" aria-label="{role.title()} at {size} pixels" '
             f'lang="und" dir="auto" tabindex="0" style="font-size:{size}px"><span>{sample}</span></pre></div>'
             for role in ("before", "after")
@@ -228,7 +242,9 @@ def _proof(report, inputs):
  · {summary["position_changes"]} with new positions · {widths}</p>
 {warnings}<p class="alert" id="error" hidden>Some proof fonts failed to load. Displayed shapes may be substitutes.</p>
 <nav aria-label="Comparison view" hidden><button aria-pressed="true">Both</button>
-<button aria-pressed="false">Before</button><button aria-pressed="false">After</button></nav>
+<button aria-pressed="false">Before</button><button aria-pressed="false">After</button>
+<label><input id="wrap" type="checkbox" aria-describedby="wrap-note"> Wrap long lines</label>
+<span id="wrap-note" hidden>Wrapping can change shaping. Measurements use the original lines.</span></nav>
 <div class="pair names">{"".join(headers)}</div>
 {"".join(plots)}
 {overlay(report, inputs)}
@@ -241,7 +257,8 @@ A comparison spans adjacent cluster boundaries shared by both runs. Counts can o
 Positions and widths are compared in em units. Outlines compare decomposed contours rounded to a millionth of an em.
 Changes to point order can register even when the shapes look alike. The browser provides an independent visual proof.</p>
 </details></main>
-<script>{_SCRIPT}</script></body></html>"""
+<script>const breaks={json.dumps(_wrap_points(report), separators=(",", ":"))};
+{_SCRIPT}</script></body></html>"""
 
 
 _STYLE = """
@@ -257,7 +274,11 @@ h1{font-size:clamp(33px,4.7vw,64px)}
 h2{font-size:28px}
 .summary{margin:0 0 22px}
 .summary b,a:hover,.alert{color:var(--hot)}
-nav{margin-bottom:22px}
+nav{margin-bottom:22px;flex-wrap:wrap;row-gap:8px}
+nav label{display:flex;align-items:center;gap:8px;margin-left:22px;min-height:42px;cursor:pointer}
+nav input{width:18px;height:18px;margin:0;accent-color:var(--hot)}
+#wrap-note{flex-basis:100%;color:#545955}
+.hint{margin-left:16px;color:var(--hot);font-size:14px}
 button{min-height:42px;background:none;border:1px solid;padding:6px 18px}
 button+button{margin-left:-1px}
 button[aria-pressed=true]{background:#1c201e;color:white;border-color:#1c201e}
@@ -271,6 +292,7 @@ button[aria-pressed=true]{background:#1c201e;color:white;border-color:#1c201e}
 small{font:14px/1.4 monospace;color:#545955;overflow-wrap:anywhere}
 .scroll{overflow:auto}
 pre{margin:5px 0;line-height:1.34;font-synthesis:none;font-optical-sizing:none;font-kerning:normal;unicode-bidi:plaintext}
+main.wrapped pre{white-space:break-spaces;overflow-wrap:anywhere}
 main[data-view=before] .after,main[data-view=after] .before{display:none}
 main[data-view=before] .pair,main[data-view=after] .pair{grid-template-columns:minmax(0,1fr)}
 table{border-collapse:collapse;width:100%;min-width:650px;text-align:left}
@@ -280,17 +302,65 @@ code{white-space:pre}
 details{border-top:1px solid;margin-top:24px;padding:14px 0}
 summary{min-height:36px}
 @media(max-width:720px){.pair,.plot{grid-template-columns:minmax(0,1fr);gap:0}.names{gap:10px}.plot>div{padding:8px 0}}
+@media(max-width:490px){nav label{margin-left:0;flex-basis:100%}}
 """
 
 
-_SCRIPT = """
+_SCRIPT = r"""
 const nav=document.querySelector('nav'), buttons=nav.querySelectorAll('button');
+const main=document.querySelector('main'), wrap=document.querySelector('#wrap');
+const plots=document.querySelectorAll('.plot');
+const sample=plots[0].querySelector('pre').textContent;
+const lines=sample.split('\n').map(line=>Array.from(line));
+
+// Break on whitespace where possible, otherwise between shared clusters.
+// Keep the source text intact. Only the preview gets visual line breaks.
+function wrapped(limit){
+  const result=document.createDocumentFragment();
+  breaks.forEach((clusters,i)=>{
+    if(i) result.append('\n');
+    const text=lines[i];
+    let start=0;
+    while(start<clusters.length){
+      let next=start, gap=start, width=0;
+      while(next<clusters.length && (next===start || width+clusters[next][1]<=limit)){
+        const [end,advance]=clusters[next++];
+        width+=advance;
+        if(/\s/.test(text[end-1])) gap=next;
+      }
+      if(next<clusters.length && gap>start) next=gap;
+      if(start) result.append(document.createElement('br'));
+      result.append(text.slice(start?clusters[start-1][0]:0,clusters[next-1][0]).join(''));
+      start=next;
+    }
+  });
+  return result;
+}
+function layout(){
+  const restore=main.classList.contains('wrapped') && !wrap.checked;
+  main.classList.toggle('wrapped',wrap.checked);
+  document.querySelector('#wrap-note').hidden=!wrap.checked;
+  for(const row of plots){
+    const pair=row.querySelectorAll('pre');
+    const width=pair[0].clientWidth || pair[1].clientWidth;
+    if(wrap.checked){
+      const preview=wrapped((width-1)/parseFloat(pair[0].style.fontSize));
+      for(const pre of pair) pre.firstChild.replaceChildren(preview.cloneNode(true));
+    }else if(restore){
+      for(const pre of pair) pre.firstChild.textContent=sample;
+    }
+    for(const pre of pair) pre.previousElementSibling.hidden=pre.scrollWidth<=pre.clientWidth;
+  }
+}
 nav.hidden=false;
+wrap.onchange=layout;
+window.addEventListener('resize',layout);
 for(const button of buttons) button.onclick=()=>{
-  document.querySelector('main').dataset.view=button.textContent.toLowerCase();
+  main.dataset.view=button.textContent.toLowerCase();
   for(const el of buttons) el.setAttribute('aria-pressed',String(el===button));
+  layout();
 };
-for(const row of document.querySelectorAll('.plot')){
+for(const row of plots){
   const [a,b]=row.querySelectorAll('pre');
   for(const [source,target] of [[a,b],[b,a]]) source.onscroll=()=>{
     if(target.scrollWidth===source.scrollWidth && target.scrollLeft!==source.scrollLeft)
@@ -299,5 +369,6 @@ for(const row of document.querySelectorAll('.plot')){
 }
 document.fonts.ready.then(()=>{
   document.querySelector('#error').hidden=![...document.fonts].some(f=>f.status==='error');
+  layout();
 });
 """

@@ -121,7 +121,8 @@ def _documents(files, family, recipe, compiler, name, version, faces):
 def assemble(family, profile, inputs):
     """Return a canonical ZIP. Only the trusted local family package executes."""
     package = import_module(family.module)
-    describe = getattr(getattr(package, "project", package), "release_recipe", None)
+    project = getattr(package, "project", package)
+    describe = getattr(project, "release_recipe", None)
     if not describe:
         raise Fault("RELEASE_UNSUPPORTED", family=family.id)
     recipe = describe(profile)
@@ -140,6 +141,13 @@ def assemble(family, profile, inputs):
     files.update(fonts)
     name, version, faces = _inspect(fonts, recipe["features"])
     _documents(files, family, recipe, compiler, name, version, faces)
+    comparison = getattr(project, "release_comparison", None)
+    if comparison:
+        files["comparison.html"] = comparison(recipe["profile"], out)
+        files["README.md"] += (
+            b"\nOpen comparison.html to try both variants offline. It starts on the released choice. "
+            b"The fonts/ directory and specimen.html contain only the selected variant.\n"
+        )
     index = {k: {"bytes": len(v), "sha256": sha256(v)} for k, v in sorted(files.items())}
     compiler["sha256"] = integrity.compiler_digest(index)
     files["manifest.json"] = _json({

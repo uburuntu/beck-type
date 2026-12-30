@@ -1,36 +1,50 @@
-:root{--ink:#1b2320;--paper:#faf9f3;--accent:#b93512;--rule:#bbc1bb;color:var(--ink);
-  background:var(--paper);font:16px/1.45 Arial,sans-serif;accent-color:var(--accent)}
+:root{--ink:#122d25;--paper:#f9f8f0;--lime:#daf771;--rule:#bdc6b7;color:var(--ink);
+  background:var(--paper);font:16px/1.45 Arial,sans-serif;accent-color:var(--ink)}
 *{box-sizing:border-box}
-body{width:min(91vw,1080px);margin:auto;padding-bottom:28px}
-header,.bar,.brand,.bar label{display:flex;align-items:center;gap:12px}
-header,.bar{justify-content:space-between;padding:17px 0;flex-wrap:wrap;border-bottom:1px solid}
-.brand{font-weight:700;letter-spacing:-.05em;font-size:22px}
-svg{width:38px;fill:none;stroke:var(--accent);stroke-width:3.8}
+body{width:min(91vw,1120px);margin:auto;padding-bottom:28px}
+header,.bar,.brand,.bar label,#examples{display:flex;align-items:center;gap:12px}
+header,.bar{justify-content:space-between;padding:16px 0;flex-wrap:wrap;border-bottom:1px solid}
+header{font-size:14px}
+.brand{font-weight:700;letter-spacing:-.055em;font-size:22px;gap:8px}
+svg{width:34px}
 a,button,summary{font:inherit;color:inherit;cursor:pointer;text-underline-offset:4px}
-a:hover,summary:hover,#settings:hover{color:var(--accent)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
-h1{font:400 clamp(32px,6vw,74px)/1.1 Variant0,monospace;letter-spacing:-.06em;
-  margin:32px 0 12px;overflow-wrap:anywhere}
+a:hover,summary:hover,button:hover{color:#366941}
+:focus-visible{outline:2px solid #1173ce;outline-offset:3px}
+h1{font:400 clamp(29px,5.5vw,68px)/1.12 Variant0,monospace;letter-spacing:-.065em;
+  margin:26px 0 10px;overflow-wrap:anywhere}
 fieldset,legend,button,textarea{margin:0;background:none;border:none;padding:0;min-width:0}
-.pair{display:grid;grid-template-columns:1fr 1fr;border-block:1px solid var(--rule);margin-top:24px}
-.pair label{text-align:center;cursor:pointer;min-width:0;padding:12px 6px 20px}
-.pair label+label{border-left:1px solid var(--rule)}
-.proof{display:block;min-height:1.2em;font:400 min(17vw,185px)/1.2 Variant0,monospace;overflow-wrap:anywhere}
-#b{font-family:Variant1,monospace}
+legend,#note{color:#4b5e52;font-size:14px}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin-top:16px;background:var(--lime);color:var(--ink)}
+.pair label{text-align:center;cursor:pointer;min-width:0;padding:8px 10px 22px;accent-color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.pair label+label{border-left:1px solid #122d2544}
+.pair label:has(:checked){box-shadow:inset 0 -5px var(--ink)}
+.pair label:has(:checked) span+span{text-decoration:underline;text-underline-offset:4px}
+.pair label:has(:focus-visible){outline:3px solid #1173ce;outline-offset:2px;z-index:1}
 .pair input{margin:0 9px 0 0;vertical-align:-2px;width:16px;height:16px}
-.pair span:has(input:checked){color:var(--accent)}
-.bar{border-bottom:none;gap:12px 22px}
-.bar input{width:min(25vw,145px)}
-textarea{display:block;width:100%;color:inherit;resize:vertical;font:32px/1.4 Variant1,monospace}
-textarea+.bar{border-block:1px solid}
+.proof{display:block;width:100%;min-height:1.2em;font:400 min(17vw,182px)/1.2 Variant0,monospace;
+  overflow-wrap:anywhere;font-synthesis:none;white-space:pre-wrap}
+#b{font-family:Variant1,monospace}
+.bar{gap:8px 20px}
+.bar input{width:min(29vw,150px)}
+#value{font-variant-numeric:tabular-nums}
+#examples{flex-wrap:wrap;gap:2px 18px}
+#examples button{min-height:40px}
+#examples [aria-pressed=true]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:7px}
+textarea{display:block;width:100%;color:inherit;resize:none;font:32px/1.38 Variant1,monospace;
+  max-height:max(65vh,32rem);min-height:1.4em;overflow-wrap:anywhere;margin:20px 0}
+#note{margin:14px 0 0}
+#note+.bar{border-bottom:1px solid}
 #status{flex:auto;overflow-wrap:anywhere}
-#font{color:var(--paper);background:var(--ink);padding:12px 18px;border-radius:3px}
-#font:hover{background:var(--accent)}
+#font{color:var(--paper);background:var(--ink);padding:12px 20px;border-radius:32px}
+#font:hover{background:#366941}
 #settings{text-decoration:underline;min-height:44px}
 button:disabled{opacity:.55;cursor:wait}
 details{margin-top:18px}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 @media(max-width:600px){
   header,.bar,.pair{font-size:14px}.brand{font-size:18px;gap:6px}svg{width:28px}
-  .bar{gap:10px}.bar label{gap:6px}#status{flex-basis:100%}.pair input{margin-right:4px}
+  h1{margin-top:18px}.pair label{padding:9px 4px 14px}.pair input{margin-right:5px}
+  .bar{gap:7px;padding:11px 0}.bar label{gap:6px}#status{flex-basis:100%}
+  #examples{gap:0 12px}.bar input{width:38vw}#font{padding-inline:13px}
 }
