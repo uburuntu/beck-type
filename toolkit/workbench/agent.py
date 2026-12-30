@@ -8,9 +8,9 @@ from ..webfont import encoder_script
 HERE = Path(__file__).parent
 
 
-def script(source, projects):
+def script(source, projects, briefs):
     """Produce a standalone CommonJS program without relying on npm or a checkout."""
-    data = json.dumps({"source": source, "projects": projects}, separators=(",", ":"))
+    data = json.dumps({"source": source, "projects": projects, "briefs": briefs}, separators=(",", ":"))
     parts = [
         "#!/usr/bin/env node",
         "'use strict';",

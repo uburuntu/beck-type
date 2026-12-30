@@ -45,7 +45,7 @@ function designArchive(files) {
   return zip;
 }
 
-function designProof({name, filename, original, ttf, changed, license}) {
+function designProof({name, filename, original, ttf, changed, license, brief}) {
   function base64(bytes) {
     let str = '';
     for (let i = 0; i < bytes.length; i += 8192) str += String.fromCharCode(...bytes.subarray(i, i + 8192));
@@ -56,7 +56,7 @@ function designProof({name, filename, original, ttf, changed, license}) {
   }
   const phrase = changed.includes('ß') ? 'Bergstraße 01' : 'Hangar 01';
   const extra = changed.filter(c => !phrase.includes(c)).join('');
-  const sample = escape(extra ? phrase + ' / ' + extra : phrase);
+  const sample = escape(brief ? brief.log + '\n' + brief.control : extra ? phrase + ' / ' + extra : phrase);
   const pairs = changed.map(char => {
     const c = escape(char);
     return `<li><span>${c}</span><i aria-hidden="true"></i><span class="design">${c}</span></li>`;
@@ -90,7 +90,7 @@ li{display:flex;align-items:center;gap:.18em}
 li i{position:relative;width:.54em;height:2px;background:var(--accent)}
 li i:after{content:'';position:absolute;right:0;top:50%;width:.17em;height:.17em;
   transform:translateY(-50%) rotate(45deg);border:solid var(--accent);border-width:2px 2px 0 0}
-input,button{color:inherit;font-family:inherit;margin:0}
+${brief ? 'textarea,' : ''}input,button{color:inherit;font-family:inherit;margin:0}
 button,summary{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 button:hover,summary:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid;outline-offset:3px}
@@ -144,7 +144,8 @@ details{min-width:0}
   </div>
   <div class="tools">
     <label for="sample">Try your text</label>
-    <input id="sample" value="${sample}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512">
+    ${brief ? `<textarea id="sample" rows="2" autocomplete="off" spellcheck="false" maxlength="512">${sample}</textarea>` :
+    `<input id="sample" value="${sample}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512">` }
     <button id="reset">Reset</button>
     <div class="scale">
       <label for="size">Size</label>
@@ -178,7 +179,7 @@ function render() {
     const cells = Math.max(8, Array.from(sample.value).length);
     // Each Plex Mono cell advances by 600 units on a 1000-unit em.
     const width = (main.clientWidth - 4) / (.6 * cells);
-    size.value = Math.floor(Math.min(width, Math.max(76, innerHeight * .15)));
+    size.value = ${brief ? '16' : 'Math.floor(Math.min(width, Math.max(76, innerHeight * .15)))'};
   }
   get('px').value = size.value + ' px';
   main.style.setProperty('--size', size.value + 'px');
@@ -205,8 +206,8 @@ Promise.all([load('Original', '${base64(original)}'), load('Design', selected)])
 `;
 }
 
-// Only the validated project is serialized. No access to the editor or its text.
-function designFiles({name, original, ttf, woff2, project, license}) {
+// The optional brief comes from a fixed build input. No access to private editor text.
+function designFiles({name, original, ttf, woff2, project, license, brief}) {
   if (!/^[A-Za-z0-9][A-Za-z0-9 ]*$/.test(name)) throw new TypeError('Invalid family name');
   const stem = name.replaceAll(' ', '');
   const filename = stem + '-Regular.ttf';
@@ -216,9 +217,10 @@ function designFiles({name, original, ttf, woff2, project, license}) {
     [filename]:ttf,
     [stem + '.beck']:JSON.stringify(project, null, 2) + '\n',
     'OFL.txt':license,
-    'proof.html':designProof({name, filename, original, ttf, changed, license}),
+    'proof.html':designProof({name, filename, original, ttf, changed, license, brief}),
     'README.txt':[
       name + ' Regular', '',
+      ...(brief ? brief.instructions : []),
       'Open proof.html offline to compare the drawings and try your own text.',
       'Open ' + filename + ' and choose Install, then select ' + name + ' in your app.',
       'Restart the app if the family is missing. Compare a changed word with the proof.',
@@ -238,6 +240,7 @@ function designFiles({name, original, ttf, woff2, project, license}) {
       'Keep OFL.txt with the font when sharing it.', '',
     ].join('\n'),
   };
+  if (brief) files[brief.filename] = brief.card.replaceAll('{{name}}', name);
   if (woff2) files[web] = woff2;
   return files;
 }

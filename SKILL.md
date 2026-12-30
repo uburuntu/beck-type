@@ -17,7 +17,7 @@ Use Node.js 18 or newer. The standalone compiler includes the drawings, their li
 
 ```sh
 set -eu
-BECK_SHA256=0c278e46d082a9d68ca55d7b564f901704569cb48ac7e1d512935c8773b2cb8a
+BECK_SHA256=e350b368cb9ca2201a7282437ad57327c0b3134ede71f9397907c29cc8fb01f9
 work=$(mktemp -d)
 beck="$work/beck.cjs"
 curl -fsSL "https://type.rmbk.me/workbench/beck-$BECK_SHA256.cjs" -o "$beck"
@@ -38,6 +38,8 @@ node "$beck" build --from saltmarsh-ledger --name "Tide Book" --variant g=1 --po
 node "$beck" build --from TideBook/TideBook.beck --out "$work/replay"
 cmp TideBook/TideBook.zip "$work/replay/TideBook.zip"
 ```
+
+For the [15-minute Tide log challenge](https://type.rmbk.me/challenge/), add `--brief tide` to **both** build and replay commands. Start from `original`, change the zero and keep `EAST 24` untouched. The ZIP adds an editable East-Pier.svg and uses the fixed log at 16 px in the proof. Check the log and the unchanged line. Leave feedback to the people who used the font. Agent trials are separate.
 
 Read `ok`, `edited` and `files[].path`, `bytes`, `sha256`. On exit 1 read `error.code` and `error.message`. Fix bad input or choose a fresh destination for existing outputs. Never discard an incompatible source digest or overwrite a previous project. Use argument arrays for supplied values.
 

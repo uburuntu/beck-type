@@ -1,4 +1,4 @@
-"""Optional Linux handoff. Run after ./beck workbench with Chromium and fontconfig."""
+"""Optional Linux handoffs. Run after ./beck workbench and ./beck agent with Node, Chromium and fontconfig."""
 from base64 import b64encode
 from io import BytesIO
 import os
@@ -45,8 +45,11 @@ def replay(browser):
     return ttf, web
 
 
-def field_card(root, env):
+def field_card(root, env, family, card, labels):
     """Save editable text, reopen in a fresh process and compare outlined paths."""
+    if not shutil.which("inkscape"):
+        print(f"Skipped {card.name}. Install Inkscape to run the optional document check.")
+        return
     env = dict(env, INKSCAPE_PROFILE_DIR=str(root / "profile"))
 
     def export(source, destination, *flags):
@@ -54,12 +57,12 @@ def field_card(root, env):
                        cwd=root, env=env, check=True)
 
     saved = root / "saved.svg"
-    export(EXAMPLE / "field-card.svg", saved, "--export-plain-svg")
+    export(card, saved, "--export-plain-svg")
     document = saved.read_text()
-    assert 'font-family="Survey Pike"' in document
-    assert "O0-l15" in document and "0.15" in document
+    assert f'font-family="{family}"' in document
+    assert all(label in document for label in labels), card.name
     original = root / "original.svg"
-    original.write_text(document.replace("Survey Pike", "IBM Plex Mono"))
+    original.write_text(document.replace(family, "IBM Plex Mono"))
 
     def paths(source):
         outlined = root / "outlines.svg"
@@ -69,15 +72,15 @@ def field_card(root, env):
 
     design, control = paths(saved)
     upstream, other = paths(original)
-    assert design != upstream and control == other
-    export(saved, OUT / "field-card.png")
-    print("The station ID changed and the tray number stayed identical after reopening in Inkscape.")
+    assert design != upstream and control == other, card.name
+    export(saved, OUT / card.with_suffix(".png").name)
+    print(f"{card.name} reopened in Inkscape with a changed station ID and identical control.")
 
 
-def install_and_render(pw, root, ttf, web):
+def install_and_render(pw, root, ttf, web, family, changed, control, sizes):
     fonts = root / "fonts"
     fonts.mkdir()
-    path = fonts / "SurveyPike-Regular.ttf"
+    path = fonts / (family.replace(" ", "") + "-Regular.ttf")
     path.write_bytes(ttf)
     shutil.copy(ROOT / "vendor/plexmono/IBMPlexMono-Regular.ttf", fonts)
     config = root / "fonts.conf"
@@ -85,11 +88,11 @@ def install_and_render(pw, root, ttf, web):
                       f"<cachedir>{escape(str(root / 'cache'))}</cachedir></fontconfig>")
     env = dict(os.environ, FONTCONFIG_FILE=str(config))
     match = subprocess.check_output(["fc-match", "-f", "%{family}|%{style}|%{file}",
-                                     "Survey Pike:style=Regular"], env=env, text=True)
-    assert match == f"Survey Pike|Regular|{path}", match
+                                     f"{family}:style=Regular"], env=env, text=True)
+    assert match == f"{family}|Regular|{path}", match
     browser = pw.chromium.launch(executable_path=shutil.which("chromium"), env=env)
     page = browser.new_page(offline=True)
-    page.evaluate("""async files => {
+    page.evaluate("""async ({files, family, changed, control, sizes}) => {
         for (const [name, bytes] of Object.entries(files)) {
             const font = new FontFace(name, Uint8Array.from(atob(bytes), c => c.charCodeAt(0)));
             document.fonts.add(await font.load());
@@ -103,27 +106,45 @@ def install_and_render(pw, root, ttf, web):
             ctx.fillText(text, 2, 40);
             return canvas.toDataURL();
         }
-        for (const px of [14, 18, 24]) {
-            for (const text of ['Log O0Il15   5.01 m', 'TRAY B 248']) {
-                const pixels = draw('Survey Pike', text, px);
+        for (const px of sizes) {
+            for (const text of [changed, control]) {
+                const pixels = draw(family, text, px);
                 if (pixels !== draw('Desktop', text, px) || pixels !== draw('Web', text, px))
                     throw Error('Font selection differs from the downloads at '+px+'px');
-                if ((pixels === draw('IBM Plex Mono', text, px)) !== text.startsWith('TRAY'))
+                if ((pixels === draw('IBM Plex Mono', text, px)) !== (text === control))
                     throw Error('Wrong change or control at '+px+'px');
             }
         }
-    }""", {"Desktop": b64encode(ttf).decode(), "Web": b64encode(web).decode()})
+    }""", {"files": {"Desktop": b64encode(ttf).decode(), "Web": b64encode(web).decode()},
+           "family": family, "changed": changed, "control": control, "sizes": sizes})
     browser.close()
-    if shutil.which("inkscape"):
-        field_card(root, env)
-    else:
-        print("Skipped the optional document check. Install Inkscape to run it.")
+    print(f"{family} matched the downloads in isolated fontconfig at {', '.join(map(str, sizes))} px.")
+    return env
+
+
+def tide_log(pw, root):
+    family = "Pier Night"
+    changed, control = "O0-17   1.08 m", "EAST 24"
+    out = root / "kit"
+    subprocess.run(["node", ROOT / "dist/beck.cjs", "build", "--brief", "tide", "--from", "original",
+                    "--name", family, "--variant", "0=1", "--out", out], check=True, stdout=subprocess.PIPE)
+    with ZipFile(out / "PierNight.zip") as kit:
+        ttf = kit.read("PierNight-Regular.ttf")
+        web = kit.read("PierNight-Regular.woff2")
+        card = Path(kit.extract("East-Pier.svg", root))
+    env = install_and_render(pw, root, ttf, web, family, changed, control, [16])
+    field_card(root, env, family, card, [changed, control])
 
 
 if __name__ == "__main__":
-    with TemporaryDirectory() as temp, sync_playwright() as pw:
+    with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=shutil.which("chromium"))
         ttf, web = replay(browser)
         browser.close()
-        install_and_render(pw, Path(temp), ttf, web)
-    print("Survey Pike matched the downloads in isolated fontconfig at 14, 18 and 24 px.")
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            env = install_and_render(pw, root, ttf, web, "Survey Pike", "Log O0Il15   5.01 m",
+                                     "TRAY B 248", [14, 18, 24])
+            field_card(root, env, "Survey Pike", EXAMPLE / "field-card.svg", ["O0-l15", "0.15"])
+        with TemporaryDirectory() as temp:
+            tide_log(pw, Path(temp))

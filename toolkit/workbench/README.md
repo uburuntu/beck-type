@@ -25,6 +25,21 @@ Use `original`, `survey-pike`, `saltmarsh-ledger` or a saved project as the star
 4. Pick a second letter. Drag a square to move an anchor or a circle to change the curve. Try moving just the end of a stroke. Use **Original** in the canvas toolbar to see the old outline underneath. Switching drawings replaces point edits for that character. Undo restores them.
 5. Use **Save** for an editable `.beck` project. **Export font → Font kit** adds the desktop TTF, web WOFF2, an offline `proof.html`, instructions and the matching OFL license. Share the ZIP with the license intact. To hand off editing, give the recipient the same workbench page as well.
 
+## Share a font
+
+On the [hosted workbench](https://type.rmbk.me/workbench/), choose **Export font → Share font**. The [15-minute challenge](https://type.rmbk.me/challenge/) also has a **Share font** button above the drawing. The recipient gets a comparison, a ZIP download and the option to revise the design. Every revision needs a different name to coexist in the same app.
+
+The link is a snapshot. Anyone with it can read the name, copy the drawings and download the font. The encoded project follows `#design=` and stays out of the HTTP request. It can remain in messages, browser history or clipboard history. Use an appropriate private channel for sensitive work. The editor clears the fragment on entry. Keep the original link or save the kit before closing. A checksum catches damaged links. It cannot establish who made a design. The [codec](links.js) checks the source digest, geometry and canonical encoding. For a project over the 1,800-character token limit, or if a messaging client cuts off the link, share the whole ZIP. Text entered in the proof never travels in either format.
+
+The Tide log kit adds an editable `East-Pier.svg`, the two-line comparison at 16 px and instructions for a colleague. To reproduce that ZIP, use the same runner version and pass `--brief tide` during both builds. The project file stores only the design. The [ordinary kit](../../tests/test_design_kit.py) remains the default.
+
+```sh
+./beck agent
+node dist/beck.cjs build --brief tide --from original --variant 0=1 --name "Pier Night" --out dist/night
+node dist/beck.cjs build --brief tide --from dist/night/PierNight.beck --out dist/replay-night
+cmp dist/night/PierNight.zip dist/replay-night/PierNight.zip
+```
+
 ## Use the result
 
 Extract the ZIP. Open the TTF in your operating system’s font viewer and choose Install. Restart the target application if the family is missing. Select the new family, enter a changed word and an unchanged control, save the document and reopen it. Compare with `proof.html` at the same size. To keep two revisions installed, give the second a distinct name before exporting. Some apps cache the first font by name.

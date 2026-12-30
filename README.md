@@ -4,6 +4,10 @@
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
+## [Take the 15-minute font challenge](https://type.rmbk.me/challenge/)
+
+The night shift needs a zero that stands apart from O in a tide log. Draw one, compare it at 16 px and send a colleague an [editable link or kit](toolkit/workbench/#share-a-font). A week later, [tell us whether either of you chose it again](https://type.rmbk.me/challenge/#follow-up). Anyone can try this without an account. Submitting a public report requires GitHub.
+
 ## Start with a working font
 
 [**Open the workbench**](https://type.rmbk.me/workbench/) or [save the offline editor](https://type.rmbk.me/workbench/workbench.html). Choose a font below, test your own text, then open the saved drawings in the editor. The ZIP includes a desktop TTF, web WOFF2, editable project, interactive proof and license.
@@ -259,6 +263,7 @@ python3 tests/cover_browser.py
 uv run --locked --with playwright==1.62.0 python tests/workbench_browser.py
 uv run --locked --with playwright==1.62.0 python tests/workbench_presets.py
 uv run --locked --with playwright==1.62.0 python tests/field_browser.py
+uv run --locked --with playwright==1.62.0 python tests/challenge_browser.py
 uv run --locked python qa/workbench.py
 uv run --locked --with playwright==1.62.0 python tests/design_kit_browser.py
 uv run --locked --with playwright==1.62.0 python tests/webfont_browser.py
@@ -291,7 +296,7 @@ The [Series X check](qa/instances/README.md) compares all 1,024 ten-form exports
 
 ## Deployment
 
-Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML or skills. Run `uv run --locked python qa/workbench.py --live` to compare Pages with your local site. For a different output folder pass `--site DIR/site`. Run `uv run --locked --with playwright==1.62.0 python tests/field_browser.py DIR/site --live` for both browser handoffs.
+Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML or skills. Run `uv run --locked python qa/workbench.py --live` to compare Pages with your local site. For a different output folder pass `--site DIR/site`. Run `uv run --locked --with playwright==1.62.0 python tests/field_browser.py DIR/site --live` for both browser handoffs. Run `uv run --locked --with playwright==1.62.0 python tests/challenge_browser.py DIR/site --live` to verify the public challenge, ZIP, link and day-seven draft without posting feedback.
 
 This GitHub repository uses SHA-256 object IDs. Use a current Git version. The [Cloudflare handoff](CLOUDFLARE.md) records how the custom domain was set up.
 

@@ -14,7 +14,7 @@ BASE = "https://type.rmbk.me/"
 def verify(site):
     # Only a local clean build supplies file paths. Never execute a remote program.
     catalog = json.loads((site / "fonts.json").read_bytes())
-    paths = {"index.html", "fonts.json", "llms.txt", "skill.md", "workbench/index.html",
+    paths = {"index.html", "challenge/index.html", "fonts.json", "llms.txt", "skill.md", "workbench/index.html",
              "workbench/source/OFL.txt", "workbench/source/IBMPlexMono-Regular.ttf"}
 
     def check(asset):

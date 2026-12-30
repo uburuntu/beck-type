@@ -1,0 +1,46 @@
+#field-bar{background:#bcdfef;color:#092542;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 26px}
+.clock,.sharing,.handoff-actions{display:flex;align-items:center;gap:12px}
+.clock a{font-size:16px;font-weight:600;letter-spacing:-.03em}
+#countdown{font:16px Base,monospace}
+#share,#shared-kit{font-weight:600;background:#092542;color:white;padding:0 15px;min-height:38px}
+body :is(#share,#shared-kit):enabled:hover{background:#164264}
+#next-step,.handoff-actions :is(a,button:not(#shared-kit)){text-decoration:underline;text-underline-offset:3px}
+#next-step{padding:0 6px}
+body:has(#field-bar:not([hidden])) #studio{--height:clamp(462px,calc(100svh - 390px),810px)}
+dialog:has(#handoff-fields:not([hidden])){width:min(565px,95vw);padding:12px clamp(15px,3.2vw,26px) 18px}
+#handoff-proof{background:#bcdfef;color:#092542;padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;overflow-wrap:anywhere}
+#handoff-proof>div{display:flex;flex-direction:column;justify-content:space-between}
+#handoff-proof pre{font:16px/1.4 Base,monospace;margin-top:8px}
+#handoff-proof #after{font-family:var(--design),monospace}
+#handoff-fields p{margin:10px 0}
+#handoff-fields button,#handoff-fields a,#link{min-height:41px}
+#link{font:14px Base,monospace;background:var(--paper);flex:1;border:1px solid #777b7d;border-radius:4px;padding:0 9px}
+.handoff-actions{flex-wrap:wrap;gap:2px 16px;margin:12px 0 7px}
+.handoff-actions a{line-height:41px}
+#handoff-ready small{display:block;font:13px/1.4 Arial,sans-serif}
+#return{border-top:1px solid var(--edge);margin-top:17px;padding-top:15px}
+#return p{margin:4px 0}
+#return .handoff-actions{margin:0}
+#handoff-note:empty{display:none}
+#share-export{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  #field-bar{padding:8px 12px;gap:0 8px;flex-wrap:wrap}
+  #next-step{width:100%;order:1;justify-content:start;text-align:left;padding:0}
+}
+@media(max-width:440px){
+  #handoff-proof{grid-template-columns:1fr;gap:10px;padding:12px}
+  #handoff-proof pre{margin-top:4px}
+  .sharing{gap:6px}
+  #copy-link{padding:0 12px}
+}
+@media(min-width:923px) and (max-height:815px){
+  body:has(#field-bar:not([hidden])) #studio{--height:clamp(354px,calc(100svh - 329px),462px)}
+  #field-bar:not([hidden])~#studio .bar{min-height:48px}
+  #field-bar:not([hidden])~#studio #tester{padding-bottom:12px}
+}
+@media(max-width:390px){
+  .clock{gap:8px}
+  #countdown{font-size:13px}
+  #share{padding:0 9px}
+}
+footer span a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}

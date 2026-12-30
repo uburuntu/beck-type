@@ -20,7 +20,7 @@ function parse([command, ...args]) {
     if (!value || value.startsWith('--')) fail('USAGE', 'Supply a value after each option.');
     if (flag === '--variant' || flag === '--point') {
       opts.edits.push([flag, value]);
-    } else if (flag === '--from' || (command === 'build' && (flag === '--name' || flag === '--out'))) {
+    } else if (flag === '--from' || (command === 'build' && ['--name', '--out', '--brief'].includes(flag))) {
       const key = flag.slice(2);
       if (Object.hasOwn(opts, key)) fail('USAGE', 'Only --variant and --point can be repeated.');
       opts[key] = value;
@@ -29,7 +29,7 @@ function parse([command, ...args]) {
     }
   }
   if (command === 'build' && (!opts.from || !opts.out)) {
-    fail('USAGE', 'Use build --from SOURCE --out DIR [--name NAME] [--variant g=1] [--point g:0=495,17].');
+    fail('USAGE', 'Use build --from SOURCE --out DIR [--name NAME] [--brief tide] [--variant g=1] [--point g:0=495,17].');
   }
   return opts;
 }
@@ -133,8 +133,9 @@ function publish(folder, files) {
 }
 
 async function main(data, args) {
-  const {source, projects} = data;
   const opts = parse(args);
+  const {source, projects, briefs} = data;
+  if (opts.brief && !Object.hasOwn(briefs, opts.brief)) fail('UNKNOWN_BRIEF', 'Use --brief tide or omit it.');
   const meta = {source:source.sha256, units:source.units, cell:source.cell};
   if (opts.command === 'list') {
     const glyphs = Object.keys(source.glyphs);
@@ -148,7 +149,7 @@ async function main(data, args) {
       validate(source, project);
       return {id, name:project.name, edited:Object.keys(project.edits)};
     });
-    return {...meta, glyphs, alternates, presets};
+    return {...meta, glyphs, alternates, presets, briefs:Object.keys(briefs)};
   }
   const project = loadProject(data, opts.from);
   validate(source, project);
@@ -163,7 +164,7 @@ async function main(data, args) {
   }
   const ttf = compileOutlines(source, project);
   const woff2 = await encodeWoff2(ttf);
-  const files = designFiles({name, original, ttf, woff2, project, license:source.license});
+  const files = designFiles({name, original, ttf, woff2, project, license:source.license, brief:briefs[opts.brief]});
   files[name.replaceAll(' ', '')+'.zip'] = designArchive(files);
   return {...result, files:publish(opts.out, files)};
 }

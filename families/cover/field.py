@@ -77,6 +77,8 @@ def render(out, catalog):
 
 def discover(out, catalog):
     # List only this build's assets. The Pages tree can retain old cached fonts.
+    catalog["challenge"] = {"brief": "challenge/", "editor": "workbench/?challenge=tide",
+                            "followUp": "challenge/#follow-up"}
     catalog["families"] = {}
     for slug in ("pairwise", "wayline", "wayline-narrow", "signal"):
         entry = {"specimen": slug + "/"}
@@ -93,6 +95,7 @@ def discover(out, catalog):
 - [Agent skill](https://type.rmbk.me/skill.md)
 - [Font downloads and SHA-256 digests](https://type.rmbk.me/fonts.json)
 - [Browser workbench](https://type.rmbk.me/workbench/)
+- [15-minute font challenge](https://type.rmbk.me/challenge/)
 - [Survey Pike](https://type.rmbk.me/survey-pike/)
 - [Saltmarsh Ledger](https://type.rmbk.me/saltmarsh-ledger/)
 - [Pairwise](https://type.rmbk.me/pairwise/)

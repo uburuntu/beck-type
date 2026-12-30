@@ -29,7 +29,7 @@ def inspect_source(root: Path, source: str) -> dict:
 def scaffold(root: Path, name: str, source: str, character: str = "0") -> dict:
     if not valid_id(name):
         raise Fault("FAMILY_ID", expected="Lowercase ASCII slug starting with a letter, up to 32 characters")
-    if name in {"workbench", "survey-pike", "saltmarsh-ledger"}:
+    if name in {"challenge", "workbench", "survey-pike", "saltmarsh-ledger"}:
         raise Fault("FAMILY_EXISTS", family=name, route=name)
     if "plex" in name.split("-") or name in {"plexmono", "ibmplexmono"}:
         raise Fault("RESERVED_NAME", reserved="Plex")

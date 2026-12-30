@@ -55,7 +55,7 @@ test('one folded iCalendar event asks about voluntary reuse with one same-day al
   assert.match(unfolded, /^VERSION:2\.0$/m);
   assert.match(unfolded, /^PRODID:.+$/m);
   assert.match(unfolded, /^UID:.+$/m);
-  assert.match(unfolded, /^ACTION:DISPLAY\r\nTRIGGER:PT9H\r\nDESCRIPTION:Did you choose .*another task\?$/m);
+  assert.match(unfolded, /^ACTION:DISPLAY\r\nTRIGGER:PT9H\r\nDESCRIPTION:Did either of you .*another task\?$/m);
   assert.doesNotMatch(unfolded, /RRULE|REPEAT|ATTENDEE|ORGANIZER|MAILTO/i);
   assert.ok(unfolded.includes('\r\nURL:' + url + '\r\n'));
   assert.ok(unfolded.includes('\\n' + url + '\r\n'));

@@ -8,6 +8,27 @@ from ..webfont import encoder_script
 
 
 HERE = Path(__file__).parent
+LOG = "O0-17   1.08 m"
+CONTROL = "EAST 24"
+
+
+def tide_brief():
+    """Trusted kit content shared by the hosted editor and the pinned runner."""
+    card = (HERE / "tide.svg").read_text(encoding="utf8")
+    return {"log": LOG, "control": CONTROL,
+            "filename": "East-Pier.svg", "card": card.replace("{{log}}", LOG).replace("{{control}}", CONTROL),
+            "instructions": [
+                "East Pier / Tide log", "",
+                "Open proof.html to compare these lines at 16 px. Look for the zero next to O.",
+                LOG, CONTROL, "",
+                "If you can install fonts, try this family in a document you can save.",
+                "Use the two lines above or edit East-Pier.svg. Save and reopen the document.",
+                "Check the selected family and compare both lines against the proof.",
+                "For a revision, open the .beck file at https://type.rmbk.me/workbench/?challenge=tide",
+                "and use a new name before exporting so both versions remain available.",
+                "After a week, did either of you choose it for another task? One reply per pair is enough.",
+                "Optional feedback at https://type.rmbk.me/challenge/#follow-up", "",
+            ]}
 
 
 def presets():
@@ -30,7 +51,7 @@ def presets():
 def runner(source=None, designs=None):
     from .agent import script
     projects = {slug: preset["project"] for slug, preset in (designs or presets()).items()}
-    return script(source or outline_source(), projects)
+    return script(source or outline_source(), projects, {"tide": tide_brief()})
 
 
 def inline(data):
@@ -49,6 +70,18 @@ def build(out, *, site=False, source=None, designs=None, path=None):
     }
     for part in ("outlines.js", "design-kit.js", "workbench/geometry.js", "workbench/editor.js"):
         slots["/*" + part + "*/"] = (HERE.parent / part).read_text(encoding="utf8")
+    # Keep the standalone editor independent of the collection and its routes.
+    hosted = ["<!--field-bar-->", "<!--handoff-->", "<!--share-export-->", "/*sharing*/"]
+    if site:
+        bar, dialog = (HERE / "handoff.html").read_text(encoding="utf8").split("<!--dialog-->")
+        slots["/*style*/"] += (HERE / "handoff.css").read_text(encoding="utf8")
+        parts = [HERE / "links.js", ROOT / "families/cover/return.js", HERE / "handoff.js"]
+        sharing = "\n".join(part.read_text(encoding="utf8") for part in parts)
+        sharing += "\nconst fieldExamples = " + inline(tide_brief()) + ";"
+        button = '<button id="share-export" hidden>Share font →</button>'
+        slots.update(zip(hosted, [bar, dialog, button, sharing], strict=True))
+    else:
+        slots.update(dict.fromkeys(hosted, ""))
     html = (HERE / "index.html").read_text(encoding="utf8")
     for key, content in slots.items():
         if html.count(key) != 1:

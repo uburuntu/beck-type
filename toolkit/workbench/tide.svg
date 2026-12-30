@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="430" viewBox="0 0 680 430">
+  <title>East Pier · Tide log</title>
+  <desc>Fictional shift record. Install {{name}} and compare the zero and the control with proof.html.</desc>
+  <rect width="680" height="430" fill="#faf8ef"/>
+  <rect x="24" y="24" width="632" height="124" fill="#bcdfef"/>
+  <circle cx="584" cy="87" r="42" fill="#ff612d"/>
+  <path d="M24 148h632M24 186h632M24 234h632M24 282h632M24 330h632M24 378h632M185 148v230M480 148v230" stroke="#092542" fill="none"/>
+  <g fill="#092542" font-family="{{name}}" font-size="16">
+    <text x="40" y="61">EAST PIER / NIGHT SHIFT</text>
+    <text x="36" y="124" font-size="56">Tide log</text>
+    <text x="536" y="115" font-size="80">O0</text>
+    <text x="40" y="173">Time</text><text x="202" y="173">Station / level</text><text x="496" y="173">Sector</text>
+    <text x="40" y="216">21:00</text><text x="202" y="216" xml:space="preserve">O1-17   1.02 m</text><text x="496" y="216">EAST 24</text>
+    <text x="40" y="264">22:00</text><text id="changed" x="202" y="264" xml:space="preserve">{{log}}</text><text id="control" x="496" y="264">{{control}}</text>
+    <text x="40" y="312">23:00</text><text x="202" y="312" xml:space="preserve">00-17   1.10 m</text><text x="496" y="312">EAST 24</text>
+    <text x="40" y="360">00:00</text>
+    <text x="24" y="410" font-size="14">{{name}} / Regular</text>
+    <text x="656" y="410" text-anchor="end" font-size="14">Practice log</text>
+  </g>
+</svg>

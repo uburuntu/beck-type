@@ -2,15 +2,15 @@
 const FieldReturn = (() => {
   const choices = Object.freeze({
     reuse: Object.freeze({
-      yes: 'Yes, I chose it for another task',
-      no: 'No, I didn’t use it again',
+      yes: 'Yes, we used it for another task',
+      no: 'No, neither of us used it again',
       unknown: 'I’m not sure',
-      blocked: 'I couldn’t try it',
+      blocked: 'We couldn’t try it',
     }),
     reason: Object.freeze({
       fit: 'It suited the work',
       clarity: 'Easier to tell apart',
-      original: 'I preferred my usual font',
+      original: 'Preferred our usual font',
       opportunity: 'No other task came up',
       setup: 'Setup or usage problems',
       other: 'Another reason',
@@ -55,7 +55,7 @@ const FieldReturn = (() => {
 
   function calendar(start, url) {
     const link = followUp(url);
-    const question = 'Did you choose to use this font again for another task?';
+    const question = 'Did either of you use the font again for another task?';
     const date = new Date(Date.prototype.getTime.call(start));
     function compact(d) {
       const year = d.getUTCFullYear();

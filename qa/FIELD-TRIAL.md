@@ -2,11 +2,23 @@
 
 Use this for the [adoption milestones](../PLAN.md#current-sequence). The [source challenge](ADOPTION.md#brief) and [compiler handoff](HANDOFF.md) measure different tasks. Keep their results separate.
 
+## Public Tide log
+
+[Start the 15-minute challenge](https://type.rmbk.me/challenge/) from the collection. The crew needs a zero that stands apart from O in `O0-17   1.08 m` at 16 px, while `EAST 24` stays unchanged. The editor starts on the original zero with both rows visible. The local timer starts when the first font is ready. Copying the link or exporting a compliant kit stops the clock. At zero the editor stays usable. That clock reports preparation time. Only the designer knows whether they actually sent the files. For an observed trial, time from opening the brief through actual handoff and record assistance.
+
+Use **Share font** to send a link, or attach the complete ZIP. Check both paths with the [two-session browser test](../tests/challenge_browser.py). A first synthetic handoff exposed that the original attachment opened on “Hangar 01” and lost the two-line example. The challenge proof now opens on the fixed log at 16 px. The ZIP includes an editable document and a return link in its README. [Repeat the Linux check](ADOPTION.md#try-the-handoff) to verify the installed TTF.
+
+The optional calendar file schedules one reminder seven local calendar days after download. Open and accept it in a calendar app. A pair can also bookmark the [return form](https://type.rmbk.me/challenge/#follow-up). There is no mailing list, account link, project identifier or automatic report. Count a second voluntary task by either person once. Missing information is unknown. A blocked install needs a separate count. If possible, agree which person will reply.
+
+The form previews only the brief version, answer and optional reason and handoff choices. **Copy reply** leaves delivery to the participant. **Review on GitHub** sends those choices to GitHub as a draft. Submitting an issue requires an account and publishes its username and body. Never request private examples in an issue. For a private study use a consented reply channel and keep individual notes out of the repo.
+
+[Review submitted reports](https://github.com/uburuntu/beck-type/issues?q=is%3Aissue%20in%3Atitle%20%22Tide%20log%20v1%22) including closed issues. Separate voluntary reuse, no second task, blocked use and unknowns. Report these as self-selected replies. There is no denominator or reliable way to match public replies to unique pairs. Keep them separate from an observed cohort and exclude agent tests. Investigate the first repeated blocker before expanding the editor.
+
 ## Before the session
 
 Invite a first-time designer who already makes labels, reports or records and a recipient who works with those documents. Obtain consent for brief, anonymous notes. Participation, installation and a later reply are optional. Use a computer where the recipient may install a font. A blocked install is useful evidence. Never ask someone to change a security setting.
 
-Use the exact page being evaluated. Record its revision, whether it arrived as a local file or a link, and any setup required. Start with one pair. Fix clear blockers and repeat with new people. For a five-person check, hold the build and starting materials constant. Give each person only their task, the agreed time and the materials below. Keep the example, expected answer and scoring out of sight.
+For an open-ended session use the cards below. For the guided Tide log use the public brief as written and record which version you used. Keep results separate. Use the exact page being evaluated. Record its revision, whether it arrived as a local file or a link, and any setup required. Start with one pair. Fix clear blockers and repeat with new people. For a five-person check, hold the build and starting materials constant. Give each person only their task, the agreed time and the materials below. Keep the example, expected answer and scoring out of sight.
 
 ## Designer card
 

@@ -25,6 +25,9 @@ const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
 const stem = (design=project) => design.name.replaceAll(' ','');
 const snapshot = () => ({project,active,point});
 
+const handoff = typeof createHandoff === 'function' ?
+  createHandoff({$,source:S,modal,pick,deliver,download,read:() => project,...fieldExamples}) : null;
+
 function message(text) {
   clearTimeout(toast);
   $('notice').textContent = text;
@@ -60,8 +63,8 @@ function sample() {
     g:'A good day to go exploring.', a:'A small atlas of faraway places.',
     '0':'Room 07 opens at 09:00.', 'ß':'Zu Fuß über die große Straße.'
   };
-  draft.value = preset?.sample.includes(active) ? preset.sample :
-    examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3));
+  draft.value = handoff?.sample || (preset?.sample.includes(active) ? preset.sample :
+    examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3)));
   sizeProof();
 }
 function sizeProof() {
@@ -87,6 +90,7 @@ function scheduleFont() {
   const id = ++revision;
   $('export').disabled = true;
   lastBytes = null;
+  handoff?.loading();
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(async () => {
     try {
@@ -99,6 +103,7 @@ function scheduleFont() {
       previousFace = face;
       lastBytes = bytes;
       $('export').disabled = false;
+      handoff?.ready();
       sizeProof();
     } catch (error) {
       if (id === revision) message('Unable to preview this edit. Undo it or reset the glyph.');
@@ -524,8 +529,8 @@ $('try-fonts').onclick = () => modal('fonts','Try a font');
 function replace({candidate,slug}) {
   project = candidate;
   preset = slug ? presets[slug] : undefined;
-  document.title = (preset ? preset.project.name+' · ' : '')+'Font workbench · Beck Type';
-  active = preset?.focus || Object.keys(project.edits)[0] || 'g';
+  document.title = handoff?.challenge ? 'Tide log · Beck Type workbench' : (preset ? preset.project.name+' · ' : '')+'Font workbench · Beck Type';
+  active = handoff?.challenge ? '0' : preset?.focus || Object.keys(project.edits)[0] || 'g';
   point = 0;
   past.length = future.length = 0;
   saved = JSON.stringify(candidate);
@@ -604,8 +609,9 @@ async function deliver(format, design=project, ttf=lastBytes) {
   if (exporting || !ttf) return;
   exporting = true;
   const name = stem(design), fromPicker = !$('fonts-fields').hidden;
-  const status = $(fromPicker ? 'kit-note' : 'summary'), before = status.textContent;
-  const busyButtons = all('#downloads button, #font-list button, #close');
+  const sharing = !!$('handoff-fields') && !$('handoff-fields').hidden;
+  const status = $(sharing ? 'handoff-note' : fromPicker ? 'kit-note' : 'summary'), before = status.textContent;
+  const busyButtons = all('#downloads button, #font-list button, #close, #handoff-fields button, #share-export');
   busyButtons.forEach(b => b.disabled = true);
   $('error').textContent = '';
   status.textContent = 'Preparing '+format.toUpperCase()+'…';
@@ -617,19 +623,27 @@ async function deliver(format, design=project, ttf=lastBytes) {
       await new FontFace('WebExport',woff2).load();
       if (format === 'woff2') download(woff2,name+'-Regular.woff2','font/woff2');
       else {
-        const bytes = designKit({name:design.name,original,ttf,woff2,project:design,license:S.license});
+        const bytes = designKit({name:design.name,original,ttf,woff2,project:design,license:S.license,
+          brief:handoff?.challenge ? fieldExamples : undefined});
         download(bytes,name+'.zip','application/zip');
-        if (!fromPicker) saved = JSON.stringify(design);
+        if (!fromPicker) {
+          saved = JSON.stringify(design);
+          handoff?.exported();
+        }
       }
     }
-    popup.close();
-    message(design.name+' · '+format.toUpperCase()+' ready');
+    if (sharing) status.textContent = name+'.zip is ready to share.';
+    else {
+      popup.close();
+      message(design.name+' · '+format.toUpperCase()+' ready');
+    }
   } catch(error) {
+    if (sharing) status.textContent = before;
     $('error').textContent = error.message + (fromPicker ?
       ' Choose Customize and export the desktop TTF.' : ' Try the desktop TTF.');
   } finally {
     exporting = false;
-    status.textContent = before;
+    if (!sharing) status.textContent = before;
     busyButtons.forEach(b => b.disabled = false);
   }
 }
@@ -681,15 +695,16 @@ async function start() {
     }
     document.fonts.add(await new FontFace('Base',original).load());
     await buildPicker();
+    const initial = handoff?.init(blank());
     $('studio').hidden = false;
     $('loading').hidden = true;
-    if (innerWidth < 650) $('size').value = 25;
+    if (!handoff?.challenge && innerWidth < 650) $('size').value = 25;
     $('size').oninput();
     const ids = new URLSearchParams(location.search).getAll('font');
-    const slug = ids.length === 1 && Object.hasOwn(presets,ids[0]) ? ids[0] : null;
-    replace({candidate:slug ? presets[slug].project : project,slug});
+    const slug = !initial && ids.length === 1 && Object.hasOwn(presets,ids[0]) ? ids[0] : null;
+    replace({candidate:initial || (slug ? presets[slug].project : project),slug});
     for (const bar of all('header,footer')) bar.inert = false;
-    if (ids.length && !slug) message('Unknown font. Choose Try fonts to see the available designs.');
+    if (!initial && ids.length && !slug) message('Unknown font. Choose Try fonts to see the available designs.');
   } catch(error) {
     $('loading').hidden = false;
     $('loading').textContent = 'Unable to start the workbench. '+error.message;

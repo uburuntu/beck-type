@@ -1,0 +1,86 @@
+@font-face{font-family:Log;src:url(../workbench/source/IBMPlexMono-Regular.ttf) format("truetype");font-display:swap}
+:root{--ink:#092542;--paper:#faf8ef;--sky:#bcdfef;--flare:#ff612d;--gutter:clamp(18px,5.1vw,90px);
+  background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif;accent-color:var(--ink)}
+*{box-sizing:border-box}
+body,figure,h1,h2,p,fieldset,legend{margin:0;padding:0;border:0}
+a,button,select,textarea{color:inherit;font:inherit;text-decoration:none;background:none;border:none;padding:0}
+a,button,select,input,label{cursor:pointer}
+a:hover,button:hover,.under{text-decoration:underline;text-underline-offset:.25em}
+.under:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #234dd1;outline-offset:3px}
+.wrap{width:min(1620px,100% - 2 * var(--gutter));margin:auto}
+header,footer,nav,.brand,.action,figcaption,.label,.actions,#reuse label{display:flex;align-items:center}
+header,footer,figcaption{justify-content:space-between}
+header,footer{min-height:clamp(66px,5.8vw,92px);color:#141411}
+.brand{gap:10px;font-weight:700;font-size:clamp(21px,2.25vw,30px);letter-spacing:-.07em}
+.brand svg{width:1.48em;height:1.16em}
+nav{gap:clamp(17px,3vw,54px)}
+nav a,footer a,.under{padding:12px 0}
+.sea{background:var(--sky);border-block:1px solid}
+.spread,.row{display:grid;grid-template-columns:44% minmax(0,1fr);gap:6%}
+.spread{align-items:center;padding-block:clamp(28px,3vw,65px)}
+.label,figcaption,code,small,output,b,textarea{font:14px/1.4 Log,monospace}
+.label,figcaption{text-transform:uppercase;letter-spacing:.045em}
+.label{gap:10px}
+.label svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none}
+h1,h2{font-weight:500;line-height:.96;letter-spacing:-.075em;margin:.23em 0 .32em -.045em}
+h1{font-size:min(7.7vw,140px)}
+p{font-size:clamp(18px,1.48vw,27px);letter-spacing:-.023em;line-height:1.38;max-width:34em;text-wrap:pretty}
+p+p{margin-top:.8em}
+b{font-size:1em;white-space:nowrap}
+.action{background:var(--ink);color:white;min-height:54px;border-radius:40px;gap:36px;padding:10px 24px;
+  font-size:clamp(17px,1.3vw,22px);width:fit-content;letter-spacing:-.018em}
+.action:hover{background:#163d62;text-decoration:none}
+#start{margin-top:1.65em}
+#start span{font:1.5em/1 Log,monospace}
+small,output{display:block;font-size:13px}
+small{margin-top:12px}
+.tide{display:block;width:100%}
+figcaption{border-top:1px solid;padding-top:14px;gap:10px;flex-wrap:wrap}
+code{font-size:16px;white-space:pre;text-transform:none;letter-spacing:normal}
+.row{padding-block:clamp(40px,5.2vw,90px);border-bottom:1px solid}
+h2{font-size:min(6.8vw,120px)}
+.row>div:first-child p{max-width:23em}
+.instructions p{border-top:1px solid;padding-top:15px;margin-bottom:1.3em}
+.instructions p:last-child{margin-bottom:0}
+strong,legend,#feedback>label,#review label{display:block;font-weight:600;font-size:clamp(18px,1.4vw,25px);letter-spacing:-.025em;margin-bottom:8px}
+.instructions b{font:600 1em Arial,sans-serif}
+#follow-up:focus{outline:none}
+#calendar{margin-top:.6em}
+fieldset{min-width:0}
+#reuse{margin-top:6px}
+#reuse label{gap:13px;min-height:48px;border-top:1px solid #a2b0b8;padding:9px 0}
+#reuse label:last-child{border-bottom:1px solid #a2b0b8}
+input{width:20px;height:20px;flex:none;margin:0 0 0 3px}
+#feedback>label,#review{margin-top:24px}
+#feedback label span{font-size:14px;font-weight:400;margin-left:6px}
+select,textarea{width:100%;border:1px solid;padding:10px 12px;border-radius:0;min-height:48px;background:var(--paper)}
+textarea{resize:vertical;min-height:9em;margin-bottom:12px}
+.privacy{font-size:16px;margin-top:24px}
+.actions{gap:10px 24px;flex-wrap:wrap}
+#copied{margin-top:8px}
+@media(max-width:950px){
+  .spread,.row{grid-template-columns:47% 49%;gap:4%}
+  figcaption{font-size:12px}
+  #feedback label span{display:block;margin-left:0}
+}
+@media(max-width:760px){
+  .spread,.row{display:block}
+  figure,.row>div+div{margin-top:32px}
+  .tide{max-height:54vw}
+  .label{font-size:13px}
+  small{font:14px/1.4 Arial,sans-serif}
+  h1{font-size:15vw}
+  h2{font-size:13vw}
+  h2 br{display:none}
+  #start{margin-top:22px}
+  header,footer{font-size:14px}
+  .brand{gap:6px}
+}
+@media(max-width:540px){
+  nav a:first-child{display:none}
+  select{white-space:normal}
+  figcaption{font-size:11px}
+  .tide{max-height:none}
+  h2 br{display:block}
+}

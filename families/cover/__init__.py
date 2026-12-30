@@ -10,8 +10,9 @@ FACES = {"Reader": "pairwise/fonts/inter-1101", "Arrow": "wayline/fonts/BeckWayl
 
 
 def index(out, catalog):
-    from . import field
+    from . import challenge, field
 
+    challenge.render(out)
     rows = field.render(out, catalog)
     field.discover(out, catalog)
     html = (HERE / "index.html").read_text(encoding="utf8")

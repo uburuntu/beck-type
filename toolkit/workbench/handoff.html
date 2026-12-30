@@ -1,0 +1,43 @@
+<section id="field-bar" hidden aria-label="Tide log challenge">
+  <div class="clock"><a href="../challenge/" target="_blank" rel="noopener noreferrer">Tide log →</a>
+    <span role="timer" aria-label="Time left" id="countdown"></span></div>
+  <button id="next-step"></button>
+  <button id="share" disabled>Share font <span aria-hidden="true">→</span></button>
+</section>
+<!--dialog-->
+<div id="handoff-fields" hidden>
+  <div id="handoff-proof">
+    <div>IBM Plex Mono<pre id="before"></pre></div>
+    <div><span id="after-name"></span><pre id="after"></pre></div>
+  </div>
+  <p id="feedback-line"></p>
+  <button id="fix" class="primary"></button>
+  <div id="handoff-ready">
+    <div id="outgoing">
+      <p>Anyone with this link can open, edit and download your font. It contains the name and drawings. Text in the live proof stays in your tab.</p>
+      <div class="sharing">
+        <input id="link" aria-label="Editable font link" readonly>
+        <button id="copy-link" class="primary">Copy link</button>
+      </div>
+    </div>
+    <div id="incoming">
+      <p>Unzip the kit. If you can install fonts, open the TTF and install it. Choose this family in a new document, paste the sample, save and reopen. Check the result against the proof.</p>
+      <p>To keep both versions, revise a drawing under a new name.</p>
+    </div>
+    <div class="handoff-actions">
+      <button id="shared-kit">Download kit ↓</button>
+      <button id="copy-sample">Copy sample</button>
+      <button id="revise">Revise font →</button>
+    </div>
+    <small><span id="sheet-note" hidden>After installation, try the editable East-Pier.svg at 100%. </span>Keep the ZIP together. It includes both fonts, the project, proof, instructions and license.</small>
+  </div>
+  <div id="return">
+    <h3>One week later</h3>
+    <p>Tell us if either of you chose this font for another job.</p>
+    <div class="handoff-actions">
+      <button id="remind">7-day reminder (.ics) ↓</button>
+      <a href="../challenge/#follow-up" target="_blank" rel="noopener noreferrer">Give feedback →</a>
+    </div>
+  </div>
+  <p id="handoff-note" role="status"></p>
+</div>

@@ -70,6 +70,7 @@ class AgentTests(unittest.TestCase):
     def test_presets_and_discovery(self):
         self.assertEqual(runner(), self.program)
         info = self.command("list")
+        self.assertEqual(info["briefs"], ["tide"])
         self.assertEqual(len(info["glyphs"]), 95)
         self.assertEqual(set(info["alternates"]), set("ag0ß"))
         self.assertEqual({row["id"] for row in info["presets"]}, {"original", *presets()})
@@ -103,6 +104,7 @@ class AgentTests(unittest.TestCase):
         for code, args in [
             ("USAGE", ["--from", "original", "--bad", "flag"]),
             ("UNKNOWN_SOURCE", ["--from", "missing"]),
+            ("UNKNOWN_BRIEF", ["--from", "original", "--brief", "__proto__"]),
             ("PROJECT_READ", ["--from", "missing.beck"]),
             ("INVALID_PROJECT", ["--from", "bad.beck"]),
             ("INVALID_PROJECT", ["--from", "wrong.beck"]),

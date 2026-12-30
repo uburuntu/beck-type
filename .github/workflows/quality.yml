@@ -90,6 +90,7 @@ jobs:
           uv run --locked --with playwright==1.62.0 python tests/workbench_browser.py
           uv run --locked --with playwright==1.62.0 python tests/workbench_presets.py
           uv run --locked --with playwright==1.62.0 python tests/field_browser.py
+          uv run --locked --with playwright==1.62.0 python tests/challenge_browser.py
           uv run --locked --with playwright==1.62.0 python tests/design_kit_browser.py
           uv run --locked --with playwright==1.62.0 python tests/webfont_browser.py
       - name: Compare reviewed drawings and placement

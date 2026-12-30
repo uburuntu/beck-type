@@ -6,7 +6,7 @@ Our vision is **remarkable fonts, exceptional engineering, and a toolkit other p
 
 ## Current sequence
 
-**Next action** — Run the [designer and recipient cards](qa/FIELD-TRIAL.md) with one first-time pair. Give them the offline workbench and a job. Let them choose their own drawing and application. Record the first place the handoff breaks. Fix that step and repeat before expanding the editor.
+**Next action** — Give one first-time designer and a colleague the [public 15-minute challenge](https://type.rmbk.me/challenge/). Observe the handoff in their usual app. Ask once at day seven with permission. Repair the first repeated obstacle before recruiting a larger group. Use the [trial protocol](qa/FIELD-TRIAL.md#public-tide-log) to record starts and missing replies separately from [unsolicited reports](https://github.com/uburuntu/beck-type/issues?q=is%3Aissue%20in%3Atitle%20%22Tide%20log%20v1%22).
 
 **What we know** — Two [agent trials](qa/ADOPTION.md#observations) completed the source challenge. A third agent’s [Survey Pike handoff](qa/ADOPTION.md#survey-pike-in-the-workbench) failed on web export. After repair, the observer reproduced the TTF and checked a reopened Inkscape document on Linux. A fresh agent [completed a separate kit](qa/ADOPTION.md#saltmarsh-ledger-after-the-fix) in 1m 59s. We have no human completion rate, repeat-use result or evidence that the changes reduce transcription errors.
 
@@ -14,11 +14,11 @@ The thresholds below are proposed decisions for a small pilot. Report counts wit
 
 | ID | State | Outcome | Decision |
 |---|---|---|---|
-| T10 | Next | A designer makes a useful font | Aim for 4 of 5 first-time designers on one build to deliver a named font, changed example, unchanged control, editable project and working kit unaided in 15 minutes. If fewer finish, repair the first repeated obstacle and retest. |
+| T10 | Active | A designer makes a useful font | On the same version of the Tide log brief, aim for 4 of 5 first-time designers to deliver a named font, changed example, unchanged control, editable project and working kit unaided in 15 minutes. If fewer finish, repair the first repeated obstacle and retest. |
 | T11 | Next | A colleague uses and revises it | Aim for at least 3 of those 5 handoffs to reach a correctly reopened document and a separately named revision without coaching. Record the actual app and OS. A wrong font, broken text or missing license blocks wider distribution. |
-| T12 | Next | Someone returns by choice | At day seven aim for at least 2 of the 5 pairs to report a second, unprompted task. Count each pair once. If kits work but sit unused, investigate why the old workflow won before adding features. |
+| T12 | Next | Someone returns by choice | At day seven aim for at least 2 of the 5 pairs to report a second, unprompted task by either person. Use the [return form](https://type.rmbk.me/challenge/#follow-up) or a consented private reply. Count each pair once. If kits work but sit unused, investigate why the old workflow won before adding features. |
 
-Keep the **15-minute source challenge** as a separate measure of toolkit onboarding. A participant starting from a ready-made page skips environment setup. Preserve both baselines when comparing revisions.
+Keep the guided public challenge, open-ended workbench trial and **15-minute source challenge** as separate measures. A participant starting from a ready-made page skips environment setup. Preserve both baselines when comparing revisions.
 
 ## What earns the next investment
 
@@ -81,6 +81,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| T15 | Proven | Public challenge and handoff tools | [Tide log](https://type.rmbk.me/challenge/) starts on the original drawing. [Two browser sessions](tests/challenge_browser.py) check the fixed example, unchanged control, colleague link, ZIP, separate revision, optional calendar reminder and feedback draft. A first agent found the ZIP lost the example. The [repaired proof and editable log](qa/FIELD-TRIAL.md#public-tide-log) also replay with `--brief tide`. [Inkscape on Linux](qa/ADOPTION.md#try-the-handoff) reopened the changed station and unchanged control. Human completion, colleague use and repeat use still need T10–T12. |
 | T14 | Proven | Workbench distribution | [Survey Pike](https://type.rmbk.me/survey-pike/) and [Saltmarsh Ledger](https://type.rmbk.me/saltmarsh-ledger/) have live testers, downloads and editable presets. [Browser checks](tests/workbench_presets.py) match the kits from the [single skill](SKILL.md) and editor. [Verify deployment](qa/workbench.py) against the staged output after each Pages update. Keep human adoption separate. |
 | T9 | Proven | Visual font workbench · local export | The [editor](toolkit/workbench/) covers 95 characters. [Offline Chromium](tests/workbench_browser.py) edits multiple outlines, compares a draft, decodes both downloads and reproduces the entire kit after reopening. [Compiler checks](tests/test_outlines.py) protect unchanged characters. Human usability and cross-platform installation remain open. |
 | C1 | Proven | Public collection | The [cover](families/cover/) brings together three interactive posters, the live tester, four family routes, the mixer, proofs, toolkit and field notes. [Browser checks](tests/cover_browser.py) exercise keyboard input, swipes, motion preferences, private edits, the rendered examples and previous Pairwise bookmarks. |

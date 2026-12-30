@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Design a zero for a tide log in 15 minutes. Make a working font, share it with a colleague and tell us a week later if you used it again.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#bcdfef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>15-minute font challenge · The tide log · Beck Type</title>
+<style>$css</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 49 38" aria-hidden="true">$mark</svg>Beck Type</a>
+  <nav><a href="../workbench/">Workbench</a><a href="#follow-up">Week 1 feedback ↓</a></nav>
+</header>
+<main>
+  <section class="sea">
+    <div class="wrap spread">
+      <div class="brief">
+        <div class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9"/><path d="M12 4V1m-3 0h6m3 5 2-2M12 7v6l4 2"/></svg>15-minute font challenge</div>
+        <h1>The tide log</h1>
+        <p>The night crew at East Pier copies water levels into a daily log. At 16&nbsp;px, the dot inside the zero is easy to miss. One wrong character sends a reading to the wrong station.</p>
+        <p>Redraw <b>0</b> so it stands apart from <b>O</b>. Keep the columns aligned and <b>$control</b> unchanged.</p>
+        <a class="action" href="../workbench/?challenge=tide" id="start">Start the challenge <span>→</span></a>
+        <small>The timer starts in the editor. You can keep going after 15 minutes.</small>
+      </div>
+      <figure>
+        <svg class="tide" viewBox="0 0 740 560" aria-hidden="true">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" y="24">
+              <path d="M0 40V0H40" stroke="currentColor" stroke-opacity=".26" fill="none"/>
+            </pattern>
+          </defs>
+          <path fill="url(#grid)" d="M0 0h740v560H0z"/>
+          <circle cx="384" cy="205" r="163" fill="var(--flare)"/>
+          $plate
+        </svg>
+        <figcaption><span>East Pier / 16 px</span><code>$log</code></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap row" id="handoff">
+    <div>
+      <div class="label">At the end of the shift</div>
+      <h2>Pass it on</h2>
+      <p>Use the fictional log above. No account or software install is needed to design or preview the font.</p>
+    </div>
+    <div class="instructions">
+      <p><strong>Designer</strong>Start with IBM Plex Mono. Pick a different zero or move its points. Compare the log and the unchanged line at 16&nbsp;px. Name your font and choose <b>Share font</b>.</p>
+      <p><strong>Handoff</strong>Send the link to one colleague or attach the full ZIP. Anyone with the link can get the font, editable project, proof and license. Your test text stays in your tab.</p>
+      <p><strong>Colleague</strong>Try the font in a document you can save. Use your own document or the kit’s editable East-Pier.svg. Reopen it and compare both lines with the proof. Then try a change under a new name so you can keep both designs.</p>
+    </div>
+  </section>
+
+  <section class="wrap row" id="follow-up" tabindex="-1">
+    <div>
+      <div class="label">One week later</div>
+      <h2>Did you use <br>it again?</h2>
+      <p>Send one reply per pair. Count a different piece of work either of you chose it for. Leave out the challenge and the test document. If you haven’t heard back, choose “I’m not sure”.</p>
+      <p>If you just started, add a reminder for next week. The reminder lives in your calendar.</p>
+      <button class="under" id="calendar">Save a 7-day reminder (.ics) ↓</button>
+      <output id="calendar-note"></output>
+    </div>
+    <div id="feedback">
+      <noscript>Enable JavaScript to prepare your reply or download a reminder.</noscript>
+      <fieldset><legend>Did either of you choose the font for another task?</legend><div id="reuse"></div></fieldset>
+      <label for="reason">Main reason <span>Optional</span></label>
+      <select id="reason"><option value="">Choose a reason</option></select>
+      <label for="handoff-result">How far did the handoff get? <span>Optional</span></label>
+      <select id="handoff-result"><option value="">Choose an outcome</option></select>
+      <p class="privacy">Choose an answer to preview your reply. Copy it for whoever invited you, or send it to Beck Type by submitting an issue on GitHub. Opening a draft sends your choices to GitHub. Your submitted issue and username will be public.</p>
+      <div id="review" hidden>
+        <label for="response">Your reply</label>
+        <textarea readonly id="response" rows="5"></textarea>
+        <div class="actions">
+          <a id="github" class="action" target="_blank" rel="noopener noreferrer">Review on GitHub →</a>
+          <button id="copy-reply" class="under">Copy reply</button>
+        </div>
+        <output id="copied"></output>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="../">← All typefaces</a><a href="#start">Back to the brief ↑</a></footer>
+<script>$js</script>
+</body>
+</html>
