@@ -1,6 +1,6 @@
 ---
 name: beck-type
-description: Download, customize, inspect and rebuild Beck Type fonts. Create a named desktop TTF, web WOFF2, editable project, offline comparison and licensed ZIP from Survey Pike, Saltmarsh Ledger, a saved .beck file or IBM Plex Mono. Use the repository for Pairwise, Wayline, Signal and reproducible family releases.
+description: Download, customize, inspect and rebuild Beck Type fonts. Create a named desktop TTF, web WOFF2, editable project, offline comparison and licensed ZIP from Survey Pike, Saltmarsh Ledger, a saved .beck file or IBM Plex Mono. Use the repository for Pairwise, Wayline, Signal and reproducible family releases. Use Beck CLI to migrate a font build, validate an existing family, check Cyrillic or recover trusted UFO drawings.
 ---
 
 # Beck Type
@@ -46,6 +46,15 @@ Read `ok`, `edited` and `files[].path`, `bytes`, `sha256`. On exit 1 read `error
 Deliver the ZIP, or link the requested loose TTF, WOFF2, project, proof and OFL. Open `proof.html` offline if a browser is available. Compare a changed example such as `Log 01` with a control such as `TRAY B 248` at reading size. The proof omits private drafts. Report separately what was built, what was visually checked and any remaining risks. A recipient can reopen the project via Open at https://type.rmbk.me/workbench/.
 
 Only the 94 visible ASCII characters and ß can be reshaped. Edited outlines lose hinting and can miss source substitutions. Existing accented composites keep their original components. New glyphs, contour topology, other weights and arbitrary source fonts need a different workflow.
+
+## Maintain someone’s existing font
+
+Use a reviewed checkout of https://github.com/uburuntu/beck-type with uv and Python 3.11+. Read `toolkit/beck_cli/README.md`. Set `BECK` to the absolute path of that checkout’s `beck` executable. Work in a disposable copy of the trusted font repository. Keep its license, original artifacts and current pipeline. Only run the compiler on reviewed sources.
+
+1. Run `"$BECK" project describe` and `"$BECK" project inspect FONT --language uk` for Ukrainian or select the appropriate language. Check the actual font’s metrics, features and coordinate ranges. Inspect every affected style. Distinguish direct letter coverage, canonical composition and reading quality.
+2. Start with `"$BECK" project init SOURCE --license LICENSE --web woff2` for a desktop TTF, OTF or editable source. Supply the actual paths. Set the project checks to the owner’s expected widths and shaping cases, including a nearby unchanged example. Run `plan`, then `build --out candidate` and `check --artifacts candidate` using the same project prefix. Repeat into a second directory and compare ZIPs. Compare a trusted same-source baseline using `--baseline DIR --match tables` where appropriate.
+3. For lost drawings with a compatible approved reference, use the dry run in `toolkit/beck_cli/RESTORE.md`. Review every master and blocker before requesting a fresh output. Rebuild and compare with `--expect-additions CHARS`. Produce an offline `proof BEFORE AFTER --language uk --out review.html` for a reviewer. For genuinely missing material, identify what must be designed and what needs native review.
+4. Report tool versions, paths, digests, checks, unexplained differences and any manual steps. Keep the old job available for rollback. No deployment, external contact or sign-off is implied.
 
 ## Work on the collection
 

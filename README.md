@@ -6,7 +6,7 @@ Beck Type is a toolkit for creating fonts, checking their behavior and publishin
 
 ## Maintain an existing font
 
-[Install the standalone Beck CLI](toolkit/beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. With a checkout and uv, start here.
+[Install the standalone Beck CLI](toolkit/beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. See the [same-source comparisons](qa/projects/) for Fira Code, JetBrains Mono and Roboto Mono. With a checkout and uv, start here.
 
 ```sh
 ./beck project describe

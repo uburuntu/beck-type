@@ -11,7 +11,8 @@ from toolkit.fonts import ROOT
 
 class DocumentationTests(unittest.TestCase):
     def test_local_references_and_commands(self):
-        documents = [*ROOT.glob("*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("families/*/*.md"),
+        documents = [*ROOT.glob("*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("toolkit/beck_cli/*.md"),
+                     *ROOT.glob("qa/projects/*.md"), *ROOT.glob("families/*/*.md"),
                      *ROOT.glob("qa/*.md"), *ROOT.glob("qa/probes/*.md"), *ROOT.glob("qa/instances/*.md")]
         for path in documents:
             text = path.read_text(encoding="utf8")
