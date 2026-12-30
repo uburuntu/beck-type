@@ -16,6 +16,7 @@ Two [first-time agents](qa/ADOPTION.md) finished the 15-minute brief with checke
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
+| T9 | Active | Visual font workbench | Open a single page, select alternate drawings, reshape multiple glyphs and compare real text. Download an installable font, a portable proof and a project that can reproduce the edited outlines without a development environment. Keep unchanged characters and private text safe. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
