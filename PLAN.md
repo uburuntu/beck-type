@@ -2,11 +2,34 @@
 
 Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
-**The first result we want is a font someone chooses to use twice.** Start with people who make labels or records where a mistaken zero, one or decimal point changes the meaning. Can a designer solve a specific problem, get the result into a colleague’s document and see it used again a week later?
-
 ## Current sequence
 
-**Next action** — Give one first-time designer and a colleague the [public 15-minute challenge](https://type.rmbk.me/challenge/). Observe the handoff in their usual app. Ask once at day seven with permission. Repair the first repeated obstacle before recruiting a larger group. Use the [trial protocol](qa/FIELD-TRIAL.md#public-tide-log) to record starts and missing replies separately from [unsolicited reports](https://github.com/uburuntu/beck-type/issues?q=is%3Aissue%20in%3Atitle%20%22Tide%20log%20v1%22).
+**The test is whether a font maintainer can retire their own build and validation scripts.** They should be able to keep their source files, use Beck in their repository, compare the results with a trusted release, understand each difference, and hand the next change to another designer or agent. A successful run in this collection alone cannot answer that question.
+
+Two reference jobs drive the work.
+
+- **Replace a release pipeline.** Starting from an unmodified, pinned [Fira Code source](https://github.com/tonsky/FiraCode/tree/5374c782344b36eaf1dda39247f9140bc653aa98), produce the requested styles and formats, preserve advances and contextual behavior, and explain differences against the upstream process at that same revision. Run the same commands on a second independent family. Use a different source format next to catch assumptions specific to Glyphs.
+- **Extend a font responsibly.** Given a target language, have an agent find the actual gaps, propose drawings in the family’s style, work in the original sources, prove the existing repertoire survived and deliver review material for native readers. Russian, Ukrainian, Belarusian, Bulgarian and Serbian have distinct requirements. A populated Unicode range is insufficient evidence for any of them.
+
+**Next action** — Establish an installable CLI that operates outside this checkout, then compare real outputs on the same sources. Keep migration reversible. Start in a parallel job and replace a step only when it passes its own acceptance check. No outreach or claims of external adoption during these engineering trials.
+
+| ID | State | Maintainer outcome | Acceptance check |
+|---|---|---|---|
+| M1 | Active | Bring Beck to an existing repository | Install in a clean environment without the collection, inspect existing fonts, generate a reviewable project and run CI from another working directory. Invalid inputs and unmet expectations have stable diagnostics and a failing exit. |
+| M2 | Next | Retire ad hoc validation | Enforce the owner’s widths, repertoire, required features and shaping examples in desktop and decoded web outputs. Prove the job catches deliberate failures, including a feature that exists but no longer works and a missing letter. |
+| M3 | Next | Replace a build step from editable sources | Build actual upstream sources twice in clean directories, compare with a same-revision control and document what remains upstream. Check a second family without a family-specific compiler. Never silently omit requested outputs. |
+| M4 | Next | Decide whether a release can ship | Compare old and proposed artifacts across styles, named instances and axis extremes. Separate intended additions, removals, changed drawings, spacing, shaping, naming, hinting and metadata. Require reviewed exceptions. Supply offline review material and rollback instructions. |
+| M5 | Next | Replace the whole Fira Code process | Exercise all six static weights, hinting, both web formats with exclusions, variable metadata and instances, baked feature variants, source width checks, packaging, licensing and upstream QA. Retain reference runs and account for every difference. Demonstrate a second end-to-end migration before claiming generality. |
+| L1 | Next | Plan a Cyrillic extension | Report per-language gaps with code points, unusable mappings and review text. Explicitly separate encoded letters from mark positioning, localization, italic forms, spacing and native review. |
+| L2 | Next | An agent makes a reviewable source change | In an isolated source tree, restore a deliberately removed letter using approved design material. Cover every master and style. Inspect anchors, components, kerning, normalization and localized forms, verify the unchanged controls and rebuild from the patch alone. Reject unsupported operations explicitly. |
+| L3 | Next | A type designer can approve a new script | Take a genuinely missing repertoire through original design, native-language proofs and sign-off. Preserve provenance, rights, interpolation and regression evidence. Measure rejected drafts and manual interventions. A restoration drill does not establish original design quality. |
+| T13 | Next | A different team maintains its own font | First run a docs-only migration without a maintainer’s help. Resolve the [software license decision](README.md#sources-and-licensing) before inviting outside reuse. Later, with approval, observe a maintainer retire a step and a colleague release a subsequent change. Record what still needs local scripts. |
+
+**What would count as adoption** — Count replaced steps still in use for a subsequent release, explain every remaining custom step, and record time to first green build, false alarms, escaped regressions and interventions. A first-party replay or an agent trial measures readiness. Only a maintainer can confirm adoption.
+
+## Reader and designer trials
+
+Keep the [public Tide log challenge](https://type.rmbk.me/challenge/) available as a product test. Defer recruitment. The [trial protocol](qa/FIELD-TRIAL.md#public-tide-log) keeps observed starts and missing replies separate from [voluntary feedback](https://github.com/uburuntu/beck-type/issues?q=is%3Aissue%20in%3Atitle%20%22Tide%20log%20v1%22).
 
 **What we know** — Two [agent trials](qa/ADOPTION.md#observations) completed the source challenge. A third agent’s [Survey Pike handoff](qa/ADOPTION.md#survey-pike-in-the-workbench) failed on web export. After repair, the observer reproduced the TTF and checked a reopened Inkscape document on Linux. A fresh agent [completed a separate kit](qa/ADOPTION.md#saltmarsh-ledger-after-the-fix) in 1m 59s. We have no human completion rate, repeat-use result or evidence that the changes reduce transcription errors.
 
@@ -14,13 +37,13 @@ The thresholds below are proposed decisions for a small pilot. Report counts wit
 
 | ID | State | Outcome | Decision |
 |---|---|---|---|
-| T10 | Active | A designer makes a useful font | On the same version of the Tide log brief, aim for 4 of 5 first-time designers to deliver a named font, changed example, unchanged control, editable project and working kit unaided in 15 minutes. If fewer finish, repair the first repeated obstacle and retest. |
+| T10 | Next | A designer makes a useful font | On the same version of the Tide log brief, aim for 4 of 5 first-time designers to deliver a named font, changed example, unchanged control, editable project and working kit unaided in 15 minutes. If fewer finish, repair the first repeated obstacle and retest. |
 | T11 | Next | A colleague uses and revises it | Aim for at least 3 of those 5 handoffs to reach a correctly reopened document and a separately named revision without coaching. Record the actual app and OS. A wrong font, broken text or missing license blocks wider distribution. |
 | T12 | Next | Someone returns by choice | At day seven aim for at least 2 of the 5 pairs to report a second, unprompted task by either person. Use the [return form](https://type.rmbk.me/challenge/#follow-up) or a consented private reply. Count each pair once. If kits work but sit unused, investigate why the old workflow won before adding features. |
 
 Keep the guided public challenge, open-ended workbench trial and **15-minute source challenge** as separate measures. A participant starting from a ready-made page skips environment setup. Preserve both baselines when comparing revisions.
 
-## What earns the next investment
+## Family trials when a user brings a task
 
 Pick the first task a user brings. Test it in their existing app. A problem that prevents correct reading, saving or sharing outranks another drawing, source adapter or demo. The [task cards](qa/FIELD-TRIAL.md#checks-for-the-existing-families) define the comparisons.
 
@@ -30,7 +53,6 @@ Pick the first task a user brings. Test it in their existing app. A problem that
 | P4 | Next | A reader keeps a Pairwise fit | Compare the downloaded fit with their current font on matched reading or coding tasks. Track mistakes, ties, reversions and a second use. If they prefer the original, preserve that choice. Investigate reproducible errors before adding switches. Avoid medical or general readability claims. |
 | W8 | Next | A teammate can follow a Wayline runbook | Have a recipient identify the right branch with features on and off, then paste the source back unchanged. A wrong direction or lost label takes priority over new junctions. |
 | S3 | Next | A reader can act on a Signal chart | Ask for the quantity or trend with and without the font. Require accurate interpretation, readable labels and units, exact text recovery and untouched IDs. Fix confusing encodings before expanding the grammar. |
-| T13 | Next | A different team maintains its own font | Observe one independent maintainer build for an actual use, then a colleague change and reproduce it from the docs. Record maintainer interventions. Resolve the [software license decision](README.md#sources-and-licensing) before inviting reuse beyond the rights granted. Keep font licensing separate. |
 
 ## How this plan stays useful
 

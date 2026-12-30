@@ -4,6 +4,10 @@ Our vision is **remarkable fonts, exceptional engineering, and a toolkit other p
 
 Start with what the reader should see. Make the smallest useful feature real in the font, prove what changed and what stayed still, then make the next family easier to build. Treat Pairwise as the place to demonstrate mixing and matching compatible features. Use Wayline to test contextual typography and Signal to test visual encodings in plain text.
 
+## Test replacement in the maintainer’s repository
+
+For toolkit changes, name the downstream step someone could retire. Check an unmodified external source or a small faithful fixture, a nearby control, and a deliberate failure. Compare at the same revision and record what Beck still delegates. Keep collection commands, the standalone maintainer CLI and the browser workbench distinct. A passing alphabet check does not establish native-language quality. Keep owner authorization, licensing and reader review separate from engineering readiness.
+
 ## Make a font for someone
 
 Start with [SKILL.md](SKILL.md) for a font or workbench task. It is also the source for the public `/skill.md` and the repository skill. Use `./beck agent` to compile a local runner. Use fresh output directories, check the actual font files and compare a replayed kit. Keep private drafts out of examples and deliverables.
