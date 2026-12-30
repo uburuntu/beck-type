@@ -218,10 +218,11 @@ summary:hover,.story a:hover{color:var(--blue)}
 /* Each edition is an actual font in the collection tester. */
 #editions{border-top:1px solid}
 #editions .wrap{display:flex;align-items:stretch;font:15px/1.3 Chart,monospace;gap:32px}
-#editions span{margin-right:auto}
+#editions #challenge{margin-right:auto;display:flex;align-items:center;gap:9px;font-family:inherit;letter-spacing:-.02em}
+#editions #challenge::before{width:.94em;height:.94em;margin:0;border-radius:50%;background:conic-gradient(var(--orange) 25%,transparent 25%);border:1.5px solid}
 #editions :is(span,a){padding:13px 0}
 #editions a:hover,.field-actions a:hover,.field-name:hover{color:var(--blue)}
-#editions a:first-of-type{font-family:Survey,monospace}
+#editions a:nth-child(2){font-family:Survey,monospace}
 #editions a:last-of-type{font-family:Ledger,monospace}
 #editions a::before{content:"";display:inline-block;width:.85em;height:.85em;border:1px solid;vertical-align:-.05em;margin-right:10px;background:#e8f0ae}
 #editions a:last-child::before{background:#d5ceff}
@@ -248,7 +249,8 @@ summary:hover,.story a:hover{color:var(--blue)}
 }
 @media(max-width:760px){
   #editions .wrap{justify-content:space-between;gap:8px;font-size:clamp(12px,3.25vw,15px)}
-  #editions span{display:none}
+  #editions .wrap{flex-wrap:wrap;row-gap:0}
+  #editions #challenge{width:100%;justify-content:center;border-bottom:1px solid #b7b7ad;font-size:14px}
   #editions a::before{margin-right:5px}
   .field-row{display:block;position:relative}
   .field-name{display:block;padding:0}
@@ -285,7 +287,7 @@ summary:hover,.story a:hover{color:var(--blue)}
 </header>
 <main>
   <div id="editions"><div class="wrap">
-    <span>From the workbench</span>
+    <a href="challenge/" id="challenge">15-minute font challenge →</a>
     <a href="survey-pike/">Survey Pike ↗</a>
     <a href="saltmarsh-ledger/">Saltmarsh Ledger ↗</a>
   </div></div>

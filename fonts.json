@@ -4,13 +4,13 @@
   "workbench": "workbench/",
   "offline": {
     "url": "workbench/workbench.html",
-    "bytes": 1385830,
-    "sha256": "fd010939583a0f12aec49e11b54c796be313e63121ab1b4e9ca64cf5bebe7949"
+    "bytes": 1387027,
+    "sha256": "ac53b91c9d48f1e0df7ad65b4af8a143035807fdce197c344e6e14d399754e76"
   },
   "agent": {
-    "url": "workbench/beck-0c278e46d082a9d68ca55d7b564f901704569cb48ac7e1d512935c8773b2cb8a.cjs",
-    "sha256": "0c278e46d082a9d68ca55d7b564f901704569cb48ac7e1d512935c8773b2cb8a",
-    "bytes": 1336261
+    "url": "workbench/beck-e350b368cb9ca2201a7282437ad57327c0b3134ede71f9397907c29cc8fb01f9.cjs",
+    "sha256": "e350b368cb9ca2201a7282437ad57327c0b3134ede71f9397907c29cc8fb01f9",
+    "bytes": 1339287
   },
   "fonts": {
     "survey-pike": {
@@ -114,6 +114,11 @@
         }
       }
     }
+  },
+  "challenge": {
+    "brief": "challenge/",
+    "editor": "workbench/?challenge=tide",
+    "followUp": "challenge/#follow-up"
   },
   "families": {
     "pairwise": {

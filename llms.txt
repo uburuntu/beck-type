@@ -5,6 +5,7 @@
 - [Agent skill](https://type.rmbk.me/skill.md)
 - [Font downloads and SHA-256 digests](https://type.rmbk.me/fonts.json)
 - [Browser workbench](https://type.rmbk.me/workbench/)
+- [15-minute font challenge](https://type.rmbk.me/challenge/)
 - [Survey Pike](https://type.rmbk.me/survey-pike/)
 - [Saltmarsh Ledger](https://type.rmbk.me/saltmarsh-ledger/)
 - [Pairwise](https://type.rmbk.me/pairwise/)

@@ -261,6 +261,52 @@ dialog:has(#fonts-fields:not([hidden])){width:min(530px,96vw);padding:12px clamp
   .seg button{font-size:12px}
   #tester h2{font-size:14px}
 }
+#field-bar{background:#bcdfef;color:#092542;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 26px}
+.clock,.sharing,.handoff-actions{display:flex;align-items:center;gap:12px}
+.clock a{font-size:16px;font-weight:600;letter-spacing:-.03em}
+#countdown{font:16px Base,monospace}
+#share,#shared-kit{font-weight:600;background:#092542;color:white;padding:0 15px;min-height:38px}
+body :is(#share,#shared-kit):enabled:hover{background:#164264}
+#next-step,.handoff-actions :is(a,button:not(#shared-kit)){text-decoration:underline;text-underline-offset:3px}
+#next-step{padding:0 6px}
+body:has(#field-bar:not([hidden])) #studio{--height:clamp(462px,calc(100svh - 390px),810px)}
+dialog:has(#handoff-fields:not([hidden])){width:min(565px,95vw);padding:12px clamp(15px,3.2vw,26px) 18px}
+#handoff-proof{background:#bcdfef;color:#092542;padding:15px;display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;overflow-wrap:anywhere}
+#handoff-proof>div{display:flex;flex-direction:column;justify-content:space-between}
+#handoff-proof pre{font:16px/1.4 Base,monospace;margin-top:8px}
+#handoff-proof #after{font-family:var(--design),monospace}
+#handoff-fields p{margin:10px 0}
+#handoff-fields button,#handoff-fields a,#link{min-height:41px}
+#link{font:14px Base,monospace;background:var(--paper);flex:1;border:1px solid #777b7d;border-radius:4px;padding:0 9px}
+.handoff-actions{flex-wrap:wrap;gap:2px 16px;margin:12px 0 7px}
+.handoff-actions a{line-height:41px}
+#handoff-ready small{display:block;font:13px/1.4 Arial,sans-serif}
+#return{border-top:1px solid var(--edge);margin-top:17px;padding-top:15px}
+#return p{margin:4px 0}
+#return .handoff-actions{margin:0}
+#handoff-note:empty{display:none}
+#share-export{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){
+  #field-bar{padding:8px 12px;gap:0 8px;flex-wrap:wrap}
+  #next-step{width:100%;order:1;justify-content:start;text-align:left;padding:0}
+}
+@media(max-width:440px){
+  #handoff-proof{grid-template-columns:1fr;gap:10px;padding:12px}
+  #handoff-proof pre{margin-top:4px}
+  .sharing{gap:6px}
+  #copy-link{padding:0 12px}
+}
+@media(min-width:923px) and (max-height:815px){
+  body:has(#field-bar:not([hidden])) #studio{--height:clamp(354px,calc(100svh - 329px),462px)}
+  #field-bar:not([hidden])~#studio .bar{min-height:48px}
+  #field-bar:not([hidden])~#studio #tester{padding-bottom:12px}
+}
+@media(max-width:390px){
+  .clock{gap:8px}
+  #countdown{font-size:13px}
+  #share{padding:0 9px}
+}
+footer span a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 </style>
 </head>
 <body>
@@ -299,6 +345,13 @@ dialog:has(#fonts-fields:not([hidden])){width:min(530px,96vw);padding:12px clamp
   </nav>
 </header>
 <main>
+  <section id="field-bar" hidden aria-label="Tide log challenge">
+  <div class="clock"><a href="../challenge/" target="_blank" rel="noopener noreferrer">Tide log →</a>
+    <span role="timer" aria-label="Time left" id="countdown"></span></div>
+  <button id="next-step"></button>
+  <button id="share" disabled>Share font <span aria-hidden="true">→</span></button>
+</section>
+
   <div id="loading" role="status">Preparing the original drawings…<noscript> Enable JavaScript to use this editor.</noscript></div>
   <div id="studio" hidden>
     <aside id="library" aria-label="Glyph library">
@@ -423,6 +476,7 @@ dialog:has(#fonts-fields:not([hidden])){width:min(530px,96vw);padding:12px clamp
       <button id="ttf"><span>Desktop <b>TTF</b></span><small>Install in your operating system</small></button>
       <button id="woff"><span>Web <b>WOFF2</b></span><small>Use on a website</small></button>
     </div>
+    <button id="share-export" hidden>Share font →</button>
     <p>Keep the <button class="minor" id="license-download">OFL license</button> with fonts you share.</p>
   </div>
   <div id="help-fields" hidden>
@@ -437,6 +491,44 @@ dialog:has(#fonts-fields:not([hidden])){width:min(530px,96vw);padding:12px clamp
     <p>Replace this design? Save it before switching to keep your changes.</p>
     <button id="save-first">Save current project</button><button class="primary" id="replace">Replace project</button>
   </div>
+  
+<div id="handoff-fields" hidden>
+  <div id="handoff-proof">
+    <div>IBM Plex Mono<pre id="before"></pre></div>
+    <div><span id="after-name"></span><pre id="after"></pre></div>
+  </div>
+  <p id="feedback-line"></p>
+  <button id="fix" class="primary"></button>
+  <div id="handoff-ready">
+    <div id="outgoing">
+      <p>Anyone with this link can open, edit and download your font. It contains the name and drawings. Text in the live proof stays in your tab.</p>
+      <div class="sharing">
+        <input id="link" aria-label="Editable font link" readonly>
+        <button id="copy-link" class="primary">Copy link</button>
+      </div>
+    </div>
+    <div id="incoming">
+      <p>Unzip the kit. If you can install fonts, open the TTF and install it. Choose this family in a new document, paste the sample, save and reopen. Check the result against the proof.</p>
+      <p>To keep both versions, revise a drawing under a new name.</p>
+    </div>
+    <div class="handoff-actions">
+      <button id="shared-kit">Download kit ↓</button>
+      <button id="copy-sample">Copy sample</button>
+      <button id="revise">Revise font →</button>
+    </div>
+    <small><span id="sheet-note" hidden>After installation, try the editable East-Pier.svg at 100%. </span>Keep the ZIP together. It includes both fonts, the project, proof, instructions and license.</small>
+  </div>
+  <div id="return">
+    <h3>One week later</h3>
+    <p>Tell us if either of you chose this font for another job.</p>
+    <div class="handoff-actions">
+      <button id="remind">7-day reminder (.ics) ↓</button>
+      <a href="../challenge/#follow-up" target="_blank" rel="noopener noreferrer">Give feedback →</a>
+    </div>
+  </div>
+  <p id="handoff-note" role="status"></p>
+</div>
+
   <p id="error" role="alert"></p>
 </dialog>
 <script>// woff2-encoder 2.0.0
@@ -992,7 +1084,7 @@ function designArchive(files) {
   return zip;
 }
 
-function designProof({name, filename, original, ttf, changed, license}) {
+function designProof({name, filename, original, ttf, changed, license, brief}) {
   function base64(bytes) {
     let str = '';
     for (let i = 0; i < bytes.length; i += 8192) str += String.fromCharCode(...bytes.subarray(i, i + 8192));
@@ -1003,7 +1095,7 @@ function designProof({name, filename, original, ttf, changed, license}) {
   }
   const phrase = changed.includes('ß') ? 'Bergstraße 01' : 'Hangar 01';
   const extra = changed.filter(c => !phrase.includes(c)).join('');
-  const sample = escape(extra ? phrase + ' / ' + extra : phrase);
+  const sample = escape(brief ? brief.log + '\n' + brief.control : extra ? phrase + ' / ' + extra : phrase);
   const pairs = changed.map(char => {
     const c = escape(char);
     return `<li><span>${c}</span><i aria-hidden="true"></i><span class="design">${c}</span></li>`;
@@ -1037,7 +1129,7 @@ li{display:flex;align-items:center;gap:.18em}
 li i{position:relative;width:.54em;height:2px;background:var(--accent)}
 li i:after{content:'';position:absolute;right:0;top:50%;width:.17em;height:.17em;
   transform:translateY(-50%) rotate(45deg);border:solid var(--accent);border-width:2px 2px 0 0}
-input,button{color:inherit;font-family:inherit;margin:0}
+${brief ? 'textarea,' : ''}input,button{color:inherit;font-family:inherit;margin:0}
 button,summary{background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
 button:hover,summary:hover{text-decoration-thickness:2px}
 :focus-visible{outline:2px solid;outline-offset:3px}
@@ -1091,7 +1183,8 @@ details{min-width:0}
   </div>
   <div class="tools">
     <label for="sample">Try your text</label>
-    <input id="sample" value="${sample}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512">
+    ${brief ? `<textarea id="sample" rows="2" autocomplete="off" spellcheck="false" maxlength="512">${sample}</textarea>` :
+    `<input id="sample" value="${sample}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="512">` }
     <button id="reset">Reset</button>
     <div class="scale">
       <label for="size">Size</label>
@@ -1125,7 +1218,7 @@ function render() {
     const cells = Math.max(8, Array.from(sample.value).length);
     // Each Plex Mono cell advances by 600 units on a 1000-unit em.
     const width = (main.clientWidth - 4) / (.6 * cells);
-    size.value = Math.floor(Math.min(width, Math.max(76, innerHeight * .15)));
+    size.value = ${brief ? '16' : 'Math.floor(Math.min(width, Math.max(76, innerHeight * .15)))'};
   }
   get('px').value = size.value + ' px';
   main.style.setProperty('--size', size.value + 'px');
@@ -1152,8 +1245,8 @@ Promise.all([load('Original', '${base64(original)}'), load('Design', selected)])
 `;
 }
 
-// Only the validated project is serialized. No access to the editor or its text.
-function designFiles({name, original, ttf, woff2, project, license}) {
+// The optional brief comes from a fixed build input. No access to private editor text.
+function designFiles({name, original, ttf, woff2, project, license, brief}) {
   if (!/^[A-Za-z0-9][A-Za-z0-9 ]*$/.test(name)) throw new TypeError('Invalid family name');
   const stem = name.replaceAll(' ', '');
   const filename = stem + '-Regular.ttf';
@@ -1163,9 +1256,10 @@ function designFiles({name, original, ttf, woff2, project, license}) {
     [filename]:ttf,
     [stem + '.beck']:JSON.stringify(project, null, 2) + '\n',
     'OFL.txt':license,
-    'proof.html':designProof({name, filename, original, ttf, changed, license}),
+    'proof.html':designProof({name, filename, original, ttf, changed, license, brief}),
     'README.txt':[
       name + ' Regular', '',
+      ...(brief ? brief.instructions : []),
       'Open proof.html offline to compare the drawings and try your own text.',
       'Open ' + filename + ' and choose Install, then select ' + name + ' in your app.',
       'Restart the app if the family is missing. Compare a changed word with the proof.',
@@ -1185,6 +1279,7 @@ function designFiles({name, original, ttf, woff2, project, license}) {
       'Keep OFL.txt with the font when sharing it.', '',
     ].join('\n'),
   };
+  if (brief) files[brief.filename] = brief.card.replaceAll('{{name}}', name);
   if (woff2) files[web] = woff2;
   return files;
 }
@@ -1248,6 +1343,379 @@ const Geometry = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = Geometry;
 
+// A v1 link carries the same design as a .beck file. Each row starts with a
+// character and variant, then (point index, x, y) for each moved point in order.
+const DesignLinks = (() => {
+  const validate = typeof module !== 'undefined' && module.exports
+    ? require('../outlines.js').validateOutlineProject : validateOutlineProject;
+  const limit = 1800;
+
+  // CRC-32 detects accidental changes, including edits that still parse as JSON.
+  function checksum(text) {
+    let crc = -1;
+    for (const char of text) {
+      crc ^= char.charCodeAt(0);
+      for (let i = 0; i < 8; i++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+    }
+    return (~crc >>> 0).toString(16).padStart(8, '0');
+  }
+
+  function encode(source, project) {
+    validate(source, project);
+    const rows = Object.entries(project.edits).map(([char, {variant, points}]) => {
+      const base = source.glyphs[char][variant].points;
+      const row = [char, variant];
+      points.forEach(([x, y], i) => {
+        if (x !== base[i][0] || y !== base[i][1]) row.push(i, x, y);
+      });
+      return row;
+    });
+    // The v1 character set is printable ASCII plus ß. All fit in one byte.
+    const data = JSON.stringify([project.version, project.source, project.name, rows]);
+    const body = btoa(data).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+    if (body.length + 8 > limit) {
+      throw new RangeError('This design is too large for a link. Share the font kit ZIP instead.');
+    }
+    return body + checksum(body);
+  }
+
+  function decode(source, token) {
+    const invalid = new TypeError('Invalid or incomplete design link. Ask for a new link or the font kit ZIP.');
+    if (typeof token !== 'string' || token.length > limit || !/^[A-Za-z0-9_-]+$/.test(token)) throw invalid;
+    const body = token.slice(0, -8);
+    if (checksum(body) !== token.slice(-8)) throw invalid;
+    let data;
+    try {
+      data = JSON.parse(atob(body.replaceAll('-', '+').replaceAll('_', '/')));
+    } catch {
+      throw invalid;
+    }
+    if (!Array.isArray(data) || data.length !== 4 || !Array.isArray(data[3])) throw invalid;
+    const [version, pin, name, rows] = data;
+    const project = {version, source:pin, name, edits:{}};
+    validate(source, project);
+    for (const row of rows) {
+      if (!Array.isArray(row) || (row.length - 2) % 3 !== 0) throw invalid;
+      const [char, variant] = row;
+      if (typeof char !== 'string' || !Object.hasOwn(source.glyphs, char) ||
+          !Number.isInteger(variant) || !source.glyphs[char][variant]) throw invalid;
+      const points = source.glyphs[char][variant].points.map(([x, y]) => [x, y]);
+      for (let i = 2; i < row.length; i += 3) {
+        const index = row[i];
+        if (!Number.isInteger(index) || index < 0 || index >= points.length) throw invalid;
+        points[index] = [row[i + 1], row[i + 2]];
+      }
+      project.edits[char] = {variant, points};
+    }
+    // Validate the reconstructed contours and reject duplicate or redundant
+    // changes, reordered points and alternative encodings of the same data.
+    if (encode(source, project) !== token) throw invalid;
+    return project;
+  }
+  return {encode, decode};
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = DesignLinks;
+
+// Local, opt-in follow-up for the Tide log challenge. Neither output takes a project.
+const FieldReturn = (() => {
+  const choices = Object.freeze({
+    reuse: Object.freeze({
+      yes: 'Yes, we used it for another task',
+      no: 'No, neither of us used it again',
+      unknown: 'I’m not sure',
+      blocked: 'We couldn’t try it',
+    }),
+    reason: Object.freeze({
+      fit: 'It suited the work',
+      clarity: 'Easier to tell apart',
+      original: 'Preferred our usual font',
+      opportunity: 'No other task came up',
+      setup: 'Setup or usage problems',
+      other: 'Another reason',
+    }),
+    handoff: Object.freeze({
+      none: 'No handoff',
+      shared: 'Shared, result unknown',
+      opened: 'Font worked on reopen',
+      revised: 'Saved a second version',
+      blocked: 'Couldn’t use the font',
+    }),
+  });
+
+  function report({reuse, reason, handoff}) {
+    const lines = ['Beck Type 15-minute challenge · Tide log v1', ''];
+    function add(field, label, key) {
+      if (typeof key !== 'string' || !Object.hasOwn(choices[field], key)) {
+        throw new TypeError('Invalid ' + field + ' choice');
+      }
+      lines.push('- ' + label + ' — ' + choices[field][key]);
+    }
+    add('reuse', 'Day 7 reuse', reuse);
+    if (reason != null && reason !== '') add('reason', 'Reason', reason);
+    if (handoff != null && handoff !== '') add('handoff', 'Handoff', handoff);
+    const body = lines.join('\n');
+    const issue = new URL('https://github.com/uburuntu/beck-type/issues/new');
+    issue.searchParams.set('title', 'Tide log v1 · Day 7 feedback');
+    issue.searchParams.set('body', body);
+    return {body, url: issue.href};
+  }
+
+  function followUp(url) {
+    // Preserve a site prefix but never copy credentials, queries, fragments or local paths.
+    const fallback = 'https://type.rmbk.me/challenge/#follow-up';
+    let target;
+    try { target = new URL(url); } catch { return fallback; }
+    if (!['https:', 'http:'].includes(target.protocol) ||
+        !/^[a-z0-9._:\[\]-]+$/i.test(target.host) ||
+        !/^(?:\/[\w.~-]+)*\/challenge\/$/.test(target.pathname)) return fallback;
+    return target.origin + target.pathname + '#follow-up';
+  }
+
+  function calendar(start, url) {
+    const link = followUp(url);
+    const question = 'Did either of you use the font again for another task?';
+    const date = new Date(Date.prototype.getTime.call(start));
+    function compact(d) {
+      const year = d.getUTCFullYear();
+      if (year < 1 || year > 9999) throw new RangeError('Expected a four-digit year');
+      return d.toISOString().replace(/[-:]/g, '').slice(0, 15);
+    }
+    // Do calendar arithmetic on the local date alone, even across DST changes.
+    function day(offset) {
+      const d = new Date(0);
+      d.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+      return compact(d).slice(0, 8);
+    }
+    // A UID belongs only to this calendar event and never enters the link or report.
+    const random = globalThis.crypto || require('node:crypto').webcrypto;
+    const uid = random.getRandomValues(new Uint32Array(4)).join('-');
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beck Type//Tide log v1//EN',
+      'BEGIN:VEVENT', 'UID:' + uid + '@type.rmbk.me', 'DTSTAMP:' + compact(date) + 'Z',
+      'DTSTART;VALUE=DATE:' + day(7), 'DTEND;VALUE=DATE:' + day(8),
+      'TRANSP:TRANSPARENT', 'SUMMARY:Beck Type follow-up',
+      'DESCRIPTION:' + question + '\\n' + link, 'URL:' + link,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT9H', 'DESCRIPTION:' + question,
+      'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',
+    ];
+    // All content is ASCII. A continuation space counts toward the 75-octet limit.
+    return lines.map(line => line.match(/.{1,74}/g).join('\r\n ')).join('\r\n') + '\r\n';
+  }
+
+  return {choices, calendar, report};
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = FieldReturn;
+
+// Hosted editor only. A project and the fixed examples are the only inputs to
+// sharing. Never read the proof textarea, clipboard, storage or browser history.
+function createHandoff({$, source, modal, pick, deliver, download, read, log, control}) {
+  const url = new URL(location.href);
+  const challenge = url.searchParams.get('challenge') === 'tide';
+  const incoming = url.searchParams.get('view') === 'shared' || url.hash.startsWith('#design=');
+  const sample = log + '\n' + control;
+  const initialName = 'Tide Draft';
+  const note = $('handoff-note');
+  const nameKey = name => name.toLowerCase().replaceAll(' ', '');
+  const reserved = [initialName, 'Beck Grove', ...Object.values(presets).map(p => p.project.name)].map(nameKey);
+  let received, receivedName, showReceipt = false, clock, start;
+
+  function init(blank) {
+    let candidate;
+    if (incoming) {
+      const token = url.hash.startsWith('#design=') ? url.hash.slice(8) : '';
+      // A later reload should never silently reapply an old link to a new draft.
+      url.hash = '';
+      url.searchParams.delete('view');
+      url.searchParams.delete('font');
+      window.history.replaceState(null, '', url);
+      candidate = DesignLinks.decode(source, token);
+      received = JSON.stringify(candidate);
+      receivedName = nameKey(candidate.name);
+      showReceipt = true;
+    } else if (challenge) {
+      candidate = {...blank, name:initialName};
+    }
+    if (!challenge) {
+      const invite = document.createElement('a');
+      invite.textContent = '15-minute challenge →';
+      invite.href = '../challenge/';
+      invite.target = '_blank';
+      invite.rel = 'noopener noreferrer';
+      document.querySelector('footer span').append(' ',invite);
+    }
+    if (challenge) {
+      $('field-bar').hidden = false;
+      $('sheet-note').hidden = false;
+      $('try-fonts').hidden = true;
+      $('countdown').hidden = incoming;
+      $('size').value = 16;
+      $('modes').querySelector('[data-mode=both]').click();
+    }
+    $('share-export').hidden = false;
+    return candidate;
+  }
+
+  function tick() {
+    const seconds = Math.max(0, 900 - Math.floor((Date.now() - start) / 1000));
+    const pad = value => String(value).padStart(2, '0');
+    $('countdown').textContent = pad(Math.floor(seconds / 60)) + ':' + pad(seconds % 60);
+    if (!seconds) {
+      clearInterval(clock);
+      $('countdown').textContent = 'Time’s up';
+      $('countdown').title = 'You can keep working and share whenever you’re ready.';
+    }
+  }
+
+  function stop() {
+    if (!clock) return;
+    clearInterval(clock);
+    clock = null;
+    if (Date.now() - start < 900000) {
+      const elapsed = Math.max(0, Math.floor((Date.now() - start) / 1000));
+      $('countdown').textContent = 'Done in '+Math.floor(elapsed/60)+':'+String(elapsed%60).padStart(2,'0');
+      $('countdown').setAttribute('aria-label', 'Elapsed time');
+    } else tick();
+  }
+
+  function changed(project, char) {
+    const edit = project.edits[char];
+    if (!edit) return false;
+    const original = source.glyphs[char][0].points;
+    return edit.variant !== 0 || edit.points.some(([x,y], i) => x !== original[i][0] || y !== original[i][1]);
+  }
+
+  function inspect(char, target) {
+    pick(char);
+    const button = document.querySelector(target);
+    button.focus({preventScroll:true});
+    button.scrollIntoView({block:'nearest'});
+  }
+
+  function issue(project) {
+    if (!challenge) return;
+    if (!changed(project, '0')) {
+      return ['Choose a zero or drag a point to change it.', 'Edit zero', () => inspect('0', '#variants button')];
+    }
+    const edited = [...control].find(c => changed(project, c));
+    if (edited) {
+      return ['Keep '+control+' unchanged. Reset '+edited+' to its original drawing.', 'Inspect '+edited, () => inspect(edited, '#reset')];
+    }
+    if (reserved.includes(nameKey(project.name)) ||
+        (received && received !== JSON.stringify(project) && nameKey(project.name) === receivedName)) {
+      return ['Give your font a distinct name before sharing.', 'Name your font', () => $('project-name').click()];
+    }
+  }
+
+  function ready() {
+    const project = read();
+    if (challenge) {
+      if (!incoming && !start) {
+        start = Date.now();
+        tick();
+        clock = setInterval(tick, 1000);
+      }
+      const problem = issue(project);
+      $('next-step').textContent = problem ? problem[0] : 'Compare the log at 16 px';
+      $('next-step').onclick = problem ? problem[2] : share;
+      $('share').disabled = false;
+      $('next-step').disabled = false;
+    }
+    if (received && challenge) {
+      $('share').firstChild.textContent = JSON.stringify(project) === received ? 'View kit ' : 'Share font ';
+    }
+    if (showReceipt) {
+      showReceipt = false;
+      share();
+    }
+  }
+
+  function share() {
+    const project = read();
+    const recipient = JSON.stringify(project) === received;
+    const problem = issue(project);
+    const comparison = challenge ? sample : Object.keys(project.edits).join(' ') || 'Hangar 01';
+    $('before').textContent = $('after').textContent = comparison;
+    $('after-name').textContent = project.name;
+    $('return').hidden = !challenge;
+    $('handoff-ready').hidden = Boolean(problem);
+    $('fix').hidden = !problem;
+    $('incoming').hidden = !recipient;
+    $('outgoing').hidden = recipient;
+    $('revise').hidden = !recipient;
+    $('copy-sample').hidden = !recipient;
+    $('link').value = note.textContent = '';
+    const line = $('feedback-line');
+    if (problem) {
+      line.textContent = problem[0];
+      $('fix').textContent = problem[1];
+      $('fix').onclick = () => { $('popup').close(); problem[2](); };
+    } else {
+      line.textContent = challenge ? 'Check the zero at 16 px. '+control+' keeps its original drawings.' :
+        'Compare the drawings at 16 px.';
+      if (!recipient) {
+        try {
+          const link = new URL('./', location.href);
+          if (challenge) link.searchParams.set('challenge', 'tide');
+          link.searchParams.set('view', 'shared');
+          link.hash = 'design=' + DesignLinks.encode(source, project);
+          $('link').value = link.href;
+        } catch (error) {
+          $('outgoing').hidden = true;
+          line.textContent = error.message;
+        }
+      }
+    }
+    modal('handoff', problem ? 'Before you share' : recipient ? 'Try '+project.name : 'Share '+project.name);
+    $('popup').scrollTop = 0;
+    $('close').focus({preventScroll:true});
+  }
+  $('share').onclick = $('share-export').onclick = share;
+  $('shared-kit').onclick = () => deliver('zip');
+  $('revise').onclick = () => {
+    $('popup').close();
+    $('project-name').click();
+  };
+  $('link').onclick = () => $('link').select();
+  $('copy-link').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('link').value);
+      note.textContent = 'Link copied. Send it to a colleague to try the font.';
+      stop();
+    } catch {
+      $('link').focus();
+      $('link').select();
+      note.textContent = 'Use your device’s Copy command to copy the selected link.';
+    }
+  };
+  $('copy-sample').onclick = async () => {
+    try {
+      await navigator.clipboard.writeText($('after').textContent);
+      note.textContent = 'Sample copied. Paste it into your document.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents($('after'));
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+      note.textContent = 'Use your device’s Copy command to copy the selected sample.';
+    }
+  };
+  $('remind').onclick = () => {
+    const link = new URL('../challenge/#follow-up', location.href);
+    download(FieldReturn.calendar(new Date(), link.href), 'Beck-Type-follow-up.ics', 'text/calendar');
+    note.textContent = 'Open the file and add the event to your calendar.';
+  };
+
+  return {
+    init, ready, challenge, sample:challenge ? sample : null,
+    loading() { $('share').disabled = true; $('next-step').disabled = true; },
+    exported() {
+      if (challenge && !issue(read())) stop();
+    },
+  };
+}
+
+const fieldExamples = {"log":"O0-17   1.08 m","control":"EAST 24","filename":"East-Pier.svg","card":"\u003csvg xmlns=\"http://www.w3.org/2000/svg\" width=\"680\" height=\"430\" viewBox=\"0 0 680 430\">\n  \u003ctitle>East Pier \u00b7 Tide log\u003c/title>\n  \u003cdesc>Fictional shift record. Install {{name}} and compare the zero and the control with proof.html.\u003c/desc>\n  \u003crect width=\"680\" height=\"430\" fill=\"#faf8ef\"/>\n  \u003crect x=\"24\" y=\"24\" width=\"632\" height=\"124\" fill=\"#bcdfef\"/>\n  \u003ccircle cx=\"584\" cy=\"87\" r=\"42\" fill=\"#ff612d\"/>\n  \u003cpath d=\"M24 148h632M24 186h632M24 234h632M24 282h632M24 330h632M24 378h632M185 148v230M480 148v230\" stroke=\"#092542\" fill=\"none\"/>\n  \u003cg fill=\"#092542\" font-family=\"{{name}}\" font-size=\"16\">\n    \u003ctext x=\"40\" y=\"61\">EAST PIER / NIGHT SHIFT\u003c/text>\n    \u003ctext x=\"36\" y=\"124\" font-size=\"56\">Tide log\u003c/text>\n    \u003ctext x=\"536\" y=\"115\" font-size=\"80\">O0\u003c/text>\n    \u003ctext x=\"40\" y=\"173\">Time\u003c/text>\u003ctext x=\"202\" y=\"173\">Station / level\u003c/text>\u003ctext x=\"496\" y=\"173\">Sector\u003c/text>\n    \u003ctext x=\"40\" y=\"216\">21:00\u003c/text>\u003ctext x=\"202\" y=\"216\" xml:space=\"preserve\">O1-17   1.02 m\u003c/text>\u003ctext x=\"496\" y=\"216\">EAST 24\u003c/text>\n    \u003ctext x=\"40\" y=\"264\">22:00\u003c/text>\u003ctext id=\"changed\" x=\"202\" y=\"264\" xml:space=\"preserve\">O0-17   1.08 m\u003c/text>\u003ctext id=\"control\" x=\"496\" y=\"264\">EAST 24\u003c/text>\n    \u003ctext x=\"40\" y=\"312\">23:00\u003c/text>\u003ctext x=\"202\" y=\"312\" xml:space=\"preserve\">00-17   1.10 m\u003c/text>\u003ctext x=\"496\" y=\"312\">EAST 24\u003c/text>\n    \u003ctext x=\"40\" y=\"360\">00:00\u003c/text>\n    \u003ctext x=\"24\" y=\"410\" font-size=\"14\">{{name}} / Regular\u003c/text>\n    \u003ctext x=\"656\" y=\"410\" text-anchor=\"end\" font-size=\"14\">Practice log\u003c/text>\n  \u003c/g>\n\u003c/svg>\n","instructions":["East Pier / Tide log","","Open proof.html to compare these lines at 16 px. Look for the zero next to O.","O0-17   1.08 m","EAST 24","","If you can install fonts, try this family in a document you can save.","Use the two lines above or edit East-Pier.svg. Save and reopen the document.","Check the selected family and compare both lines against the proof.","For a revision, open the .beck file at https://type.rmbk.me/workbench/?challenge=tide","and use a new name before exporting so both versions remain available.","After a week, did either of you choose it for another task? One reply per pair is enough.","Optional feedback at https://type.rmbk.me/challenge/#follow-up",""]};
 (() => {
 'use strict';
 const $ = id => document.getElementById(id);
@@ -1274,6 +1742,9 @@ const push = (id,value) => $(id).setAttribute('aria-pressed',String(value));
 const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
 const stem = (design=project) => design.name.replaceAll(' ','');
 const snapshot = () => ({project,active,point});
+
+const handoff = typeof createHandoff === 'function' ?
+  createHandoff({$,source:S,modal,pick,deliver,download,read:() => project,...fieldExamples}) : null;
 
 function message(text) {
   clearTimeout(toast);
@@ -1310,8 +1781,8 @@ function sample() {
     g:'A good day to go exploring.', a:'A small atlas of faraway places.',
     '0':'Room 07 opens at 09:00.', 'ß':'Zu Fuß über die große Straße.'
   };
-  draft.value = preset?.sample.includes(active) ? preset.sample :
-    examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3));
+  draft.value = handoff?.sample || (preset?.sample.includes(active) ? preset.sample :
+    examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3)));
   sizeProof();
 }
 function sizeProof() {
@@ -1337,6 +1808,7 @@ function scheduleFont() {
   const id = ++revision;
   $('export').disabled = true;
   lastBytes = null;
+  handoff?.loading();
   cancelAnimationFrame(frame);
   frame = requestAnimationFrame(async () => {
     try {
@@ -1349,6 +1821,7 @@ function scheduleFont() {
       previousFace = face;
       lastBytes = bytes;
       $('export').disabled = false;
+      handoff?.ready();
       sizeProof();
     } catch (error) {
       if (id === revision) message('Unable to preview this edit. Undo it or reset the glyph.');
@@ -1774,8 +2247,8 @@ $('try-fonts').onclick = () => modal('fonts','Try a font');
 function replace({candidate,slug}) {
   project = candidate;
   preset = slug ? presets[slug] : undefined;
-  document.title = (preset ? preset.project.name+' · ' : '')+'Font workbench · Beck Type';
-  active = preset?.focus || Object.keys(project.edits)[0] || 'g';
+  document.title = handoff?.challenge ? 'Tide log · Beck Type workbench' : (preset ? preset.project.name+' · ' : '')+'Font workbench · Beck Type';
+  active = handoff?.challenge ? '0' : preset?.focus || Object.keys(project.edits)[0] || 'g';
   point = 0;
   past.length = future.length = 0;
   saved = JSON.stringify(candidate);
@@ -1854,8 +2327,9 @@ async function deliver(format, design=project, ttf=lastBytes) {
   if (exporting || !ttf) return;
   exporting = true;
   const name = stem(design), fromPicker = !$('fonts-fields').hidden;
-  const status = $(fromPicker ? 'kit-note' : 'summary'), before = status.textContent;
-  const busyButtons = all('#downloads button, #font-list button, #close');
+  const sharing = !!$('handoff-fields') && !$('handoff-fields').hidden;
+  const status = $(sharing ? 'handoff-note' : fromPicker ? 'kit-note' : 'summary'), before = status.textContent;
+  const busyButtons = all('#downloads button, #font-list button, #close, #handoff-fields button, #share-export');
   busyButtons.forEach(b => b.disabled = true);
   $('error').textContent = '';
   status.textContent = 'Preparing '+format.toUpperCase()+'…';
@@ -1867,19 +2341,27 @@ async function deliver(format, design=project, ttf=lastBytes) {
       await new FontFace('WebExport',woff2).load();
       if (format === 'woff2') download(woff2,name+'-Regular.woff2','font/woff2');
       else {
-        const bytes = designKit({name:design.name,original,ttf,woff2,project:design,license:S.license});
+        const bytes = designKit({name:design.name,original,ttf,woff2,project:design,license:S.license,
+          brief:handoff?.challenge ? fieldExamples : undefined});
         download(bytes,name+'.zip','application/zip');
-        if (!fromPicker) saved = JSON.stringify(design);
+        if (!fromPicker) {
+          saved = JSON.stringify(design);
+          handoff?.exported();
+        }
       }
     }
-    popup.close();
-    message(design.name+' · '+format.toUpperCase()+' ready');
+    if (sharing) status.textContent = name+'.zip is ready to share.';
+    else {
+      popup.close();
+      message(design.name+' · '+format.toUpperCase()+' ready');
+    }
   } catch(error) {
+    if (sharing) status.textContent = before;
     $('error').textContent = error.message + (fromPicker ?
       ' Choose Customize and export the desktop TTF.' : ' Try the desktop TTF.');
   } finally {
     exporting = false;
-    status.textContent = before;
+    if (!sharing) status.textContent = before;
     busyButtons.forEach(b => b.disabled = false);
   }
 }
@@ -1931,15 +2413,16 @@ async function start() {
     }
     document.fonts.add(await new FontFace('Base',original).load());
     await buildPicker();
+    const initial = handoff?.init(blank());
     $('studio').hidden = false;
     $('loading').hidden = true;
-    if (innerWidth < 650) $('size').value = 25;
+    if (!handoff?.challenge && innerWidth < 650) $('size').value = 25;
     $('size').oninput();
     const ids = new URLSearchParams(location.search).getAll('font');
-    const slug = ids.length === 1 && Object.hasOwn(presets,ids[0]) ? ids[0] : null;
-    replace({candidate:slug ? presets[slug].project : project,slug});
+    const slug = !initial && ids.length === 1 && Object.hasOwn(presets,ids[0]) ? ids[0] : null;
+    replace({candidate:initial || (slug ? presets[slug].project : project),slug});
     for (const bar of all('header,footer')) bar.inert = false;
-    if (ids.length && !slug) message('Unknown font. Choose Try fonts to see the available designs.');
+    if (!initial && ids.length && !slug) message('Unknown font. Choose Try fonts to see the available designs.');
   } catch(error) {
     $('loading').hidden = false;
     $('loading').textContent = 'Unable to start the workbench. '+error.message;

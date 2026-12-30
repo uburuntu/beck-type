@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Design a zero for a tide log in 15 minutes. Make a working font, share it with a colleague and tell us a week later if you used it again.">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#bcdfef">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src data:; form-action 'none'; base-uri 'none'">
+<link rel="icon" href="data:,">
+<title>15-minute font challenge · The tide log · Beck Type</title>
+<style>@font-face{font-family:Log;src:url(../workbench/source/IBMPlexMono-Regular.ttf) format("truetype");font-display:swap}
+:root{--ink:#092542;--paper:#faf8ef;--sky:#bcdfef;--flare:#ff612d;--gutter:clamp(18px,5.1vw,90px);
+  background:var(--paper);color:var(--ink);font:16px/1.45 Arial,sans-serif;accent-color:var(--ink)}
+*{box-sizing:border-box}
+body,figure,h1,h2,p,fieldset,legend{margin:0;padding:0;border:0}
+a,button,select,textarea{color:inherit;font:inherit;text-decoration:none;background:none;border:none;padding:0}
+a,button,select,input,label{cursor:pointer}
+a:hover,button:hover,.under{text-decoration:underline;text-underline-offset:.25em}
+.under:hover{text-decoration-thickness:2px}
+:focus-visible{outline:3px solid #234dd1;outline-offset:3px}
+.wrap{width:min(1620px,100% - 2 * var(--gutter));margin:auto}
+header,footer,nav,.brand,.action,figcaption,.label,.actions,#reuse label{display:flex;align-items:center}
+header,footer,figcaption{justify-content:space-between}
+header,footer{min-height:clamp(66px,5.8vw,92px);color:#141411}
+.brand{gap:10px;font-weight:700;font-size:clamp(21px,2.25vw,30px);letter-spacing:-.07em}
+.brand svg{width:1.48em;height:1.16em}
+nav{gap:clamp(17px,3vw,54px)}
+nav a,footer a,.under{padding:12px 0}
+.sea{background:var(--sky);border-block:1px solid}
+.spread,.row{display:grid;grid-template-columns:44% minmax(0,1fr);gap:6%}
+.spread{align-items:center;padding-block:clamp(28px,3vw,65px)}
+.label,figcaption,code,small,output,b,textarea{font:14px/1.4 Log,monospace}
+.label,figcaption{text-transform:uppercase;letter-spacing:.045em}
+.label{gap:10px}
+.label svg{width:23px;height:23px;stroke:currentColor;stroke-width:1.6;fill:none}
+h1,h2{font-weight:500;line-height:.96;letter-spacing:-.075em;margin:.23em 0 .32em -.045em}
+h1{font-size:min(7.7vw,140px)}
+p{font-size:clamp(18px,1.48vw,27px);letter-spacing:-.023em;line-height:1.38;max-width:34em;text-wrap:pretty}
+p+p{margin-top:.8em}
+b{font-size:1em;white-space:nowrap}
+.action{background:var(--ink);color:white;min-height:54px;border-radius:40px;gap:36px;padding:10px 24px;
+  font-size:clamp(17px,1.3vw,22px);width:fit-content;letter-spacing:-.018em}
+.action:hover{background:#163d62;text-decoration:none}
+#start{margin-top:1.65em}
+#start span{font:1.5em/1 Log,monospace}
+small,output{display:block;font-size:13px}
+small{margin-top:12px}
+.tide{display:block;width:100%}
+figcaption{border-top:1px solid;padding-top:14px;gap:10px;flex-wrap:wrap}
+code{font-size:16px;white-space:pre;text-transform:none;letter-spacing:normal}
+.row{padding-block:clamp(40px,5.2vw,90px);border-bottom:1px solid}
+h2{font-size:min(6.8vw,120px)}
+.row>div:first-child p{max-width:23em}
+.instructions p{border-top:1px solid;padding-top:15px;margin-bottom:1.3em}
+.instructions p:last-child{margin-bottom:0}
+strong,legend,#feedback>label,#review label{display:block;font-weight:600;font-size:clamp(18px,1.4vw,25px);letter-spacing:-.025em;margin-bottom:8px}
+.instructions b{font:600 1em Arial,sans-serif}
+#follow-up:focus{outline:none}
+#calendar{margin-top:.6em}
+fieldset{min-width:0}
+#reuse{margin-top:6px}
+#reuse label{gap:13px;min-height:48px;border-top:1px solid #a2b0b8;padding:9px 0}
+#reuse label:last-child{border-bottom:1px solid #a2b0b8}
+input{width:20px;height:20px;flex:none;margin:0 0 0 3px}
+#feedback>label,#review{margin-top:24px}
+#feedback label span{font-size:14px;font-weight:400;margin-left:6px}
+select,textarea{width:100%;border:1px solid;padding:10px 12px;border-radius:0;min-height:48px;background:var(--paper)}
+textarea{resize:vertical;min-height:9em;margin-bottom:12px}
+.privacy{font-size:16px;margin-top:24px}
+.actions{gap:10px 24px;flex-wrap:wrap}
+#copied{margin-top:8px}
+@media(max-width:950px){
+  .spread,.row{grid-template-columns:47% 49%;gap:4%}
+  figcaption{font-size:12px}
+  #feedback label span{display:block;margin-left:0}
+}
+@media(max-width:760px){
+  .spread,.row{display:block}
+  figure,.row>div+div{margin-top:32px}
+  .tide{max-height:54vw}
+  .label{font-size:13px}
+  small{font:14px/1.4 Arial,sans-serif}
+  h1{font-size:15vw}
+  h2{font-size:13vw}
+  h2 br{display:none}
+  #start{margin-top:22px}
+  header,footer{font-size:14px}
+  .brand{gap:6px}
+}
+@media(max-width:540px){
+  nav a:first-child{display:none}
+  select{white-space:normal}
+  figcaption{font-size:11px}
+  .tide{max-height:none}
+  h2 br{display:block}
+}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 49 38" aria-hidden="true"><path fill="currentColor" d="M0 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H0zM15 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H15a11 11 0 0 0 1-18A11 11 0 0 0 15 1M30 1h10a9 9 0 0 1 0 18 9 9 0 0 1 0 18H30a11 11 0 0 0 1-18A11 11 0 0 0 30 1"/>
+</svg>Beck Type</a>
+  <nav><a href="../workbench/">Workbench</a><a href="#follow-up">Week 1 feedback ↓</a></nav>
+</header>
+<main>
+  <section class="sea">
+    <div class="wrap spread">
+      <div class="brief">
+        <div class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="9"/><path d="M12 4V1m-3 0h6m3 5 2-2M12 7v6l4 2"/></svg>15-minute font challenge</div>
+        <h1>The tide log</h1>
+        <p>The night crew at East Pier copies water levels into a daily log. At 16&nbsp;px, the dot inside the zero is easy to miss. One wrong character sends a reading to the wrong station.</p>
+        <p>Redraw <b>0</b> so it stands apart from <b>O</b>. Keep the columns aligned and <b>EAST 24</b> unchanged.</p>
+        <a class="action" href="../workbench/?challenge=tide" id="start">Start the challenge <span>→</span></a>
+        <small>The timer starts in the editor. You can keep going after 15 minutes.</small>
+      </div>
+      <figure>
+        <svg class="tide" viewBox="0 0 740 560" aria-hidden="true">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse" y="24">
+              <path d="M0 40V0H40" stroke="currentColor" stroke-opacity=".26" fill="none"/>
+            </pattern>
+          </defs>
+          <path fill="url(#grid)" d="M0 0h740v560H0z"/>
+          <circle cx="384" cy="205" r="163" fill="var(--flare)"/>
+          <g id="pair" fill="currentColor">
+    <path transform="translate(114 370) scale(.44 -.44)" d="M300 -12Q236 -12 190.0 12.5Q144 37 114.0 83.0Q84 129 70.0 196.0Q56 263 56 349Q56 434 70.0 501.5Q84 569 114.0 615.0Q144 661 190.0 685.5Q236 710 300 710Q364 710 410.0 685.5Q456 661 486.0 615.0Q516 569 530.0 501.5Q544 434 544 349Q544 263 530.0 196.0Q516 129 486.0 83.0Q456 37 410.0 12.5Q364 -12 300 -12ZM300 61Q342 61 371.0 77.5Q400 94 419.0 124.0Q438 154 446.5 196.5Q455 239 455 292V406Q455 458 446.5 501.0Q438 544 419.0 574.0Q400 604 371.0 620.5Q342 637 300 637Q258 637 229.0 620.5Q200 604 181.0 574.0Q162 544 153.5 501.0Q145 458 145 406V292Q145 239 153.5 196.5Q162 154 181.0 124.0Q200 94 229.0 77.5Q258 61 300 61Z"/>
+    <path transform="translate(390 370) scale(.44 -.44)" d="M300 -12Q236 -12 190.0 12.5Q144 37 114.0 83.0Q84 129 70.0 196.0Q56 263 56 349Q56 434 70.0 501.5Q84 569 114.0 615.0Q144 661 190.0 685.5Q236 710 300 710Q364 710 410.0 685.5Q456 661 486.0 615.0Q516 569 530.0 501.5Q544 434 544 349Q544 263 530.0 196.0Q516 129 486.0 83.0Q456 37 410.0 12.5Q364 -12 300 -12ZM300 61Q342 61 372.0 77.5Q402 94 420.5 124.0Q439 154 448.0 196.5Q457 239 457 292V406Q457 458 448.0 501.0Q439 544 420.5 574.0Q402 604 372.0 620.5Q342 637 300 637Q258 637 228.0 620.5Q198 604 179.5 574.0Q161 544 152.0 501.0Q143 458 143 406V292Q143 239 152.0 196.5Q161 154 179.5 124.0Q198 94 228.0 77.5Q258 61 300 61ZM300 290Q265 290 251.5 304.0Q238 318 238 338V360Q238 380 251.5 394.0Q265 408 300 408Q335 408 348.5 394.0Q362 380 362 360V338Q362 318 348.5 304.0Q335 290 300 290Z"/>
+  </g>
+  <path d="M0 24h46M0 32h16M0 40h16M0 48h16M0 56h16M0 64h28M0 72h16M0 80h16M0 88h16M0 96h16M0 104h46M0 112h16M0 120h16M0 128h16M0 136h16M0 144h28M0 152h16M0 160h16M0 168h16M0 176h16M0 184h46M0 192h16M0 200h16M0 208h16M0 216h16M0 224h28M0 232h16M0 240h16M0 248h16M0 256h16M0 264h46M0 272h16M0 280h16M0 288h16M0 296h16M0 304h28M0 312h16M0 320h16M0 328h16M0 336h16M0 344h46M0 352h16M0 360h16M0 368h16M0 376h16M0 384h28M0 392h16M0 400h16M0 408h16M0 416h16M0 424h46M0 432h16M0 440h16M0 448h16M0 456h16M0 464h28M0 472h16M0 480h16M0 488h16M0 496h16M0 504h46M0 512h16M0 520h16M0 528h16M0 536h16M0 544h28" stroke="currentColor" stroke-width="2"/>
+  <path d="M0 384H740" stroke="currentColor" stroke-width="2"/>
+  <path fill="var(--flare)" d="M0 371l23 13-23 13zm740 0-23 13 23 13z"/>
+  <svg x="0" y="388" width="740" height="5" viewBox="0 388 740 5" overflow="hidden"><use href="#pair" transform="translate(0 766) scale(1 -1)"/></svg><svg x="0" y="395" width="740" height="5" viewBox="0 395 740 5" overflow="hidden"><use href="#pair" transform="translate(8 766) scale(1 -1)"/></svg><svg x="0" y="402" width="740" height="5" viewBox="0 402 740 5" overflow="hidden"><use href="#pair" transform="translate(-5 766) scale(1 -1)"/></svg><svg x="0" y="409" width="740" height="5" viewBox="0 409 740 5" overflow="hidden"><use href="#pair" transform="translate(5 766) scale(1 -1)"/></svg><svg x="0" y="416" width="740" height="5" viewBox="0 416 740 5" overflow="hidden"><use href="#pair" transform="translate(-3 766) scale(1 -1)"/></svg><svg x="0" y="423" width="740" height="5" viewBox="0 423 740 5" overflow="hidden"><use href="#pair" transform="translate(-12 766) scale(1 -1)"/></svg><svg x="0" y="430" width="740" height="5" viewBox="0 430 740 5" overflow="hidden"><use href="#pair" transform="translate(17 766) scale(1 -1)"/></svg><svg x="0" y="437" width="740" height="4" viewBox="0 437 740 4" overflow="hidden"><use href="#pair" transform="translate(-5 766) scale(1 -1)"/></svg><svg x="0" y="444" width="740" height="4" viewBox="0 444 740 4" overflow="hidden"><use href="#pair" transform="translate(-3 766) scale(1 -1)"/></svg><svg x="0" y="451" width="740" height="4" viewBox="0 451 740 4" overflow="hidden"><use href="#pair" transform="translate(12 766) scale(1 -1)"/></svg><svg x="0" y="458" width="740" height="4" viewBox="0 458 740 4" overflow="hidden"><use href="#pair" transform="translate(-22 766) scale(1 -1)"/></svg><svg x="0" y="465" width="740" height="4" viewBox="0 465 740 4" overflow="hidden"><use href="#pair" transform="translate(11 766) scale(1 -1)"/></svg><svg x="0" y="472" width="740" height="4" viewBox="0 472 740 4" overflow="hidden"><use href="#pair" transform="translate(11 766) scale(1 -1)"/></svg><svg x="0" y="479" width="740" height="4" viewBox="0 479 740 4" overflow="hidden"><use href="#pair" transform="translate(-20 766) scale(1 -1)"/></svg><svg x="0" y="486" width="740" height="3" viewBox="0 486 740 3" overflow="hidden"><use href="#pair" transform="translate(22 766) scale(1 -1)"/></svg><svg x="0" y="493" width="740" height="3" viewBox="0 493 740 3" overflow="hidden"><use href="#pair" transform="translate(-14 766) scale(1 -1)"/></svg><svg x="0" y="500" width="740" height="3" viewBox="0 500 740 3" overflow="hidden"><use href="#pair" transform="translate(-12 766) scale(1 -1)"/></svg><svg x="0" y="507" width="740" height="3" viewBox="0 507 740 3" overflow="hidden"><use href="#pair" transform="translate(32 766) scale(1 -1)"/></svg><svg x="0" y="514" width="740" height="3" viewBox="0 514 740 3" overflow="hidden"><use href="#pair" transform="translate(-25 766) scale(1 -1)"/></svg><svg x="0" y="521" width="740" height="3" viewBox="0 521 740 3" overflow="hidden"><use href="#pair" transform="translate(9 766) scale(1 -1)"/></svg><svg x="0" y="528" width="740" height="3" viewBox="0 528 740 3" overflow="hidden"><use href="#pair" transform="translate(14 766) scale(1 -1)"/></svg><svg x="0" y="535" width="740" height="2" viewBox="0 535 740 2" overflow="hidden"><use href="#pair" transform="translate(-38 766) scale(1 -1)"/></svg><svg x="0" y="542" width="740" height="2" viewBox="0 542 740 2" overflow="hidden"><use href="#pair" transform="translate(34 766) scale(1 -1)"/></svg><svg x="0" y="549" width="740" height="2" viewBox="0 549 740 2" overflow="hidden"><use href="#pair" transform="translate(-3 766) scale(1 -1)"/></svg>
+        </svg>
+        <figcaption><span>East Pier / 16 px</span><code>O0-17   1.08 m</code></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap row" id="handoff">
+    <div>
+      <div class="label">At the end of the shift</div>
+      <h2>Pass it on</h2>
+      <p>Use the fictional log above. No account or software install is needed to design or preview the font.</p>
+    </div>
+    <div class="instructions">
+      <p><strong>Designer</strong>Start with IBM Plex Mono. Pick a different zero or move its points. Compare the log and the unchanged line at 16&nbsp;px. Name your font and choose <b>Share font</b>.</p>
+      <p><strong>Handoff</strong>Send the link to one colleague or attach the full ZIP. Anyone with the link can get the font, editable project, proof and license. Your test text stays in your tab.</p>
+      <p><strong>Colleague</strong>Try the font in a document you can save. Use your own document or the kit’s editable East-Pier.svg. Reopen it and compare both lines with the proof. Then try a change under a new name so you can keep both designs.</p>
+    </div>
+  </section>
+
+  <section class="wrap row" id="follow-up" tabindex="-1">
+    <div>
+      <div class="label">One week later</div>
+      <h2>Did you use <br>it again?</h2>
+      <p>Send one reply per pair. Count a different piece of work either of you chose it for. Leave out the challenge and the test document. If you haven’t heard back, choose “I’m not sure”.</p>
+      <p>If you just started, add a reminder for next week. The reminder lives in your calendar.</p>
+      <button class="under" id="calendar">Save a 7-day reminder (.ics) ↓</button>
+      <output id="calendar-note"></output>
+    </div>
+    <div id="feedback">
+      <noscript>Enable JavaScript to prepare your reply or download a reminder.</noscript>
+      <fieldset><legend>Did either of you choose the font for another task?</legend><div id="reuse"></div></fieldset>
+      <label for="reason">Main reason <span>Optional</span></label>
+      <select id="reason"><option value="">Choose a reason</option></select>
+      <label for="handoff-result">How far did the handoff get? <span>Optional</span></label>
+      <select id="handoff-result"><option value="">Choose an outcome</option></select>
+      <p class="privacy">Choose an answer to preview your reply. Copy it for whoever invited you, or send it to Beck Type by submitting an issue on GitHub. Opening a draft sends your choices to GitHub. Your submitted issue and username will be public.</p>
+      <div id="review" hidden>
+        <label for="response">Your reply</label>
+        <textarea readonly id="response" rows="5"></textarea>
+        <div class="actions">
+          <a id="github" class="action" target="_blank" rel="noopener noreferrer">Review on GitHub →</a>
+          <button id="copy-reply" class="under">Copy reply</button>
+        </div>
+        <output id="copied"></output>
+      </div>
+    </div>
+  </section>
+</main>
+<footer class="wrap"><a href="../">← All typefaces</a><a href="#start">Back to the brief ↑</a></footer>
+<script>// Local, opt-in follow-up for the Tide log challenge. Neither output takes a project.
+const FieldReturn = (() => {
+  const choices = Object.freeze({
+    reuse: Object.freeze({
+      yes: 'Yes, we used it for another task',
+      no: 'No, neither of us used it again',
+      unknown: 'I’m not sure',
+      blocked: 'We couldn’t try it',
+    }),
+    reason: Object.freeze({
+      fit: 'It suited the work',
+      clarity: 'Easier to tell apart',
+      original: 'Preferred our usual font',
+      opportunity: 'No other task came up',
+      setup: 'Setup or usage problems',
+      other: 'Another reason',
+    }),
+    handoff: Object.freeze({
+      none: 'No handoff',
+      shared: 'Shared, result unknown',
+      opened: 'Font worked on reopen',
+      revised: 'Saved a second version',
+      blocked: 'Couldn’t use the font',
+    }),
+  });
+
+  function report({reuse, reason, handoff}) {
+    const lines = ['Beck Type 15-minute challenge · Tide log v1', ''];
+    function add(field, label, key) {
+      if (typeof key !== 'string' || !Object.hasOwn(choices[field], key)) {
+        throw new TypeError('Invalid ' + field + ' choice');
+      }
+      lines.push('- ' + label + ' — ' + choices[field][key]);
+    }
+    add('reuse', 'Day 7 reuse', reuse);
+    if (reason != null && reason !== '') add('reason', 'Reason', reason);
+    if (handoff != null && handoff !== '') add('handoff', 'Handoff', handoff);
+    const body = lines.join('\n');
+    const issue = new URL('https://github.com/uburuntu/beck-type/issues/new');
+    issue.searchParams.set('title', 'Tide log v1 · Day 7 feedback');
+    issue.searchParams.set('body', body);
+    return {body, url: issue.href};
+  }
+
+  function followUp(url) {
+    // Preserve a site prefix but never copy credentials, queries, fragments or local paths.
+    const fallback = 'https://type.rmbk.me/challenge/#follow-up';
+    let target;
+    try { target = new URL(url); } catch { return fallback; }
+    if (!['https:', 'http:'].includes(target.protocol) ||
+        !/^[a-z0-9._:\[\]-]+$/i.test(target.host) ||
+        !/^(?:\/[\w.~-]+)*\/challenge\/$/.test(target.pathname)) return fallback;
+    return target.origin + target.pathname + '#follow-up';
+  }
+
+  function calendar(start, url) {
+    const link = followUp(url);
+    const question = 'Did either of you use the font again for another task?';
+    const date = new Date(Date.prototype.getTime.call(start));
+    function compact(d) {
+      const year = d.getUTCFullYear();
+      if (year < 1 || year > 9999) throw new RangeError('Expected a four-digit year');
+      return d.toISOString().replace(/[-:]/g, '').slice(0, 15);
+    }
+    // Do calendar arithmetic on the local date alone, even across DST changes.
+    function day(offset) {
+      const d = new Date(0);
+      d.setUTCFullYear(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+      return compact(d).slice(0, 8);
+    }
+    // A UID belongs only to this calendar event and never enters the link or report.
+    const random = globalThis.crypto || require('node:crypto').webcrypto;
+    const uid = random.getRandomValues(new Uint32Array(4)).join('-');
+    const lines = [
+      'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Beck Type//Tide log v1//EN',
+      'BEGIN:VEVENT', 'UID:' + uid + '@type.rmbk.me', 'DTSTAMP:' + compact(date) + 'Z',
+      'DTSTART;VALUE=DATE:' + day(7), 'DTEND;VALUE=DATE:' + day(8),
+      'TRANSP:TRANSPARENT', 'SUMMARY:Beck Type follow-up',
+      'DESCRIPTION:' + question + '\\n' + link, 'URL:' + link,
+      'BEGIN:VALARM', 'ACTION:DISPLAY', 'TRIGGER:PT9H', 'DESCRIPTION:' + question,
+      'END:VALARM', 'END:VEVENT', 'END:VCALENDAR',
+    ];
+    // All content is ASCII. A continuation space counts toward the 75-octet limit.
+    return lines.map(line => line.match(/.{1,74}/g).join('\r\n ')).join('\r\n') + '\r\n';
+  }
+
+  return {choices, calendar, report};
+})();
+
+if (typeof module !== 'undefined' && module.exports) module.exports = FieldReturn;
+
+(() => {
+  'use strict';
+  const get = id => document.getElementById(id);
+  const choices = FieldReturn.choices;
+  const url = new URL('./#follow-up', location.href).href;
+  get('calendar').onclick = () => {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([FieldReturn.calendar(new Date(), url)], {type:'text/calendar'}));
+    link.download = 'Beck-Type-follow-up.ics';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+    get('calendar-note').textContent = 'Open the file and add the event to your calendar.';
+  };
+  for (const [key, title] of Object.entries(choices.reuse)) {
+    const radio = document.createElement('input');
+    radio.name = 'reuse';
+    radio.type = 'radio';
+    radio.value = key;
+    const label = document.createElement('label');
+    label.append(radio, title);
+    get('reuse').append(label);
+  }
+  for (const [id, values] of [['reason', choices.reason], ['handoff-result', choices.handoff]]) {
+    for (const [key, title] of Object.entries(values)) get(id).add(new Option(title, key));
+  }
+  function prepare() {
+    const reuse = document.querySelector('input[name=reuse]:checked')?.value;
+    get('review').hidden = !reuse;
+    if (!reuse) return;
+    const report = FieldReturn.report({reuse, reason:get('reason').value, handoff:get('handoff-result').value});
+    get('response').value = report.body;
+    const text = get('response');
+    text.style.height = "auto";
+    text.style.height = text.scrollHeight + 2 + "px";
+    get('github').href = report.url;
+    get('copied').textContent = '';
+  }
+  get('feedback').onchange = prepare;
+  window.addEventListener('pageshow', prepare);
+  get('copy-reply').onclick = async () => {
+    const reply = get('response');
+    try {
+      await navigator.clipboard.writeText(reply.value);
+      get('copied').textContent = 'Copied. Share with your colleague when you’re ready.';
+    } catch {
+      reply.focus();
+      reply.select();
+      get('copied').textContent = 'Copy the selected reply using your device’s Copy command.';
+    }
+  };
+})();
+</script>
+</body>
+</html>
