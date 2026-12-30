@@ -2,21 +2,65 @@
 
 Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
-The adoption test is simple. Can an independent designer start with an idea, make a working font, examine its differences and share an interactive proof in 15 minutes? Measure that with a first-time user before calling it achieved.
-
-## How this plan stays useful
-
-This file owns priorities, acceptance checks and current status. [AGENTS.md](AGENTS.md) explains the working loop. [SCOPE.md](SCOPE.md) records the original reasoning. The [quick start](README.md) and [toolkit guide](toolkit/README.md) own commands and contracts.
-
-Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatable check linked here. An active step names the smallest remaining check. Update the affected row as part of the work. If results disprove a plan, rewrite its next check and record the reason. Keep IDs stable for links and reviews. Move proven work out of the active queue. Revisit priority after a release, a failed adoption test or a new constraint. Remove duplicate instructions and repair broken links. No recurring status ceremony is required.
+**The first result we want is a font someone chooses to use twice.** Start with people who make labels or records where a mistaken zero, one or decimal point changes the meaning. Can a designer solve a specific problem, get the result into a colleague’s document and see it used again a week later?
 
 ## Current sequence
 
-Two [first-time agents](qa/ADOPTION.md) finished the 15-minute brief with checked, reproducible designs. Next, give a first-time human designer the same brief without the results or walkthrough. Measure setup within the time limit, observe whether they find the right drawing and ask a recipient to open the proof and install the chosen font. Repeat the build on a second operating system before broadening the reproducibility claim. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
+**Next action** — Run the [designer and recipient cards](qa/FIELD-TRIAL.md) with one first-time pair. Give them the offline workbench and a job. Let them choose their own drawing and application. Record the first place the handoff breaks. Fix that step and repeat before expanding the editor.
 
-| ID | State | Milestone | Acceptance check or next step |
+**What we know** — Two [agent trials](qa/ADOPTION.md#observations) completed the source challenge. A third agent’s [Survey Pike handoff](qa/ADOPTION.md#survey-pike-in-the-workbench) failed on web export. After repair, the observer reproduced the agent’s TTF and checked a saved, reopened Inkscape document on Linux. We have no human completion rate, repeat-use result or evidence that the changes reduce transcription errors.
+
+The thresholds below are proposed decisions for a small pilot. Report counts with all starts, the build tested, help given and missing follow-ups. Each row depends on the preceding one. Follow a pair through all three stages while the rest of the pilot runs.
+
+| ID | State | Outcome | Decision |
 |---|---|---|---|
-| C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
+| T10 | Next | A designer makes a useful font | Aim for 4 of 5 first-time designers on one build to deliver a named font, changed example, unchanged control, editable project and working kit unaided in 15 minutes. If fewer finish, repair the first repeated obstacle and retest. |
+| T11 | Next | A colleague uses and revises it | Aim for at least 3 of those 5 handoffs to reach a correctly reopened document and a separately named revision without coaching. Record the actual app and OS. A wrong font, broken text or missing license blocks wider distribution. |
+| T12 | Next | Someone returns by choice | At day seven aim for at least 2 of the 5 pairs to report a second, unprompted task. Count each pair once. If kits work but sit unused, investigate why the old workflow won before adding features. |
+
+Keep the **15-minute source challenge** as a separate measure of toolkit onboarding. A participant starting from a ready-made page skips environment setup. Preserve both baselines when comparing revisions.
+
+## What earns the next investment
+
+Pick the first task a user brings. Test it in their existing app. A problem that prevents correct reading, saving or sharing outranks another drawing, source adapter or demo. The [task cards](qa/FIELD-TRIAL.md#checks-for-the-existing-families) define the comparisons.
+
+| ID | State | User and decision | Evidence that changes the plan |
+|---|---|---|---|
+| Q4 | Next | Make the first recipient’s app dependable | Repeat [the document check](tests/workbench_installed.py) on a recipient’s actual setup. Record install, selection, fallback, save, reopen and copy/paste. Publish support only for tested versions. Add the next OS when a recipient needs it. Keep the [small-size and mark risks](qa/README.md) visible. |
+| P4 | Next | A reader keeps a Pairwise fit | Compare the downloaded fit with their current font on matched reading or coding tasks. Track mistakes, ties, reversions and a second use. If they prefer the original, preserve that choice. Investigate reproducible errors before adding switches. Avoid medical or general readability claims. |
+| W8 | Next | A teammate can follow a Wayline runbook | Have a recipient identify the right branch with features on and off, then paste the source back unchanged. A wrong direction or lost label takes priority over new junctions. |
+| S3 | Next | A reader can act on a Signal chart | Ask for the quantity or trend with and without the font. Require accurate interpretation, readable labels and units, exact text recovery and untouched IDs. Fix confusing encodings before expanding the grammar. |
+| T13 | Next | A different team maintains its own font | Observe one independent maintainer build for an actual use, then a colleague change and reproduce it from the docs. Record maintainer interventions. Resolve the [software license decision](README.md#sources-and-licensing) before inviting reuse beyond the rights granted. Keep font licensing separate. |
+
+## How this plan stays useful
+
+Keep one active adoption problem at a time. **Next** is a proposed check, **Active** names work underway, **Proven** links a repeatable result within stated limits, and **Parked** names what would make a proposal worth revisiting. When a trial fails, record the smallest reproducible case, fix the shared cause and rerun it. Preserve the failed result. Update the relevant row after a release, failed handoff or new constraint. Keep IDs stable and move completed work to the evidence section.
+
+[AGENTS.md](AGENTS.md) owns the working loop, [SCOPE.md](SCOPE.md) the original rationale, [README.md](README.md) the quickest path and the [toolkit guide](toolkit/README.md) the contracts. Keep private text off the wire and out of reports. Use opt-in feedback and aggregate counts. Downloads and CI passes measure delivery. Only follow-up can show repeat use.
+
+## Toolkit and testing
+
+These projects stay parked until a specific failure or user need justifies them. Continue the existing correctness, privacy, licensing and reproducibility checks on every relevant change.
+
+| ID | State | Resume when |
+|---|---|---|
+| Q3 | Parked | A real document exposes a missing geometry check. Capture the failing join, spacing, line break or substitution with its unchanged neighbor. |
+| Q5 | Parked | A measured delay, large download or memory cost interrupts a task. Compare build time, size and shaping p50/p95 on that device. Keep [invalid Wayline runs](families/wayline/README.md#checks-and-performance) in the benchmark. |
+| A1 | Parked | A tool cannot discover or explain a supported operation through the CLI. Fix the shared contract first. Add MCP only for a demonstrated integration need. |
+| A2 | Parked | An onboarding or recovery failure repeats. Give two fresh agents the same broken project and compare completion, time and interventions. Keep agent and human results separate. |
+| C2 | Parked | Another team needs an explanation to ship a design. Extend the [three field notes](https://type.rmbk.me/#journal) with a reproducible case, such as a styling boundary breaking an arrow. |
+| T6 | Parked | Toolkit 1.0 follows an independent project and handoff, a reviewed software license, a tested upgrade path, documented support and a maintained public API. |
+
+## Fonts and specimens
+
+| ID | State | Resume when |
+|---|---|---|
+| S2 | Parked | A working dataset needs gaps, longer series or another scale and readers can still recover the numbers. |
+| W4 | Parked | A runbook needs turns or vertical joins. Test actual line heights and wrapping before promising support. |
+| W5 | Parked | A team uses Wayline and Signal together and needs a shared symbol without changing the meaning of an existing operator. |
+| W6 | Parked | Wayline 1.0 follows a tested runbook, documented grammar, fallback examples and an editor compatibility table with named versions. |
+
+Keep Ledger, Marginalia, Diff, Relay, Orbit, Focus and Atlas as studies until someone brings a recurring task the current families cannot handle.
 
 ## What to reuse
 
@@ -32,28 +76,6 @@ These observations concern specific test builds. Recheck them whenever the sourc
 | Prototype local compilation | [Smart Fonts](https://github.com/blakecyze/smart-fonts/blob/e411a337237bb3b5b87166998970bffef927ca0d/source/smartfont/mix.py) separates drawings and rules. Its [Pyodide worker](https://github.com/blakecyze/smart-fonts/blob/e411a337237bb3b5b87166998970bffef927ca0d/mixer/builder.js) runs Python locally. For ten disjoint Inter switches the [JavaScript compiler](toolkit/instances.js) needs one static template and no Python runtime. Keep the [WebAssembly and variable-font experiments](qa/instances/README.md#why-ship-the-javascript-version) as controls. |
 | Keep simple Signal outlines | A [Sparks](https://github.com/aftertheflood/sparks/blob/d0fc48d81128ebe0fbf7f3e5aeff1157f133e533/tools/glif_file_generator.py) trial with 19 reusable slopes saved 3,412 bytes per TTF but increased WOFF2 sizes by 280 and 232 bytes. Revisit for a larger scale. |
 | Record source provenance | [Noto Sans Markdown](https://krzyzanowskim.com/notosans-markdown/) records a role, URL and digest for each donor. Keep each font’s license, check Reserved Font Names, preserve notices with copied code and review software grants separately. |
-
-## Toolkit and testing
-
-| ID | State | Milestone | Acceptance check |
-|---|---|---|---|
-| Q3 | Next | Geometry and layout | Extend the reviewed examples to long connections and Series X. Compare cell joins, kerning, line breaks, missing glyphs, unwanted substitutions and coverage. Store approved exceptions with a reason. |
-| Q4 | Next | Raster and platform evidence | Render at 12, 14, 16, 24 and 48 px, with fractional scales and light and dark backgrounds. Verify actual installations, editor behavior and copy/paste on Linux, macOS and Windows. Publish measured support. |
-| Q5 | Next | Performance and packaging | Track shaping p50/p95, build latency and binary size. Reduce [Wayline’s cost on invalid runs](families/wayline/README.md#checks-and-performance) without relaxing guards or changing the drawings. Repeat on a named machine. Gate releases on licensing, names and reproducibility. |
-| A1 | Next | Agent interface | Expose schema discovery, reproducible errors, visual evidence and feature compatibility through the same CLI and Python API. Add an MCP interface after stabilizing these contracts. |
-| A2 | Next | Independent evaluation | Give two fresh agents the same synthetic font tasks. Measure success and recovery from bad mappings, changed source files and missing glyphs. Publish the tasks and results. |
-| T6 | Next | Toolkit 1.0 | Ship a reviewed software license, public API, migration and contributor guides, support matrix and independently built projects. Run the [15-minute adoption test](qa/ADOPTION.md#brief) with a human designer. |
-
-## Fonts and specimens
-
-| ID | State | Milestone | Acceptance check |
-|---|---|---|---|
-| S2 | Next | Signal · broader data | Test different series lengths, gaps, endpoints and scales with real examples. Preserve accessible plain text. Document ambiguous input and fallback behavior. |
-| W4 | Next | Wayline 0.4 · junctions | Test turns and vertical joints across line heights. Record which layout decisions require an editor integration. |
-| W5 | Next | Wayline 0.5 · shared symbols | Reuse compatible Signal indicators and add timelines without stealing existing operator meanings. |
-| W6 | Next | Wayline 1.0 | Publish the grammar, a source/rendered playground and an editor compatibility matrix. Test wrapped lines and multiple shaping runs. |
-
-**Parked family studies** include Ledger for stable financial columns, Marginalia for markup, Diff for review, Relay for terminals, Orbit for scientific notation, Focus for variable reading settings and Atlas for multiple scripts. Promote one when it tests a capability the current collection cannot exercise.
 
 ## Proven foundations
 
