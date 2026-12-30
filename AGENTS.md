@@ -4,6 +4,12 @@ Our vision is **remarkable fonts, exceptional engineering, and a toolkit other p
 
 Start with what the reader should see. Make the smallest useful feature real in the font, prove what changed and what stayed still, then make the next family easier to build. Treat Pairwise as the place to demonstrate mixing and matching compatible features. Use Wayline to test contextual typography and Signal to test visual encodings in plain text.
 
+## Make a font for someone
+
+Start with [SKILL.md](SKILL.md) for a font or workbench task. It is also the source for the public `/skill.md` and the repository skill. Use `./beck agent` to compile a local runner. Use fresh output directories, check the actual font files and compare a replayed kit. Keep private drafts out of examples and deliverables.
+
+When the runner, templates, source or sample drawings change, review the `./beck agent` digest and update the `BECK_SHA256` line in SKILL.md. A full site build checks the pin. Retain old hashed runners when deploying so cached copies of the skill still work.
+
 ## Keep the project legible
 
 - Start with [PLAN.md](PLAN.md). Choose the next unblocked acceptance check that serves the request. A proposal is a direction, not authorization to publish or spend money.

@@ -4,6 +4,22 @@
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
+## Give an agent one skill
+
+```sh
+curl -fsSL https://type.rmbk.me/skill.md
+```
+
+Give the returned [skill](SKILL.md) and a brief to your agent. For example, ask it to start from Saltmarsh Ledger, keep the slashed zero, give g a single storey, name the result Tide Book and deliver a verified ZIP. The skill includes a SHA-256 pin and uses one self-contained Node.js 18+ file. It can build and replay projects offline after the first download.
+
+From a checkout with [uv](https://docs.astral.sh/uv/) you can also run the [headless editor](toolkit/workbench/#edit-from-the-command-line) directly.
+
+```sh
+./beck agent
+node dist/beck.cjs list
+node dist/beck.cjs build --from saltmarsh-ledger --variant g=1 --name "Tide Book" --out dist/tide
+```
+
 ## Draw a font in the browser
 
 Use the [workbench](toolkit/workbench/) to reshape a letter, compare a whole line and export your own font. Build a portable copy once with [uv](https://docs.astral.sh/uv/).
@@ -197,6 +213,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 | Command | Behavior |
 |---|---|
+| `agent` | Build `beck.cjs`, the standalone Node.js editor for inspecting, changing and exporting workbench projects |
 | `workbench` | Write the standalone browser editor to `workbench.html` in the output directory |
 | `new` | Create a working family from the pinned starter and register its local manifest |
 | `dev` | Serve one family on loopback, reload its proof after edits and stream build status as JSON lines |

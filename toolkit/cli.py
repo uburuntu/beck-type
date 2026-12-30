@@ -9,7 +9,7 @@ from .fonts import Fault, ROOT
 from .outputs import Outputs, Specimen
 from .proofs import FittingError
 
-COMMANDS = ("list", "workbench", "dev", "new", "diff", "compatibility", "mix", "adapters", "migrate",
+COMMANDS = ("list", "workbench", "agent", "dev", "new", "diff", "compatibility", "mix", "adapters", "migrate",
             "schema", "inspect", "plan", "build", "release", "verify", "rebuild", "check", "proof", "site")
 MATRIX = ("check", "proof", "site")
 
@@ -52,13 +52,13 @@ def run(families, args, *, site_index=None):
     if args.command != "mix" and args.command != "compatibility" and (
             getattr(args, "weight", None) is not None or getattr(args, "require", None)):
         raise Fault("COMPATIBILITY_OPTION_UNUSED")
-    if args.command == "workbench":
-        from .workbench import build
+    if args.command in ("workbench", "agent"):
+        from .workbench import build, runner
 
         if inputs or args.profile is not None or args.family is not None:
-            raise Fault("WORKBENCH_USAGE", usage="workbench [--out DIR]")
+            raise Fault(args.command.upper() + "_USAGE", usage=f"{args.command} [--out DIR]")
         out = Outputs(args.out or Path("dist"))
-        path = build(out)
+        path = build(out) if args.command == "workbench" else out.add("beck.cjs", runner())
         out.publish()
         return {"files": [path]}
     if args.command == "compatibility":

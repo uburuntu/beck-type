@@ -13,7 +13,7 @@ const alternates = [...chars].filter(c => glyphs[c].length > 1);
 const coordinates = drawing => drawing.points.map(([x,y]) => [x,y]);
 const clean = (c,variant=0) => ({variant, points:coordinates(glyphs[c][variant])});
 const blank = () => ({version:1,source:S.sha256,name:'Beck Grove',edits:{}});
-let project = {...blank(),edits:{g:clean('g',1)}};
+let project = {...blank(),edits:{g:clean('g',1)}}, preset;
 let saved = JSON.stringify(project), active = 'g', point = 0;
 let filter = 'all', custom = false, view = {zoom:1,x:0,y:0}, placement, drag, slide;
 let original, previousFace, lastBytes, revision = 0, frame, toast, pendingProject;
@@ -22,7 +22,7 @@ const current = () => project.edits[active] || clean(active);
 const selected = () => glyphs[active][current().variant];
 const push = (id,value) => $(id).setAttribute('aria-pressed',String(value));
 const pressed = id => $(id).getAttribute('aria-pressed') === 'true';
-const stem = () => project.name.replaceAll(' ','');
+const stem = (design=project) => design.name.replaceAll(' ','');
 const snapshot = () => ({project,active,point});
 
 function message(text) {
@@ -60,7 +60,8 @@ function sample() {
     g:'A good day to go exploring.', a:'A small atlas of faraway places.',
     '0':'Room 07 opens at 09:00.', 'ß':'Zu Fuß über die große Straße.'
   };
-  draft.value = examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3));
+  draft.value = preset?.sample.includes(active) ? preset.sample :
+    examples[active] || (active+'   '+active+'n'+active+'   '+active+'o'+active+'   '+active+'H'+active+'   '+active.repeat(3));
   sizeProof();
 }
 function sizeProof() {
@@ -172,6 +173,9 @@ function pick(c) {
   point = 0;
   refit();
   refresh(false);
+  revealGlyph();
+}
+function revealGlyph() {
   const cell = $('grid').querySelector('[aria-pressed=true]');
   if (cell) {
     const container = $('grid').getBoundingClientRect(), box = cell.getBoundingClientRect();
@@ -239,7 +243,6 @@ function variants() {
 function refresh(compile = true) {
   $('project-name').querySelector('span').textContent = project.name;
   $('unicode').textContent = 'U+'+active.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
-  $('inspector-label').textContent = 'Drawing';
   variants();
   markGlyphs();
   buttons();
@@ -488,9 +491,41 @@ $('rename').onclick = () => {
 };
 $('name').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('rename').click(); } };
 
-function replace(candidate) {
+// Picker previews and ZIPs always use the published drawings, independently
+// of the current project, undo history and any text in the private proof.
+async function buildPicker() {
+  for (const [slug, item] of Object.entries(presets)) {
+    const bytes = compileOutlines(S,item.project);
+    const face = await new FontFace('Preview-'+slug,bytes).load();
+    document.fonts.add(face);
+    const row = $('font-entry').content.firstElementChild.cloneNode(true);
+    row.dataset.font = slug;
+    const name = item.project.name;
+    row.querySelector('h3').textContent = name;
+    const preview = row.querySelector('.preview');
+    preview.style.fontFamily = face.family;
+    preview.textContent = item.sample;
+    row.querySelector('p').textContent = item.description;
+    const customize = row.querySelector('.customize');
+    customize.setAttribute('aria-label','Customize '+name);
+    customize.onclick = () => {
+      popup.close();
+      requestProject(item.project,slug);
+    };
+    const zip = row.querySelector('.get-kit');
+    zip.setAttribute('aria-label','Download '+name+' ZIP');
+    zip.onclick = () => deliver('zip',item.project,bytes);
+    $('font-list').append(row);
+  }
+  $('try-fonts').disabled = false;
+}
+$('try-fonts').onclick = () => modal('fonts','Try a font');
+
+function replace({candidate,slug}) {
   project = candidate;
-  active = Object.keys(project.edits)[0] || 'g';
+  preset = slug ? presets[slug] : undefined;
+  document.title = (preset ? preset.project.name+' · ' : '')+'Font workbench · Beck Type';
+  active = preset?.focus || Object.keys(project.edits)[0] || 'g';
   point = 0;
   past.length = future.length = 0;
   saved = JSON.stringify(candidate);
@@ -498,7 +533,21 @@ function replace(candidate) {
   $('pointer').click();
   $('filters').querySelector('[data-filter=all]').click();
   custom = false;
+  if ($('palette').classList.contains('open')) $('browse').click();
+  if ($('proof').dataset.mode === 'original') $('modes').querySelector('[data-mode=design]').click();
   refresh();
+  revealGlyph();
+  // Only public preset identifiers enter the URL. Offline files and embedded
+  // copies can be used without a writable browser history.
+  if (/^https?:$/.test(location.protocol)) {
+    const url = new URL(location.href);
+    if (slug) url.searchParams.set('font',slug);
+    else url.searchParams.delete('font');
+    if (url.href !== location.href) {
+      try { window.history.replaceState(null,'',url); }
+      catch { /* Some embedded pages restrict history changes. */ }
+    }
+  }
 }
 window.addEventListener('beforeunload', e => {
   if (JSON.stringify(project) !== saved) {
@@ -506,10 +555,11 @@ window.addEventListener('beforeunload', e => {
     e.returnValue = true;
   }
 });
-function requestProject(candidate) {
-  if (JSON.stringify(project) === saved) replace(candidate);
+function requestProject(candidate,slug) {
+  const next = {candidate,slug};
+  if (JSON.stringify(project) === saved) replace(next);
   else {
-    pendingProject = candidate;
+    pendingProject = next;
     modal('replace','Switch project');
   }
 }
@@ -550,14 +600,15 @@ $('export').onclick = () => {
   modal('export',project.name);
 };
 let exporting = false;
-async function deliver(format) {
-  if (exporting || !lastBytes) return;
+async function deliver(format, design=project, ttf=lastBytes) {
+  if (exporting || !ttf) return;
   exporting = true;
-  const name = stem(), design = project, ttf = lastBytes;
-  const busyButtons = all('#downloads button, #close');
+  const name = stem(design), fromPicker = !$('fonts-fields').hidden;
+  const status = $(fromPicker ? 'kit-note' : 'summary'), before = status.textContent;
+  const busyButtons = all('#downloads button, #font-list button, #close');
   busyButtons.forEach(b => b.disabled = true);
   $('error').textContent = '';
-  $('summary').textContent = 'Preparing '+format.toUpperCase()+'…';
+  status.textContent = 'Preparing '+format.toUpperCase()+'…';
   try {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     if (format === 'ttf') download(ttf,name+'-Regular.ttf','font/ttf');
@@ -568,16 +619,17 @@ async function deliver(format) {
       else {
         const bytes = designKit({name:design.name,original,ttf,woff2,project:design,license:S.license});
         download(bytes,name+'.zip','application/zip');
-        saved = JSON.stringify(design);
+        if (!fromPicker) saved = JSON.stringify(design);
       }
     }
     popup.close();
     message(design.name+' · '+format.toUpperCase()+' ready');
   } catch(error) {
-    $('summary').textContent = 'Export failed';
-    $('error').textContent = error.message+' Try the desktop TTF.';
+    $('error').textContent = error.message + (fromPicker ?
+      ' Choose Customize and export the desktop TTF.' : ' Try the desktop TTF.');
   } finally {
     exporting = false;
+    status.textContent = before;
     busyButtons.forEach(b => b.disabled = false);
   }
 }
@@ -628,12 +680,16 @@ async function start() {
       }
     }
     document.fonts.add(await new FontFace('Base',original).load());
-    list();
+    await buildPicker();
     $('studio').hidden = false;
     $('loading').hidden = true;
     if (innerWidth < 650) $('size').value = 25;
     $('size').oninput();
-    refresh();
+    const ids = new URLSearchParams(location.search).getAll('font');
+    const slug = ids.length === 1 && Object.hasOwn(presets,ids[0]) ? ids[0] : null;
+    replace({candidate:slug ? presets[slug].project : project,slug});
+    for (const bar of all('header,footer')) bar.inert = false;
+    if (ids.length && !slug) message('Unknown font. Choose Try fonts to see the available designs.');
   } catch(error) {
     $('loading').hidden = false;
     $('loading').textContent = 'Unable to start the workbench. '+error.message;

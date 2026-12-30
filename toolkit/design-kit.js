@@ -206,7 +206,7 @@ Promise.all([load('Original', '${base64(original)}'), load('Design', selected)])
 }
 
 // Only the validated project is serialized. No access to the editor or its text.
-function designKit({name, original, ttf, woff2, project, license}) {
+function designFiles({name, original, ttf, woff2, project, license}) {
   if (!/^[A-Za-z0-9][A-Za-z0-9 ]*$/.test(name)) throw new TypeError('Invalid family name');
   const stem = name.replaceAll(' ', '');
   const filename = stem + '-Regular.ttf';
@@ -239,7 +239,11 @@ function designKit({name, original, ttf, woff2, project, license}) {
     ].join('\n'),
   };
   if (woff2) files[web] = woff2;
-  return designArchive(files);
+  return files;
+}
+
+function designKit(input) {
+  return designArchive(designFiles(input));
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = {designKit};

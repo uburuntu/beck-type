@@ -29,9 +29,12 @@
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.25c-1 1-2 1-2 2.75M12 17v.1"/></symbol>
 </svg>
-<header>
+<header inert>
   <h1><strong><svg viewBox="0 0 49 38" aria-hidden="true"><!--mark--></svg><!--identity--></strong><span>Workbench</span></h1>
-  <button id="project-name" aria-label="Rename font" title="Rename font"><span>Beck Grove</span><svg><use href="#i-edit"/></svg></button>
+  <div id="font-menu">
+    <button id="project-name" aria-label="Rename font" title="Rename font"><span>Beck Grove</span><svg><use href="#i-edit"/></svg></button>
+    <button id="try-fonts" aria-haspopup="dialog" disabled>Try fonts<svg aria-hidden="true"><use href="#i-left"/></svg></button>
+  </div>
   <nav aria-label="Project">
     <button id="help" title="Using the workbench (?)" aria-label="Help"><svg><use href="#i-help"/></svg></button>
     <button id="open" title="Open a .beck project" aria-label="Open project"><svg><use href="#i-open"/></svg><span>Open</span></button>
@@ -89,7 +92,7 @@
     </section>
     <aside id="inspector" aria-label="Glyph inspector">
       <div class="panel-heading">
-        <h2 id="inspector-label">Drawing</h2><small id="unicode"></small>
+        <h2>Base drawing</h2><small id="unicode"></small>
         <button aria-label="Previous glyph" title="Previous glyph" id="prev"><svg><use href="#i-left"/></svg></button>
         <button aria-label="Next glyph" title="Next glyph" id="next"><svg class="reverse"><use href="#i-left"/></svg></button>
       </div>
@@ -130,13 +133,28 @@
   </div>
   <div id="notice" role="status" hidden></div>
 </main>
-<footer>
+<footer inert>
   <button id="source">IBM Plex Mono Regular · SIL OFL 1.1</button>
   <span>Edits stay in this tab. Save your project to keep them.</span>
   <button id="new">New project</button>
 </footer>
+<template id="font-entry">
+  <section>
+    <h3></h3>
+    <div class="preview"></div>
+    <p></p>
+    <div class="font-actions">
+      <button class="customize">Customize<svg aria-hidden="true"><use href="#i-edit"/></svg></button>
+      <button class="get-kit">Download ZIP<svg aria-hidden="true"><use href="#i-download"/></svg></button>
+    </div>
+  </section>
+</template>
 <dialog id="popup" aria-labelledby="dialog-title">
   <div class="panel-heading"><h2 id="dialog-title"></h2><button id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="fonts-fields" hidden>
+    <div id="font-list"></div>
+    <small id="kit-note" role="status">Each ZIP includes TTF, WOFF2, a project, a proof and the license.</small>
+  </div>
   <div id="rename-fields" hidden>
     <label for="name">Font family name</label>
     <input id="name" maxlength="32" autocomplete="off" spellcheck="false">
@@ -153,7 +171,7 @@
     <p>Keep the <button class="minor" id="license-download">OFL license</button> with fonts you share.</p>
   </div>
   <div id="help-fields" hidden>
-    <p>Start with the single-storey g or use New project for a clean font. Choose a glyph or press its key outside the canvas. Look for the corner mark to find alternate drawings. A dot marks your edits.</p>
+    <p>Use Try fonts to start from a finished font or New project for a clean font. Click the name to rename a revision before installing both versions. Choose a glyph or press its key outside the canvas. Look for the corner mark to find alternate drawings. A dot marks your edits.</p>
     <p>Drag a square anchor or a round curve control. With the canvas focused, press an arrow key for one unit or Shift with an arrow for ten. Brackets step through points. Keep strokes inside the vertical guides.</p>
     <p>Canvas shortcuts include <kbd>H</kbd> to pan, <kbd>V</kbd> to edit, <kbd>P</kbd> to hide points, <kbd>O</kbd> to overlay the original and <kbd>F</kbd> to fit. Use Ctrl or Command with Z to undo and Shift to redo.</p>
     <p>The advance stays at 600 units. A change to a letter leaves accented characters separate. Review small sizes and tight curves before sharing.</p>
@@ -171,6 +189,7 @@
 <script>/*design-kit.js*/</script>
 <script>
 const sourceData = /*source*/null;
+const presets = /*presets*/null;
 /*workbench/geometry.js*/
 /*workbench/editor.js*/
 </script>

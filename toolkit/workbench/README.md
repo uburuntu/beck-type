@@ -2,9 +2,24 @@
 
 Open `workbench.html` in a current browser. The page includes its font, editor and web font encoder. Once you have the file, you can work offline. To build a copy from a checkout, install [uv](https://docs.astral.sh/uv/) and run `uv sync --locked` followed by `./beck workbench`. The result is `dist/workbench.html`. Use `--out DIR` to change the folder. A full `./beck site` includes the editor at `workbench/`.
 
+## Edit from the command line
+
+Use the same drawings, compiler and ZIP writer without a browser. The [agent skill](../../SKILL.md) includes a standalone download with its digest. In this checkout run the following with uv and Node.js 18+.
+
+```sh
+./beck agent
+node dist/beck.cjs list
+node dist/beck.cjs inspect g --from survey-pike
+node dist/beck.cjs build --from survey-pike --name "Pike South" --variant a=1 --point g:0=495,17 --out dist/south
+node dist/beck.cjs build --from dist/south/PikeSouth.beck --out dist/replay
+cmp dist/south/PikeSouth.zip dist/replay/PikeSouth.zip
+```
+
+Use `original`, `survey-pike`, `saltmarsh-ledger` or a saved project as the starting point. Variants and points use zero-based indices. Setting a variant restores the drawing’s original points. Inspect that variant before changing its coordinates. Read JSON from standard output. Errors include a stable code, return exit status 1 and leave existing files intact. Choose a fresh directory per build. The [tests](../../tests/test_workbench_agent.py) verify the project, downloaded formats, replay and errors.
+
 ## Try a design
 
-1. Click the font name and choose a unique family name. **Beck Grove** starts with a single-storey g. **New project** at the foot of the page starts with all original drawings.
+1. Choose **Try fonts** to start with Survey Pike or Saltmarsh Ledger. Click the font name and choose a unique family name. **Beck Grove** starts with a single-storey g. **New project** at the foot of the page starts with all original drawings.
 2. In **Live proof**, type a line such as `Log 01 · gate A · 0.7 m`. Switch to **Both**. Set a size you use every day, then try a larger one to see the curves. Text you type stays in the tab when you switch glyphs. **Use sample** replaces it.
 3. Open **Alternates** and choose a zero. Compare the drawings in the **Drawing** panel. A triangle marks alternate drawings and a dot marks an edit. On small screens open **All glyphs** to reach the full list.
 4. Pick a second letter. Drag a square to move an anchor or a circle to change the curve. Try moving just the end of a stroke. Use **Original** in the canvas toolbar to see the old outline underneath. Switching drawings replaces point edits for that character. Undo restores them.

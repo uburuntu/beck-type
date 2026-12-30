@@ -28,7 +28,10 @@ h3{font-size:14px}
 nav{gap:6px}
 nav button,.text-button{padding:4px 11px;font-weight:500}
 #help{width:34px;padding:0}
-#project-name{max-width:31vw;font-size:16px;font-weight:600;letter-spacing:-.035em;padding:6px 10px}
+#font-menu{display:flex;align-items:center;gap:8px;min-width:0}
+#try-fonts{flex:none;background:var(--paper);border:1px solid var(--edge);padding:0 10px;gap:5px}
+#try-fonts svg{transform:rotate(-90deg);width:14px}
+#project-name{max-width:28vw;font-size:16px;font-weight:600;letter-spacing:-.035em;padding:6px 10px}
 #project-name svg{flex:none;width:15px;color:#696965}
 #project-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .primary{background:var(--red);color:#130f09;padding:0 17px;min-height:39px;font-weight:600;letter-spacing:-.01em;gap:11px}
@@ -135,7 +138,7 @@ input[type=range]::-moz-range-thumb{width:14px;height:14px;border:0;border-radiu
 #original-line{border-top:1px solid #424543;margin-top:10px;padding-top:10px}
 footer{padding:12px 26px;color:var(--faint);font-size:13px;gap:14px}
 #notice,#loading{padding:16px 20px;background:#25251f;color:#fff}
-#notice{position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:10;border-radius:6px;max-width:92%;width:max-content}
+#notice{pointer-events:none;position:fixed;left:50%;transform:translateX(-50%);bottom:20px;z-index:10;border-radius:6px;max-width:92%;width:max-content}
 dialog{background:var(--white);width:min(420px,94vw);max-height:90svh;border:none;color:inherit;padding:16px 26px 26px;border-radius:9px}
 dialog::backdrop{background:#10120f78}
 dialog h2{font-size:23px;overflow-wrap:anywhere}
@@ -148,6 +151,17 @@ dialog pre{font-size:13px;white-space:pre-wrap}
 #downloads small{display:block;margin-top:4px}
 #downloads b{font:13px Base,monospace}
 #license-download{text-decoration:underline}
+dialog:has(#fonts-fields:not([hidden])){width:min(530px,96vw);padding:12px clamp(14px,4vw,26px) 20px}
+#font-list section{padding:18px 0;border-top:1px solid var(--edge)}
+#font-list h3{font-size:16px}
+#font-list .preview{font-size:clamp(20px,6.6vw,37px);line-height:1.25;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#font-list p{margin:6px 0 15px}
+.font-actions{display:flex;align-items:center;gap:14px}
+.font-actions svg{width:15px}
+.font-actions .customize{background:var(--ink);color:var(--white);padding:0 13px}
+.font-actions .customize:enabled:hover{background:#383a3c}
+.get-kit:hover{text-decoration:underline}
+#kit-note{display:block;padding-top:15px;border-top:1px solid var(--edge)}
 #replace-fields{display:flex;flex-wrap:wrap;justify-content:space-between}
 #replace-fields[hidden]{display:none}
 @media(max-width:1140px){
@@ -184,7 +198,8 @@ dialog pre{font-size:13px;white-space:pre-wrap}
   #export svg{width:15px}
   h1 strong{font-size:19px;gap:6px}
   h1 svg{width:26px}
-  #project-name{grid-column:1/-1;max-width:100%;justify-self:start;padding:0}
+  #font-menu{grid-column:1/-1;justify-content:space-between}
+  #project-name{max-width:none;padding:0}
   #project-name::before{content:"Workbench /";font-weight:400;color:var(--faint);font-size:13px;white-space:nowrap}
   #studio{display:flex;flex-direction:column}
   #editor{height:clamp(355px,53svh,500px);grid-template-rows:44px 1fr 33px}
@@ -221,7 +236,11 @@ dialog pre{font-size:13px;white-space:pre-wrap}
   .size{margin-left:0}
   #example{margin-left:auto}
 }
+@media(max-width:480px){
+  #project-name::before{content:none}
+}
 @media(max-width:390px){
+  .font-actions{gap:10px;font-size:13px}
   #export svg{display:none}
   header{padding:0 8px}
   nav button,#help{width:31px}

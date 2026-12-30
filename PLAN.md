@@ -6,6 +6,8 @@ Our vision is **remarkable fonts, exceptional engineering, and a toolkit other p
 
 ## Current sequence
 
+**Active · T14 · Reach the editor** — Give both field-note designs a public specimen and direct download. Open the matching design in the [workbench](toolkit/workbench/), and let an agent use a single [skill](SKILL.md) to build and verify a revision. Check live files against the browser and command line before starting the pilot.
+
 **Next action** — Run the [designer and recipient cards](qa/FIELD-TRIAL.md) with one first-time pair. Give them the offline workbench and a job. Let them choose their own drawing and application. Record the first place the handoff breaks. Fix that step and repeat before expanding the editor.
 
 **What we know** — Two [agent trials](qa/ADOPTION.md#observations) completed the source challenge. A third agent’s [Survey Pike handoff](qa/ADOPTION.md#survey-pike-in-the-workbench) failed on web export. After repair, the observer reproduced the TTF and checked a reopened Inkscape document on Linux. A fresh agent [completed a separate kit](qa/ADOPTION.md#saltmarsh-ledger-after-the-fix) in 1m 59s. We have no human completion rate, repeat-use result or evidence that the changes reduce transcription errors.
