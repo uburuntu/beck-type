@@ -9,8 +9,16 @@ FACES = {"Reader": "pairwise/fonts/inter-1101", "Arrow": "wayline/fonts/BeckWayl
          "Chart": "signal/fonts/BeckSignal-Regular"}
 
 
-def index(out):
+def index(out, catalog):
+    from . import field
+
+    rows = field.render(out, catalog)
+    field.discover(out, catalog)
     html = (HERE / "index.html").read_text(encoding="utf8")
+    html = html.replace("<!--field-rows-->", rows)
+    for slug, (face, *_) in field.EDITIONS.items():
+        url = catalog["fonts"][slug]["files"]["woff2"]["url"]
+        html = html.replace("{{" + face + "}}", url)
     for face, prefix in FACES.items():
         matches = [p for p in out.files if p.match(f"site/{prefix}-*.ttf")]
         if len(matches) != 1:

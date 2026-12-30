@@ -111,6 +111,7 @@ const roles = captions.map(el=>el.textContent);
 const names = samples.map(el=>el.textContent);
 const size = $('size'), sample = $('sample');
 function setText() {
+  $('typefaces').classList.toggle('testing',Boolean(sample.value));
   samples.forEach((el,i)=>{
     el.textContent = sample.value || names[i];
     captions[i].textContent = sample.value ? names[i] : roles[i];
@@ -141,3 +142,16 @@ function openNote() {
 }
 openNote();
 addEventListener('hashchange',openNote);
+
+
+$('copy').onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($('curl').textContent);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => { $('copy').textContent = 'Copy command'; }, 2500);
+  } catch {
+    const selection = getSelection();
+    selection.selectAllChildren($('curl'));
+    $('copy').textContent = 'Copy selected text';
+  }
+};

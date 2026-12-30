@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="$description Try $name, edit the drawings and download a font kit.">
+<link rel="alternate" type="text/markdown" href="../skill.md" title="Beck Type agent skill">
+<link rel="alternate" type="application/json" href="../fonts.json" title="Font catalog">
+<link rel="icon" href="data:,">
+<title>$name · Beck Type</title>
+<style>
+@font-face{font-family:"$name";src:url("$woff") format("woff2");font-display:swap}
+@font-face{font-family:"Plex";src:url("../workbench/source/IBMPlexMono-Regular.ttf") format("truetype");font-display:swap}
+:root{--font:"$name",monospace}
+$css
+</style>
+</head>
+<body class="$slug">
+<header class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 49 38" aria-hidden="true">$mark</svg>Beck Type</a>
+  <nav><a href="../#typefaces">All typefaces</a><a href="../$customize">Workbench <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a></nav>
+</header>
+<main>
+  <section class="sheet">
+    <div class="wrap spread">
+      <div class="headline">
+        <div class="small"><span>Field series / $number</span><span>$role</span></div>
+        <h1>$name</h1>
+        <p>$description</p>
+        <div class="actions">
+          <a class="primary" href="../$customize">Customize <span><svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></span></a>
+          <a class="secondary" href="$kit" download>Download kit <span>↓</span></a>
+        </div>
+      </div>
+      <div class="plate">
+        <div class="ruler"></div>
+        <svg class="print" viewBox="0 0 960 900" aria-hidden="true">
+          <defs>$cuts</defs>$layers
+        </svg>
+        <div class="series" role="group" aria-label="Changed drawings">$choices</div>
+        <span class="legend">600 / 1000</span>
+      </div>
+    </div>
+  </section>
+  <section class="wrap tester" id="try">
+    <div class="bar">
+      <h2>Try $name</h2>
+      <div class="tools">
+        <label><output for="size">48 px</output><input type="range" min="12" max="120" id="size" aria-label="Type size" value="48"></label>
+        <button id="compare" aria-pressed="false">Compare original</button>
+        <button id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="proof">
+      <div class="guide"><label for="draft">$name</label><label for="draft">Type here to try it</label></div>
+      <p id="font-error" role="alert" hidden>Couldn’t load the fonts. Reload the page or use the offline proof from the kit.</p>
+      <textarea id="draft" aria-label="Type to test $name" rows="1" spellcheck="false" autocomplete="off" maxlength="1600" placeholder="Type your text…">$sample</textarea>
+      <div id="base" hidden><span>IBM Plex Mono</span><p id="reference"></p></div>
+    </div>
+    <div class="choices">
+      <button data-text>$example</button><button data-text>$reading</button><button data-text>O0 I1l 5S gq</button>
+      <span>Your text stays in this tab.</span>
+    </div>
+  </section>
+  <section id="downloads" class="wrap downloads">
+    <div>
+      <h2>Use the font</h2>
+      <p>Regular · 400 · Fixed width</p>
+      <p>Based on IBM Plex Mono. $changes Keep the <a href="OFL.txt" download>OFL license</a> with the files you share.</p>
+      <a href="proof.html">Open the standalone proof <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a>
+    </div>
+    <div class="files">
+      <a href="$kit" download>All files and proof <span>ZIP ↓</span></a>
+      <a href="$ttf" download>Desktop font <span>TTF ↓</span></a>
+      <a href="$woff" download>Web font <span>WOFF2 ↓</span></a>
+      <a href="$project" download>Editable project <span>.beck ↓</span></a>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <a href="../$other/">Try $other_name →</a>
+    <div><a href="../skill.md">Agent skill</a><a href="../$customize">Customize $name <svg class="up" aria-hidden="true" viewBox="0 0 18 18"><path d="M2 16 16 2H4M16 2v12"/></svg></a></div>
+  </div>
+</footer>
+<script>$js</script>
+</body>
+</html>

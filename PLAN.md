@@ -6,8 +6,6 @@ Our vision is **remarkable fonts, exceptional engineering, and a toolkit other p
 
 ## Current sequence
 
-**Active · T14 · Reach the editor** — Give both field-note designs a public specimen and direct download. Open the matching design in the [workbench](toolkit/workbench/), and let an agent use a single [skill](SKILL.md) to build and verify a revision. Check live files against the browser and command line before starting the pilot.
-
 **Next action** — Run the [designer and recipient cards](qa/FIELD-TRIAL.md) with one first-time pair. Give them the offline workbench and a job. Let them choose their own drawing and application. Record the first place the handoff breaks. Fix that step and repeat before expanding the editor.
 
 **What we know** — Two [agent trials](qa/ADOPTION.md#observations) completed the source challenge. A third agent’s [Survey Pike handoff](qa/ADOPTION.md#survey-pike-in-the-workbench) failed on web export. After repair, the observer reproduced the TTF and checked a reopened Inkscape document on Linux. A fresh agent [completed a separate kit](qa/ADOPTION.md#saltmarsh-ledger-after-the-fix) in 1m 59s. We have no human completion rate, repeat-use result or evidence that the changes reduce transcription errors.
@@ -83,6 +81,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| T14 | Proven | Workbench distribution | [Survey Pike](https://type.rmbk.me/survey-pike/) and [Saltmarsh Ledger](https://type.rmbk.me/saltmarsh-ledger/) have live testers, downloads and editable presets. [Browser checks](tests/workbench_presets.py) match the kits from the [single skill](SKILL.md) and editor. [Verify deployment](qa/workbench.py) against the staged output after each Pages update. Keep human adoption separate. |
 | T9 | Proven | Visual font workbench · local export | The [editor](toolkit/workbench/) covers 95 characters. [Offline Chromium](tests/workbench_browser.py) edits multiple outlines, compares a draft, decodes both downloads and reproduces the entire kit after reopening. [Compiler checks](tests/test_outlines.py) protect unchanged characters. Human usability and cross-platform installation remain open. |
 | C1 | Proven | Public collection | The [cover](families/cover/) brings together three interactive posters, the live tester, four family routes, the mixer, proofs, toolkit and field notes. [Browser checks](tests/cover_browser.py) exercise keyboard input, swipes, motion preferences, private edits, the rendered examples and previous Pairwise bookmarks. |
 | P2 | Proven | Adaptive reading and coding | [Session](toolkit/adaptive.js) and [51 chart examples](families/pairwise/trials.json) retest abstentions and up to two explicit choices. [Compiler tests](tests/test_studies.py) cover 4,128 profiles. [Chromium](qa/instances/studies.py) checks visible changes. [Browser tests](tests/adaptive_browser.py) compare the exported and rebuilt files. |

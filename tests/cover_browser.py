@@ -1,5 +1,6 @@
 """Run python3 tests/cover_browser.py after building the full collection site."""
 from pathlib import Path
+import os
 import re
 
 from playwright.sync_api import sync_playwright
@@ -8,17 +9,21 @@ from browser_check import PRIVATE, SITE, TEST_URL
 from calibration_browser import check_width
 
 
+SITE = Path(os.environ.get("BECK_SITE", SITE))
 NAMES = ["Pairwise", "Wayline", "Signal"]
+TESTER = ["Survey Pike", "Saltmarsh Ledger", *NAMES]
 ART = ["eyes", "turn", "waves"]
 SAMPLE = f"{PRIVATE} <em>Ill01</em> --> [0941873526]"
 
 
 def asset(request, url):
-    """Only the collection, Pairwise and hashed fonts can be requested."""
+    """Only the collection, Pairwise and approved font files can be requested."""
     if request.method == "GET" and request.url.startswith(url):
         path = request.url[len(url):]
         if path in ("", "pairwise/"):
             return path + "index.html"
+        if path in ("survey-pike/SurveyPike-Regular.woff2", "saltmarsh-ledger/SaltmarshLedger-Regular.woff2"):
+            return path
         if re.fullmatch(r"(pairwise|wayline|signal)/fonts/[\w-]+-[0-9a-f]{12}\.ttf", path):
             return path
 
@@ -28,7 +33,7 @@ def serve(route):
     if not path or not (SITE / path).is_file():
         return route.abort()
     mime = "text/html" if path.endswith(".html") else "font/ttf"
-    route.fulfill(path=SITE / path, content_type=mime)
+    route.fulfill(path=SITE / path, content_type="font/woff2" if path.endswith(".woff2") else mime)
 
 
 def poster(page, url, index):
@@ -104,12 +109,12 @@ def exercise(page, url, width):
         });
     }"""), "Wrapped header link"
     previews = page.locator(".preview:visible")
-    assert previews.all_text_contents() == NAMES
+    assert previews.all_text_contents() == TESTER
     assert previews.evaluate_all("""async rows => {
         await document.fonts.ready;
         const loaded = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family);
         return rows.map(row => getComputedStyle(row).fontFamily.split(',')[0]).filter(f => loaded.includes(f));
-    }""") == ["Reader", "Arrow", "Chart"]
+    }""") == ["Survey", "Ledger", "Reader", "Arrow", "Chart"]
 
     previous = page.get_by_role("button", name="Previous typeface")
     following = page.get_by_role("button", name="Next typeface")
@@ -129,16 +134,16 @@ def exercise(page, url, width):
     before = len(requests)
     sample = page.locator("#sample")
     sample.fill(SAMPLE)
-    assert previews.all_text_contents() == [SAMPLE] * 3
+    assert previews.all_text_contents() == [SAMPLE] * len(TESTER)
     sample.press("ArrowLeft")
     size = page.locator("#size")
     initial = size.input_value()
     for key, px in [("Home", 18), ("End", 120), ("ArrowLeft", 119)]:
         size.press(key)
         assert size.input_value() == str(px)
-        assert previews.all_text_contents() == [SAMPLE] * 3
+        assert previews.all_text_contents() == [SAMPLE] * len(TESTER)
         rendered = previews.evaluate_all("rows => rows.map(row => getComputedStyle(row).fontSize)")
-        assert rendered == [f"{px}px"] * 3, rendered
+        assert rendered == [f"{px}px"] * len(TESTER), rendered
         check_width(page)
     poster(page, url, 1)  # Editing text and size must not change the carousel.
     assert PRIVATE not in page.evaluate("""JSON.stringify([
@@ -146,7 +151,7 @@ def exercise(page, url, width):
     ])""")
     page.locator("#reset").click()
     assert sample.input_value() == "" and size.input_value() == initial
-    assert previews.all_text_contents() == NAMES
+    assert previews.all_text_contents() == TESTER
     assert len(requests) == before, "Editing the sample triggered a network request"
     if width in (375, 1280):
         for key, original in [("context", "modern"), ("join", "<-------->"), ("slope", "[1254376589]")]:

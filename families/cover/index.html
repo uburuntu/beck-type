@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beck Type — Interactive typefaces</title>
-<meta name="description" content="Fit a font to your eye, draw arrows with dashes, or turn ten digits into a chart. Try and download the Beck Type collection.">
+<meta name="description" content="Try Survey Pike and Saltmarsh Ledger, design a font in the browser, fit Pairwise to your eye and draw diagrams or charts in plain text.">
+<link rel="alternate" href="skill.md" type="text/markdown" title="Beck Type agent skill">
+<link rel="alternate" href="fonts.json" type="application/json" title="Font catalog">
 <meta name="theme-color" content="#f8f7f1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='20' fill='%232a32fa'/%3E%3Cpath d='M5 20Q20 2 35 20Q20 38 5 20' fill='white'/%3E%3Ccircle cx='20' cy='20' r='7'/%3E%3C/svg%3E">
 <script>
@@ -19,6 +21,8 @@ addEventListener('hashchange',openBookmark);
 @font-face{font-family:Reader;src:url('{{Reader}}');font-display:swap}
 @font-face{font-family:Arrow;src:url('{{Arrow}}');font-display:swap}
 @font-face{font-family:Chart;src:url('{{Chart}}');font-display:swap}
+@font-face{font-family:Survey;src:url('{{Survey}}') format('woff2');font-display:swap}
+@font-face{font-family:Ledger;src:url('{{Ledger}}') format('woff2');font-display:swap}
 /*cover.css*/
 </style>
 </head>
@@ -40,6 +44,11 @@ addEventListener('hashchange',openBookmark);
   <a class="github" href="https://github.com/uburuntu/beck-type">GitHub <svg aria-hidden="true"><use href="#external"/></svg></a>
 </header>
 <main>
+  <div id="editions"><div class="wrap">
+    <span>From the workbench</span>
+    <a href="survey-pike/">Survey Pike ↗</a>
+    <a href="saltmarsh-ledger/">Saltmarsh Ledger ↗</a>
+  </div></div>
   <section id="press" aria-label="Featured typefaces" aria-roledescription="carousel" data-poster="0">
     <div class="wrap stage">
       <div class="posters" aria-live="polite">
@@ -76,13 +85,14 @@ addEventListener('hashchange',openBookmark);
   </section>
   <section id="typefaces" class="wrap">
     <div class="rail">
-      <h2>Typefaces<sup>03</sup></h2>
+      <h2>Typefaces<sup>05</sup></h2>
       <div class="tools">
-        <label class="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1z M13 6l5 5"/></svg><input id="sample" placeholder="Type to try all fonts" aria-label="Try text in all three fonts" maxlength="120" autocomplete="off" spellcheck="false"></label>
+        <label class="write"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 15 12-12 5 5-12 12-6 1z M13 6l5 5"/></svg><input id="sample" placeholder="Type to try all fonts" aria-label="Try text in all five fonts" maxlength="120" autocomplete="off" spellcheck="false"></label>
         <label class="size"><output for="size">72 px</output><input id="size" type="range" aria-label="Preview size" min="18" max="120" value="72"></label>
         <button id="reset" aria-label="Reset type previews" title="Reset type previews"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11A8 8 0 1 1 6 18M4 4v7h7"/></svg></button>
       </div>
     </div>
+    <!--field-rows-->
     <div class="line reader">
       <a href="pairwise/" aria-label="Fit Pairwise"><span class="preview">Pairwise</span><span class="role">Personalized sans</span><svg aria-hidden="true"><use href="#external"/></svg></a>
       <a class="edition" href="pairwise/#adaptive">Adaptive fitting</a>
@@ -101,11 +111,15 @@ addEventListener('hashchange',openBookmark);
       <div><h2>Beck Type Toolkit</h2>
         <p>Choose a letter, move its points and try it in a word. Export a font and an interactive proof right in your browser.</p>
         <a class="action" href="workbench/">Open the workbench <svg aria-hidden="true"><use href="#arr"/></svg></a>
+        <a class="offline" href="workbench/workbench.html" download="Beck-Type-Workbench.html">Save the offline editor ↓</a>
       </div>
       <div class="command">
         <a href="https://github.com/uburuntu/beck-type/blob/main/toolkit/README.md">Developer guide <svg aria-hidden="true"><use href="#external"/></svg></a>
-        <pre>./beck new my-font --from plexmono
-./beck dev --family my-font</pre>
+        <a href="skill.md" download="SKILL.md">Download the agent skill <span>↓</span></a>
+        <p>Give your agent this command and a font brief.</p>
+        <pre><code id="curl">curl -fsSL https://type.rmbk.me/skill.md</code></pre>
+        <div class="agent-links"><button type="button" id="copy">Copy command</button>
+          <a href="fonts.json">Font catalog <svg aria-hidden="true"><use href="#external"/></svg></a></div>
       </div>
     </div>
   </section>

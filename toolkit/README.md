@@ -4,7 +4,13 @@ Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise
 
 ## Edit outlines in the browser
 
-The [workbench guide](workbench/) covers editing, export, installation and the project format. `./beck workbench [--out DIR]` produces one HTML file and reports its size and digest. A full site build reserves the `workbench/` route. The editor uses the starter’s pinned source and alternate catalog. Its versioned `.beck` file describes explicit point coordinates for that source. Use the editor to reopen it. CLI family profiles and `./beck rebuild` use separate formats.
+The [workbench guide](workbench/) covers editing, export, installation and the project format. `./beck workbench [--out DIR]` produces one HTML file and reports its size and digest. A full site build reserves `workbench/`, `survey-pike/` and `saltmarsh-ledger/`. The editor uses the starter’s pinned source and alternate catalog. Its versioned `.beck` file describes explicit point coordinates for that source. Use the editor or [portable command line](workbench/#edit-from-the-command-line) to reopen it. CLI family profiles and `./beck rebuild` use separate formats.
+
+## Workbench distribution
+
+The [public catalog](https://type.rmbk.me/fonts.json) describes version 1 of the site index. Resolve asset URLs relative to the catalog. Check each binary against its byte count and SHA-256. The `fonts` map owns workbench designs and the `families` map links registered specimens. The current `agent` file is content-addressed. The [same skill](../SKILL.md) is available from `/skill.md` and from the checkout under `.agents/skills/beck-type/`.
+
+The [site builder](workbench/catalog.py) runs Node.js 18+ in a temporary directory, verifies every mapped outline in both formats and matches loose files against the archive. Only then does it stage the downloads. A stale skill pin produces `SKILL_STALE`. Review changes to the runner and its embedded data, rebuild with `./beck agent`, update the pin and rerun the [site checks](../README.md#test-the-specimen).
 
 ## Create a working family
 

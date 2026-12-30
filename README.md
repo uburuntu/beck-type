@@ -4,6 +4,15 @@
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
+## Start with a working font
+
+[**Open the workbench**](https://type.rmbk.me/workbench/) or [save the offline editor](https://type.rmbk.me/workbench/workbench.html). Choose a font below, test your own text, then open the saved drawings in the editor. The ZIP includes a desktop TTF, web WOFF2, editable project, interactive proof and license.
+
+| Design | Try it | Customize | Download |
+|---|---|---|---|
+| Survey Pike | [Field notes and measurements](https://type.rmbk.me/survey-pike/) | [Edit six drawings](https://type.rmbk.me/workbench/?font=survey-pike) | [Font kit](https://type.rmbk.me/survey-pike/SurveyPike.zip) |
+| Saltmarsh Ledger | [Codes and numeric columns](https://type.rmbk.me/saltmarsh-ledger/) | [Edit the slashed zero](https://type.rmbk.me/workbench/?font=saltmarsh-ledger) | [Font kit](https://type.rmbk.me/saltmarsh-ledger/SaltmarshLedger.zip) |
+
 ## Give an agent one skill
 
 ```sh
@@ -180,7 +189,7 @@ In a program with contextual alternates enabled, type `A-->B [#######---] [13427
 
 ## Build the collection
 
-From the repository root, build the registered families and specimens.
+From the repository root, build the registered families and specimens. The full site build uses Node.js 18+ to compile the two field fonts with the same runner provided to agents.
 
 ```sh
 uv sync --locked
@@ -248,6 +257,9 @@ node --test tests/*.test.cjs
 python3 tests/cover_browser.py
 ./beck workbench
 uv run --locked --with playwright==1.62.0 python tests/workbench_browser.py
+uv run --locked --with playwright==1.62.0 python tests/workbench_presets.py
+uv run --locked --with playwright==1.62.0 python tests/field_browser.py
+uv run --locked python qa/workbench.py
 uv run --locked --with playwright==1.62.0 python tests/design_kit_browser.py
 uv run --locked --with playwright==1.62.0 python tests/webfont_browser.py
 python3 tests/calibration_browser.py
@@ -279,7 +291,7 @@ The [Series X check](qa/instances/README.md) compares all 1,024 ten-form exports
 
 ## Deployment
 
-Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML.
+Only publish a reviewed collection from a clean output directory. Reports embed fonts and sample text. Keep private comparisons out of the site. The public site is served from the root of the separate `gh-pages` branch. Source commits on `main` do not automatically publish. Build with `uv run --locked python becktype.py site` and run the checks above. For a release, update the Pages checkout with the contents of `dist/site/`, including the hidden `.nojekyll`. Review the diff, keep any existing `CNAME`, commit and push `gh-pages`. Confirm the Pages deployment succeeded, then verify the live HTML and font download match the build. Keep old hashed assets available for clients holding cached HTML or skills. Run `uv run --locked python qa/workbench.py --live` to compare Pages with your local site. For a different output folder pass `--site DIR/site`. Run `uv run --locked --with playwright==1.62.0 python tests/field_browser.py DIR/site --live` for both browser handoffs.
 
 This GitHub repository uses SHA-256 object IDs. Use a current Git version. The [Cloudflare handoff](CLOUDFLARE.md) records how the custom domain was set up.
 

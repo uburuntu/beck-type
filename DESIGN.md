@@ -12,6 +12,10 @@ In the tester, use the active family files staged during this build. Each row ne
 
 The [field notes](https://type.rmbk.me/#journal) each make one claim the reader can test on the page. Show the real text, let one switch change the drawing and link to the relevant tool or proof. A new note should include a browser check that changing the drawing leaves the characters intact.
 
+## Field specimens
+
+Give Survey Pike and Saltmarsh Ledger a direct route from the cover and a row in the same five-font tester. On the individual specimens, the stacked impressions trace the actual published glyphs. Survey Pike uses a field ruler and six selectable drawings. Saltmarsh Ledger isolates the heavier slash on a ledger grid. Keep comparison lines the same size and width. Check the controls, narrow screens and real downloads in [the field browser test](tests/field_browser.py).
+
 ## The font workbench
 
 Give the drawing the largest uninterrupted area. Use the original outline as a registration aid, distinguish square anchors from round controls, and reserve the dark proof strip for actual typeset text. Keep the proof text and size fixed when comparing. Small screens need room to reach Save and Export while the full glyph list is closed. [Check](tests/workbench_browser.py) the longest family name at each layout boundary, a point drag and a keyboard edit. Compare the saved font with the drawing at reading size.
