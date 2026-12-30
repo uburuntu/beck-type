@@ -104,3 +104,15 @@ uv run --locked --with playwright==1.62.0 python tests/workbench_installed.py
 ```
 
 The replay writes `dist/workbench-example/SurveyPike.zip` and `proof.html`. The proof delivered the same TTF. In a temporary fontconfig directory, Chromium’s installed font matched the directly loaded TTF and WOFF2 at 14, 18 and 24 px. Inkscape 1.4 saved the card with editable text, reopened it in a fresh process and exported `field-card.png`. The outlined station ID differed from the source while the tray number matched. This checks one Linux application through its command line. We still need a first-time human to find, install and use the design unaided and tell us whether the distinctions help.
+
+### Survey Pike audit limits
+
+A Fontspector 1.9.3 universal scan of the exported TTF found no new failures against IBM Plex Mono Regular. Both fonts had three failures in common. The upper and lower Windows bounds miss parts of Aringacute and the vertical box rule, and the source lacks smart dropout control. The full embedded OFL adds repeated-character warnings about the license separators. The template also carries unselected copies of outlines. Keep the original spacing and license intact. Check small sizes and clipping in the actual target app.
+
+### Saltmarsh Ledger after the fix
+
+A new agent received the [designer brief](FIELD-TRIAL.md#designer-card) and the [corrected workbench](https://github.com/uburuntu/beck-type/tree/592e24f) with no source or external documentation. It completed the exercise in **1m 59s**. This trial started from a prepared HTML file and allowed six minutes. It measured interface use by an agent. Human completion, installation and repeat use remain open.
+
+The designer chose a slashed zero, moved two endpoints up ten units and two down ten to thicken the stroke, then compared `O0O-07` and `10.08 m` at 18 and 44 px. The control was `REF ASK-24   12.45 m`. Both rows required scrolling at the larger size. The agent downloaded the ZIP and reopened its separately saved [project](../examples/field-notes/saltmarsh-ledger/SaltmarshLedger.beck). The proof returned to its public sample, leaving typed text out of the handoff.
+
+The observer verified the embedded project against the separate file, compared the license with the donor’s copy and checked every mapped drawing in the TTF and decoded WOFF2. Of 930 mappings, only zero changed in either font. Its points matched the project exactly. Open the project in the editor and select **Export font → Font kit** to repeat the handoff. Preserve [OFL.txt](../examples/field-notes/saltmarsh-ledger/OFL.txt) with the font data.

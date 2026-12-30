@@ -24,13 +24,13 @@ def inspect(data, project):
         return font["glyf"][glyph(font, char)].getCoordinates(font["glyf"])
 
     with TTFont(BytesIO(data), checkChecksums=2) as font, TTFont(DONOR / "IBMPlexMono-Regular.ttf") as source:
-        assert font["name"].getBestFamilyName() == NAME
+        assert font["name"].getBestFamilyName() == project["name"]
         assert font.getBestCmap().keys() == source.getBestCmap().keys()
         for char, edit in project["edits"].items():
             assert list(map(list, shape(font, char)[0])) == edit["points"]
             assert shape(font, char) != shape(source, char)
             assert font["hmtx"][glyph(font, char)][0] == 600
-        for char in "áäğbOH0":
+        for char in set("áäğbOH0") - project["edits"].keys():
             assert shape(font, char) == shape(source, char), char
 
 
@@ -141,6 +141,16 @@ def check(page):
     assert PRIVATE not in page.input_value("#draft")
     page.click("#export")
     assert download(page, "#kit") == kit, "Reopened project did not reproduce the full ZIP"
+
+    # Keep the independent post-fix design usable across editor revisions.
+    sample = ROOT / "examples/field-notes/saltmarsh-ledger/SaltmarshLedger.beck"
+    open_project(page, sample.read_bytes())
+    page.locator("#project-name").get_by_text("Saltmarsh Ledger").wait_for()
+    page.click("#export")
+    with ZipFile(BytesIO(download(page, "#kit"))) as z:
+        assert z.read(sample.name) == sample.read_bytes()
+        for ext in ("ttf", "woff2"):
+            inspect(z.read(f"SaltmarshLedger-Regular.{ext}"), json.loads(sample.read_bytes()))
 
 
 def mobile(page):

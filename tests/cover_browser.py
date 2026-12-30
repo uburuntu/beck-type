@@ -94,6 +94,15 @@ def exercise(page, url, width):
     workbench = page.locator('#toolkit a[href="workbench/"]')
     assert workbench.evaluate("a => a.href") == url + "workbench/"
     assert (SITE / "workbench/index.html").is_file()
+    links = page.locator("header .wordmark span:visible, header nav a:visible")
+    assert links.evaluate_all("""async links => {
+        await document.fonts.ready;
+        return links.every(link => {
+            const range = document.createRange();
+            range.selectNodeContents(link);
+            return range.getClientRects().length === 1;
+        });
+    }"""), "Wrapped header link"
     previews = page.locator(".preview:visible")
     assert previews.all_text_contents() == NAMES
     assert previews.evaluate_all("""async rows => {
