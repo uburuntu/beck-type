@@ -5,6 +5,8 @@ from toolkit.cli import main
 
 def site_index(out):
     from families.cover import index
+    from toolkit.workbench import build
+    build(out, site=True)
     return index(out)
 
 

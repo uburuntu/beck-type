@@ -12,6 +12,10 @@ In the tester, use the active family files staged during this build. Each row ne
 
 The [field notes](https://type.rmbk.me/#journal) each make one claim the reader can test on the page. Show the real text, let one switch change the drawing and link to the relevant tool or proof. A new note should include a browser check that changing the drawing leaves the characters intact.
 
+## The font workbench
+
+Give the drawing the largest uninterrupted area. Use the original outline as a registration aid, distinguish square anchors from round controls, and reserve the dark proof strip for actual typeset text. Keep the proof text and size fixed when comparing. Small screens need room to reach Save and Export while the full glyph list is closed. [Check](tests/workbench_browser.py) the longest family name at each layout boundary, a point drag and a keyboard edit. Compare the saved font with the drawing at reading size.
+
 ## Signal and the comparison reports
 
 Draw the large graph with the actual ten-digit string and the font’s sparkline set. Keep the digit controls aligned with the plotted samples. Dragging, the keyboard and plain-text editing must agree. Leave malformed input literal and identify the last valid chart. Keep the source, rendered text and copyable activation settings consistent. Test the full range of heights, every fill pattern, neighboring characters and the eight combinations of feature states.

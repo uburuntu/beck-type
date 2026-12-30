@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#faf9f5">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; img-src data:; font-src data:">
+<link rel="icon" href="data:,">
+<title>Font workbench · Beck Type</title>
+<style>/*style*/</style>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 2v14m-6-6 6 6 6-6M4 16v5h16v-5"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-8h10v8"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M2 19V4h7l3 3h9v4M2 20l3-9h18l-3 9z"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m3 21 5-1 13-13-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 10h12a6 6 0 1 1 0 12h-4M9 4l-6 6 6 6" transform="translate(0 -1)"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 3v6h6M3 9a9 9 0 1 1 .6 8"/></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><path d="M6.5 13V6a1.8 1.8 0 0 1 3.6 0v5-7a1.8 1.8 0 0 1 3.6 0v7-6a1.8 1.8 0 0 1 3.6 0v7-4a1.8 1.8 0 0 1 3.6 0v6c0 5-3 8-7 8h-1c-4 0-6-3-11-9-1.5-2 1-4 2.5-2.5l2.1 2.5"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3v18l5-6 4 7 3-2-4-7 8-1z"/></symbol>
+  <symbol id="i-overlay" viewBox="0 0 24 24"><circle cx="8.5" cy="12" r="7"/><circle cx="15.5" cy="12" r="7"/></symbol>
+  <symbol id="i-curve" viewBox="0 0 24 24"><path d="M3 18Q5 4 18 5M5 5h14M5 5v13"/><rect x="2" y="2" width="5" height="5" fill="currentColor"/><circle cx="20" cy="5" r="2"/><circle cx="4" cy="20" r="2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12q10-15 20 0-10 15-20 0z"/><circle cx="12" cy="12" r="3.2"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><path d="M5 12h14m-7-7v14"/></symbol>
+  <symbol id="i-less" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M8 2v20M16 2v20M2 8h20M2 16h20"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 5 2.25c-1 1-2 1-2 2.75M12 17v.1"/></symbol>
+</svg>
+<header>
+  <h1><strong><svg viewBox="0 0 49 38" aria-hidden="true"><!--mark--></svg><!--identity--></strong><span>Workbench</span></h1>
+  <button id="project-name" aria-label="Rename font" title="Rename font"><span>Beck Grove</span><svg><use href="#i-edit"/></svg></button>
+  <nav aria-label="Project">
+    <button id="help" title="Using the workbench (?)" aria-label="Help"><svg><use href="#i-help"/></svg></button>
+    <button id="open" title="Open a .beck project" aria-label="Open project"><svg><use href="#i-open"/></svg><span>Open</span></button>
+    <input type="file" accept=".beck,.json" id="file" hidden>
+    <button id="save" title="Save an editable .beck file" aria-label="Save project"><svg><use href="#i-save"/></svg><span>Save</span></button>
+    <button id="export" class="primary" disabled>Export font<svg><use href="#i-download"/></svg></button>
+  </nav>
+</header>
+<main>
+  <div id="loading" role="status">Preparing the original drawings…<noscript> Enable JavaScript to use this editor.</noscript></div>
+  <div id="studio" hidden>
+    <aside id="library" aria-label="Glyph library">
+      <div class="panel-heading"><h2>Glyphs</h2><small id="total"></small></div>
+      <div id="mobile-picker"><button id="browse" aria-expanded="false">All glyphs <span>⌄</span></button><div id="quick"></div></div>
+      <div id="palette">
+        <div id="filters" class="seg" role="group" aria-label="Show glyphs">
+          <button data-filter="all" aria-pressed="true">All</button>
+          <button data-filter="alts" aria-pressed="false">Alternates</button>
+          <button data-filter="changed" aria-pressed="false">Edited</button>
+        </div>
+        <div id="grid"></div>
+      </div>
+    </aside>
+    <section id="editor" aria-label="Outline editor">
+      <div class="toolbar">
+        <div role="group" aria-label="Drawing tools">
+          <button id="pointer" aria-label="Edit points" aria-pressed="true" title="Edit points (V)"><svg><use href="#i-pointer"/></svg></button>
+          <button id="hand" aria-label="Pan" aria-pressed="false" title="Pan (H)"><svg><use href="#i-hand"/></svg></button>
+        </div>
+        <div role="group" aria-label="History">
+          <button id="undo" aria-label="Undo" title="Undo (Ctrl / Cmd Z)" disabled><svg><use href="#i-undo"/></svg></button>
+          <button id="redo" aria-label="Redo" title="Redo (Ctrl / Cmd Shift Z)" disabled><svg class="reverse"><use href="#i-undo"/></svg></button>
+        </div>
+        <div role="group" aria-label="View">
+          <button id="nodes" aria-label="Show points" title="Show points (P)" aria-pressed="true"><svg><use href="#i-curve"/></svg></button>
+          <button id="guides" aria-label="Show guides" title="Show guides" aria-pressed="true"><svg><use href="#i-grid"/></svg></button>
+          <button id="overlay" aria-label="Overlay original" title="Overlay original (O)" aria-pressed="false"><svg><use href="#i-overlay"/></svg><span>Original</span></button>
+        </div>
+        <div role="group" aria-label="Zoom" id="zoom">
+          <button id="less" title="Zoom out" aria-label="Zoom out"><svg><use href="#i-less"/></svg></button>
+          <button id="fit" title="Fit to view (F)">100%</button>
+          <button id="more" title="Zoom in" aria-label="Zoom in"><svg><use href="#i-more"/></svg></button>
+        </div>
+      </div>
+      <div id="paper">
+        <svg xmlns="http://www.w3.org/2000/svg" id="canvas" tabindex="0" role="application" aria-label="Glyph drawing. Tab to the drawing, use brackets to select a point and arrow keys to move it.">
+          <defs><pattern id="dots" patternUnits="userSpaceOnUse"><circle r=".95" cx="1" cy="1" fill="#d2d1c9"/></pattern></defs>
+          <g id="lines"></g>
+          <path id="silhouette"/>
+          <path id="ghost" hidden/>
+          <g id="handles"></g>
+        </svg>
+      </div>
+      <div class="foot"><span id="hint">Drag a point to reshape the glyph.</span><span id="coords"></span></div>
+    </section>
+    <aside id="inspector" aria-label="Glyph inspector">
+      <div class="panel-heading">
+        <h2 id="inspector-label">Drawing</h2><small id="unicode"></small>
+        <button aria-label="Previous glyph" title="Previous glyph" id="prev"><svg><use href="#i-left"/></svg></button>
+        <button aria-label="Next glyph" title="Next glyph" id="next"><svg class="reverse"><use href="#i-left"/></svg></button>
+      </div>
+      <div id="variants" role="group" aria-label="Choose drawing"></div>
+      <section class="controls" aria-label="Transform glyph">
+        <h3>Transform</h3>
+        <div id="transforms"></div>
+      </section>
+      <section class="controls" id="point">
+        <div class="panel-heading"><h3>Point</h3><small id="kind"></small>
+          <button id="point-prev" aria-label="Previous point" title="Previous point ([)"><svg><use href="#i-left"/></svg></button>
+          <button id="point-next" aria-label="Next point" title="Next point (])"><svg class="reverse"><use href="#i-left"/></svg></button>
+        </div>
+        <div id="position">
+          <label>X<input id="px" type="number" min="0" max="600" step="1" aria-label="Point X"></label>
+          <label>Y<input id="py" type="number" min="-250" max="900" step="1" aria-label="Point Y"></label>
+        </div>
+      </section>
+      <button class="text-button" id="reset"><svg><use href="#i-reset"/></svg>Reset glyph</button>
+    </aside>
+    <section id="tester" aria-label="Live proof">
+      <div class="bar">
+        <h2>Live proof</h2>
+        <div class="seg" id="modes" role="group" aria-label="Comparison">
+          <button data-mode="design" aria-pressed="true">Design</button>
+          <button data-mode="original" aria-pressed="false">Original</button>
+          <button data-mode="both" aria-pressed="false">Both</button>
+        </div>
+        <label class="size"><output id="size-label" for="size">44 px</output><input id="size" aria-label="Proof size" type="range" min="12" max="96" value="44"></label>
+        <button id="example" class="minor" title="Load a sample for this character">Use sample</button>
+      </div>
+      <div id="proof" data-mode="design">
+        <label for="draft" id="proof-label">Design</label>
+        <textarea id="draft" rows="1" aria-label="Type to try your font" maxlength="2000" spellcheck="false" autocomplete="off" placeholder="Type to try your font"></textarea>
+        <div id="original-line"><span>Original</span><p id="reference"></p></div>
+      </div>
+    </section>
+  </div>
+  <div id="notice" role="status" hidden></div>
+</main>
+<footer>
+  <button id="source">IBM Plex Mono Regular · SIL OFL 1.1</button>
+  <span>Edits stay in this tab. Save your project to keep them.</span>
+  <button id="new">New project</button>
+</footer>
+<dialog id="popup" aria-labelledby="dialog-title">
+  <div class="panel-heading"><h2 id="dialog-title"></h2><button id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+  <div id="rename-fields" hidden>
+    <label for="name">Font family name</label>
+    <input id="name" maxlength="32" autocomplete="off" spellcheck="false">
+    <p id="name-note">Use letters, numbers and single spaces. Start with a letter.</p>
+    <button id="rename" class="primary">Apply name</button>
+  </div>
+  <div id="export-fields" hidden>
+    <p id="summary"></p>
+    <div id="downloads">
+      <button id="kit"><span>Font kit <b>ZIP</b></span><small>Both formats, editable project, interactive proof and license</small></button>
+      <button id="ttf"><span>Desktop <b>TTF</b></span><small>Install in your operating system</small></button>
+      <button id="woff"><span>Web <b>WOFF2</b></span><small>Use on a website</small></button>
+    </div>
+    <p>Keep the <button class="minor" id="license-download">OFL license</button> with fonts you share.</p>
+  </div>
+  <div id="help-fields" hidden>
+    <p>Start with the single-storey g or use New project for a clean font. Choose a glyph or press its key outside the canvas. Look for the corner mark to find alternate drawings. A dot marks your edits.</p>
+    <p>Drag a square anchor or a round curve control. With the canvas focused, press an arrow key for one unit or Shift with an arrow for ten. Brackets step through points. Keep strokes inside the vertical guides.</p>
+    <p>Canvas shortcuts include <kbd>H</kbd> to pan, <kbd>V</kbd> to edit, <kbd>P</kbd> to hide points, <kbd>O</kbd> to overlay the original and <kbd>F</kbd> to fit. Use Ctrl or Command with Z to undo and Shift to redo.</p>
+    <p>The advance stays at 600 units. A change to a letter leaves accented characters separate. Review small sizes and tight curves before sharing.</p>
+    <p>Save a .beck project to resume later. It contains the family name and edits. Your proof text stays private.</p>
+  </div>
+  <div id="source-fields" hidden><pre id="license"></pre></div>
+  <div id="replace-fields" hidden>
+    <p>Replace this design? Save it before switching to keep your changes.</p>
+    <button id="save-first">Save current project</button><button class="primary" id="replace">Replace project</button>
+  </div>
+  <p id="error" role="alert"></p>
+</dialog>
+<script>/*encoder*/</script>
+<script>/*outlines.js*/</script>
+<script>/*design-kit.js*/</script>
+<script>
+const sourceData = /*source*/null;
+/*workbench/geometry.js*/
+/*workbench/editor.js*/
+</script>
+</body>
+</html>

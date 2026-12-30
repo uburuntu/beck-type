@@ -91,6 +91,9 @@ def exercise(page, url, width):
     requests = []
     page.on("request", lambda request: requests.append(request))
     page.goto(url)
+    workbench = page.locator('#toolkit a[href="workbench/"]')
+    assert workbench.evaluate("a => a.href") == url + "workbench/"
+    assert (SITE / "workbench/index.html").is_file()
     previews = page.locator(".preview:visible")
     assert previews.all_text_contents() == NAMES
     assert previews.evaluate_all("""async rows => {

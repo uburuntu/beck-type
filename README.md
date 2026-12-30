@@ -4,6 +4,17 @@
 
 Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
 
+## Draw a font in the browser
+
+Use the [workbench](toolkit/workbench/) to reshape a letter, compare a whole line and export your own font. Build a portable copy once with [uv](https://docs.astral.sh/uv/).
+
+```sh
+uv sync --locked
+./beck workbench
+```
+
+Open `dist/workbench.html`. Pick a drawing for `g`, drag a point and try **Both** in the live proof. Click the name to rename your font. **Export font → Font kit** downloads a TTF, WOFF2, editable project, interactive proof and license. **Open** resumes a saved `.beck` project. The page works offline. This first editor supports 95 characters in IBM Plex Mono Regular.
+
 ## Make a font
 
 Start with a word you want to see differently. The starter uses the licensed drawings in IBM Plex Mono Regular. Choose a single-storey `a` or `g`, a rounded `ß` or a slashed `0`. Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. In a fresh checkout, pick an unused lowercase project name.
@@ -184,6 +195,7 @@ uv run --locked python -m unittest discover -s tests -v
 
 | Command | Behavior |
 |---|---|
+| `workbench` | Write the standalone browser editor to `workbench.html` in the output directory |
 | `new` | Create a working family from the pinned starter and register its local manifest |
 | `dev` | Serve one family on loopback, reload its proof after edits and stream build status as JSON lines |
 | `diff` | Compare two uncompressed TrueType files and emit a visual HTML proof and JSON findings |
@@ -215,6 +227,10 @@ Run the collection build above first. Use Node.js 18+ for session tests. The bro
 ```sh
 node --test tests/*.test.cjs
 python3 tests/cover_browser.py
+./beck workbench
+uv run --locked --with playwright==1.62.0 python tests/workbench_browser.py
+uv run --locked --with playwright==1.62.0 python tests/design_kit_browser.py
+uv run --locked --with playwright==1.62.0 python tests/webfont_browser.py
 python3 tests/calibration_browser.py
 python3 tests/extended_browser.py
 python3 tests/adaptive_browser.py

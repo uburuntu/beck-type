@@ -2,6 +2,10 @@
 
 Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise](../families/pairwise/) demonstrates letterform choices on three base designs and contextual features on a fourth. [Wayline](../families/wayline/) and [Signal](../families/signal/) share the same static family pipeline and contextual substitution builder.
 
+## Edit outlines in the browser
+
+The [workbench guide](workbench/) covers editing, export, installation and the project format. `./beck workbench [--out DIR]` produces one HTML file and reports its size and digest. A full site build reserves the `workbench/` route. The editor uses the starter’s pinned source and alternate catalog. Its versioned `.beck` file describes explicit point coordinates for that source. Use the editor to reopen it. CLI family profiles and `./beck rebuild` use separate formats.
+
 ## Create a working family
 
 Run these once from the checkout. Use a new lowercase slug for each project.

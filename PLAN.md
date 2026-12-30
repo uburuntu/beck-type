@@ -16,7 +16,6 @@ Two [first-time agents](qa/ADOPTION.md) finished the 15-minute brief with checke
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
-| T9 | Active | Visual font workbench | Open a single page, select alternate drawings, reshape multiple glyphs and compare real text. Download an installable font, a portable proof and a project that can reproduce the edited outlines without a development environment. Keep unchanged characters and private text safe. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
@@ -60,6 +59,7 @@ These observations concern specific test builds. Recheck them whenever the sourc
 
 | ID | State | Milestone | Evidence |
 |---|---|---|---|
+| T9 | Proven | Visual font workbench · local export | The [editor](toolkit/workbench/) covers 95 characters. [Offline Chromium](tests/workbench_browser.py) edits multiple outlines, compares a draft, decodes both downloads and reproduces the entire kit after reopening. [Compiler checks](tests/test_outlines.py) protect unchanged characters. Human usability and cross-platform installation remain open. |
 | C1 | Proven | Public collection | The [cover](families/cover/) brings together three interactive posters, the live tester, four family routes, the mixer, proofs, toolkit and field notes. [Browser checks](tests/cover_browser.py) exercise keyboard input, swipes, motion preferences, private edits, the rendered examples and previous Pairwise bookmarks. |
 | P2 | Proven | Adaptive reading and coding | [Session](toolkit/adaptive.js) and [51 chart examples](families/pairwise/trials.json) retest abstentions and up to two explicit choices. [Compiler tests](tests/test_studies.py) cover 4,128 profiles. [Chromium](qa/instances/studies.py) checks visible changes. [Browser tests](tests/adaptive_browser.py) compare the exported and rebuilt files. |
 | P3 | Proven | Ten-form Inter on demand | [Series X](examples/extended.json) uses one static template in the CLI and browser. The [release checks](qa/instances/README.md) cover 1,024 exports, 5,120 pairs differing by one choice, a WebAssembly implementation and a variable-font experiment. [Browser tests](tests/extended_browser.py) verify blind rounds, actual downloads and a byte-identical CLI rebuild. |

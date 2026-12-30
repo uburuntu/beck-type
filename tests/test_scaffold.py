@@ -167,6 +167,8 @@ class ScaffoldTests(unittest.TestCase):
                      "Upper", "a" * 33, "aux", "x\n", None):
             with self.subTest(name=name), self.assertRaisesRegex(Fault, "FAMILY_ID"):
                 scaffold(self.root, name, "plexmono")
+        with self.assertRaisesRegex(Fault, "FAMILY_EXISTS"):
+            scaffold(self.root, "workbench", "plexmono")
         with self.assertRaisesRegex(Fault, "RESERVED_NAME"):
             scaffold(self.root, "my-plex", "plexmono")
         with self.assertRaisesRegex(Fault, "UNKNOWN_SOURCE"):

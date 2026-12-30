@@ -72,6 +72,8 @@ class DesignKitTests(unittest.TestCase):
                         self.assertEqual(z.read(path), raw)
                     readme, proof = z.read("README.txt"), z.read("proof.html")
                     self.assertEqual(b".woff2" in readme, web)
+                    self.assertEqual(b'url("./SpringMono-Regular.woff2") format("woff2")' in readme, web)
+                    self.assertEqual(b'font-family: "Spring Mono", monospace' in readme, web)
                     self.assertIn(b64encode(original), proof)
                     self.assertIn(b64encode(expected["SpringMono-Regular.ttf"]), proof)
                     self.assertNotIn(b"Synthetic private draft", data)
