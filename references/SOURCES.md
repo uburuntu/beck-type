@@ -1,6 +1,6 @@
 # Reference checkouts
 
-Read [the field guide](README.md) first. These snapshots are optional reading material. Beck builds must work without them. Each row links to the license or the upstream statement at the inspected revision. The label describes that reference, subject to per-file terms. Review [reuse and provenance](REUSE.md) before importing anything.
+Read [the field guide](README.md) first. These snapshots are optional reading material. Beck builds must work without them. Pins record inspected snapshots and carry no ongoing sync obligation. Each row links to the license or the upstream statement at the inspected revision. The label describes that reference, subject to per-file terms. Review [reuse and provenance](REUSE.md) before importing anything.
 
 ## Clone only what you need
 
@@ -55,5 +55,9 @@ For pixel builders use `TakWolf/pixel-font-builder michidk/bitmap2ttf fonttools/
 | googlefonts/Pixelify-Sans | `39df74aba80df8157546034b878e8be1eb565ced` | [OFL-1.1](https://github.com/googlefonts/Pixelify-Sans/blob/39df74aba80df8157546034b878e8be1eb565ced/OFL.txt) | **Pixelify Sans**. `sources/config.yaml` points to `sources/PixelifySans.glyphs`. Compare display rhythm and actual language coverage. A candidate base needs a project-specific rights and rendering check. |
 | be5invis/Iosevka | `4595c245ef9920be395831573e848cc36ec47b6a` | [OFL-1.1](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/LICENSE.md) | **Iosevka**. `private-build-plans.sample.toml` demonstrates choices by feature and style. Check the scope of the license on any file you want to reuse. |
 | fontra/fontra | `53614b4cd8238f5ed82466daede09a5e2e21e09e` | [GPL v3](https://github.com/fontra/fontra/blob/53614b4cd8238f5ed82466daede09a5e2e21e09e/LICENSE.txt) | **Fontra**. Study the editable layers, sources and axes in `src/fontra/core/classes.py`. Use for comparison. Review compatibility separately before incorporating code. |
+| JetBrains/JetBrainsMono | `cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9` | [OFL-1.1](https://github.com/JetBrains/JetBrainsMono/blob/cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9/OFL.txt) | **Meridian source**. Compare `fonts/variable/JetBrainsMono[wght].ttf` with the shipped WOFF2 coverage and alternate zero. |
+| googlefonts/glyphsets | `0ac0e515473e39247683ed473fd74728671e2364` | [Apache-2.0](https://github.com/googlefonts/glyphsets/blob/0ac0e515473e39247683ed473fd74728671e2364/LICENSE) | **Design repertoires**. Read `Lib/glyphsets/definitions/GF_Cyrillic_Core.yaml` and adjacent profiles. Keep design targets separate from delivery subsets. |
+| googlefonts/shaperglot | `887ac23dd1b4d58d876263b2fad5070fc9c66672` | [Apache-2.0](https://github.com/googlefonts/shaperglot/blob/887ac23dd1b4d58d876263b2fad5070fc9c66672/LICENSE.md) | **Shaping tests**. Start at `README.md` and `shaperglot-lib/src/lib.rs`. Run applicable checks for the language under review. |
+| visioncortex/vtracer | `959f15608d97d00c088ff2492d50227800f97d12` | [MIT](https://github.com/visioncortex/vtracer/blob/959f15608d97d00c088ff2492d50227800f97d12/LICENSE) | **Optional tracing**. Read `README.md` and `crates/vtracer/src/lib.rs`. Check the trace against the approved sketch and repair counters and tangents. |
 
-When updating a row, verify the commit, example paths, licensing files and what still applies. The lock files and source manifests in a shipping project own its actual dependencies.
+If a new revision is deliberately selected, verify its example paths and licensing files. The lock files and source manifests in a shipping project own its actual dependencies.

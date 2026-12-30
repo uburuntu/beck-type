@@ -1,13 +1,13 @@
 # Reusing code, drawings and writing
 
-Start with the smallest upstream component that solves the problem. Prefer its supported API when it is easy to install, pin and test. A whole module can be a good fit when it removes a large runtime, solves an offline requirement or exposes an operation that the public interface hides. Explain that tradeoff with one measured example. Keep the implementation close to upstream so the next update is reviewable.
+Beck welcomes one-time imports. If a compatible implementation solves a problem, take the useful code, including a whole module when appropriate. Adapt it freely within the grant and own its behavior, tests and fixes here. There is no requirement to track upstream, keep a minimal diff or design an update mechanism. Continue using a library or external command where it already does the job well.
 
 ## Before accepting a dependency or copying files
 
 1. Identify the exact revision, authors, paths and intended use. Reading a book, linking a library, bundling a binary, modifying a font and shipping an editable kit are different actions.
 2. Read the actual grant, headers, notices, bundled assets and exceptions for each file. Check the license of transitive code included in a standalone runner. Review the terms for the intended distribution, including desktop, web and source redistribution. A public URL alone does not establish reuse rights. See [GitHub’s licensing guidance](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository).
-3. Choose a supported dependency, external CLI, or a pinned copy with an identified maintainer. If a right remains unclear, leave that material out and use another compatible source. Escalate only if the user specifically needs the disputed material.
-4. For copied material keep upstream notices and the applicable license next to the files in `vendor/`. Identify modifications, keep local patches small and add a focused equivalence test and update instructions. Credit upstream and link to the provenance record from the [root README](../README.md#sources-and-licensing).
+3. For code Beck will evolve, capture an import snapshot at a known revision. Include necessary tests and verify their fixtures separately. If a right remains unclear, leave that material out and use another compatible source. Escalate only if the user specifically needs the disputed material.
+4. For copied material keep upstream notices and the applicable license next to the files in `vendor/`. Mark modifications where required and add a focused test for the behavior Beck relies on. Credit upstream and link to the provenance record from the [root README](../README.md#sources-and-licensing).
 5. Inspect the actual wheel, browser bundle, font files and ZIP as applicable. Verify attribution, license texts and metadata survived packaging. Check that private source files, local paths, sample credentials, project text and unrelated reference checkouts are absent.
 
 ## Apply the terms to the correct thing
@@ -31,6 +31,6 @@ A tool’s software license and a font’s license answer separate questions. Tr
 | Terms | Grant, exceptions, required attribution, reserved names and permitted outputs |
 | Changes | Local paths, modifications, naming decisions, tests and known differences |
 | Shipping | Where each required notice appears in each artifact |
-| Updates | How to refresh, compare to upstream, retest and revert |
+| Ownership | What Beck now maintains, tests that protect it and any intentionally changed behavior |
 
 Keep records alongside the inputs they govern. A [reading pin](SOURCES.md) alone does not document an import.

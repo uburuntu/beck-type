@@ -2,6 +2,12 @@
 
 Choose the question blocking the next change. Read the relevant chapter, check the actual font and save one positive example and one nearby control. [Source checkouts](SOURCES.md) gives pinned repositories and a selective clone command. [Reuse](REUSE.md) covers rights and attribution.
 
+## When names appear in a different typeface
+
+Start with the [Meridian measurements and browser test](MERIDIAN.md). Check where the character was lost. Compare the original source, compiled file, web subset, CSS range, selected font and final rendering. Repair the earliest wrong step. A narrower export can be the whole problem.
+
+Use [Glyphsets](https://github.com/googlefonts/glyphsets) for design repertoires and [Shaperglot](https://github.com/googlefonts/shaperglot) or [Hyperglot](https://github.com/rosettatype/hyperglot) for language-specific probes. Run broad discovery on available data. Test actual strings, names and combining sequences in the target. Report what each test covers.
+
 ## Two open books
 
 - **[Design With FontForge](https://github.com/fontforge/designwithfontforge.com/tree/7f7c2fd3c9b1c1675a642e3bab8db050035aaa6c/en-US)** by the FontForge community. Begin with [Trusting Your Eyes](https://github.com/fontforge/designwithfontforge.com/blob/7f7c2fd3c9b1c1675a642e3bab8db050035aaa6c/en-US/Trusting_Your_Eyes.md) and [Spacing, Metrics and Kerning](https://github.com/fontforge/designwithfontforge.com/blob/7f7c2fd3c9b1c1675a642e3bab8db050035aaa6c/en-US/Spacing_Metrics_and_Kerning.md). Compare a word at its final size before correcting individual pairs. Inspect the spaces inside letters as well as the gaps between them.

@@ -6,7 +6,7 @@
 
 Start with a request to your agent or open the editor yourself. Try the actual file, keep the editable project and come back to change a single detail.
 
-Our next design challenge is “Make a cheerful pixel font for my game.” The [roadmap](PLAN.md) and [intent proposal](INTENTS.md) describe that workflow. The commands below work with the available starting fonts and projects.
+Our first design trial asks whether a [name typed in another script](references/MERIDIAN.md) can keep the same visual character. The [roadmap](PLAN.md) and [intent proposal](INTENTS.md) also cover drawing a new font from scratch, including a cheerful pixel face for a game. The commands below work with the available starting fonts and projects.
 
 ## Give an agent one skill
 

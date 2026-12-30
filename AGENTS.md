@@ -6,13 +6,17 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 Read [PLAN.md](PLAN.md) for current priorities. When developing the creator workflow, follow the [standalone brief](INTENTS.md). Start with the words the creator will see and the size and app where they will see them. Make a useful choice, show it in context, and keep the next edit possible. Treat proposals as design input. Only advertise working operations in [SKILL.md](SKILL.md).
 
-Use the creator’s agent for interpretation and judgment. Give it a deterministic CLI with inspectable inputs, editable artwork, stable diagnostics and checks on actual artifacts. Keep fonts usable without Beck at runtime. Require a positive example, a nearby unchanged control and a deliberate failure. A passing alphabet or lint check cannot establish design quality.
+Keep model calls in the creator’s external agent. It can adapt licensed artwork, draw from scratch or use an optional image reference. Give it a deterministic CLI with inspectable inputs, editable artwork, stable diagnostics and checks on actual artifacts. Keep fonts usable without Beck at runtime. Require a positive example, a nearby unchanged control and a deliberate failure. A passing alphabet or lint check cannot establish design quality.
 
 ## Look for an existing solution first
 
 Read [references/README.md](references/README.md) for task notes. Use the [selective clone command](references/SOURCES.md#clone-only-what-you-need) to fetch pinned books or implementations into a sibling directory. For example, use `TakWolf/pixel-font-builder fonttools/fonttools` as its arguments to compare grid export options. Do not commit reference trees or depend on them at build time.
 
-Prefer a maintained API or CLI. A licensed component can also be copied when there is a concrete benefit. Check [reuse and provenance](references/REUSE.md) for the exact revision, notices, update path and output rights. Keep the licenses for software, font sources and written material separate.
+When a useful upstream implementation can legally be incorporated and shipped, take the code you need, including a whole module, and develop it independently. Preserve attribution and an import record. Beck owns subsequent changes. Upstream synchronization is optional. Read [reuse and provenance](references/REUSE.md) before importing anything. Keep the licenses for software, font sources and written material separate.
+
+## Check who can type what
+
+Let the project and creator determine coverage. Consider dynamic text such as names even on a single-language surface. Preserve usable source coverage where practical, report other supported scripts and test [unexpected fallback](references/MERIDIAN.md) in the target application. A deliberate companion is a design choice. A silent substitution is a defect for a required script.
 
 ## When the task is maintainer migration
 
