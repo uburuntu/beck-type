@@ -13,6 +13,7 @@ from unittest.mock import patch
 from toolkit.fonts import Fault, ROOT, read_font
 from toolkit.outputs import Outputs
 from toolkit.scaffold import scaffold
+from toolkit.starter import choices
 
 
 class ScaffoldTests(unittest.TestCase):
@@ -40,7 +41,15 @@ class ScaffoldTests(unittest.TestCase):
                          "families/requirements.py", "families/cover/__init__.py", "families/cover/monogram.html"):
             (self.root / filename).parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(ROOT / filename, self.root / filename)
+        source = self.cli("inspect", "--from", "plexmono")
+        self.assertEqual(source["choices"], choices())
         created = self.cli("new", "my-font", "--from", "plexmono")
+        self.assertEqual(created["feature"]["character"], "0")
+        self.assertEqual(created["edit"], "families/my-font/catalog.json")
+        self.assertTrue((self.root / created["guide"]).is_file())
+        another = self.cli("new", "field-book", "--character", "a")
+        self.assertEqual(another["feature"]["glyph"], "a.alt01")
+        self.assertEqual(self.cli("inspect", "--family", "field-book")["choices"], source["choices"])
         self.assertTrue(all((self.root / file).is_file() for file in created["files"]))
         self.assertEqual(created["family"], json.loads((self.folder / "family.json").read_text()))
         entry = next(f for f in self.cli("list")["families"] if f["id"] == "my-font")
@@ -79,6 +88,32 @@ class ScaffoldTests(unittest.TestCase):
             self.assertEqual(read_font(path.read_bytes()).getBestCmap()[48], glyph)
             if letter == "B":
                 self.assertEqual(path.read_bytes(), payload)
+
+    def test_every_advertised_choice_builds_both_variants(self):
+        for i, choice in enumerate(choices()):
+            with self.subTest(choice=choice["character"]):
+                result = scaffold(self.root, f"trial-{i}", "plexmono", choice["character"])
+                self.assertEqual(result["feature"], choice)
+                project = runpy.run_path(str(self.parent / f"trial-{i}/__init__.py"))["project"]
+                self.assertEqual(project.catalog, choice)
+                self.assertEqual(project.matrix()["fonts"], 2)
+        with self.assertRaisesRegex(Fault, "UNKNOWN_CHARACTER") as failure:
+            scaffold(self.root, "unsupported", "plexmono", "b")
+        self.assertIn("a", failure.exception.detail["supported"])
+        self.assertFalse((self.parent / "unsupported").exists())
+
+    def test_catalog_repair_reports_the_field_and_location(self):
+        scaffold(self.root, "my-font", "plexmono", "a")
+        cat = self.folder / "catalog.json"
+        feature = json.loads(cat.read_text())
+        for content, key, detail in [("{", "line", 1),
+                                     (json.dumps(dict(feature, control="aa")), "case", "control"),
+                                     (json.dumps(dict(feature, sample="moon")), "case", "sample")]:
+            cat.write_text(content)
+            with self.assertRaises(Fault) as error:
+                runpy.run_path(str(self.folder / "__init__.py"))
+            self.assertEqual(error.exception.detail[key], detail)
+            self.assertEqual(error.exception.detail["path"], "families/my-font/catalog.json")
 
     def test_reject_paths_collisions_and_existing_files(self):
         for name in ("", "../escape", "/tmp/escape", "a.b", "bad\\x", "a--b", "a_", "2b", "Å",

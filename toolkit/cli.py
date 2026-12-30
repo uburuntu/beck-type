@@ -38,6 +38,15 @@ def run(families, args, *, site_index=None):
             or getattr(args, "text", None) is not None or getattr(args, "fail_on_change", False)
             or getattr(args, "both_on", False)):
         raise Fault("DIFF_OPTION_UNUSED")
+    character = getattr(args, "character", None)
+    if args.command != "new" and character is not None:
+        raise Fault("CHARACTER_UNUSED")
+    if args.command == "inspect" and getattr(args, "source", None) is not None:
+        from .scaffold import inspect_source
+
+        if inputs or args.profile is not None or args.family is not None or args.out is not None:
+            raise Fault("INSPECT_USAGE", usage="inspect --from plexmono")
+        return inspect_source(ROOT, args.source)
     if args.command != "new" and getattr(args, "source", None) is not None:
         raise Fault("SOURCE_UNUSED")
     if args.command != "mix" and args.command != "compatibility" and (
@@ -69,8 +78,8 @@ def run(families, args, *, site_index=None):
             from .scaffold import scaffold
 
             if len(inputs) != 1 or args.out is not None:
-                raise Fault("NEW_USAGE", usage="new my-font --from plexmono")
-            return scaffold(ROOT, inputs[0], args.source or "plexmono")
+                raise Fault("NEW_USAGE", usage="new my-font [--from plexmono] [--character g]")
+            return scaffold(ROOT, inputs[0], args.source or "plexmono", "0" if character is None else character)
         from .diff import diff_fonts
 
         if len(inputs) != 2:
@@ -199,7 +208,8 @@ def main(families, *, site_index=None):
     cli.add_argument("--port", type=int, help="Local dev port, 0 chooses an available port")
     cli.add_argument("--out", type=Path, help="Artifact directory (default dist)")
     cli.add_argument("inputs", nargs="*", help="New family slug, mixer IDs or paths to fonts")
-    cli.add_argument("--from", dest="source", help="Pinned source for new (default plexmono)")
+    cli.add_argument("--from", dest="source", help="Pinned source for new or inspect (plexmono)")
+    cli.add_argument("--character", help="Choose a starter for new. See inspect --from plexmono for supported characters.")
     cli.add_argument("--feature", help="Compare feature off vs on using a four-character tag")
     cli.add_argument("--text", help="Synthetic sample for diff. Report includes the text and embeds both fonts.")
     cli.add_argument("--both-on", action="store_true", help="Enable --feature in both fonts to compare releases")

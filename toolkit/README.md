@@ -7,7 +7,8 @@ Each trusted family supplies a profile, compiler, checks and specimen. [Pairwise
 Run these once from the checkout. Use a new lowercase slug for each project.
 
 ```sh
-./beck new my-font --from plexmono
+./beck inspect --from plexmono
+./beck new my-font --from plexmono --character g
 ./beck list
 ./beck plan --family my-font
 ./beck check --family my-font
@@ -16,7 +17,7 @@ Run these once from the checkout. Use a new lowercase slug for each project.
 ./beck site --family my-font
 ```
 
-Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mono Regular. One uses the original zero, the other uses the slashed form by default. A useful first edit is replacing the zero with the existing single-storey g. The generated family README explains which fields to change. Use `uv run --locked python becktype.py` in place of `./beck` on platforms without a POSIX shell.
+Open `dist/my-font.html` offline. The starter builds two variants of IBM Plex Mono Regular. A keeps the original mapping. B remaps one character. Omit `--character` for the slashed zero. `inspect --from plexmono` and `inspect --family my-font` expose `choices`, the [reviewed alternatives](starters.json) with complete working catalog entries. Pick one by its literal character or copy an entire entry to the generated `catalog.json` to change direction. The source inspector works even when your project file needs repair. `new` returns `guide`, `edit`, `feature` and `preview` for automation. Use `uv run --locked python becktype.py` in place of `./beck` on platforms without a POSIX shell.
 
 The [generator](scaffold.py) checks the upstream license and font digests before writing. It refuses an unsafe ID or existing project. The generated package lives under `families/<id>/`. The final file written is its registration record, `family.json`. The next command discovers it automatically. The [isolated test](../tests/test_scaffold.py) exercises this workflow including a failed write and a changed mapping.
 

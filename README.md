@@ -6,17 +6,24 @@ Beck Type is a toolkit for creating fonts, checking their behavior and publishin
 
 ## Make a font
 
-Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. In a fresh checkout, run the following once to create a project.
+Start with a word you want to see differently. The starter uses the licensed drawings in IBM Plex Mono Regular. Choose a single-storey `a` or `g`, a rounded `ß` or a slashed `0`. Install [uv](https://docs.astral.sh/uv/) and use Python 3.11 or newer. In a fresh checkout, pick an unused lowercase project name.
 
 ```sh
 uv sync --locked
-./beck new my-font --from plexmono
+./beck inspect --from plexmono
+./beck new my-font --character a
+```
+
+Open `families/my-font/catalog.json`. Keep the mapping and give it your own examples. Use a short `proof` like `an`, a word with the letter in `positive`, a line **without** it in `control` and a passage containing it in `sample`. Use public examples. The [project guide](toolkit/templates/README.md.in) is generated in the same folder with commands for your family.
+
+```sh
 ./beck check --family my-font
 ./beck build --family my-font
 ./beck proof --family my-font
+./beck release --family my-font --out dist/share
 ```
 
-Open `dist/my-font.html` to compare two real font files, switch the default zero and download either variant. The new project lives in `families/my-font/` and joins collection-wide builds. Use a development checkout for experiments. On systems without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
+Open `dist/my-font.html`. Switch between A and B on the same passage and download either font. The build writes the selected TTF, WOFF2, profile and license to `dist/`. The ZIP and checksum in `dist/share/` let someone else [rebuild the design](#package-a-reproducible-release). Use a development checkout for experiments. The project joins collection builds automatically. Without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
 
 For a live proof, run `./beck dev --family my-font` in the same checkout and open the local address it prints. Edit the specimen and save. The page reloads with the checked fonts. Change a drawing and the server rebuilds the font too. Errors appear over the last good proof. Stop with Ctrl+C. The [development guide](toolkit/DEVELOPMENT.md) explains which files the server follows and when to clear its cache.
 
@@ -34,7 +41,7 @@ bundle=$(python3 -c 'import json,sys; print(json.load(sys.stdin)["files"][0]["pa
 
 `release` prints JSON with the exact paths and SHA-256 digests. For automation take `files[0].path` from that response. Each ZIP has a matching `.sha256` file. Use `--sha256 DIGEST` with `verify` or `rebuild` when you have a digest from a trusted channel. `verify` checks the package as data. `rebuild` uses your installed checkout, compiles from the saved choices and checks the entire ZIP for byte equality before writing anything.
 
-To reproduce the release without a checkout, send the ZIP and checksum. The [included instructions](toolkit/REBUILD.md.in) used in the [independent rebuild](qa/HANDOFF.md) extract only the pinned sources, compiler and profile for the build. Use Python 3.12 and uv. The first run needs PyPI or a populated uv cache. The offline `specimen.html` works without either. It previews the shipped fonts, shows the resolved settings and lets you try new text.
+To reproduce the release without a checkout, send the ZIP and checksum. Follow `README.md` inside the ZIP. The [instructions](toolkit/REBUILD.md.in) used in the [independent rebuild](qa/HANDOFF.md) extract only the pinned sources, compiler and profile for the build. Use Python 3.12 and uv. The first run needs PyPI or a populated uv cache. The offline `specimen.html` works without either. It previews the shipped fonts, shows the resolved settings and lets you try new text.
 
 ```sh
 ./beck release --family wayline --out dist/diagrams

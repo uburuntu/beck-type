@@ -29,6 +29,11 @@ def source_files(root, spec):
             pinned(root / spec["license"], spec["license_sha256"]))
 
 
+def choices():
+    """Reviewed one-character mappings and editable examples for the pinned source."""
+    return json.loads(Path(__file__).with_name("starters.json").read_bytes())
+
+
 class Starter:
     """Bind the CLI contract to the editable catalog and proof in a family package."""
 
@@ -42,7 +47,11 @@ class Starter:
         if (not isinstance(self.name, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9 ]{0,40}", self.name)
                 or "plex" in self.name.lower().split() or manifest.get("id") != self.id):
             raise Fault("FAMILY_METADATA", family=self.id)
-        cat = json.loads((self.folder / "catalog.json").read_text(encoding="utf8"))
+        try:
+            cat = json.loads((self.folder / "catalog.json").read_text(encoding="utf8"))
+        except json.JSONDecodeError as exc:
+            raise Fault("STARTER_CATALOG", family=self.id, path=f"families/{self.id}/catalog.json",
+                        line=exc.lineno, column=exc.colno, detail=exc.msg) from exc
         required = {"tag", "character", "glyph", "label", "proof", "positive", "control", "sample"}
         if (not isinstance(cat, dict) or set(cat) != required
                 or any(not isinstance(v, str) or not v.strip() for v in cat.values())
@@ -50,7 +59,10 @@ class Starter:
             raise Fault("STARTER_CATALOG", family=self.id, required=sorted(required))
         for field in ("proof", "positive", "control", "sample"):
             if (cat["character"] in cat[field]) != (field != "control"):
-                raise Fault("FEATURE_FIXTURE", family=self.id, case=field, character=cat["character"])
+                action = "Remove" if field == "control" else "Include"
+                raise Fault("FEATURE_FIXTURE", family=self.id, case=field, character=cat["character"],
+                            path=f"families/{self.id}/catalog.json",
+                            hint=f"{action} {cat['character']!r} {'from' if field == 'control' else 'in'} {field}.")
         self.catalog = cat
 
     def schema(self):
@@ -65,8 +77,11 @@ class Starter:
             },
         }
 
-    def inspect(self):
+    def _description(self):
         return {"family": self.name, "source": self.source, "feature": self.catalog}
+
+    def inspect(self):
+        return {**self._description(), "choices": choices()}
 
     def plan(self, profile):
         required = self.schema()["required"]
@@ -80,7 +95,7 @@ class Starter:
             raise Fault("EXPECTED_BOOLEAN", path="alternate")
         family = self.name + (" B" if profile["alternate"] else " A")
         stem = family.replace(" ", "")
-        return {**self.inspect(), "install_name": family, "profile": profile,
+        return {**self._description(), "install_name": family, "profile": profile,
                 "outputs": [stem + suffix for suffix in ("-Regular.ttf", "-Regular.woff2", ".json", "-OFL.txt")]}
 
     def _compile(self, plan):
@@ -157,7 +172,7 @@ class Starter:
         if page:
             if page.site:
                 page.outputs.add(page.path.parent / "fonts" / "OFL.txt", license_data)
-            payload = {**self.inspect(), "bank": bank, "license": license_data.decode("utf8")}
+            payload = {**self._description(), "bank": bank, "license": license_data.decode("utf8")}
             report["specimen"] = page.render(self.folder / "lab.html", payload,
                                               parts=("templates/starter.css", "templates/starter.js"))
         return report

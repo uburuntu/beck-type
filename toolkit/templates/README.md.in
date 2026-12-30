@@ -1,34 +1,31 @@
 # @NAME@
 
-This family starts with IBM Plex Mono Regular 2.3 under the SIL Open Font License.
-Variant A uses the original zero. Variant B makes the slashed zero the default.
-Both have independent install names and use the same character data.
-
-From the repository root run
-
-```sh
-uv run --locked python becktype.py inspect --family @ID@
-uv run --locked python becktype.py plan --family @ID@
-uv run --locked python becktype.py check --family @ID@
-uv run --locked python becktype.py build --family @ID@
-uv run --locked python becktype.py proof --family @ID@
-uv run --locked python becktype.py site --family @ID@
-```
-
-Open `dist/@ID@.html` offline or serve `dist/site/` and visit `/@ID@/`.
-Set `alternate` to false in [example.json](example.json) to build A.
-The browser can save either profile. Pass it to build with `--profile path/to/profile.json`.
+A keeps the original drawing from IBM Plex Mono Regular 2.3. B makes your chosen alternate the default for one character. Install them side by side. The underlying text stays the same.
 
 ## Make it yours
 
-Edit [catalog.json](catalog.json) to choose one existing alternate.
-For a single-storey g try `ss02`, character `g`, glyph `g.alt01` and proof `ag`.
-Update the label, positive example and sample together. Include the target
-character in each proof and leave it out of the unchanged control.
-Run check to validate both exports in TrueType and decoded WOFF2.
+Edit [catalog.json](catalog.json). The first four fields describe the mapping. Keep those together. Use a short word or pair in `proof`, a word containing the character in `positive` and a passage with that character in `sample`. Pick a nearby example without it for `control`. These examples are public in the delivery.
 
-The [adapter](../../toolkit/starter.py) remaps one Unicode character.
-For contextual changes, extend the adapter in [__init__.py](__init__.py)
-and add shaping cases. Review registration in [family.json](family.json),
-the [specimen](lab.html) and the [source license](../../vendor/plexmono/OFL.txt)
-before distributing a release. The reserved name Plex belongs to the source.
+To choose another drawing, run `./beck inspect --from plexmono` and replace the catalog with one complete entry from `choices`. Run all commands from the repository root. Replace `./beck` with `uv run --locked python becktype.py` on systems without a POSIX shell.
+
+```sh
+./beck inspect --family @ID@
+./beck plan --family @ID@
+./beck check --family @ID@
+./beck build --family @ID@
+./beck proof --family @ID@
+```
+
+Open `dist/@ID@.html` to compare A and B. If your browser restricts local files, `./beck dev --family @ID@ --port 0` serves a live preview at the local address it prints. Use Ctrl+C to stop. Run `./beck proof --family @ID@` after editing to refresh the portable file.
+
+## Deliver the design
+
+Set `alternate` to false in [example.json](example.json) to build A. To use a profile saved from the proof instead, add `--profile path/to/profile.json` to build and release. Keep `--family @ID@` in both commands.
+
+```sh
+./beck release --family @ID@ --out dist/share
+```
+
+Send the ZIP and matching checksum from `dist/share/` with the offline comparison in `dist/@ID@.html`. Give the recipient the trusted digest separately. Start with `README.md` inside the ZIP to reproduce the release. Review the [source license](../../vendor/plexmono/OFL.txt) before sharing. The name Plex is reserved.
+
+For a hosted proof run `./beck site --family @ID@` and serve `dist/site/` at the root. Visit `/@ID@/`. For contextual changes extend the [starter](../../toolkit/starter.py) in [__init__.py](__init__.py) and add shaping cases.

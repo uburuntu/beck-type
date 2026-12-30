@@ -1,0 +1,42 @@
+[
+  {
+    "character": "0",
+    "label": "Slashed zero",
+    "tag": "zero",
+    "glyph": "zero.alt01",
+    "proof": "O0",
+    "positive": "O00 10:30",
+    "control": "OQ Il1 23456789",
+    "sample": "Flight OQ 204 boards at 08:00. Gate O7, seat 10A."
+  },
+  {
+    "character": "a",
+    "label": "Single-storey a",
+    "tag": "ss01",
+    "glyph": "a.alt01",
+    "proof": "an",
+    "positive": "canal",
+    "control": "cool wind",
+    "sample": "A narrow canal runs along the east bank."
+  },
+  {
+    "character": "g",
+    "label": "Single-storey g",
+    "tag": "ss02",
+    "glyph": "g.alt01",
+    "proof": "ag",
+    "positive": "fog lifting",
+    "control": "low cloud",
+    "sample": "Morning fog lifting from the ridge at first light."
+  },
+  {
+    "character": "ß",
+    "label": "Rounded sharp s",
+    "tag": "ss05",
+    "glyph": "germandbls.alt01",
+    "proof": "sß",
+    "positive": "Straße",
+    "control": "Strasse",
+    "sample": "Zu Fuß durch die große Allee bis zur alten Straße."
+  }
+]

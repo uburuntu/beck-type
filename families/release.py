@@ -17,6 +17,7 @@ def compiler_inputs(family):
         if name in groups["projects"]:
             paths.update(groups["projects"][name])
         else:
+            paths.add("toolkit/starters.json")
             for path in ("__init__.py", "catalog.json", "family.json", "example.json"):
                 paths.add(f"families/{name}/{path}")
     return paths | {"families/release.py"}
