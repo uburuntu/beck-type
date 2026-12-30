@@ -49,7 +49,10 @@ def exercise(browser, path):
     assert page.locator("#rows .face").all_text_contents() == [f[k] for f in features for k in ("sample", "control")]
 
     page.set_viewport_size({"width": 320, "height": 850})
-    page.wait_for_function("innerWidth === 320 && document.querySelector('#window').scrollWidth < 320")
+    # Wait for the resize handler without wait_for_function's CSP-blocked eval.
+    page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    assert page.evaluate("innerWidth === 320")
+    check_width(page)
     for i, feature in enumerate(features):
         page.select_option("#feature", index=i)
         assert page.text_content("#text") == feature["sample"]
