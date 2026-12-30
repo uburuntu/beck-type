@@ -12,10 +12,11 @@ Use **Next**, **Active**, **Proven** or **Parked**. A proven step has a repeatab
 
 ## Current sequence
 
-The [first independent rebuild](qa/HANDOFF.md) verified one agent’s ability to reproduce a saved font. Next, test whether a designer can start from an idea, make a change and share a working proof in 15 minutes. Record setup friction separately from design time. Repeat the build on a second operating system before broadening the reproducibility claim. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
+The [first independent rebuild](qa/HANDOFF.md) verified one agent’s ability to reproduce a saved font. Run the [15-minute design brief](qa/ADOPTION.md) first with a fresh agent, then with a first-time human designer. Record setup inside the time limit and independently verify the handoff. Repeat the build on a second operating system before broadening the reproducibility claim. Extend platform checks (Q4) to the small-size Wayline rails and the Inter combining mark noted in the [audit](qa/README.md).
 
 | ID | State | Milestone | Acceptance check or next step |
 |---|---|---|---|
+| T8 | Active | First project | Observe the [docs-only trial](qa/ADOPTION.md), remove obstacles in the shared path and repeat with a new participant. |
 | C2 | Active | Engineering journal | Three [interactive notes](https://type.rmbk.me/#journal) cover the contextual r, joins and Signal’s outlines. Add a reproducible shaping-cost article using [the measured arrow cases](families/wayline/README.md#checks-and-performance) and show how a style boundary changes a real drawing. |
 
 ## What to reuse
