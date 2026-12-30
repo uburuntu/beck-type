@@ -25,6 +25,8 @@ Open `families/my-font/catalog.json`. Keep the mapping and give it your own exam
 
 Open `dist/my-font.html`. Switch between A and B on the same passage. **Changed** shows your example and **Unchanged** shows the control. Download either font. The build writes the selected TTF, WOFF2, profile and license to `dist/`. The ZIP includes `comparison.html` with both drawings and `specimen.html` with the selected font. The ZIP and checksum in `dist/share/` let someone else [rebuild the design](#package-a-reproducible-release). Use a development checkout for experiments. The project joins collection builds automatically. Without a POSIX shell, replace `./beck` with `uv run --locked python becktype.py`.
 
+For two complete examples, [replay Fen Margins and Sedge](qa/ADOPTION.md#replay-both-designs). Both started from a short field note and one change to a lowercase letter.
+
 For a live proof, run `./beck dev --family my-font` in the same checkout and open the local address it prints. Edit the specimen and save. The page reloads with the checked fonts. Change a drawing and the server rebuilds the font too. Errors appear over the last good proof. Stop with Ctrl+C. The [development guide](toolkit/DEVELOPMENT.md) explains which files the server follows and when to clear its cache.
 
 ## Package a reproducible release

@@ -2,6 +2,10 @@
 
 Run from the root of a clean Beck Type checkout. These tools are optional for local development. A normal font build works offline after dependency setup.
 
+## Test the first project
+
+Use the [timed brief](ADOPTION.md#brief) with a new participant. The [replay](ADOPTION.md#replay-both-designs) exercises both field-note catalogs, including the keyboard and download checks. Replaying a known solution cannot measure a first encounter. Use the [scaffold tests](../tests/test_scaffold.py) to check invalid edits, retained controls, saved profiles and source-only rebuilds.
+
 ## Rebuild the release collection
 
 ```sh
