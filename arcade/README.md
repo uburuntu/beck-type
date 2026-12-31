@@ -46,8 +46,23 @@ glyphry apply my-orchard zero.patch
 glyphry build my-orchard
 ```
 
-Compare the preview digest from apply with the next build. Apply edits
-art.json only, reformats JSON and refuses a changed target, a width change
+Compare the export digest from apply with the next build. Apply writes
+the TTF and art.json, reformats JSON and refuses a changed target, a width change
 or a change to another resolved tile. A conflict leaves the source alone.
 Inspect the current value and redraw or propose again if appropriate.
 Keep source history in Git and use one writer at a time.
+
+## Revision evidence
+
+Run `python3 arcade/replay.py` after building the CLI. It takes clean
+copies without the exports, rebuilds both byte for byte, hides each
+notice and checks rejection, and shapes new names. In the Pip copy it
+moves the dot of ! right by one cell and applies a pending zero edit.
+It reopens the two TTFs around the edit, compares every outline and
+horizontal metric, rejects a stale proposal and matches the saved
+[revision](pip/revised.ttf). Use `--save` to update that reference.
+
+A fresh agent drew a leaf on ♦, moved the ! dot, switched to the seeded
+zero and confirmed the six digits still advance 54 px at 16 px. The first
+version required editing JSON to add a tile and a separate rebuild after
+apply. The CLI now accepts new tiles and refreshes the TTF on apply.

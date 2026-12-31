@@ -164,14 +164,19 @@ pub fn build(dir: &Path) -> Result<Value, String> {
 #[serde(deny_unknown_fields)]
 pub struct Patch {
     pub target: char,
-    pub before: grid::Drawing,
+    pub before: Option<grid::Drawing>,
+    pub resolved: Option<Vec<String>>,
     pub after: Vec<String>,
 }
 pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
     let art: grid::Art = parse(&read(dir, "art.json")?, "art.json")?;
     Ok(Patch {
         target,
-        before: art.get(&target).ok_or("unknown target")?.clone(),
+        before: art.get(&target).cloned(),
+        resolved: art
+            .contains_key(&target)
+            .then(|| grid::resolve(&art, target).map(Vec::from))
+            .transpose()?,
         after: parse(rows, "alternate drawing")?,
     })
 }
@@ -181,12 +186,15 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let p = project(dir)?;
     let snapshot = read(dir, "art.json")?;
     let mut art: grid::Art = parse(&snapshot, "art.json")?;
-    if art.get(&patch.target) != Some(&patch.before) {
+    if art.get(&patch.target) != patch.before.as_ref()
+        || (art.contains_key(&patch.target)
+            && Some(grid::resolve(&art, patch.target)?) != patch.resolved.as_deref())
+    {
         return Err("conflict: target changed since proposal".into());
     }
     let old = art.clone();
     art.insert(patch.target, grid::Drawing::Rows(patch.after));
-    for &c in art.keys() {
+    for &c in old.keys() {
         let a = grid::resolve(&old, c)?;
         let b = grid::resolve(&art, c)?;
         if c != patch.target && a != b {
@@ -202,8 +210,18 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     if read(dir, "art.json")? != snapshot {
         return Err("conflict: project changed during build".into());
     }
+    let name = format!("{}.ttf", p.family.replace(' ', ""));
+    if name.eq_ignore_ascii_case("base.ttf") {
+        return Err("reserved name Base".into());
+    }
     write(dir, "art.json", &revised)?;
+    if let Err(e) = write(dir, &name, &font) {
+        if read(dir, "art.json")? == revised {
+            write(dir, "art.json", &snapshot)?;
+        }
+        return Err(e);
+    }
     Ok(
-        json!({"source_sha256":digest(&revised),"preview_sha256":digest(&font),"protected":art.len()-1}),
+        json!({"source_sha256":digest(&revised),"file":name,"sha256":digest(&font),"protected":art.len()-1}),
     )
 }

@@ -41,3 +41,19 @@ No source font or tracing was used. [OFL.txt](OFL.txt) is a proposed font
 notice using the standard SIL Open Font License 1.1 text from the repository's
 vendor/inter/OFL.txt. The project owner should confirm attribution, rights
 and the proposed license before distributing this original face.
+
+## Add or revise through the CLI
+
+With the [CLI installed](../README.md), run these inside a project copy.
+
+```sh
+glyphry propose . 0 alt.json > seed.patch
+glyphry apply . seed.patch
+glyphry inspect PipOrchard.ttf 'O0О 105080'
+```
+
+For a new token, draw sixteen rows in a JSON array like alt.json.
+Use `glyphry propose . ♦ leaf.json > leaf.patch` followed by
+`glyphry apply . leaf.patch`. This updates art.json and the font.
+Use a fresh patch file outside your original sources. For visual review,
+copy the arcade folder and reopen its index.html after rebuilding.

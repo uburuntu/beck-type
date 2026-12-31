@@ -8,8 +8,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   describe                         Discover the SDK and commands
   build DIR                        Validate project and export Regular TTF
   inspect FONT TEXT                Report direct gaps and shaped glyphs
-  propose DIR CHAR ROWS.json       Print conditional grid edit as JSON
-  apply DIR PATCH.json             Check and update art.json, then run build
+  propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
+  apply DIR PATCH.json             Update art.json and export TTF
   -V, --version
   -h, --help";
 
