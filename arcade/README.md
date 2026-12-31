@@ -110,11 +110,19 @@ For zero the file is U+0030.patch. Run
 `glyphry apply my-orchard my-orchard/U+0030.patch`, then open a new
 studio snapshot. See [a worked example](proof/studio.png).
 
-The page contains a snapshot of every drawing. It sends no requests
-and keeps unsaved changes only until reload. Each preview shows the
-selected edit against the saved neighbors. A shared donor cannot change
-through a single patch. Edit its dependent first to detach it, then
-regenerate the studio. Use the real TTF for shaping and browser proofs.
+The offline page previews all your edits together. The red underline
+marks each changed tile. Try giving Latin O a sprout. Cyrillic О follows
+it through a link. Choose **Review edits** to [compare the whole
+set](proof/studio-group.png), including other tiles that share a drawing.
+Use **Detach and keep original** to preserve a linked tile as an
+independent drawing. Check the remaining links before downloading the set.
+
+Save `group.patch` beside art.json. Use `glyphry preview my-orchard
+my-orchard/group.patch "O0О" proposed.svg` to see the shaped result.
+When ready, run `glyphry apply my-orchard my-orchard/group.patch`.
+Apply either the group or individual patches once per snapshot. The
+page keeps unsaved edits in memory only. A fresh Studio page reads the
+updated project.
 Replay in Chromium with `python3 arcade/studio_test.py` using Playwright.
 
 ## Check an export

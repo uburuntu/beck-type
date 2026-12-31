@@ -31,7 +31,10 @@ Keep this folder with version history. Avoid simultaneous writers.
 For a visual brush run `glyphry studio . draw.html` and open draw.html
 locally. Download a patch, place it in the project and use
 `glyphry apply . U+0041.patch` for A. Use the actual downloaded filename
-for other characters. Regenerate the snapshot after applying.
+for other characters. For several drawings, use **Review edits** to
+compare all changes and decide which linked tiles should follow.
+Download the set and use `glyphry apply . group.patch` once.
+Regenerate the snapshot after applying.
 
 ## Change a set together
 

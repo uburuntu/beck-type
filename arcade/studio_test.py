@@ -1,4 +1,5 @@
 """Exercise the generated drawing page in Chromium and apply real patches."""
+
 from pathlib import Path
 import json
 import shutil
@@ -15,7 +16,9 @@ BIN = ROOT.parent / "target/debug/glyphry"
 def run(*args, conflict=False):
     result = subprocess.run([BIN, *args], capture_output=True)
     if conflict:
-        assert result.returncode == 1 and "conflict" in json.loads(result.stderr)["error"]
+        assert (
+            result.returncode == 1 and "conflict" in json.loads(result.stderr)["error"]
+        )
         return
     assert result.returncode == 0, result.stderr
     return json.loads(result.stdout)
@@ -26,10 +29,13 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     project = work / "pip"
     shutil.copytree(ROOT / "pip", project)
     browser = p.chromium.launch(executable_path=shutil.which("chromium"))
-    page = browser.new_page(viewport={"width": 1120, "height": 930})
+    page = browser.new_page(has_touch=True, viewport={"width": 1120, "height": 930})
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
-    page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
+    page.on(
+        "request",
+        lambda req: errors.append(req.url) if req.url.startswith("http") else None,
+    )
 
     def open_studio(name):
         file = work / name
@@ -39,9 +45,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         page.wait_for_selector("#tiles button")
         assert not errors, errors
 
-    def save():
+    def save(selector="#save"):
         with page.expect_download() as event:
-            page.click("#save")
+            page.click(selector)
         patch = work / event.value.suggested_filename
         event.value.save_as(patch)
         return patch
@@ -65,29 +71,149 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     patch = save()
     source = project / "art.json"
     original = json.loads(source.read_text())
-    assert json.loads(patch.read_text())["after"] == json.loads((project / "alt.json").read_text())
+    assert json.loads(patch.read_text())["after"] == json.loads(
+        (project / "alt.json").read_text()
+    )
     original["!"][10:12] = [".##", ".##"]
     source.write_text(json.dumps(original))
     run("apply", project, patch)
-    assert (project / "PipOrchard.ttf").read_bytes() == (project / "revised.ttf").read_bytes()
+    assert (project / "PipOrchard.ttf").read_bytes() == (
+        project / "revised.ttf"
+    ).read_bytes()
     run("apply", project, patch, conflict=True)
     open_studio("second.html")
-    assert page.evaluate('rows[7]') == "##.##.##"
+    assert page.evaluate("rows[7]") == "##.##.##"
+    page.fill("#new", "0")
     page.click('[title="U+004F"]')
-    assert "Shared" in page.inner_text("#status")
+    assert not page.input_value("#new")
+    assert "Shared" in page.inner_text("#status") and "U+041E" in page.inner_text(
+        "#status"
+    )
     grid.press("Space")
     assert page.is_disabled("#save")
+    page.click('[title="U+041E"]')
+    assert page.evaluate("rows[0]") == "#......."
+    page.click('[title="U+004F"]')
+    page.click("#reset")
     page.click('[title="U+041E"]')
     grid.press("Space")
     run("apply", project, save())
     new = json.loads(source.read_text())
     assert new["O"] == original["O"] and new["О"][0].startswith("#")
     page.set_viewport_size({"width": 360, "height": 780})
-    page.fill("#new", "◆")
-    page.click("#add")
+    for width in (8, 12, 8):
+        page.fill("#width", str(width))
+        page.fill("#new", "◆")
+        page.tap("#add")
+        box = grid.bounding_box()
+        assert 0 <= box["y"] < box["y"] + box["height"] <= 780
+        assert page.evaluate("rows[0].length") == width
+    page.tap('[title="U+004F"]')
+    assert grid.bounding_box()["y"] > 0
+    page.tap('[title="U+25C6"]')
     grid.press("Space")
     assert page.evaluate("document.documentElement.scrollWidth") <= 360
     run("apply", project, save())
     assert json.loads(source.read_text())["◆"][0] == "#......."
+    # An erased glyph is an invalid change. An unpainted new one is only
+    # a scratch pad and does not belong in the patch.
+    open_studio("empty.html")
+    page.click('[title="U+25C6"]')
+    grid.press("Space")
+    assert page.is_disabled("#save")
+    page.click("#reviewButton")
+    assert page.is_disabled("#group") and "U+25C6" in page.inner_text("#problem")
+    page.click("#close")
+    page.click("#undo")
+    assert page.is_disabled("#reviewButton")
+
+    # Draw from a clean snapshot. Opening Cyrillic О before Latin O changes
+    # must not freeze that alias. Greek Ο follows it through a second link.
+    original["Ο"] = "О"
+    original["!"] = json.loads((ROOT / "pip/art.json").read_text())["!"]
+    source.write_text(json.dumps(original))
+    page.set_viewport_size({"width": 1120, "height": 930})
+    open_studio("group.html")
+    page.fill("#sample", "OОΟ 0 ✦")
+    for c in ["О", "✴", "O"]:
+        page.fill("#new", c)
+        page.click("#add")
+
+    def draw(pattern, y):
+        for dy, line in enumerate(pattern):
+            for x, pixel in enumerate(line):
+                if pixel == "#":
+                    cell = grid.bounding_box()["height"] / 16
+                    grid.click(
+                        position={"x": (x + 0.5) * cell, "y": (dy + y + 0.5) * cell}
+                    )
+
+    draw(["......##", ".....##.", "....##.."], 0)
+    assert page.locator("#tiles [data-change]").count() == 3
+    page.click('[title="U+0030"]')
+    draw(["...##...", "...##..."], 7)
+    page.fill("#new", "✦")
+    page.click("#add")
+    draw(
+        [
+            "...##...",
+            "...##...",
+            "..####..",
+            "########",
+            "########",
+            "..####..",
+            "...##...",
+            "...##...",
+        ],
+        4,
+    )
+    assert page.input_value("#sample") == "OОΟ 0 ✦"
+    # Row zero carries leaf tips on all three letters, even though the
+    # current cursor is on the star. Check the preview's actual canvas.
+    assert (
+        page.evaluate("""()=>{
+        const pen=document.getElementById("small").getContext("2d");
+        return [...pen.getImageData(0,0,27,1).data].filter((v,i)=>i%4===3 && v).length;
+    }""")
+        == 6
+    )
+    page.click("#reviewButton")
+    assert page.is_disabled("#group")
+    assert page.locator("#review .pin").count() == 2
+    assert "5" in page.inner_text("#reviewTitle")
+    if len(sys.argv) > 2:
+        page.screenshot(path=sys.argv[2])
+    page.set_viewport_size({"width": 320, "height": 640})
+    assert page.eval_on_selector("#changes", "e=>e.scrollWidth===e.clientWidth")
+    assert page.eval_on_selector("#review", "e=>e.scrollWidth===e.clientWidth")
+    # Keep Greek unchanged and detached, and consent to the Cyrillic change.
+    page.locator("#review > div").filter(has_text="U+039F").locator(".pin").click()
+    assert "Detach from" in page.inner_text("#review")
+    assert page.is_disabled("#group")
+    page.check("#accept")
+    patch = save("#group")
+    pending = {item["target"]: item for item in json.loads(patch.read_text())}
+    assert set(pending) == set("OОΟ0✦")
+    assert (
+        pending["О"]["after"] == "O" and pending["О"]["result"] == pending["O"]["after"]
+    )
+    assert pending["Ο"]["after"] == original["O"]
+    original["!"][10:12] = [".##", ".##"]
+    source.write_text(json.dumps(original))
+    proof = work / "pending.svg"
+    report = run("preview", project, patch, "OОΟ 0 ✦!", proof)
+    assert json.loads(source.read_text()) == original
+    assert run("apply", project, patch)["sha256"] == report["sha256"]
+    revised = json.loads(source.read_text())
+    assert revised["Ο"] == original["O"] and revised["О"] == "O"
+    assert revised["O"][0] == "......##" and revised["!"] == original["!"]
+    assert revised["0"] == json.loads((project / "alt.json").read_text())
+    final = work / "final.svg"
+    run("proof", project / "PipOrchard.ttf", "OОΟ 0 ✦!", final)
+    assert final.read_bytes() == proof.read_bytes()
+    run("apply", project, patch, conflict=True)
     assert not errors, errors
-    print(browser.version, "isolated studio, redrawing, alias, addition and conflict passed")
+    print(
+        browser.version,
+        "offline Studio, redraw, linked group, detachment, addition, conflict passed",
+    )

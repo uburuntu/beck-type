@@ -1,4 +1,4 @@
-//! Prepare an offline drawing surface. The browser proposes one tile,
+//! Prepare an offline drawing surface. The browser proposes grouped edits,
 //! while apply rechecks the original document and builds the font.
 use crate::{document::Document, grid, project, read};
 use serde_json::json;
@@ -24,5 +24,7 @@ pub fn page(dir: &Path) -> Result<String, String> {
     let data = json!({"family":project.family,"tiles":tiles})
         .to_string()
         .replace('<', "\\u003c");
-    Ok(include_str!("studio.html").replacen("GLYPHRY_DATA", &data, 1))
+    Ok(include_str!("studio.html")
+        .replacen("GLYPHRY_SCRIPT", include_str!("studio.js"), 1)
+        .replacen("GLYPHRY_DATA", &data, 1))
 }

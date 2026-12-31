@@ -17,6 +17,12 @@ patch into this folder. For the letter A run
     glyphry proof Lantern.ttf "A A" sample.svg
     glyphry inspect Lantern.ttf "A A"
 
+To draw several tiles, choose Review edits. The live preview includes
+all pending drawings. An underlined tile will change. Check linked tiles
+or detach them to keep their current shape. Download group.patch and
+apply it once with glyphry apply . group.patch. Reopen a fresh snapshot
+after applying.
+
 Alternatively edit art.json and run glyphry build . directly. Each key is
 a single character. The value is a 16-row array or a link to another key.
 Each row has the same length. Use # for ink and . for air. The baseline
