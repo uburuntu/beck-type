@@ -1,5 +1,7 @@
 # Beck Type toolkit
 
+This is the existing collection and Python tooling. [Glyphry](../README.md) is the product. New shared font operations belong in its [Rust SDK](../crates/glyphry/).
+
 ## Maintain an existing font
 
 [Install the standalone Beck CLI](beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. With a checkout and uv, start here.
@@ -339,3 +341,34 @@ Pass shared filenames in `parts` to [Specimen.render](outputs.py) and use explic
 For a second blind comparison, include [replay.js](replay.js) and [replay.css](replay.css). Mount `const replay = createReplay(element)`. Call `replay.clear()` before a profile change, then `replay.set({selected, original, mode: "mono"})` with two loaded CSS aliases. The default reading passages exercise I, l, a, 0 and rn. Supply `passages` for other features, `selectedSettings` and `originalSettings` for different OpenType settings and `same: true` for an unchanged profile. The reveal identifies the sides. Voting never edits or serializes a preference.
 
 A bank of ready-made files grows to 2^n entries for n independent switches. For larger sets of disjoint letterforms, [compile from one template](#compile-many-choices-from-one-template). The reusable calibration session works with either resolver.
+
+## Maintaining Beck Type
+
+Run the following commands from the repository root. The [design guide](../DESIGN.md) covers visual review.
+
+### When the task is maintainer migration
+
+For a downstream repository, start with the [maintainer CLI](../toolkit/beck_cli/) and [migration controls](../qa/projects/). Name the downstream step someone could retire. Run the wheel smoke test and use the build extra for source operations. Compare an unmodified external source or a small faithful fixture at the same revision. Record what Beck still delegates. Keep collection commands, the standalone CLI and the browser workbench distinct. Preserve the maintainer’s fallback. Creator tasks can use these capabilities without replacing anyone’s pipeline.
+
+### Make a font for someone
+
+Start with [SKILL.md](../SKILL.md) for a font or workbench task. It is also the source for the public `/skill.md` and the repository skill. Use `./beck agent` to compile a local runner. Use fresh output directories, check the actual font files and compare a replayed kit. Keep private drafts out of examples and deliverables.
+
+When the runner, templates, source or sample drawings change, review the `./beck agent` digest and update the `BECK_SHA256` line in SKILL.md. A full site build checks the pin. Retain old hashed runners when deploying so cached copies of the skill still work.
+
+### Run the smallest relevant loop
+
+1. Set up with `uv sync --locked`. Run `uv run --locked python becktype.py list` to discover family IDs, commands and examples. Use `schema`, `inspect` and `plan` with the relevant `--family` before changing a profile.
+2. For a feature or adapter change, add a positive case and a nearby unchanged control. Run `build` and `check` for that family, then `uv run --locked python -m unittest discover -s tests -v`. Verify both the installable font and the decoded web font where available.
+3. For a specimen, generate `proof` and `site`. Run the relevant browser checks in [README.md](../README.md) and inspect desktop and mobile proofs. Test keyboard interaction, narrow widths, errors, a real download and its default behavior. For shared work run the whole collection, including the Node tests.
+4. On failure, report the command, stable error code when available, expected and actual behavior and a minimal synthetic example. Keep private reader text out of profiles, fixtures, logs and shareable reports.
+
+### Review a release
+
+For release changes, run `uv run --locked python qa/reproduce.py` and the [offline proof checks](../qa/README.md#rebuild-the-release-collection). Include new compiler inputs explicitly. Require equality of the full archive before calling a release reproducible. For a docs-only trial give a fresh participant the ZIP, checksum and trusted digest, with no commands or prior session. Record failures and distinguish an agent trial from a designer study. Publishing an archive or assigning a software license requires a separate decision.
+
+### Engineering boundaries
+
+Keep family logic in `families/`, shared collection code in `toolkit/`, licensed upstream files beside their licenses in `vendor/`, and generated artifacts in `dist/`. Review executable family packages before running them. Pin source digests. Version choices by their meaning and resolve tags per source. For source changes, compare both a successful and a blocked migration with `./beck migrate`. Run `uv run --locked python qa/probes/transfers.py` after generating the site when changing transfer semantics. Keep unsupported operations explicit. Preserve default text, upstream features and cell positions where promised. Distinguish measured results, visual judgment and proposed budgets.
+
+Inspect Pairwise’s cap line, x-height and baseline, confirm one change per blind pair and verify the chosen glyphs in the export. Check Wayline joins and Signal charts at reading sizes and fractional zoom. Preserve the Pages checkout’s `CNAME`, `.nojekyll` and cached assets on releases. Keep unrelated changes out of commits.

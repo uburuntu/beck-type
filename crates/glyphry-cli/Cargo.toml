@@ -1,0 +1,18 @@
+[package]
+name = "glyphry-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Command-line interface to the Glyphry SDK"
+
+[[bin]]
+name = "glyphry"
+path = "src/main.rs"
+# The SDK owns the glyphry/ rustdoc path. CLI usage lives in --help.
+doc = false
+
+[dependencies]
+glyphry = { path = "../glyphry" }
+
+[lints]
+workspace = true

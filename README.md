@@ -1,12 +1,31 @@
-# Beck Type
+# Glyphry
+
+**Your personal type foundry.** Turn a brief into a font you can use, trust and refine.
+
+> Make a cheerful pixel font for my game. When someone names their character Алёна, keep the same style. Tomorrow I might want to redraw just the zero.
+
+Glyphry is a font toolkit for people and their agents. The goal is a usable font, editable artwork and evidence that the result works where people will see it. The first [design trial](references/MERIDIAN.md) investigates what happens to names in a multilingual interface.
+
+[Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
+
+## Develop Glyphry
+
+The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Font creation still uses the [working collection tools](#beck-type) below.
+
+With [rustup](https://rustup.rs/) installed, Cargo picks up the [pinned toolchain](rust-toolchain.toml) in this checkout.
+
+```sh
+cargo run --locked --bin glyphry -- describe
+cargo test --locked --workspace
+```
+
+For the same checks as [CI](.github/workflows/glyphry.yml), add Python 3.11+ and Node.js 24 and run `python3 tools/check.py`. This checks the roadmap, formatting, Clippy, tests, API docs and both language adapters. The [collection workflow](.github/workflows/quality.yml) independently exercises real fonts, the editor and release builds.
+
+## Beck Type
+
+**Beck Type** is the showcase collection, including Beck Pairwise, Beck Signal and Beck Wayline. The visual workbench and agent skill below work today. Existing projects keep their names, files and `beck` commands.
 
 [**Collection**](https://type.rmbk.me/) · [**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/pairwise/) · [**Feature mixer**](https://type.rmbk.me/pairwise/#mixer) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
-
-**Help people turn a brief into a font they can use, trust and refine in their own project.**
-
-Start with a request to your agent or open the editor yourself. Try the actual file, keep the editable project and come back to change a single detail.
-
-Our first design trial asks whether a [name typed in another script](references/MERIDIAN.md) can keep the same visual character. The [roadmap](PLAN.md) and [intent proposal](INTENTS.md) also cover drawing a new font from scratch, including a cheerful pixel face for a game. The commands below work with the available starting fonts and projects.
 
 ## Give an agent one skill
 

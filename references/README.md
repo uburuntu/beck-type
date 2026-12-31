@@ -1,4 +1,4 @@
-# Beck Type field guide
+# Glyphry field guide
 
 Choose the question blocking the next change. Read the relevant chapter, check the actual font and save one positive example and one nearby control. [Source checkouts](SOURCES.md) gives pinned repositories and a selective clone command. [Reuse](REUSE.md) covers rights and attribution.
 

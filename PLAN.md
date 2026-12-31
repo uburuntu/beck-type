@@ -1,4 +1,4 @@
-# Beck Type roadmap
+# Glyphry roadmap
 
 Help people turn a brief into a font they can use, trust and refine in their own project.
 
@@ -8,7 +8,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **First brief.** “Give my site a distinctive monospaced font. Someone entering their name in another language should still feel at home.” Start with [Meridian’s display name and live preview](references/MERIDIAN.md). The same problem arises in a game where players name their characters. Follow up with “Make the zero easier to distinguish from O. Keep my hand-edited exclamation mark and all other drawings and widths.”
 
-**Next action.** Follow the [developer brief](INTENTS.md). Reproduce the measured baseline against the actual font inputs, then test an expanded subset in a local page. Show where each missing letter was lost and which font the browser really used. Identify the smallest reusable operation the agent lacks and propose the architectural change that would let it deliver this result outside the collection. Keep work on external sites local unless separately requested.
+**Open question.** Can an agent tell a creator why a name changed appearance, fix a delivery mistake and show the result at reading size? [File measurements](references/MERIDIAN.md#a-measured-baseline) suggest that `Łukasz` can be restored from the source, while `王伟` needs another design. Browser evidence is still missing. Use a local trial and synthetic names. Choose the first reusable [Rust operation](ARCHITECTURE.md) on the strength of that evidence.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
@@ -21,6 +21,24 @@ Help people turn a brief into a font they can use, trust and refine in their own
 **Scope belongs to the project.** Infer likely needs from authorized context and allow the creator to override them. Probe many scripts cheaply. Preserve available coverage when practical. Do not restrict open-ended input to translations or the characters used in a sample. A visual design, a font file, a coordinated family and a conditional web subset can cover different needs. State what has actually been verified.
 
 **Decision rule.** If an otherwise clean result is rejected on appearance, improve the drawing, spacing or review context. If a revision damages prior work, protect it before adding styles. If one script is expensive to support, try a deliberately matched companion and review it at use size. Defer a professional editor, a universal design language, broad pipeline replacement and hosted models until a creator task calls for them.
+
+## How this plan stays useful
+
+The agent doing the work maintains this file. Keep the decision near the top. Update it in the same change when a result, blocker or new constraint changes what is worth doing next. A useful handoff says what we know, links the evidence and leaves the most important unresolved question. Routine implementation details belong in Git.
+
+- Keep one **Active** outcome. Multiple people or agents can explore it in parallel. They choose the implementation, experiments and order of work.
+- A **Next** milestone describes an observable improvement for someone and the evidence that would establish it. Split, reorder or replace proposals when new evidence changes the bet. Keep IDs stable across moves.
+- Mark an outcome **Proven** when the acceptance claim has repeatable evidence. Link the test, artifact or observation and state its limits. If only part passed, keep the remaining uncertainty visible. Reopen a claim if the evidence fails.
+- **Parked** work records what would justify resuming it. On completion or a genuine block, promote the most valuable unblocked outcome and refresh the open question. Deferred maintainer and reader trials below keep their own context.
+
+[Automated checks](tests/test_plan.py) cover the table structure, IDs, states, single focus and evidence links. Judgment about priorities and sufficiency of evidence belongs to whoever is doing the work. CI can establish that an artifact builds. Only follow-up with a creator can establish repeat use.
+
+## Longer-term customization
+
+| ID | State | Resume when |
+|---|---|---|
+| E1 | Parked | Independent projects need custom operations beyond recipes or SDK calls. Exercise a user module through the [extension boundary](ARCHITECTURE.md#user-extensions-later). Show a repeatable edit, rejection of a protected change, recovery after failure and a project that remains usable without its plugin. |
+| E2 | Parked | A Python or JavaScript application needs in-process access. Measure the real workload against the [process adapters](bindings/), then test native integration against the same Rust behavior if it helps. |
 
 ## Maintainer evidence and deferred work
 
@@ -73,12 +91,6 @@ Pick the first task a user brings. Test it in their existing app. A problem that
 | P4 | Next | A reader keeps a Pairwise fit | Compare the downloaded fit with their current font on matched reading or coding tasks. Track mistakes, ties, reversions and a second use. If they prefer the original, preserve that choice. Investigate reproducible errors before adding switches. Avoid medical or general readability claims. |
 | W8 | Next | A teammate can follow a Wayline runbook | Have a recipient identify the right branch with features on and off, then paste the source back unchanged. A wrong direction or lost label takes priority over new junctions. |
 | S3 | Next | A reader can act on a Signal chart | Ask for the quantity or trend with and without the font. Require accurate interpretation, readable labels and units, exact text recovery and untouched IDs. Fix confusing encodings before expanding the grammar. |
-
-## How this plan stays useful
-
-Keep one active adoption problem at a time. **Next** is a proposed check, **Active** names work underway, **Proven** links a repeatable result within stated limits, and **Parked** names what would make a proposal worth revisiting. When a trial fails, record the smallest reproducible case, fix the shared cause and rerun it. Preserve the failed result. Update the relevant row after a release, failed handoff or new constraint. Keep IDs stable and move completed work to the evidence section.
-
-[AGENTS.md](AGENTS.md) owns the working loop, [SCOPE.md](SCOPE.md) the original rationale, [README.md](README.md) the quickest path and the [toolkit guide](toolkit/README.md) the contracts. Keep private text off the wire and out of reports. Use opt-in feedback and aggregate counts. Downloads and CI passes measure delivery. Only follow-up can show repeat use.
 
 ## Toolkit and testing
 

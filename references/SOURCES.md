@@ -1,10 +1,10 @@
 # Reference checkouts
 
-Read [the field guide](README.md) first. These snapshots are optional reading material. Beck builds must work without them. Pins record inspected snapshots and carry no ongoing sync obligation. Each row links to the license or the upstream statement at the inspected revision. The label describes that reference, subject to per-file terms. Review [reuse and provenance](REUSE.md) before importing anything.
+Read [the field guide](README.md) first. These snapshots are optional reading material. Glyphry builds must work without them. Pins record inspected snapshots and carry no ongoing sync obligation. Each row links to the license or the upstream statement at the inspected revision. The label describes that reference, subject to per-file terms. Review [reuse and provenance](REUSE.md) before importing anything.
 
 ## Clone only what you need
 
-Run this from the Beck Type root. Replace the two arguments with one or more names from the first column. The default destination is a sibling of the checkout. The command leaves existing directories alone, checks out a detached commit and verifies the revision. It does not run third-party build scripts, initialize submodules or install packages.
+Run this from the Glyphry root. Replace the two arguments with one or more names from the first column. The default destination is a sibling of the checkout. The command leaves existing directories alone, checks out a detached commit and verifies the revision. It does not run third-party build scripts, initialize submodules or install packages.
 
 ```sh
 python3 - fontforge/designwithfontforge.com simoncozens/fonts-and-layout <<'PY'
@@ -15,7 +15,7 @@ import sys
 
 index = Path("references/SOURCES.md").read_text(encoding="utf-8")
 pins = dict(re.findall(r"^\| ([\w.-]+/[\w.-]+) \| `([0-9a-f]{40})` \|", index, re.M))
-root = Path.cwd().parent / "beck-type-refs"
+root = Path.cwd().parent / "glyphry-refs"
 for repo in sys.argv[1:]:
     if repo not in pins or ".." in repo.split("/"):
         raise SystemExit(f"Unknown reference: {repo}")
@@ -33,7 +33,7 @@ for repo in sys.argv[1:]:
 PY
 ```
 
-For pixel builders use `TakWolf/pixel-font-builder michidk/bitmap2ttf fonttools/fonttools`. For output checks use `harfbuzz/uharfbuzz fonttools/fontspector googlefonts/diffenator3`. Inspect local modifications before relying on an existing directory. If the host cannot serve the pin, report it and review a new revision explicitly.
+For the Rust SDK try `googlefonts/fontations harfbuzz/ttf-parser harfbuzz/harfrust`. For pixel builders use `TakWolf/pixel-font-builder michidk/bitmap2ttf fonttools/fonttools`. For output checks use `harfbuzz/uharfbuzz fonttools/fontspector googlefonts/diffenator3`. Inspect local modifications before relying on an existing directory. If the host cannot serve the pin, report it and review a new revision explicitly.
 
 ## Reading pins
 
@@ -50,7 +50,10 @@ For pixel builders use `TakWolf/pixel-font-builder michidk/bitmap2ttf fonttools/
 | googlefonts/diffenator3 | `066a3a6494a839f88228b835449fd3813867549f` | [Apache-2.0](https://github.com/googlefonts/diffenator3/blob/066a3a6494a839f88228b835449fd3813867549f/LICENSE.md) | **Diffenator3**. `README.md` covers `diff3proof` and `diffenator3`. Compare successive files, then test opt-in features and actual target strings explicitly. |
 | rosettatype/hyperglot | `12d0c093c800a3966e0fd84f60b492cb670696d3` | [Apache-2.0](https://github.com/rosettatype/hyperglot/blob/12d0c093c800a3966e0fd84f60b492cb670696d3/LICENSE) | **Hyperglot**. `README.md` describes orthographies and `hyperglot-report`. Separate base letters, marks and shaping. Audit test fonts independently. |
 | googlefonts/fontmake | `92f6ea76ef4dde359d578738a99bbab5bdec3ef7` | [Apache-2.0](https://github.com/googlefonts/fontmake/blob/92f6ea76ef4dde359d578738a99bbab5bdec3ef7/LICENSE) | **fontmake**. `USAGE.md` covers compiling existing Glyphs, UFO and Designspace sources. Use Beck’s existing build extra for this path. Matches the installable CLI’s 3.12.2 pin. |
-| googlefonts/fontc | `779a36798531ca63a1390c7920b65eb5867d9c3f` | [Apache-2.0](https://github.com/googlefonts/fontc/blob/779a36798531ca63a1390c7920b65eb5867d9c3f/LICENSE) | **fontc**. `fontc/src/lib.rs`. Consider for an existing source when a measured build problem justifies a second compiler. Compare behavior at the same revision. |
+| googlefonts/fontations | `d2ffc40a759c7afc6f7f774f423400ec2d43a002` | [MIT](https://github.com/googlefonts/fontations/blob/d2ffc40a759c7afc6f7f774f423400ec2d43a002/LICENSE-MIT) or [Apache-2.0](https://github.com/googlefonts/fontations/blob/d2ffc40a759c7afc6f7f774f423400ec2d43a002/LICENSE-APACHE) | **Fontations**. Inspect tables in `read-fonts/src/lib.rs` and Unicode mapping in `skrifa/src/charmap.rs`. |
+| harfbuzz/ttf-parser | `0c7291223fe9e0bc2808f0255cb991066eedd796` | [MIT](https://github.com/harfbuzz/ttf-parser/blob/0c7291223fe9e0bc2808f0255cb991066eedd796/LICENSE-MIT) or [Apache-2.0](https://github.com/harfbuzz/ttf-parser/blob/0c7291223fe9e0bc2808f0255cb991066eedd796/LICENSE-APACHE) | **ttf-parser** (maintenance mode). Compare `examples/font-info.rs` and `Face::glyph_index` for a focused mapping or advance check. |
+| harfbuzz/harfrust | `667558cc0ad8c089fb22ff14994b569c5ab3903b` | [MIT](https://github.com/harfbuzz/harfrust/blob/667558cc0ad8c089fb22ff14994b569c5ab3903b/LICENSE) and [Unicode data](https://github.com/harfbuzz/harfrust/blob/667558cc0ad8c089fb22ff14994b569c5ab3903b/LICENSE-UNICODE) | **HarfRust**. See `harfrust/src/lib.rs` and the CLI boundary in `hr-shape/src/lib.rs`. Compare clusters and positions with HarfBuzz on the same face. |
+| googlefonts/fontc | `779a36798531ca63a1390c7920b65eb5867d9c3f` | [Root Apache-2.0](https://github.com/googlefonts/fontc/blob/779a36798531ca63a1390c7920b65eb5867d9c3f/LICENSE). [fontc](https://github.com/googlefonts/fontc/blob/779a36798531ca63a1390c7920b65eb5867d9c3f/fontc/Cargo.toml) and [fontir](https://github.com/googlefonts/fontc/blob/779a36798531ca63a1390c7920b65eb5867d9c3f/fontir/Cargo.toml) declare `MIT/Apache-2.0` | **fontc**. `fontc/src/lib.rs` coordinates the compiler. Study intermediate data in `fontir/src/lib.rs`. Check individual files before copying. |
 | harfbuzz/harfbuzz | `fbbdd58601307c07e55bd4b1a544ae6477a543c9` | [Old MIT + exceptions](https://github.com/harfbuzz/harfbuzz/blob/fbbdd58601307c07e55bd4b1a544ae6477a543c9/COPYING) | **HarfBuzz**. `util/hb-shape.cc` is a CLI reference when shaping differs between environments. Check subdirectory and Unicode notices separately. |
 | googlefonts/Pixelify-Sans | `39df74aba80df8157546034b878e8be1eb565ced` | [OFL-1.1](https://github.com/googlefonts/Pixelify-Sans/blob/39df74aba80df8157546034b878e8be1eb565ced/OFL.txt) | **Pixelify Sans**. `sources/config.yaml` points to `sources/PixelifySans.glyphs`. Compare display rhythm and actual language coverage. A candidate base needs a project-specific rights and rendering check. |
 | be5invis/Iosevka | `4595c245ef9920be395831573e848cc36ec47b6a` | [OFL-1.1](https://github.com/be5invis/Iosevka/blob/4595c245ef9920be395831573e848cc36ec47b6a/LICENSE.md) | **Iosevka**. `private-build-plans.sample.toml` demonstrates choices by feature and style. Check the scope of the license on any file you want to reuse. |

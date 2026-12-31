@@ -1,18 +1,18 @@
 # A font for a real project
 
-## Brief for the agent developing Beck Type
+## Creator scenarios for Glyphry
 
-You are developing `uburuntu/beck-type`. Help someone ask their own agent for a font, receive a polished result that works in their project and refine it at any depth. Most creators should never have to learn a font editor. Keep a path open for precise human work on an individual drawing.
+Help someone ask their own agent for a font, receive a polished result that works in their project and refine it at any depth. Most creators should never have to learn a font editor. Keep a path open for precise human work on an individual drawing.
 
-Read [AGENTS.md](AGENTS.md), [PLAN.md](PLAN.md), the [installable CLI](toolkit/beck_cli/) and the [reference guide](references/README.md). Respect work in progress. Treat the architecture below as a proposal. [SKILL.md](SKILL.md) describes operations that actually ship.
+These examples explore possible workflows. [PLAN.md](PLAN.md) owns priorities and [ARCHITECTURE.md](ARCHITECTURE.md) owns implementation boundaries. The [reference guide](references/README.md) connects each question to existing tools. [SKILL.md](SKILL.md) covers the working Beck Type collection.
 
-**Start with a design review.** Walk these two requests through the current code.
+Consider two requests from the same creator.
 
 > Give my site a distinctive monospaced face. Let people type their names in other languages without a jarring change of style.
 
 > Now make the zero easier to tell from O. Preserve all widths, my hand-edited exclamation mark and the other drawings.
 
-Use [Meridian](references/MERIDIAN.md) as the first local trial. The source already includes letters that disappear during delivery. Compare existing solutions and the minimum code required to make the result repeatable through the CLI. Show a before/after example and a negative control. Propose concrete module boundaries, data to retain between revisions, compatibility risks, diagnostics, tests and the first reversible change. Explain which parts of this proposal to simplify or reject. If already tasked with implementation, proceed with the smallest verified step. Keep changes to other projects out of scope.
+[Meridian](references/MERIDIAN.md) provides a local trial. The source already includes letters that disappear during delivery. Which missing capability would let an agent solve this for another project? What must it remember to make the second request safe?
 
 Use the best existing implementation available under compatible terms. Take and develop a whole component when that speeds up creation. Record its origin and honor its license. No upstream update program is needed. Focus new work on translating a design choice into a reliable result the creator can inspect and change.
 
@@ -41,8 +41,8 @@ This example contains synthetic names. The examples are regression probes, never
 | Intent | The creator through an agent | Goal, required text or local reference, use sizes, constraints, permitted edits and examples |
 | Design choice | Agent, overridable by the creator | Selected basis, style decisions, alternative chosen, reasons, affected forms and unresolved questions |
 | Editable source | Agent or human | Actual cells or native outlines, metrics, components, manual edits and protected areas |
-| Recipe | Beck | Exact inputs, digests, tool versions, operation order, output options, rights and any seed actually used |
-| Evidence | Beck and the reviewer | Results on final files, target observations, controls, exclusions and visual decisions |
+| Recipe | Glyphry | Exact inputs, digests, tool versions, operation order, output options, rights and any seed actually used |
+| Evidence | Glyphry and the reviewer | Results on final files, target observations, controls, exclusions and visual decisions |
 
 Rebuild from the chosen drawings and recipe without consulting a model. Replaying a text prompt cannot guarantee the same font. A seed alone cannot recover missing artwork. Keep the original conversation private. Keep a portable project editable without access to the original conversation.
 
@@ -50,7 +50,7 @@ Rebuild from the chosen drawings and recipe without consulting a model. Replayin
 
 **The external agent** interprets the brief, reads authorized project context, proposes or draws a coherent design and looks at the result. Infer sensible defaults. Ask only when an answer materially changes correctness, rights or the creative direction. Return one usable result with a short explanation and an easy next edit.
 
-**The installable Beck CLI** exposes discoverable, composable operations and stable JSON diagnostics. Extend [the existing entry point](toolkit/beck_cli/cli.py) first. Preserve its commands, exit codes and wheel independence. Keep the collection runner and offline workbench compatible. A game or website should need only the resulting font and any relevant notices at runtime.
+**The Glyphry CLI** exposes operations implemented in the Rust SDK. The [Python maintainer CLI](toolkit/beck_cli/cli.py) provides working examples and comparison cases. A game or website should need only the resulting font and any relevant notices at runtime.
 
 Give the agent one short route from accepted choices to a complete kit. It should also be able to use the underlying operations individually. A useful first prototype exposes available source capabilities, previews an edit on representative strings, applies it in an isolated project and returns a tested artifact with a review image and structured findings. Let the agent request a contact sheet of letters, words and the target layout at multiple sizes, examine it and iterate before presenting one result. Keep operation names open until tested against a fresh agent.
 
@@ -66,12 +66,12 @@ An external agent may optionally use generated imagery to explore style or propo
 
 ## Plan for the text the creator cannot predict
 
-- Treat fixed copy and open-ended input separately. A player's name can be Cyrillic in an English game. Use the project's actual needs, including explicit exclusions. Avoid an initial language questionnaire or a universal alphabet baked into Beck.
+- Treat fixed copy and open-ended input separately. A player's name can be Cyrillic in an English game. Use the project's actual needs, including explicit exclusions. Avoid an initial language questionnaire or a universal alphabet baked into Glyphry.
 - Audit as many common scripts as practical using [repertoire and language tools](references/README.md#when-names-appear-in-a-different-typeface). Separate mapped characters, shaping behavior, actual font selection and visual review. Report limitations instead of promising a language based on a count.
 - For each missing sequence, distinguish absent upstream artwork, a dropped mapping, an excluded CSS range, an ineffective layout rule and an unexpected fallback. Return a repair the agent can act on. Consider a coordinated companion when the primary family cannot supply a script. Match weight, baseline, scale and rhythm with realistic text. Leave line breaks and bidirectional behavior to the target's layout system and test them there.
 - Preserve useful source coverage by default. Compare size and first-use behavior before splitting delivery. Keep marks and shaping dependencies together. Expose the chosen tradeoff and let the creator override it.
 
-## Where the implementation could live
+## Existing behavior to study when designing a Rust operation
 
 | Existing boundary | First question to answer |
 |---|---|
@@ -79,7 +79,7 @@ An external agent may optionally use generated imagery to explore style or propo
 | [Builder](toolkit/beck_cli/builder.py) | Can a creator workflow stage inputs in a fresh directory and use the current packaging logic, with the editable kit assembled around its checked artifacts? |
 | [Validation](toolkit/beck_cli/validation.py) | Which font checks already exist? Identify gaps such as an unexpected fallback in the target renderer. Report requested checks that could not run. |
 | [Comparison](toolkit/beck_cli/compare.py) | Can an explicit scope permit the new zero while rejecting edits to shared controls, spacing, alternate drawings or layout behavior? Explain any unmeasured cases. |
-| [Workbench](toolkit/workbench/) and [Pairwise](families/pairwise/) | Reuse proof, semantic options and replay ideas where they fit. Avoid assuming every drawing is an edit to a fixed template or shipping the collection in the wheel. |
+| [Workbench](toolkit/workbench/) and [Pairwise](families/pairwise/) | Reuse proof, semantic options and replay ideas where they fit. Avoid assuming every drawing is an edit to a fixed template or requiring the whole collection at runtime. |
 
 ## Make the first two passes instructive
 
