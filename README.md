@@ -8,15 +8,32 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 
-[![Apple Run in Pip Orchard](arcade/proof/revised-32.png)](arcade/proof/)
+## Game showcase
 
-[Play locally](arcade/proof/) · [Try Godot](arcade/godot/) · [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
+### Apple Run · Pip Orchard
 
-For a quick private playtest with Python alone, run
-`python3 arcade/standalone.py Apple-Run.html` and open the new file.
-It includes the playable scene, editable player name and score, four
-font choices and the notices. Pip Orchard's proposed terms need owner
-review before redistribution. Port Picnic is an OFL derivative.
+[![A fox catches apples under the name Олег и Паша and a score of 105080 in Pip Orchard](arcade/proof/apple-run.png)](arcade/proof/revised-32.png)
+
+Catch apples in the browser. [Pip Orchard](arcade/pip/) started on a blank
+grid. Look for the seed inside each zero and the hand-drawn exclamation
+point in **Собери яблоки!** [Compare both revisions at 16 and 32 px](arcade/proof/).
+
+Run `python3 arcade/standalone.py Apple-Run.html` and open the new file.
+You can type a name, change the score and switch between four fonts.
+
+### Moon Harvest · Port Picnic
+
+[![A rabbit collects stars at dusk in Moon Harvest, with a Russian prompt and the same name and score in Port Picnic](arcade/godot/proof/port-2x.png)](arcade/godot/)
+
+[Play in Godot](arcade/godot/) and press **F** to swap fonts.
+[Port Picnic](arcade/port/) adds Cyrillic **О** and **П** to Pixelify Sans.
+Both letters appear in **Олег и Паша**. Press **S** to watch the score
+change while its edges stay put.
+
+[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
+
+Keep Pip Orchard playtests private pending owner review of its proposed
+terms. Port Picnic is an OFL derivative.
 
 ## Develop Glyphry
 

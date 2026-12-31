@@ -99,6 +99,8 @@ def inspect(page, output, url):
             page.mouse.move(0, 0)
             if output:
                 page.screenshot(path=output / f"{face}-{size}.png", full_page=True)
+                if face == "revised" and size == 32:
+                    page.locator("#screen").screenshot(path=output / "apple-run.png")
         probe("Я" * 120)
         assert "shortened" in page.inner_text("#notice")
     page.select_option("#face", "port")
