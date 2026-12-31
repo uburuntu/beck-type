@@ -265,3 +265,41 @@ fn unsupported_ink_and_partial_batches_leave_no_result() {
     assert!(!dir.join("art/a.svg").exists());
     assert_eq!(report["files"]["b.svg"]["contours"], 1);
 }
+
+#[test]
+fn a_wide_brush_fills_a_small_loop_without_filling_a_larger_one() {
+    use kurbo::Shape;
+    for join in ["round", "bevel", "miter"] {
+        for d in ["M150 200h50v52h-50Z", "M150 200v52h50v-52Z"] {
+            let body = format!(
+                r#"<path fill="none" stroke="black" stroke-linejoin="{join}" stroke-width="150" d="{d} M130 450h240v205h-240Z"/>"#
+            );
+            let page = paint(&body, None).unwrap();
+            let drawing = super::svg::parse(&PAGE, &page.svg).unwrap();
+            let ink = |x, y| {
+                drawing
+                    .paths
+                    .iter()
+                    .map(|p| p.winding((x, 700. - y).into()))
+                    .sum::<i32>()
+                    != 0
+            };
+            assert_eq!(page.contours, 3, "{join} {d}");
+            assert!(ink(175., 226.), "{join} {d}");
+            assert!(!ink(250., 550.), "{join} {d}");
+            assert_eq!(ink(90., 140.), join == "miter");
+            assert_eq!(ink(102., 152.), join != "bevel");
+        }
+    }
+}
+
+#[test]
+fn close_round_joins_at_any_origin() {
+    for x in [127, 128, 129, 256] {
+        let path = format!(
+            r#"<path fill="none" stroke="black" stroke-width="150" stroke-linejoin="round" d="M{x} 179h50v52h-50Z"/>"#
+        );
+        let page = paint(&path, None).unwrap();
+        assert_eq!((page.left, page.contours), (x - 75, 1));
+    }
+}

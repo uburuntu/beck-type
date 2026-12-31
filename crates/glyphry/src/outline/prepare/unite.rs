@@ -6,7 +6,9 @@ use i_curve::{
     CurveBuilder, FillRule, FloatCurveOverlay, FloatCurveSegment as Part, FloatCurveShape,
     OverlayRule,
 };
-use kurbo::{Affine, BezPath, Cap, Join, PathEl, Point, Rect, Shape as _, Stroke, StrokeOpts};
+use kurbo::{
+    Affine, BezPath, Cap, Join, PathEl, PathSeg, Point, Rect, Shape as _, Stroke, StrokeOpts, Vec2,
+};
 
 type Shape = FloatCurveShape<[f64; 2]>;
 const LIMIT: usize = 2048;
@@ -22,6 +24,52 @@ pub(super) fn tolerance(matrix: Affine) -> Check<f64> {
         return Err("apply the large transform to your points before preparing the SVG".into());
     }
     Ok(0.025 / scale.max(1.))
+}
+
+// An inner bevel can run *backwards* across two very short segments,
+// cancelling ink in the middle of a heavy stroke. Trace the two inner
+// offsets through their common vertex instead. Match only a straight
+// chord between the actual offset endpoints. The outer corner, caps,
+// existing miter joins and the artist's centerline stay untouched.
+fn inner_joins(path: &BezPath, radius: f64) -> Vec<(Point, Point, Point)> {
+    fn normal(seg: PathSeg, end: bool) -> Option<Vec2> {
+        let c = seg.to_cubic();
+        let directions = if end {
+            [c.p3 - c.p2, c.p3 - c.p1, c.p3 - c.p0]
+        } else {
+            [c.p1 - c.p0, c.p2 - c.p0, c.p3 - c.p0]
+        };
+        let d = directions.into_iter().find(|d| d.hypot() > 1e-12)?;
+        Some(Vec2::new(-d.y, d.x).normalize())
+    }
+
+    let mut result = Vec::new();
+    for sub in path.subpaths() {
+        let mut segments = kurbo::segments(sub.iter().copied())
+            .filter_map(|s| Some((s.to_cubic().p0, normal(s, false)?, normal(s, true)?)))
+            .peekable();
+        let first = segments.peek().copied();
+        while let Some((_, _, before)) = segments.next() {
+            let next = segments.peek().copied().or_else(|| {
+                if sub.last() == Some(&PathEl::ClosePath) {
+                    first
+                } else {
+                    None
+                }
+            });
+            let Some((p, after, _)) = next else { break };
+            let turn = before.cross(after);
+            if turn.abs() > 1e-10 {
+                let (a, b) = if turn > 0. {
+                    (after, before)
+                } else {
+                    (-before, -after)
+                };
+                result.push((p + a * radius, p, p + b * radius));
+            }
+        }
+    }
+    result
 }
 
 fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
@@ -58,6 +106,10 @@ fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
     if expanded.elements().is_empty() {
         return Err("the stroke has no visible extent".into());
     }
+    if expanded.elements().len() > LIMIT {
+        return Err(COMPLEX.into());
+    }
+    let joins = inner_joins(path, width * 0.5);
     // Kurbo's round caps return to their starting point without a Z.
     // Close only generated stroke contours, never an artist's open fill.
     let mut result = BezPath::new();
@@ -69,7 +121,9 @@ fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
         }
         let close = !matches!(el, PathEl::ClosePath)
             && matches!(iter.peek(), None | Some(PathEl::MoveTo(_)));
-        if close {
+        // An explicit Z can also follow a round join with floating-point
+        // noise at the seam. Avoid an artificial, near-zero closing edge.
+        if close || matches!(iter.peek(), Some(PathEl::ClosePath)) {
             match &mut el {
                 PathEl::LineTo(to) | PathEl::QuadTo(_, to) | PathEl::CurveTo(_, _, to)
                     if to.distance(start) < 1e-9 =>
@@ -78,6 +132,14 @@ fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
                 }
                 _ => (),
             }
+        }
+        if let PathEl::LineTo(q) = el
+            && let Some(p) = result.current_position()
+            && let Some(&(_, center, _)) = joins
+                .iter()
+                .find(|(a, _, b)| a.distance(p) < 1e-8 && b.distance(q) < 1e-8)
+        {
+            result.line_to(center);
         }
         result.push(el);
         if close {
