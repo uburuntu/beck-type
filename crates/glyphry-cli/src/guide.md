@@ -23,6 +23,12 @@ or detach them to keep their current shape. Download group.patch and
 apply it once with glyphry apply . group.patch. Reopen a fresh snapshot
 after applying.
 
+Use Save draft before closing the page, even if a style is blank.
+Keep this private .draft.json file. It includes sample text, preview
+size and Undo history. On the same page choose Resume to continue.
+A regenerated page needs the same source files and starting proposal.
+Download a reviewed patch for apply. It leaves out the sample and history.
+
 Alternatively edit art.json and run glyphry build . directly. Each key is
 a single character. The value is a 16-row array or a link to another key.
 Each row has the same length. Use # for ink and . for air. Counting from 1,
@@ -119,7 +125,8 @@ Open first.svg and compare the cuts. The source stays blank until apply.
 For an offline visual editor, run glyphry studio . studio.html. Choose a
 style to draw on its grid, adjust Advance and Shift and compare the same
 sample in the other styles. Copy from gives an empty style an independent
-copy. Choose Review edits, check links and download family.patch.
+copy. Choose Also copy spacing to take the advance and shift too.
+Choose Review edits, check links and download family.patch.
 Move it to the project for preview and apply. To refine an existing
 proposal, run glyphry studio . first.patch review.html before applying it.
 Use the downloaded reviewed.patch. Regenerate the page after applying.

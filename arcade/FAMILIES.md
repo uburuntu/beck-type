@@ -87,7 +87,9 @@ edit, start with `glyphry studio . studio.html`.
 
 - **Draw a new symbol.** Enter one character, set the blank grid width and
   choose **Open**. Complete each style. **Copy from** gives a blank style
-  a separate copy you can refine. It creates no link.
+  a separate copy you can refine. Select **Also copy spacing** to take
+  the advance and shift with it. Matched styles follow their donor.
+  Copying creates no link.
 - **Fit the spacing.** Red marks the baseline. The blue guides show the
   start and end of the advance. A negative side bearing means ink extends
   beyond a guide. **Shift** moves the drawing. **Default** removes manual
@@ -96,6 +98,12 @@ edit, start with `glyphry studio . studio.html`.
   inspect it across the styles. The grid preview places letters using
   their advances and shifts. Use the shaped proof and the actual font
   in your project to judge the final result.
+- **Pause mid-drawing.** Choose **Save draft** before closing the page.
+  You can save with one style still blank. Reopen the same HTML and
+  choose **Resume** to restore the grid, spacing, active style, sample,
+  preview size and Undo history. Keep the `.draft.json` private.
+  A new page works with the same source files and starting proposal.
+  Only a reviewed patch goes to `glyphry apply`.
 - **Review edits.** Check which style and Unicode character each change
   touches. A linked letter follows its donor. Choose **Detach and keep
   original** to give it its own drawing. Confirm the shared changes to
@@ -118,7 +126,9 @@ HTML snapshot includes unpublished artwork. Keep it private.
 `python3 arcade/family_studio_test.py` from the repository root with
 Playwright, Chromium and FontTools available. It checks live pixels, the
 downloaded proposals, preview and export hashes, untouched styles,
-coverage, spacing and a stale revision.
+coverage, spacing and a stale revision. Run
+`python3 arcade/studio_draft_test.py` to [resume an owl on a phone](studio_draft_test.py)
+and check the resulting fonts.
 
 ## Start another family
 

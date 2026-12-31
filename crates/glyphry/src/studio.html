@@ -160,9 +160,38 @@ dialog footer button,#reviewButton{width:100%}
  .families #review button{font-size:12px}
  .families #review .metric{font-size:11px}
 }
+#session{display:flex;gap:6px;align-items:center}
+#session button{font-size:14px;padding:6px 12px;line-height:1.4;border:1px solid #77a7a6;color:var(--paper);background:transparent}
+#session #saveDraft{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+#session button:hover,#session #saveDraft:hover{background:#ffdc86;color:var(--ink)}
+#draftMessage{padding:10px 16px;margin:0 0 12px;background:var(--mint);border-radius:7px}
+#draftMessage[data-error]{background:#ffdc86}
+#viewSize{margin-top:8px;font-size:13px}
+#viewSize #selectedLabel{margin:0}
+#zoom{border:1px solid #b6b39e;padding:4px 8px;border-radius:6px;background:#fffdf5;font:inherit;color:inherit}
+.swatch canvas{image-rendering:pixelated}
+@media(max-width:720px){
+ #mode{display:none}
+ #session button{font-size:13px;padding:6px 8px}
+ #viewSize{gap:4px}
+}
+#peek{display:none}
+#copy{flex-wrap:wrap;margin-bottom:10px}
+#copyFit{display:flex;gap:6px;align-items:center;font-size:13px;flex-basis:100%;cursor:pointer}
+#copySpacing{height:16px;width:16px;margin:1px}
+@media(max-width:720px){
+ .families #peek{display:block}
+ .families #widthLabel{max-width:94px;line-height:1.12}
+}
 </style>
-<header><div><strong>Glyphry</strong><small id="mode">Tile studio &nbsp; / &nbsp; Offline</small></div></header>
+<header><div><strong>Glyphry</strong><small id="mode">Tile studio &nbsp; / &nbsp; Offline</small>
+<div id="session">
+<button id="saveDraft" title="Download a private copy with the sample and undo history">Save draft</button>
+<button id="resume" title="Open a draft from this project and proposal">Resume</button>
+<input type="file" id="resumeFile" accept="application/json,.json" hidden>
+</div></div></header>
 <main>
+<p role="status" id="draftMessage" hidden></p>
 <div id="top"><h1 id="family"></h1></div>
 <p id="incoming" hidden>Review a proposal before applying it. Underlines mark all pending changes. Reset returns this tile to the proposal.</p>
 <div id="cuts" role="group" aria-label="Style" hidden></div>
@@ -170,8 +199,10 @@ dialog footer button,#reviewButton{width:100%}
 <section>
 <div id="pending" role="group" aria-label="Proposed tiles" hidden></div>
 <div class="bar"><h2 id="tile"></h2><span id="code"></span><span id="cycle" hidden><button id="prev" aria-label="Previous tile">←</button><button id="next" aria-label="Next tile">→</button></span></div>
-<div id="copy" hidden><button id="copyDrawing">Copy from</button><select id="copyFrom" aria-label="Copy a drawing from a style"></select></div>
+<div id="copy" hidden><button id="copyDrawing">Copy from</button><select id="copyFrom" aria-label="Copy a drawing from a style"></select>
+<label id="copyFit" hidden><input type="checkbox" id="copySpacing"><span id="copyNote"></span></label></div>
 <div class="pad"><span class="rail" id="leftRail"></span><span class="rail" id="rightRail"></span><canvas id="grid" tabindex="0" aria-label="Pixel editor. Arrow keys move, space toggles ink."></canvas></div>
+<div id="peek" class="swatch"><canvas id="mini" aria-label="Current lettering at 16 pixels"></canvas></div>
 <div id="metrics" hidden>
 <div class="fields">
 <label>Advance<input id="advance" type="number" min="1" max="65" step="1" required></label>
@@ -189,10 +220,16 @@ dialog footer button,#reviewButton{width:100%}
 </section>
 <aside>
 <section>
-<div class="bar"><h2>Live lettering</h2><span id="scale" class="label">1× &nbsp; 2× &nbsp; 4×</span></div>
+<div class="bar"><h2>Live lettering</h2><span id="scale" class="label">16 / 32 px</span></div>
 <input id="sample" aria-label="Sample text" maxlength="100" spellcheck="false">
 <div id="compare" hidden></div>
-<div id="selectedLabel" class="label" hidden></div>
+<div class="bar" id="viewSize">
+<span id="selectedLabel" class="label">Selected drawing</span>
+<label>Preview size <select id="zoom">
+<option value="1">16 px</option><option value="2">32 px</option>
+<option value="3">48 px</option><option value="4" selected>64 px</option>
+<option value="6">96 px</option><option value="8">128 px</option>
+<option value="10">160 px</option></select></label></div>
 <div class="swatch"><canvas id="small"></canvas></div>
 <div class="swatch dark"><canvas id="medium"></canvas></div>
 <div class="swatch"><canvas id="large"></canvas></div>
@@ -206,7 +243,8 @@ dialog footer button,#reviewButton{width:100%}
 </section>
 </aside>
 </div>
-<p>This page is a snapshot. Download your edits before closing it. In the project folder, apply the downloaded patch, then generate a fresh page.</p>
+<p><b>Save draft</b> keeps unfinished drawings, sample text and undo history in a private JSON file.
+Use <b>Resume</b> on this page to continue. To export fonts, download a reviewed patch and apply it in the project folder. Generate a fresh page after applying.</p>
 
 </main>
 <dialog id="changes" aria-labelledby="reviewTitle">

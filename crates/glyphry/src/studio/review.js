@@ -28,7 +28,7 @@ function collect() {
   return { patch, changes };
 }
 
-function download(patch, file) {
+function saveJSON(patch, file) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([JSON.stringify(patch, null, 2)], { type: "application/json" }),
@@ -36,6 +36,9 @@ function download(patch, file) {
   a.download = file;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+}
+function download(patch, file) {
+  saveJSON(patch, file);
   if (multiple) savedFamily = JSON.stringify(patch);
   else
     for (const item of Array.isArray(patch) ? patch : (patch.edits ?? [patch]))
@@ -50,7 +53,7 @@ function download(patch, file) {
 }
 window.addEventListener("beforeunload", (e) => {
   const { changes, patch } = collect();
-  if (!changes.length) return;
+  if (!changes.length || draftMatches(patch)) return;
   if (
     multiple
       ? JSON.stringify(patch) !== savedFamily

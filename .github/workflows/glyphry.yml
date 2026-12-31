@@ -75,3 +75,4 @@ jobs:
           python3 -m playwright install --with-deps --only-shell chromium
           python3 arcade/studio_test.py
           python3 arcade/family_studio_test.py
+          python3 arcade/studio_draft_test.py

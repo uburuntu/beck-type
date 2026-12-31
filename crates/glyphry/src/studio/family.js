@@ -26,7 +26,7 @@ function prepareFamily() {
   $("cycle").hidden = $("selectedLabel").hidden = false;
   $("new").placeholder = "Letter";
   $("legend").hidden = false;
-  $("widthLabel").firstChild.textContent = "Width ";
+  $("widthLabel").firstChild.textContent = "New width ";
   $("width").title = "Choose the width before opening an empty tile";
   const browse = document.createElement("a");
   browse.href = "#picker";
@@ -99,13 +99,19 @@ function renderFamily(changes) {
     }
   }
   const picker = $("copyFrom");
-  $("copy").hidden = !!active.drawing(selected) || !sources.length;
+  // Keep the slot above the canvas stable from pointerdown to pointerup.
+  // Moving it mid-stroke changes cell coordinates under a stationary brush.
+  $("copy").hidden = !!active.base(selected) || !sources.length;
+  const filled = !!active.drawing(selected);
+  $("copyDrawing").disabled = picker.disabled = $("copySpacing").disabled = filled;
+  $("copy").title = filled ? "Reset this new tile to copy from another style." : "";
   if (!$("copy").hidden) {
     const last = picker.value;
     picker.replaceChildren(
       ...sources.map((cut) => new Option(cut.label, cut.key, false, cut.key === last)),
     );
   }
+  copyOptions();
   const [advance, shift] = active.metric(selected);
   guides(ctx, advance, shift, cell);
   // A slanted drawing can have its advance boundary outside the tile.
@@ -119,7 +125,7 @@ function renderFamily(changes) {
     rail.style.display = outside && x > 0 && x < grid.parentNode.clientWidth - 1 ? "block" : "none";
     rail.style.left = x + "px";
   }
-  $("selectedLabel").textContent = active.label + " · 1× and 4×";
+  $("selectedLabel").textContent = active.label + " · 16 px";
   $("prev").disabled = $("next").disabled = buttons.size < 2;
   const automatic = !active.spacing[selected];
   const locked = !!active.match;
@@ -140,12 +146,26 @@ function renderFamily(changes) {
       : "Manual spacing in cells.";
 }
 
+function copyOptions() {
+  const source = cuts.get($("copyFrom").value);
+  if ($("copySpacing").disabled) $("copySpacing").checked = false;
+  $("copyFit").hidden = $("copy").hidden || !!active.match || !source;
+  if ($("copyFit").hidden) return;
+  const [width, shift] = source.metric(selected);
+  $("copyNote").textContent = "Also copy spacing · advance " + width + " · shift " + signed(shift);
+}
+$("copyFrom").onchange = () => {
+  $("copySpacing").checked = false;
+  copyOptions();
+};
 $("copyDrawing").onclick = () => {
   const source = cuts.get($("copyFrom").value);
   const tile = source?.drawing(selected);
   if (!tile || active.drawing(selected)) return;
   remember();
   rows = tile.slice();
+  if (!active.match && $("copySpacing").checked)
+    active.spacing[selected] = source.metric(selected).slice();
   active.update(selected, rows);
   select(selected);
   grid.focus({ preventScroll: true });

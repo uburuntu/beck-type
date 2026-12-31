@@ -33,6 +33,12 @@ Open the HTML locally. Choose a letter, then use the style buttons to
 switch between drawings. Drag to paint or erase. Enter a sample line to
 see the lettering side by side. New letters need ink in every style.
 Use **Copy from** on an empty style for an independent starting point.
+Select **Also copy spacing** to bring over the advance and shift.
+Matched advances still follow their donor.
+
+Use **Save draft** to stop mid-drawing. Keep the private JSON file with
+this HTML page. Reopen the page and choose **Resume** to restore your
+edits, sample text and Undo history. Use a reviewed patch for apply.
 
 Review linked drawings and spacing before downloading `family.patch`.
 Move it here. Preview it with `glyphry preview . family.patch "A AA" new.svg`,

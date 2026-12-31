@@ -1,6 +1,6 @@
 //! Prepare an offline drawing surface. The browser proposes grouped edits,
 //! while apply rechecks the original document and builds the font.
-use crate::{document::Document, grid, project, read, revision};
+use crate::{digest, document::Document, grid, project, read, revision};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
@@ -23,7 +23,8 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
     if project.kind != "grid" {
         return Err("studio requires a grid or family project".into());
     }
-    let original = Document::load(&read(dir, "art.json")?)?.art;
+    let source = read(dir, "art.json")?;
+    let original = Document::load(&source)?.art;
     let revision::Checked {
         art: active,
         edits: proposed,
@@ -36,9 +37,14 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
             composition: None,
         },
     };
-    Ok(page_html(
-        json!({"family":project.family, "tiles":tiles(&original,&active)?, "proposed":proposed, "composition":composition}),
-    ))
+    Ok(page_html(json!({
+        "family": project.family,
+        "tiles": tiles(&original, &active)?,
+        "proposed": proposed,
+        "composition": composition,
+        "source_sha256": digest(&source),
+        "project_sha256": digest(&read(dir, "project.json")?),
+    })))
 }
 
 pub(crate) fn tiles(original: &grid::Art, active: &grid::Art) -> Result<Value, String> {
@@ -66,7 +72,10 @@ pub(crate) fn tiles(original: &grid::Art, active: &grid::Art) -> Result<Value, S
     Ok(json!(tiles))
 }
 
-fn page_html(project: Value) -> String {
+fn page_html(mut project: Value) -> String {
+    // Tie a resumable draft to the checked editor input, including any
+    // initial proposal. Browser samples and history are never part of a patch.
+    project["snapshot"] = json!(digest(&serde_json::to_vec(&project).unwrap()));
     // Keep user data out of executable script, including script end tags.
     let data = project.to_string().replace('<', "\\u003c");
     let script = concat!(
@@ -75,6 +84,8 @@ fn page_html(project: Value) -> String {
         include_str!("studio.js"),
         "\n",
         include_str!("studio/family.js"),
+        "\n",
+        include_str!("studio/draft.js"),
         "\n",
         include_str!("studio/review.js")
     );

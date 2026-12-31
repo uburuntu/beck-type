@@ -37,6 +37,10 @@ compare all changes and decide which linked tiles should follow.
 Download the set and use `glyphry apply . group.patch` once.
 Regenerate the snapshot after applying.
 
+Use **Save draft** to stop mid-drawing. Keep the private JSON file with
+this HTML page. Reopen the page and choose **Resume** to restore your
+edits, sample text and Undo history. Use a reviewed patch for apply.
+
 ## Change a set together
 
 Put just the new or revised entries in changes.json, in the format of

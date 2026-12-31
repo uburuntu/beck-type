@@ -121,6 +121,10 @@ For zero the file is U+0030.patch. Run
 `glyphry apply my-orchard my-orchard/U+0030.patch`, then open a new
 studio snapshot. See [a worked example](proof/studio.png).
 
+Use **Save draft** to stop mid-drawing. Keep the private JSON file with
+this HTML page. Reopen the page and choose **Resume** to restore your
+edits, sample text and Undo history. Use a reviewed patch for apply.
+
 The offline page previews all your edits together. The red underline
 marks each changed tile. Try giving Latin O a sprout. Cyrillic О follows
 it through a link. Choose **Review edits** to [compare the whole

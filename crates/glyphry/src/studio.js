@@ -30,14 +30,15 @@ function tileButton(c) {
   buttons.set(c, b);
   $("tiles").append(b);
 }
-function activate(cut, c) {
+function activate(cut, c, newWidth = false) {
   if (!validCharacter(c)) {
     $("new").setCustomValidity("Choose one non-space character.");
     $("new").reportValidity();
     return;
   }
   active = cut;
-  select(c);
+  const previous = newWidth ? undefined : active.drafts.get(c)?.blank[0].length;
+  select(c, previous);
   grid.focus({ preventScroll: true });
   if (grid.getBoundingClientRect().top < 0 || grid.getBoundingClientRect().bottom > innerHeight) {
     $(multiple ? "cuts" : reviewing ? "pending" : "tile").scrollIntoView({ block: "start" });
@@ -50,6 +51,7 @@ function select(c, previousWidth) {
   brush = null;
   buttons.get(selected)?.setAttribute("aria-pressed", "false");
   selected = c;
+  $("copySpacing").checked = false;
   for (const b of $("pending").children)
     b.setAttribute("aria-pressed", String(b.textContent === c));
   $("new").value = "";
@@ -118,7 +120,13 @@ function drawText(surface, cut, word, scale, dark) {
     glyphs.push([tile, x + shift]);
     x += advance;
   }
-  surface.width = scale * (Math.max(x, right) - left);
+  const width = Math.max(x, right) - left;
+  // Keep very long lines within canvas backing-store limits.
+  const stretch = scale * width > 16384;
+  surface.style.width = stretch ? scale * width + "px" : "";
+  surface.style.height = stretch ? scale * 16 + "px" : "";
+  if (stretch) scale = 1;
+  surface.width = scale * width;
   surface.height = scale * 16;
   for (const [tile, origin] of glyphs) {
     if (tile) paint(pen, tile, scale * (origin - left), scale, dark ? "#fff9e9" : ink);
@@ -131,7 +139,8 @@ function drawText(surface, cut, word, scale, dark) {
 function preview() {
   const word = [...$("sample").value.normalize("NFC")];
   drawText($("small"), active, word, 1, false);
-  drawText($("large"), active, word, 4, false);
+  if (multiple && $("peek").offsetWidth) drawText($("mini"), active, word, 1, false);
+  drawText($("large"), active, word, Number($("zoom").value), false);
   if (!multiple) drawText($("medium"), active, word, 2, true);
   for (const [cut, { line }] of cards) {
     line.parentNode.toggleAttribute("data-active", cut === active);
@@ -170,6 +179,7 @@ function start() {
   const initial = changes.find((e) => validCharacter(e.target));
   active = initial?.cut ?? first;
   select(initial?.target ?? (first.tiles["0"] ? "0" : chars[0] || "A"));
+  $("zoom").onchange = preview;
   window.onresize = resize;
 }
 
@@ -301,7 +311,7 @@ $("sample").oninput = () => {
   preview();
 };
 $("new").oninput = () => $("new").setCustomValidity("");
-$("add").onclick = () => activate(active, $("new").value);
+$("add").onclick = () => activate(active, $("new").value, true);
 $("new").onkeydown = (e) => {
   if (e.key === "Enter") $("add").click();
 };
