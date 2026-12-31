@@ -1,7 +1,7 @@
 # Deliver one web face
 
 Build `cargo build --locked`, then `uv sync --locked`. Activate the
-environment in each shell so isolated python3 sees FontTools and Brotli.
+environment in each shell so isolated python3 sees FontTools, uharfbuzz and Brotli.
 
 ```sh
 . .venv/bin/activate

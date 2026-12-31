@@ -5,10 +5,12 @@ from io import BytesIO
 
 from fontTools import subset
 from fontTools.ttLib import TTFont
+from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 from fontTools.varLib.instancer import instantiateVariableFont
 
 selection = json.loads(sys.stdin.buffer.readline())
 font = TTFont(BytesIO(sys.stdin.buffer.read()), recalcTimestamp=False)
+font.cfg[USE_HARFBUZZ_REPACKER] = True
 if "fvar" in font:
     axis, = font["fvar"].axes
     assert axis.axisTag == "wght" and axis.minValue <= 400 <= 600 <= axis.maxValue
@@ -17,6 +19,7 @@ if "fvar" in font:
     static = BytesIO()
     font.save(static)
     font = TTFont(static, recalcTimestamp=False)
+    font.cfg[USE_HARFBUZZ_REPACKER] = True
 else:
     assert font["OS/2"].usWeightClass == 400
 options = subset.Options()

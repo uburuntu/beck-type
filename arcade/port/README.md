@@ -52,3 +52,12 @@ The following files are unchanged from
 |---|---|---|
 | `fonts/variable/PixelifySans[wght].ttf` | base.ttf | `9ba86cd010a4de309d263ceff8e8044092c9db7efda869620cb9ff1c4389e8a5` |
 | OFL.txt | OFL.txt | `b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7` |
+
+## Deterministic table layout
+
+With identical FontTools versions, installing uharfbuzz changed the
+packing of GPOS and GSUB. That also changed the head checksum. The
+repair explicitly selects the FontTools serializer to keep TTF bytes
+identical in both environments. The web path selects the pinned HarfBuzz
+repacker. [CI](../../.github/workflows/glyphry.yml) replays the repair
+before and after installing the extra dependencies.

@@ -11,6 +11,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
+  compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   apply DIR PATCH.json             Update art.json and export TTF
@@ -23,7 +24,7 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(
-            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","init","studio","proof","build","inspect","propose","apply","web"]}),
+            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","compare","init","studio","proof","build","inspect","propose","apply","web"]}),
         ),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["studio", dir, dest] => {
@@ -48,6 +49,17 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
+        ["compare", old, new, rest @ ..] if rest.len() <= 1 => {
+            let report = glyphry::compare::fonts(&read(old)?, &read(new)?)?;
+            let mut value = json!(report);
+            if let [expected] = rest {
+                let allowed: glyphry::compare::Changes =
+                    serde_json::from_slice(&read(expected)?)
+                        .map_err(|_| "expected JSON arrays of individual characters")?;
+                value["matches"] = json!(allowed == report.changes);
+            }
+            Ok(value)
+        }
         ["inspect", font, text] => glyphry::inspect(&read(font)?, text),
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
@@ -65,7 +77,12 @@ fn main() -> ExitCode {
         ["--version" | "-V"] => println!("glyphry {VERSION}"),
         ["--help" | "-h"] => println!("{HELP}"),
         _ => match run(&args) {
-            Ok(v) => println!("{v}"),
+            Ok(v) => {
+                println!("{v}");
+                if v.get("matches") == Some(&Value::Bool(false)) {
+                    return ExitCode::FAILURE;
+                }
+            }
             Err(e) => {
                 eprintln!(
                     "{}",

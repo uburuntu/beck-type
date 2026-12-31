@@ -1,6 +1,7 @@
 //! Build and revise editable pixel fonts. See the arcade projects for examples.
 mod document;
 use document::Document;
+pub mod compare;
 pub mod grid;
 pub mod proof;
 pub mod repair;
@@ -52,7 +53,7 @@ fn python(script: &str, input: &[u8]) -> Result<Vec<u8>, String> {
         .wait_with_output()
         .map_err(|_| "compiler interrupted")?;
     if written.is_err() || !output.status.success() {
-        return Err("font serialization failed; check python3 -I and fontTools==4.61.1".into());
+        return Err("font serialization failed; check python3 -I with locked FontTools (uv sync --locked, activate .venv)".into());
     }
     Ok(output.stdout)
 }

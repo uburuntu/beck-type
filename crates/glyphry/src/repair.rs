@@ -103,10 +103,24 @@ pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, St
     {
         return Err("use a short ASCII family name with letters, digits, spaces or hyphens".into());
     }
+    let expected = super::compare::Changes {
+        added: recipe
+            .additions
+            .iter()
+            .map(|addition| match addition {
+                Addition::Copy { character, .. } | Addition::Draw { character, .. } => *character,
+            })
+            .collect(),
+        ..Default::default()
+    };
     let mut input = serde_json::to_vec(&(family, recipe.additions)).unwrap();
     input.push(b'\n');
     input.extend_from_slice(source);
-    super::python(include_str!("repair.py"), &input)
+    let output = super::python(include_str!("repair.py"), &input)?;
+    if super::compare::fonts(source, &output)?.changes != expected {
+        return Err("unexpected change to mapped drawings or metrics during repair".into());
+    }
+    Ok(output)
 }
 
 #[cfg(test)]

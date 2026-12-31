@@ -22,7 +22,7 @@ pub(crate) fn decode(bytes: &[u8]) -> Result<Vec<u8>, String> {
     )
 }
 
-fn codes(face: &Face) -> Result<BTreeSet<u32>, String> {
+pub(crate) fn codes(face: &Face) -> Result<BTreeSet<u32>, String> {
     let mut all = BTreeSet::new();
     for table in face
         .tables()

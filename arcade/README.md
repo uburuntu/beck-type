@@ -111,3 +111,20 @@ selected edit against the saved neighbors. A shared donor cannot change
 through a single patch. Edit its dependent first to detach it, then
 regenerate the studio. Use the real TTF for shaping and browser proofs.
 Replay in Chromium with `python3 arcade/studio_test.py` using Playwright.
+
+## Check an export
+
+```sh
+echo '{"added":["О","П"]}' > repair-check.json
+glyphry compare arcade/port/base.ttf arcade/port/PortPicnic.ttf repair-check.json
+glyphry compare arcade/pip/PipOrchard.ttf arcade/pip/revised.ttf
+```
+
+Compare visits direct mappings at default coordinates. The output groups
+characters under added, removed, redrawn and metrics. Metrics include
+advance and left bearing. Omit the last argument for a report only.
+Provide a JSON object of exact sets to fail with exit 1 on a mismatch
+while still receiving the full report on stdout. Omitted groups must be
+empty. Use `{}` for unchanged artwork. Glyph IDs may differ. Contour
+order matters. Check names, shaping, hinting, variation and unencoded
+alternates separately.

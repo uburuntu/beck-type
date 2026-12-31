@@ -40,5 +40,6 @@ jobs:
           python3 qa/pixel_game.py --pixelify arcade/port/base.ttf arcade/port/PortPicnic.ttf
       - name: Reopen and reproduce the Meridian web kits
         run: |
-          python3 -m pip install brotli==1.2.1
+          python3 -m pip install brotli==1.2.1 uharfbuzz==0.55.0
+          python3 arcade/replay.py
           python3 meridian/replay.py

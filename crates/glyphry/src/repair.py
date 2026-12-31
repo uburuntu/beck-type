@@ -8,6 +8,7 @@ from io import BytesIO
 try:
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.ttLib import TTFont
+    from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
     from fontTools.varLib.instancer import OverlapMode, instantiateVariableFont
 except ImportError:
     sys.exit("TrueType repair requires FontTools. Run in the locked uv environment.")
@@ -43,6 +44,8 @@ def compile_font(source, family, additions):
             font, {"wght": 400}, static=True, inplace=True,
             overlap=OverlapMode.KEEP_AND_DONT_SET_FLAGS,
         )
+    # Never let optional Python packages change the layout table order.
+    font.cfg[USE_HARFBUZZ_REPACKER] = False
     rename(font, family)
     tables = [t for t in font["cmap"].tables if t.isUnicode() and t.format in (4, 12)]
     donors = (font.getBestCmap() or {}).copy()

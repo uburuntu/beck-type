@@ -62,7 +62,28 @@ with TemporaryDirectory() as tmp:
     run("build", project)
     baseline = drawings(font)
     assert baseline["!"] != drawings(ROOT / "pip" / font.name)["!"]
+    hand = Path(tmp) / "hand.ttf"
+    shutil.copyfile(font, hand)
     result = run("apply", project, patch)
+    expected_edits = Path(tmp) / "allow.json"
+    expected_edits.write_text('{"redrawn":["0"]}')
+    assert run("compare", hand, font, expected_edits)["matches"]
+    damaged = Path(tmp) / "damaged.ttf"
+    with TTFont(font) as broken:
+        a = broken.getBestCmap()[ord("A")]
+        width, bearing = broken["hmtx"][a]
+        broken["hmtx"][a] = width + 1, bearing
+        for table in broken["cmap"].tables:
+            table.cmap.pop(ord("Щ"), None)
+        broken.save(damaged)
+    rejection = subprocess.run([args.binary.resolve(), "compare", hand, damaged, expected_edits],
+                               capture_output=True)
+    assert rejection.returncode == 1
+    damage = json.loads(rejection.stdout)
+    assert not damage["matches"] and damage["changes"] == {
+        "added": [], "removed": ["Щ"], "redrawn": ["0"], "metrics": ["A"]
+    }
+    assert run("compare", font, ROOT / "pip/PipOrchard.ttf")["changes"]["redrawn"] == ["!", "0"]
     revised = drawings(font)
     assert baseline.keys() == revised.keys()
     assert [k for k in baseline if baseline[k] != revised[k]] == ["0"]

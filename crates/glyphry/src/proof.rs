@@ -3,7 +3,7 @@ use std::fmt::Write;
 use ttf_parser::{GlyphId, OutlineBuilder};
 
 #[derive(Default)]
-struct Path(String);
+pub(crate) struct Path(pub(crate) String);
 impl OutlineBuilder for Path {
     fn move_to(&mut self, x: f32, y: f32) {
         write!(self.0, "M{x} {y}").unwrap()
