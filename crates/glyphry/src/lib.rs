@@ -23,6 +23,7 @@ mod document;
 use document::Document;
 pub mod compare;
 pub mod grid;
+pub mod label;
 pub mod marks;
 pub mod proof;
 pub mod repair;
@@ -125,32 +126,14 @@ fn sfnt(bytes: &[u8]) -> Result<std::borrow::Cow<'_, [u8]>, String> {
     }
     Ok(std::borrow::Cow::Borrowed(bytes))
 }
-fn shape(face: &rustybuzz::Face<'_>, text: &str) -> rustybuzz::GlyphBuffer {
-    let mut buf = rustybuzz::UnicodeBuffer::new();
-    buf.push_str(text);
-    buf.guess_segment_properties();
-    rustybuzz::shape(face, &[], buf)
-}
-/// Return direct mapping gaps and the actual shaped run (including .notdef).
+/// Inspect a single label with automatic paragraph direction. For typed
+/// output or a language override, use [label::inspect].
 pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
-    let fingerprint = digest(bytes);
-    let bytes = sfnt(bytes)?;
-    let face = rustybuzz::Face::from_slice(&bytes, 0).ok_or("invalid sfnt font")?;
-    let run = shape(&face, text);
-    let missing: Vec<_> = text
-        .chars()
-        .filter(|&c| face.glyph_index(c).is_none())
-        .map(|c| format!("U+{:04X}", c as u32))
-        .collect();
-    let glyphs: Vec<_> = run
-        .glyph_infos()
-        .iter()
-        .zip(run.glyph_positions())
-        .map(|(g, p)| json!({"id":g.glyph_id,"byte":g.cluster,"advance":p.x_advance}))
-        .collect();
-    Ok(
-        json!({"sha256":fingerprint,"missing_direct":missing,"glyphs":glyphs,"shaped_missing":run.glyph_infos().iter().any(|g|g.glyph_id==0),"upem":face.units_per_em()}),
-    )
+    Ok(json!(label::inspect(
+        bytes,
+        text,
+        label::Options::default()
+    )?))
 }
 
 // Check the intended character, even when id belongs to a donor. A mark

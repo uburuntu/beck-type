@@ -35,6 +35,7 @@ def check_clients():
         raise SystemExit(f"Unexpected CLI description: {direct}")
 
     for args in [(), ("inspect", "arcade/pip/revised.ttf", "Але\u0308на"),
+                 ("inspect", "vendor/ss3/roman.ttf", "Player Љуба", "--language", "sr", "--direction", "rtl"),
                  ("propose", "arcade/crest", "arcade/crest/arrows.json"),
                  ("accents", "arcade/pip", "Zoë Zoe\u0308 Rīga Živilė"),
                  ("compose", "arcade/pip", "arcade/grove/marks.json"),

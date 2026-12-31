@@ -9,11 +9,15 @@ description = "Glyphry Rust SDK"
 workspace = true
 
 [dependencies]
+language-tags = "0.3.2"
 rustybuzz = "0.20.1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = { version = "1.0.158", features = ["raw_value"] }
 sha2 = "0.11.3"
 tempfile = "3.27.0"
 ttf-parser = "0.25.1"
+unicode-bidi = "0.3.18"
 unicode-normalization = "0.1.25"
 unicode-properties = { version = "0.1.5", default-features = false, features = ["general-category"] }
+unicode-script = "0.5.9"
+unicode-segmentation = "1.14.0"

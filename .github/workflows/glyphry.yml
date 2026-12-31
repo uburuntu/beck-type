@@ -48,3 +48,11 @@ jobs:
           python3 meridian/replay.py
           python3 meridian/profiles.py
           python3 meridian/lantern/replay.py
+      - name: Compare multilingual label proofs with HarfBuzz
+        run: |
+          face=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+          if test -f "$face"; then
+            python3 tools/check_layout.py target/debug/glyphry --dejavu "$face"
+          else
+            python3 tools/check_layout.py target/debug/glyphry
+          fi

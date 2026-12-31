@@ -74,7 +74,8 @@ glyphry proof arcade/pip/revised.ttf 'Алёна 105080' orchard.svg
 Cargo uses the [pinned Rust toolchain](rust-toolchain.toml). The installed
 binary includes its guide, studio and FontTools adapters. Keep the Python
 environment active for builds and WOFF2. TTF inspection and SVG proofs
-work with just the executable.
+work with just the executable. [Check a multilingual label](LABELS.md)
+with a clock, an accent or localized forms.
 
 Try `glyphry init my-clock "My Clock"` for a private draft, then
 `glyphry studio my-clock clock.html` for an offline brush. The

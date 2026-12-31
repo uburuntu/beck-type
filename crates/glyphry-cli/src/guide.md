@@ -133,10 +133,24 @@ and recipe. The CSS alias does not change the internal family name.
 
 # Reports
 
-Inspect and proof shape one direction and script at a time. Check the
-shaped_missing flag even when exit status is zero. Direct coverage can
-omit a combining mark that shapes successfully. Proof draws red boxes
-for missing glyphs. Verify actual font selection in the target app.
+Shape a single horizontal label. Scripts and directions can mix.
+Pass an optional base direction and language at the end of inspect,
+proof or preview. Use a BCP 47 language tag for the whole line.
+
+    glyphry inspect face.ttf 'Player Љуба' --language sr
+    glyphry proof face.ttf 'سلام 12:34' clock.svg --direction rtl
+
+By default the first strong character outside directional isolates sets
+the paragraph direction. For HTML dir=auto compare first_strong to
+direction. If they differ, check the browser and set an explicit direction.
+Runs and glyphs are in visual order. The byte and byte_end values locate
+each cluster in the original UTF-8 input, excluding the end. Coordinates
+and offsets are in font units. Positive y points up.
+
+Check shaped_missing (red frame), unrendered indices (orange frame) and
+script_conflicts even when exit status is zero. A missing_direct mark can
+shape successfully. Check placement visually and verify actual font selection
+in the target app. The SVG uses only that face and never substitutes fonts.
 Commands emit JSON except show, help, guide and version. An unexpected comparison
 exits 1 with the full report on stdout. Other errors use stderr. Discovery
 never sends the project anywhere. Use synthetic strings in shared reports.

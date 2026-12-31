@@ -13,7 +13,7 @@ Glyphry helps an external agent turn a creative choice into a working font. The 
 | Workbench and agent skills | Present and teach operations available on a particular surface. Preserve access to conventional sources and tools. |
 | Beck Type | Ship example families and use them to exercise the tools. A new project should work without the collection checkout. |
 
-The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit checks and reopened font inspection. Embedded adapters invoke isolated Python and FontTools for serialization and instancing. The project supplies data only. Rustybuzz shapes individual script runs. The [Beck tools](toolkit/README.md) remain independent.
+The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit checks and reopened font inspection. Embedded adapters invoke isolated Python and FontTools for serialization and instancing. The project supplies data only. For [one-line proofs](LABELS.md), unicode-bidi resolves levels and visual order. The SDK groups extended graphemes from unicode-segmentation using unicode-script and bracket context. Rustybuzz shapes each run with original byte offsets. JSON and SVG consume the same positions. The [Beck tools](toolkit/README.md) remain independent.
 
 ## What the first projects should teach us
 
@@ -53,7 +53,7 @@ the generated delivery directory.
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Compile a project | `build` | `build` |
-| Check shapes and fallback risk | `inspect`, `proof::svg` | `inspect`, `proof` |
+| Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
 | Measure and deliver a web kit | `web::plan`, `web::export` | `web-plan`, `web` |
 | Check the isolated Python environment | `doctor` | `doctor` |

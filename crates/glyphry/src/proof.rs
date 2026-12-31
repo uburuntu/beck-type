@@ -1,4 +1,5 @@
-//! Render a shaped run from real outlines without system fallback.
+//! Render a single-line label from real outlines without system fallback.
+use super::label::{self, Options, Report};
 use std::fmt::Write;
 use ttf_parser::{GlyphId, OutlineBuilder};
 
@@ -22,41 +23,58 @@ impl OutlineBuilder for Path {
     }
 }
 
-/// Draw three integer scales. Red boxes indicate .notdef. No text, script
-/// or font data is embedded in the result, only shaped paths and geometry.
+/// Draw three integer scales with automatic paragraph direction. The
+/// result contains only shaped paths and geometry. Use [render] to specify
+/// language or direction and get the corresponding glyph measurements.
 pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
-    if text.is_empty() || text.chars().count() > 256 || text.chars().any(char::is_control) {
-        return Err("expected a single run of 1–256 printable characters".into());
+    render(bytes, text, Options::default()).map(|(svg, _)| svg)
+}
+
+/// Return the proof and its exact layout. Red frames indicate missing
+/// glyphs. Orange frames show visible glyphs without drawable outlines.
+pub fn render(bytes: &[u8], text: &str, options: Options<'_>) -> Result<(String, Report), String> {
+    if text.is_empty() || text.chars().count() > 256 {
+        return Err("expected a single label of 1–256 printable characters".into());
     }
-    let bytes = super::sfnt(bytes)?;
-    let face = rustybuzz::Face::from_slice(&bytes, 0).ok_or("invalid font")?;
-    let run = super::shape(&face, text);
-    let em = face.units_per_em() as f64;
+    let data = super::sfnt(bytes)?;
+    let face = rustybuzz::Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
+    let report = label::layout(&face, bytes, text, options)?;
+    let em = f64::from(report.upem);
     let mut ink = String::new();
-    let mut x = 0i64;
     let mut left = 0;
     let mut right = 0;
     let mut top = em as i64;
     let mut bottom = -(em as i64) / 2;
-    for (g, p) in run.glyph_infos().iter().zip(run.glyph_positions()) {
-        let mut path = Path::default();
-        let origin = x + i64::from(p.x_offset);
-        let y = i64::from(p.y_offset);
-        if let Some(b) = face.outline_glyph(GlyphId(g.glyph_id as u16), &mut path) {
-            left = left.min(origin + i64::from(b.x_min));
-            right = right.max(origin + i64::from(b.x_max));
-            top = top.max(y + i64::from(b.y_max));
-            bottom = bottom.min(y + i64::from(b.y_min));
-        }
-        if g.glyph_id == 0 {
-            write!(
-                ink,
-                r##"<rect x="{origin}" y="0" width="{}" height="{}" fill="#fa583e"/>"##,
-                p.x_advance.max(face.units_per_em() / 2),
-                em * 0.75
-            )
-            .unwrap();
+    for (index, g) in report.glyphs.iter().enumerate() {
+        let origin = g.x;
+        let y = g.y_offset;
+        let pen = origin - i64::from(g.x_offset) + i64::from(g.advance);
+        left = left.min(pen);
+        right = right.max(pen);
+        if g.id == 0 || report.unrendered.binary_search(&index).is_ok() {
+            // A missing mark can have no advance. Keep the underlying
+            // letter visible and reserve canvas space for the warning.
+            let color = if g.id == 0 { "#fa583e" } else { "#ed8810" };
+            let w = i64::from(g.advance.max(report.upem / 2));
+            let x = if g.advance == 0 {
+                origin - w / 2
+            } else {
+                origin
+            };
+            let stroke = (report.upem / 24).max(1);
+            let h = em * 0.75;
+            left = left.min(x - i64::from(stroke));
+            right = right.max(x + w + i64::from(stroke));
+            write!(ink, r#"<rect x="{x}" y="0" width="{w}" height="{h}" fill="none" stroke="{color}" stroke-width="{stroke}"/>"#).unwrap();
         } else {
+            let mut path = Path::default();
+            face.outline_glyph(GlyphId(g.id), &mut path);
+            if let Some([l, b, r, t]) = g.ink {
+                left = left.min(l);
+                right = right.max(r);
+                top = top.max(t);
+                bottom = bottom.min(b);
+            }
             write!(
                 ink,
                 r#"<path transform="translate({origin} {y})" d="{}"/>"#,
@@ -64,9 +82,6 @@ pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
             )
             .unwrap();
         }
-        x += i64::from(p.x_advance);
-        left = left.min(x);
-        right = right.max(x);
     }
     // Distinct drawings can sit inline on one page. The fragment ID is
     // scoped to geometry, so equivalent shaped runs still compare equally.
@@ -86,7 +101,8 @@ pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
         write!(rows,r##"<rect y="{height}" width="{width}" height="{h}" fill="{bg}"/><use xlink:href="#{id}" fill="{fg}" transform="translate({start} {base}) scale({scale} -{scale})"/>"##).unwrap();
         height += h;
     }
-    Ok(format!(
+    let svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs><g id="{id}">{ink}</g></defs>{rows}</svg>"#
-    ))
+    );
+    Ok((svg, report))
 }

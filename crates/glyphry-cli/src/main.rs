@@ -24,11 +24,55 @@ const HELP: &str = "Usage: glyphry COMMAND
   preview DIR PATCH.json TEXT NEW.svg  Review pending edits without applying
   apply DIR PATCH.json             Update art.json and export TTF
   -V, --version
-  -h, --help";
+  -h, --help
+
+Append --direction auto|ltr|rtl and/or --language TAG to inspect, proof or preview.
+Use one horizontal label. The language (such as sr) applies to the whole label.";
 
 fn read(path: &str) -> Result<Vec<u8>, String> {
     fs::read(path).map_err(|_| "cannot read input file".into())
 }
+fn label_options<'a>(mut args: &[&'a str]) -> Result<glyphry::label::Options<'a>, String> {
+    use glyphry::label::Direction;
+    let mut options = glyphry::label::Options::default();
+    let mut has_direction = false;
+    while let [flag, value, rest @ ..] = args {
+        match *flag {
+            "--direction" if !has_direction => {
+                options.direction = match *value {
+                    "ltr" => Some(Direction::Ltr),
+                    "rtl" => Some(Direction::Rtl),
+                    "auto" => None,
+                    _ => return Err("expected direction auto, ltr or rtl".into()),
+                };
+                has_direction = true;
+            }
+            "--language" if options.language.is_none() => options.language = Some(value),
+            _ => return Err("invalid_arguments".into()),
+        }
+        args = rest;
+    }
+    if !args.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    Ok(options)
+}
+
+fn proof(
+    bytes: &[u8],
+    text: &str,
+    dest: &str,
+    options: glyphry::label::Options<'_>,
+) -> Result<Value, String> {
+    use std::io::Write;
+    let (svg, report) = glyphry::proof::render(bytes, text, options)?;
+    fs::File::create_new(dest)
+        .map_err(|_| "choose a new SVG path")?
+        .write_all(svg.as_bytes())
+        .map_err(|_| "cannot write SVG")?;
+    Ok(json!(report))
+}
+
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
@@ -49,16 +93,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 .map_err(|_| "cannot write HTML")?;
             Ok(json!({"bytes":html.len(),"next":"Open the local HTML file and download a patch"}))
         }
-        ["proof", font, text, dest] => {
-            use std::io::Write;
-            let data = read(font)?;
-            let svg = glyphry::proof::svg(&data, text)?;
-            let report = glyphry::inspect(&data, text)?;
-            fs::File::create_new(dest)
-                .map_err(|_| "choose a new SVG path")?
-                .write_all(svg.as_bytes())
-                .map_err(|_| "cannot write SVG")?;
-            Ok(report)
+        ["proof", font, text, dest, flags @ ..] => {
+            let options = label_options(flags)?;
+            proof(&read(font)?, text, dest, options)
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
         ["web-plan", recipe] => glyphry::web::plan(Path::new(recipe)),
@@ -74,7 +111,10 @@ fn run(args: &[&str]) -> Result<Value, String> {
             }
             Ok(value)
         }
-        ["inspect", font, text] => glyphry::inspect(&read(font)?, text),
+        ["inspect", font, text, flags @ ..] => {
+            let options = label_options(flags)?;
+            Ok(json!(glyphry::label::inspect(&read(font)?, text, options)?))
+        }
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
             c.parse().map_err(|_| "expected a single character")?,
@@ -93,16 +133,11 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 reference.as_deref()
             )?))
         }
-        ["preview", dir, file, text, dest] => {
-            use std::io::Write;
+        ["preview", dir, file, text, dest, flags @ ..] => {
+            let options = label_options(flags)?;
             let preview = glyphry::revision::preview(Path::new(dir), &read(file)?)?;
-            let svg = glyphry::proof::svg(&preview.font, text)?;
-            fs::File::create_new(dest)
-                .map_err(|_| "choose a new SVG path")?
-                .write_all(svg.as_bytes())
-                .map_err(|_| "cannot write SVG")?;
             let mut report = preview.report();
-            report["sample"] = glyphry::inspect(&preview.font, text)?;
+            report["sample"] = proof(&preview.font, text, dest, options)?;
             Ok(report)
         }
         ["apply", dir, file] => glyphry::apply(Path::new(dir), &read(file)?),

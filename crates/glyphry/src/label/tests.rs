@@ -1,0 +1,160 @@
+use super::*;
+use crate::proof;
+
+const SANS: &[u8] = include_bytes!("../../../../vendor/ss3/roman.ttf");
+const INTER: &[u8] = include_bytes!("../../../../vendor/inter/roman.ttf");
+const GAME: &[u8] = include_bytes!("../../../../arcade/pip/revised.ttf");
+
+#[test]
+fn a_latin_mark_keeps_both_offsets_after_a_cyrillic_word() {
+    let prefix = "Повтор ";
+    let word = "Mā\u{301}ra";
+    let label = format!("{prefix}{word}");
+    let full = inspect(INTER, &label, Options::default()).unwrap();
+    let control = inspect(INTER, word, Options::default()).unwrap();
+    assert_eq!(full.runs.len(), 2);
+    assert_eq!(full.runs[1].bytes, [prefix.len(), label.len()]);
+    assert_eq!(full.runs[1].script, "Latn");
+    assert!(
+        control
+            .glyphs
+            .iter()
+            .any(|g| g.x_offset != 0 && g.y_offset != 0)
+    );
+    let start = full.runs[1].glyphs[0];
+    assert_eq!(full.glyphs.len() - start, control.glyphs.len());
+    for (g, c) in full.glyphs[start..].iter().zip(control.glyphs) {
+        assert_eq!(g.byte, prefix.len() + c.byte);
+        assert_eq!(g.byte_end, prefix.len() + c.byte_end);
+        assert_eq!(
+            (g.id, g.x_offset, g.y_offset, g.advance),
+            (c.id, c.x_offset, c.y_offset, c.advance)
+        );
+    }
+}
+
+#[test]
+fn paragraph_direction_orders_spans_without_reversing_the_number() {
+    let text = "(Mira) 17";
+    let rtl = Options {
+        direction: Some(Direction::Rtl),
+        ..Default::default()
+    };
+    let (svg, result) = proof::render(INTER, text, rtl).unwrap();
+    assert_eq!(result.direction, Direction::Rtl);
+    assert_eq!(result.runs[0].bytes, [7, 9]);
+    assert_eq!(result.glyphs[0].byte, 7);
+    assert_eq!(result.glyphs[1].byte, 8);
+    assert_eq!(result.glyphs.last().unwrap().byte, 0);
+    assert_eq!(result.runs.len(), 4);
+    assert!(result.grapheme_bytes.iter().copied().eq(0..=text.len()));
+    assert!(!svg.contains("Mira"));
+    for glyph in result.glyphs {
+        assert!(svg.contains(&format!("translate({} {})", glyph.x, glyph.y_offset)));
+    }
+}
+
+#[test]
+fn mixed_scripts_in_one_odd_run_and_isolates() {
+    let text = "שלום سلام";
+    let result = inspect(SANS, text, Options::default()).unwrap();
+    // This font lacks these letters. The byte mapping must still be valid.
+    assert!(result.shaped_missing);
+    assert_eq!(result.runs[0].bytes, ["שלום ".len(), text.len()]);
+    assert_eq!(result.runs[0].script, "Arab");
+    assert_eq!(result.runs[1].script, "Hebr");
+    let label = "Rank \u{2067}سلام 99\u{2069} 123";
+    let result = inspect(SANS, label, Options::default()).unwrap();
+    assert_eq!(result.bidi_controls, [5, 19]);
+    assert_eq!(result.runs.last().unwrap().script, "Latn");
+    assert!(
+        result
+            .glyphs
+            .iter()
+            .any(|g| g.byte == 19 && g.byte_end == 22)
+    );
+}
+
+#[test]
+fn neutrals_extensions_and_paired_punctuation() {
+    let inspect_scripts = |s: &str| Scripts::new(s).values;
+    for sample in ["·", "נמל · 10", "نمل · 10"] {
+        let scripts = inspect_scripts(sample);
+        assert!(!scripts.contains(&Script::Avestan));
+        if sample != "·" {
+            assert_eq!(scripts[0], *scripts.last().unwrap());
+        }
+    }
+    let scripts = inspect_scripts("Я (Jo) Я");
+    assert_eq!(scripts[2], Script::Cyrillic);
+    assert_eq!(scripts[3], Script::Latin);
+    assert_eq!(scripts[5], Script::Cyrillic);
+    let scripts = inspect_scripts("Ли\u{301}за ーア");
+    assert_eq!(&scripts[5..], &[Script::Katakana, Script::Katakana]);
+    let scripts = Scripts::new("A\u{05b0}ב");
+    assert_eq!(scripts.conflicts, [0]);
+    assert_eq!(scripts.values, [Script::Latin, Script::Hebrew]);
+}
+
+#[test]
+fn optional_language_changes_the_serbian_form() {
+    let sample = "Player Љуба";
+    let standard = inspect(SANS, sample, Options::default()).unwrap();
+    let local = |tag| {
+        inspect(
+            SANS,
+            sample,
+            Options {
+                language: Some(tag),
+                ..Default::default()
+            },
+        )
+    };
+    let serbian = local("sr").unwrap();
+    assert_eq!(serbian.language.as_deref(), Some("sr"));
+    let ids = |r: &Report| r.glyphs.iter().map(|g| g.id).collect::<Vec<_>>();
+    assert_ne!(ids(&standard), ids(&serbian));
+    assert_eq!(ids(&local("sr-Cyrl-RS").unwrap()), ids(&serbian));
+    for invalid in ["", "en_US", "ar-1234-1234", "en-a-xx-a-yy"] {
+        assert!(local(invalid).is_err());
+    }
+}
+
+#[test]
+fn distinguish_unmapped_from_unshaped_and_empty() {
+    let label = "Але\u{308}на";
+    let result = inspect(GAME, label, Options::default()).unwrap();
+    assert_eq!(result.missing_direct, ["U+0308"]);
+    assert!(!result.shaped_missing);
+    assert!(result.unrendered.is_empty());
+    let (svg, missing) = proof::render(GAME, "Оле\u{301}г", Options::default()).unwrap();
+    assert!(missing.shaped_missing);
+    assert!(svg.contains("stroke=\"#fa583e\""));
+    let empty = inspect(GAME, "", Options::default()).unwrap();
+    assert_eq!(empty.grapheme_bytes, [0]);
+    assert!(empty.runs.is_empty() && empty.glyphs.is_empty());
+    assert!(proof::svg(GAME, "").is_err());
+    assert!(proof::svg(GAME, &"A".repeat(257)).is_err());
+    for sample in ["one\ntwo", "A\u{2028}B", "X\u{2029}Y", "\u{0600}א"] {
+        assert!(inspect(GAME, sample, Options::default()).is_err());
+    }
+}
+
+#[test]
+fn an_isolate_can_hide_the_first_strong_character_from_paragraph_detection() {
+    let text = "\u{2067}שער (B12)\u{2069} | Moon Harbor 07:20";
+    let auto = inspect(SANS, text, Options::default()).unwrap();
+    assert_eq!(auto.direction, Direction::Ltr);
+    assert_eq!(auto.first_strong, Some(Direction::Rtl));
+    let explicit = inspect(
+        SANS,
+        text,
+        Options {
+            direction: auto.first_strong,
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(explicit.direction, Direction::Rtl);
+    assert_ne!(auto.glyphs[0].byte, explicit.glyphs[0].byte);
+}

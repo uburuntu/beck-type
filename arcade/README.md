@@ -20,8 +20,7 @@ python3 qa/pixel_game.py --pixelify arcade/port/base.ttf arcade/port/PortPicnic.
 Load the TTF with CSS `@font-face` or a game engine. Bundle the applicable
 notices. Begin at 16 or 32 CSS pixels with no letter spacing. Reserve six
 equal slots for Port Picnic's score. Keep the original string in the input
-and let shaping handle decomposed ё. Inspect one script and direction at
-a time. A missing direct mark may still shape successfully. Glyph ID 0
+and let shaping handle decomposed ё. Inspect the [whole label](../LABELS.md) in one pass. A missing direct mark may still shape successfully. Glyph ID 0
 signals a missing shaped glyph. Browser fallback needs a separate check.
 
 Try [Moon Harvest in Godot](godot/) for a second integration. The game
@@ -94,7 +93,8 @@ glyphry proof arcade/pip/revised.ttf 'Щука Ёж 0О!' sample.svg
 
 The proof traces shaped outlines directly, with no font installation,
 browser fallback or hinting. View at 100% to compare 16, 32 and 64 px.
-Red blocks indicate missing glyphs. The SVG contains the visible artwork.
+Red frames indicate missing glyphs. Orange frames flag unavailable outlines.
+The SVG contains the visible artwork.
 Use synthetic text for proofs that you plan to share.
 
 ## Paint instead of editing rows
