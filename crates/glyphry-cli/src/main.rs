@@ -12,6 +12,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
   init NEW_DIR FAMILY --outline --empty  Set every width with your own drawings
   init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
+  redraw DIR --sheet NEW.svg        Copy the accepted master artwork
   redraw DIR CHAR NEW.svg [--inkscape]  Open an outline or licensed drawing for revision
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
@@ -27,12 +28,14 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
+  propose DIR --sheet NEW.svg [--from BEFORE.svg] [--cutout COLOR] [--tabular CHARS] [--kern FILE]
   propose DIR --icons LIST.json    Add or revise named private-use drawings
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
@@ -184,6 +187,37 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
         [rest @ .., "--kern", file] => (rest, Some(read(file)?)),
         other => (other, None),
     };
+    if let ["--sheet", file, flags @ ..] = args {
+        let mut flags = flags;
+        let data = read(file)?;
+        let svg = std::str::from_utf8(&data).map_err(|_| "expected UTF-8 SVG")?;
+        let (mut previous, mut cutout, mut tabular) = (None, None, None);
+        while !flags.is_empty() {
+            flags = match flags {
+                ["--from", old, rest @ ..] if previous.is_none() => {
+                    previous = Some(read(old)?);
+                    rest
+                }
+                ["--cutout", color, rest @ ..] if cutout.is_none() => {
+                    cutout = Some(*color);
+                    rest
+                }
+                ["--tabular", text, rest @ ..] if tabular.is_none() => {
+                    tabular = Some(group(text)?);
+                    rest
+                }
+                _ => return Err("expected --sheet DRAWINGS.svg with optional --from BEFORE.svg, --cutout COLOR, --tabular CHARS and --kern FILE at the end".into()),
+            };
+        }
+        return Ok(json!(outline::sheet::propose(
+            dir,
+            svg,
+            previous.as_deref(),
+            cutout,
+            tabular.as_deref(),
+            values.as_deref()
+        )?));
+    }
     let mut inputs = Vec::new();
     let mut fixed = Vec::new();
     while !args.is_empty() {
@@ -239,7 +273,7 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","sheet","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -251,6 +285,13 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--from", font, notice] => {
             glyphry::repair::init(Path::new(dir), family, &read(font)?, &read(notice)?)
+        }
+        ["redraw", dir, "--sheet", dest] => {
+            let data = glyphry::outline::sheet::original(Path::new(dir))?;
+            save_svg(dest, &data)?;
+            Ok(
+                json!({"file":dest,"bytes":data.len(),"next":"Keep this file for --from and edit a separate copy"}),
+            )
         }
         ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {
             let character = selector(Path::new(dir), c)?
@@ -280,9 +321,15 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
-        ["icons", dir, args @ ..] => {
+        [mode @ ("icons" | "sheet"), dir, args @ ..] => {
             let (args, dest) = match args {
                 [rest @ .., "--proof", path] => (rest, Some(path)),
+                _ => (args, None),
+            };
+            let (args, samples) = match args {
+                [rest @ .., "--samples", file] if *mode == "sheet" => {
+                    (rest, Some(sample_bytes(file)?))
+                }
                 _ => (args, None),
             };
             let data = match args {
@@ -290,7 +337,15 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 [path] if !path.starts_with("--") => Some(read(path)?),
                 _ => return Err("invalid_arguments".into()),
             };
-            let specimen = glyphry::outline::icons::review(Path::new(dir), data.as_deref())?;
+            let specimen = if *mode == "sheet" {
+                glyphry::outline::sheet::review(
+                    Path::new(dir),
+                    data.as_deref(),
+                    samples.as_deref(),
+                )?
+            } else {
+                glyphry::outline::icons::review(Path::new(dir), data.as_deref())?
+            };
             if let Some(path) = dest {
                 save_html(path, &specimen.html)?;
             }
@@ -498,6 +553,7 @@ fn command_help(name: &str) -> Option<String> {
         "clearance" => "# Measure the gap",
         "paths" => "# Set a label in your own illustration",
         "icons" => "# Name an icon",
+        "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
@@ -551,7 +607,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         [name, "--help" | "-h"]
         | ["help", name]
         | [
-            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons"),
+            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,

@@ -1,0 +1,262 @@
+use super::*;
+use crate::{apply, outline, revision};
+use serde_json::{Value, json};
+use std::path::PathBuf;
+
+const FIRST: &str = r##"<svg xmlns="http://www.w3.org/2000/svg" data-em="200" data-baseline="140">
+  <title>Lanterns</title>
+  <defs>
+    <rect id="body" x="10" width="100" height="140"/>
+    <g id="glass"><use href="#body"/><rect x="30" y="40" width="60" height="80" fill="white"/></g>
+  </defs>
+  <g id="board"><line x1="0" x2="600" y1="140" y2="140" stroke="red"/></g>
+  <g id="art">
+    <g data-char="OО0" data-width="120" transform="translate(20 10)"><use href="#glass"/></g>
+    <g data-char="I" data-width="120" transform="translate(220 10)"><rect width="40" height="140" x="40"/></g>
+  </g>
+</svg>"##;
+
+fn project_dir() -> (tempfile::TempDir, PathBuf) {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("lamps");
+    outline::init_empty(&dir, "Paper Lantern").unwrap();
+    (root, dir)
+}
+
+fn first(dir: &Path) -> Vec<u8> {
+    serde_json::to_vec(
+        &propose(
+            dir,
+            FIRST,
+            None,
+            Some("white"),
+            Some("0"),
+            Some(br#"{"OI":-10}"#),
+        )
+        .unwrap(),
+    )
+    .unwrap()
+}
+
+fn revise(dir: &Path, new: &str, prev: &str) -> Check<Vec<u8>> {
+    propose(dir, new, Some(prev.as_bytes()), None, None, None)
+        .map(|items| serde_json::to_vec(&items).unwrap())
+}
+
+fn read(dir: &Path, name: &str) -> String {
+    fs::read_to_string(dir.join(name)).unwrap()
+}
+
+#[test]
+fn local_coordinates_and_nested_parts() {
+    let page = outline::Page {
+        top: -50,
+        height: 800,
+        baseline: 700,
+    };
+    let draw = |s: &str| prepare::sheet(page, s, Some("white"));
+    let pages = draw(FIRST).unwrap();
+    let ring = &pages["OО0"];
+    assert_eq!(ring.parts, ["body", "glass"]);
+    assert!(pages["I"].parts.is_empty());
+    assert_eq!(
+        (ring.page.advance, ring.page.left, ring.page.contours),
+        (600, 50, 2)
+    );
+    let moved = FIRST.replace("translate(20 10)", "translate(-24000 16940)");
+    assert_eq!(draw(&moved).unwrap()["OО0"].page.svg, ring.page.svg);
+    let moved = FIRST.replace("<use href=\"#glass\"", "<use x=\"-1\" href=\"#glass\"");
+    assert_eq!(draw(&moved).unwrap()["OО0"].page.left, 45);
+    for (what, substitution) in [
+        ("data-em=\"200\"", "data-em=\"2000\""),
+        ("data-em=\"200\"", "data-em=\"0\""),
+        ("data-char=\"OО0\"", "data-char=\"OO0\""),
+        ("data-char=\"OО0\"", "data-char=\"OОI\""),
+        ("data-char=\"OО0\"", "data-char=\" \""),
+        ("data-char=\"OО0\"", "data-char=\"O\" data-chars=\"О\""),
+        ("data-width=\"120\"", "data-advance=\"120.1\""),
+        ("data-width=\"120\"", ""),
+        ("data-width=\"120\"", "data-width=\"inf\""),
+        ("<line ", "<line data-chars=\"A\" "),
+        ("translate(20 10)", "scale(2)"),
+        ("<g id=\"art\">", "<g id=\"art\" transform=\"scale(2)\">"),
+        ("<g id=\"art\">", "<g id=\"art\"><path d=\"M0 0H10V10Z\"/>"),
+        ("<title>", "<title onclick=\"foo()\">"),
+    ] {
+        assert!(
+            draw(&FIRST.replace(what, substitution)).is_err(),
+            "{what} -> {substitution}"
+        );
+    }
+}
+
+#[test]
+fn batch_is_bound_to_the_whole_sheet_and_its_originals() {
+    let (_root, dir) = project_dir();
+    let data = first(&dir);
+    let original: Value = serde_json::from_slice(&data).unwrap();
+    let mut edits = original.clone();
+    edits.as_array_mut().unwrap().remove(1);
+    assert!(
+        revision::preview(&dir, edits.to_string().as_bytes())
+            .err()
+            .unwrap()
+            .contains("missing drawing")
+    );
+    let mut edits = original.clone();
+    edits.as_array_mut().unwrap().push(original[0].clone());
+    assert!(apply(&dir, edits.to_string().as_bytes()).is_err());
+    let mut edits = original.clone();
+    edits[0]["sheet"] = json!(FIRST.replace("x=\"10\"", "x=\"9\""));
+    assert!(
+        apply(&dir, edits.to_string().as_bytes())
+            .unwrap_err()
+            .contains("does not match")
+    );
+    assert!(
+        original
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|e| e["tabular"] == "0")
+    );
+    assert!(!dir.join("art/sheet.svg").exists());
+    fs::write(dir.join("art/SHEET.svg"), "mine").unwrap();
+    assert!(apply(&dir, &data).unwrap_err().contains("occupied"));
+    assert_eq!(read(&dir, "art/SHEET.svg"), "mine");
+}
+
+#[test]
+fn first_proof_and_revisions_use_the_same_font_as_apply() {
+    let (_root, dir) = project_dir();
+    let data = first(&dir);
+    let samples = br#"["</script><p>hello</p>","OI"]"#;
+    let proof = review(&dir, Some(&data), Some(samples)).unwrap();
+    assert!(proof.report["original_sha256"].is_null());
+    assert!(
+        proof.report["groups"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|g| g["change"] == "added")
+    );
+    assert!(!proof.report.to_string().contains("hello"));
+    assert!(!proof.html.contains("<p>hello"));
+    assert!(proof.html.contains("hello"));
+    assert!(!dir.join("art/sheet.svg").exists());
+    apply(&dir, &data).unwrap();
+    assert_eq!(original(&dir).unwrap(), FIRST);
+    assert_eq!(
+        proof.report["sha256"],
+        digest(&fs::read(dir.join("PaperLantern.ttf")).unwrap())
+    );
+    let donor = outline::redraw(&dir, 'O').unwrap();
+    let extra = r##"<g data-char="О" data-width="120"><use href="#body"/></g>
+    <g data-char="0" data-width="120"><use href="#glass"/></g>"##;
+    let second = FIRST
+        .replace("OО0", "O")
+        .replace("<g id=\"art\">", &format!("<g id=\"art\">{extra}"));
+    let data = revise(&dir, &second, FIRST).unwrap();
+    let after = review(&dir, Some(&data), None).unwrap().report;
+    assert_eq!(after["original_sha256"], proof.report["sha256"]);
+    let detached: Vec<_> = after["groups"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|g| g["change"] == "detached")
+        .map(|g| &g["group"])
+        .collect();
+    assert_eq!(detached.len(), 2);
+    apply(&dir, &data).unwrap();
+    assert_eq!(original(&dir).unwrap(), second);
+    assert_eq!(outline::redraw(&dir, 'O').unwrap().svg, donor.svg);
+    let accepted = review(&dir, None, None).unwrap().report;
+    assert_eq!(after["sha256"], accepted["sha256"]);
+    assert_ne!(proof.report["sha256"], after["sha256"]);
+    assert!(read(&dir, "outline.json").contains("\"OI\""));
+    assert!(apply(&dir, &data).is_err());
+}
+
+#[test]
+fn keep_hand_edits_and_honor_stale_checks_even_after_layout_only_changes() {
+    let (_root, dir) = project_dir();
+    apply(&dir, &first(&dir)).unwrap();
+    let before = outline::redraw(&dir, 'I').unwrap();
+    let file = dir.join("art").join(&before.file);
+    let hand = before.svg.replace("</svg>", "<!-- mine --></svg>");
+    assert_ne!(hand, before.svg);
+    let next = FIRST.replace("x=\"10\"", "x=\"12\"");
+    let stale = revise(&dir, &next, FIRST).unwrap();
+    fs::write(&file, &hand).unwrap();
+    assert!(apply(&dir, &stale).is_err());
+    assert_eq!(original(&dir).unwrap(), FIRST);
+    let conflict = FIRST.replace("x=\"40\"", "x=\"45\"");
+    assert!(
+        revise(&dir, &conflict, FIRST)
+            .unwrap_err()
+            .contains("separate drawing")
+    );
+    assert!(revise(&dir, &next, &format!("{FIRST}\n")).is_err());
+    assert!(propose(&dir, &next, None, None, None, None).is_err());
+    assert!(
+        propose(
+            &dir,
+            &next,
+            Some(FIRST.as_bytes()),
+            Some("black"),
+            None,
+            None
+        )
+        .is_err()
+    );
+    let data = revise(&dir, &next, FIRST).unwrap();
+    let proof = review(&dir, Some(&data), None).unwrap().report;
+    assert_eq!(proof["groups"][0]["change"], "independent");
+    assert_eq!(proof["groups"][1]["change"], "redrawn");
+    apply(&dir, &data).unwrap();
+    let moved = next.replace("220 10", "800 90");
+    apply(&dir, &revise(&dir, &moved, &next).unwrap()).unwrap();
+    assert_eq!(read(&dir, &format!("art/{}", before.file)), hand);
+    assert!(revise(&dir, &moved, &moved).is_err());
+    fs::write(dir.join("art/sheet.svg"), &next).unwrap();
+    assert!(
+        original(&dir)
+            .unwrap_err()
+            .contains("art/sheet.svg changed")
+    );
+}
+
+#[test]
+fn never_drop_a_panel_or_change_the_approved_advance() {
+    let (_root, dir) = project_dir();
+    apply(&dir, &first(&dir)).unwrap();
+    for next in [
+        FIRST.replace("OО0", "O"),
+        FIRST.replace("OО0", "ОO0"),
+        FIRST.replace("120", "160"),
+        FIRST.replace("OО0", "OО0Q"),
+    ] {
+        assert!(revise(&dir, &next, FIRST).is_err());
+    }
+    let split = outline::redraw(&dir, 'I').unwrap();
+    let changes =
+        outline::propose_set(&dir, &[Request::Detach('О', split.svg.as_bytes())], None).unwrap();
+    apply(&dir, &serde_json::to_vec(&changes).unwrap()).unwrap();
+    let new = FIRST.replace("x=\"40\"", "x=\"45\"");
+    apply(&dir, &revise(&dir, &new, FIRST).unwrap()).unwrap();
+    assert_eq!(outline::redraw(&dir, 'О').unwrap().svg, split.svg);
+    assert!(revise(&dir, &new.replace("x=\"10\"", "x=\"12\""), &new).is_err());
+}
+
+#[test]
+fn failed_install_does_not_claim_any_pages_or_settings() {
+    let (_root, dir) = project_dir();
+    let data = first(&dir);
+    let settings = read(&dir, "project.json");
+    let manifest = read(&dir, "outline.json");
+    fs::create_dir(dir.join("PaperLantern.ttf")).unwrap();
+    assert!(apply(&dir, &data).is_err());
+    assert_eq!(read(&dir, "project.json"), settings);
+    assert_eq!(read(&dir, "outline.json"), manifest);
+    assert_eq!(fs::read_dir(dir.join("art")).unwrap().count(), 1);
+}

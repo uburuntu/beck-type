@@ -38,6 +38,7 @@ tabular in project.json for the final repertoire and fixed-width digits.
 
 # Draw smooth letters
 
+For letters with shared SVG parts, try glyphry sheet --help.
 For named game icons with editable layers, try glyphry icons --help.
 For lettering you drew yourself, skip both sample letters. Set your own
 widths on the first proposal, before building a font.
@@ -133,6 +134,76 @@ Applying adds the characters to required. Only newly added characters
 may join tabular via --tabular. These must all share the existing fixed
 width if any. Keep them out of kerning pairs. Inspect locked pairs in
 spacing and redraw the SVG to change the ink inside its advance.
+
+# Draw a sheet
+
+To keep several glyphs on one editable master, save this as lamps.svg.
+
+    <svg xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <rect id="stem" x="40" width="160" height="700" rx="50"/>
+      </defs>
+      <g data-chars="IІ" data-width="240">
+        <use href="#stem"/>
+      </g>
+      <g data-chars="L" data-width="540" transform="translate(300 0)">
+        <use href="#stem"/>
+        <rect x="40" y="540" width="460" height="160" rx="50"/>
+      </g>
+    </svg>
+
+    glyphry init lamps Lamps --outline --empty
+    glyphry propose lamps --sheet lamps.svg > lamps.patch
+    glyphry sheet lamps lamps.patch --proof first.html
+    glyphry apply lamps lamps.patch
+    glyphry redraw lamps --sheet before.svg
+
+Open first.html to try the actual letters. The first group shares a drawing
+between Latin I and Ukrainian І. Each tile lists the local parts it uses.
+Filter by stem to see which other drawings depend on it. Keep the specimen
+private. It includes the font, notice and any samples you supply.
+
+Edit a copy of before.svg as next.svg. Try changing the stem's rx to 10.
+
+    glyphry propose lamps --sheet next.svg --from before.svg > next.patch
+    glyphry sheet lamps next.patch --proof changes.html
+    glyphry apply lamps next.patch
+
+The second proof includes both fonts. Try Overlay on a redrawn letter.
+Use --samples labels.json before --proof to try a list like ["LIL","ILL"].
+Run glyphry sheet lamps alone to inspect current drawings as JSON. The
+review also works on ordinary outline projects without a master sheet.
+
+Use a plain SVG with one group per drawing. Put the groups directly inside
+svg or in a single untransformed group with id="art". Keep guide lines,
+paths and rectangles in a separate group with id="board". Give each
+drawing data-chars and data-width (also read as data-char and data-advance).
+The width sets the advance. A translation on that group only lays out the
+board. Child transforms affect the actual glyph. Use data-em on svg for a
+different unit grid. For 200 units per em, draw from y=-10 to 150 with the
+baseline at 140. The default is 1000 units, y=-50 to 750, baseline 700.
+
+If the design includes descenders or accents, choose the page before
+the first proposal. For example, set page to {"top":-200,"height":1150,
+"baseline":700} in outline.json to allow for ink from -200 to 950.
+Set ascent to at least 900 for the highest mark. With descent omitted
+Glyphry reserves room for the bottom of the page. All project measurements
+use the 1000-unit grid even when the sheet uses a different data-em.
+
+Local use elements can reference groups, paths, shapes and strokes in
+top-level defs by href="#id". They work in prepare --unite too. The sheet
+always joins the ink. To subtract white shapes, add --cutout white to the
+first proposal. This choice carries over to later versions. Add --tabular
+0123456789 for new score digits of equal width. Put --kern pairs.json last.
+
+Apply keeps the exact master in art/sheet.svg and one prepared SVG per
+drawing. Keep the master in place. Use redraw --sheet for a fresh copy.
+The next proposal requires that exact copy with --from. Preserve every
+group and advance. You can add panels or split a shared drawing. Keep the
+original drawing on the remaining characters in their original order and
+give each departing character its own group. For an independent edit to
+a page, use the usual redraw and propose commands. An unchanged panel
+preserves a hand edit. If both changed, reconcile them before continuing.
 
 # Name an icon
 

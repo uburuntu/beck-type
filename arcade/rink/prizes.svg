@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-104 -104 208 208">
+  <!-- An enamel rink token stamped with the four-point flash from the boot. -->
+  <g id="star" stroke="#211042" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+    <circle cy="6" r="89" fill="#e05a30"/>
+    <circle cy="-3" r="89" fill="#ffdc43"/>
+    <path fill="#ffa427" stroke="none" d="M-84 6Q-66 62 1 61T84 -5A84 84 0 0 1-84 6Z"/>
+    <path d="M-72 -29A76 76 0 0 1-18 -77M-4 -79H8" fill="none" stroke="#fff9dc"/>
+    <circle cy="-3" r="61" fill="#ff6849" stroke-width="6"/>
+    <path d="M-48 -28A57 57 0 0 1 55 8Q45 -26 0 -36Q-26 -41 -48 -28Z" fill="#db3061" stroke="none"/>
+    <use href="#spark" transform="translate(0 -3) scale(1.33 1.23)" fill="#fff7d7" stroke="#211042" stroke-width="7"/>
+  </g>
+  <!-- A rubber base, white reflective bands, and an outlined slotted topper. -->
+  <g id="cone" stroke="#211042" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M-70 39L-92 63V83Q-92 90 -82 90H82Q92 90 92 83V63L70 39Z" fill="#a81b67"/>
+    <path d="M-65 37L-89 58Q-97 69 -83 70H83Q97 69 89 58L65 37Z" fill="#ff597d"/>
+    <path d="M-63 46L-14 -87Q-11 -95 0 -95T14 -87L63 46Q63 57 0 57T-63 46Z" fill="#ff5234"/>
+    <path d="M3 -90L11 -86L58 45L31 51Z" stroke="none" fill="#cd225b"/>
+    <path d="M-26 -52L-15 -49L13 -49L26 -52L35 -26Q0 -17 -35 -26Z M-44 -2Q0 6 44 -2L54 25Q0 36 -54 25Z" fill="#fff8da" stroke-width="4"/>
+    <path d="M-3 -80L-36 17" stroke="#fff4c9" stroke-width="6" opacity=".74"/>
+    <path d="M-66 57H-74" stroke="#fff3d3" stroke-width="5"/>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3020" height="3330" viewBox="0 0 3020 3330">
+  <title>Alder Bark · game lettering · river edition</title>
+  <defs>
+    <g id="glint" fill="white">
+      <path d="M1 22C13 -12 51 -34 98 -30C119 -29 123 -10 110 -4C78 11 54 15 29 41C13 57 -6 44 1 22Z"/>
+      <path d="M140 -25C162 -32 173 -8 158 4C134 21 116 -16 140 -25Z"/>
+    </g>
+    <g id="turn" fill="white">
+      <path d="M-35 -11C2 8 50 7 92 -13C114 -24 123 -6 108 10C65 54 4 51 -35 38Z"/>
+      <path d="M-38 75Q4 87 48 72C67 65 72 84 55 94C30 110 -2 112 -37 109Z"/>
+    </g>
+  </defs>
+
+  <!-- Each group is a page. The translations in the page groups only position the contact sheet. -->
+  <g id="B" data-chars="B" data-width="648" transform="translate(60 70)">
+    <path d="M38 112C36 65 43 31 104 21C159 11 214 5 263 2C426 -9 560 26 564 174C566 239 533 291 470 320C557 336 619 390 616 486C611 648 455 719 264 710C151 704 82 705 63 678C42 649 62 587 57 478C53 298 42 213 38 112Z"/>
+    <path fill="white" d="M245 177C243 159 255 155 285 154C336 152 368 172 365 216C362 260 323 277 265 274Q249 274 249 261Z M256 451Q255 432 272 429C347 416 398 439 393 489C389 539 350 559 280 552Q256 550 256 536Z"/>
+    <use href="#glint" transform="translate(92 100) rotate(-4)"/>
+    <use href="#turn" transform="translate(51 322) rotate(-10) scale(1.04 .96)"/>
+  </g>
+  <g id="O" data-chars="O" data-width="676" transform="translate(770 70)">
+    <path d="M27 357C35 151 151 -10 361 -13C548 -16 655 117 649 348C644 574 528 719 318 718C135 717 17 575 27 357Z"/>
+    <path fill="white" d="M242 365C245 252 284 176 354 181C415 185 440 241 435 345C430 449 396 539 320 534C253 530 239 456 242 365Z"/>
+    <use href="#glint" transform="translate(114 177) rotate(-22) scale(1.12 1.14)"/>
+    <use href="#turn" transform="translate(28 414) rotate(16) scale(.94 1)"/>
+  </g>
+  <g id="I" data-chars="I" data-width="449" transform="translate(1630 70)">
+    <path d="M70 14C152 10 267 3 363 4C406 4 420 26 420 83C420 154 411 175 372 180L335 185C327 277 326 410 331 515L382 522C420 528 427 553 424 617C422 676 407 695 362 700C274 708 141 708 75 701C32 697 27 676 24 609C21 545 33 522 74 518L120 514C127 395 122 282 112 188L67 186C31 184 23 161 23 95C23 36 33 16 70 14Z"/>
+    <use href="#glint" transform="translate(68 80) rotate(6) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(123 300) rotate(4) scale(1.33 1.06)"/>
+  </g>
+  <g id="N" data-chars="N" data-width="694" transform="translate(2260 70)">
+    <path d="M34 77C34 30 47 18 128 8C211 -3 236 3 262 40C320 122 379 234 452 358C444 245 445 145 447 70C448 19 468 8 538 5C619 1 645 15 650 59C658 127 660 369 654 609C653 666 642 690 617 696C565 709 508 712 476 705C445 699 420 662 391 613C312 478 283 427 238 346C246 456 246 570 243 636C241 685 223 698 136 700C64 702 44 692 41 640C35 527 34 290 34 77Z"/>
+    <use href="#glint" transform="translate(80 82) rotate(1) scale(.82 .9)"/>
+    <use href="#turn" transform="translate(659 435) rotate(8) scale(-.98 1)"/>
+  </g>
+
+  <g id="BE" data-chars="Б" data-width="638" transform="translate(60 900)">
+    <path d="M35 69C35 22 62 13 120 11C251 6 405 0 500 1C540 2 551 25 551 88C551 139 541 162 509 167C429 178 333 174 250 182L251 248C453 219 601 272 605 457C609 614 499 718 269 711C177 708 120 707 80 696C44 686 44 653 45 608C50 400 35 233 35 69Z"/>
+    <path fill="white" d="M254 426C253 408 265 406 295 405C356 402 396 428 394 483C392 536 345 557 275 549C259 547 254 540 254 527Z"/>
+    <use href="#glint" transform="translate(88 81) rotate(4)"/>
+    <use href="#turn" transform="translate(43 271) rotate(-5) scale(1.16 1)"/>
+  </g>
+  <g id="EE" data-chars="И" data-width="695" transform="translate(770 900)">
+    <path d="M40 69C43 21 69 4 150 8C231 12 244 20 246 74C249 160 247 239 237 361C299 262 380 104 429 37C453 4 486 -2 557 4C632 10 652 24 654 78C661 271 659 533 654 635C651 691 625 708 543 703C465 698 444 684 445 634C446 538 447 465 455 342C390 462 346 535 290 631C249 702 228 710 177 708C78 704 45 693 42 630C32 455 31 217 40 69Z"/>
+    <use href="#glint" transform="translate(86 82) rotate(7) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(35 321) rotate(5) scale(.96 1)"/>
+  </g>
+  <g id="EN" data-chars="Н" data-width="687" transform="translate(1510 900)">
+    <path d="M36 76C36 25 56 14 145 11C218 8 244 19 246 72L252 257L435 244L432 73C431 21 453 7 532 4C621 0 643 10 646 66C655 253 654 488 645 634C642 692 623 705 537 700C453 695 433 684 434 623L436 433L254 446L251 643C250 689 229 702 150 705C70 708 48 695 45 644C36 477 36 259 36 76Z"/>
+    <use href="#glint" transform="translate(86 82) rotate(3) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(39 318) rotate(-7) scale(1.23 .93)"/>
+  </g>
+  <g id="A" data-chars="AА" data-width="704" transform="translate(2260 900)">
+    <path d="M21 615C65 456 121 227 189 64C210 13 235 3 347 1C453 -1 489 4 507 54C572 230 624 414 683 609C697 655 678 677 598 695C514 715 495 711 477 664L448 581L255 588L229 665C213 712 183 715 103 699C30 684 6 668 21 615Z"/>
+    <path fill="white" d="M292 407Q304 336 334 232C339 215 355 214 361 231L409 400C414 420 400 423 393 423L307 426Q288 427 292 407Z"/>
+    <use href="#glint" transform="translate(246 82) rotate(-6)"/>
+    <use href="#turn" transform="translate(109 313) rotate(18) scale(.92 1)"/>
+  </g>
+
+  <g id="P" data-chars="PР" data-width="626" transform="translate(60 1730)">
+    <path d="M37 85C36 49 47 29 89 21C154 8 217 0 279 -1C479 -5 603 72 599 239C595 405 458 505 262 478L262 638C262 685 239 702 151 704C69 706 48 697 46 648C43 570 44 478 42 360C40 252 37 161 37 85Z"/>
+    <path fill="white" d="M251 193C250 176 255 168 288 167C356 165 390 193 389 244C388 304 350 324 278 321Q255 320 255 308Z"/>
+    <use href="#glint" transform="translate(89 92) rotate(-3)"/>
+    <use href="#turn" transform="translate(43 355) rotate(-11) scale(1.13 1)"/>
+  </g>
+  <g id="L" data-chars="L" data-width="558" transform="translate(770 1730)">
+    <path d="M36 70C36 19 58 9 146 5C234 1 252 14 253 67C256 235 266 340 262 508C334 502 408 497 462 497C516 497 529 514 534 593C539 669 525 690 470 694C350 703 166 708 91 703C52 700 44 681 43 630C38 427 36 273 36 70Z"/>
+    <use href="#glint" transform="translate(86 80) rotate(5) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(40 396) rotate(-4)"/>
+  </g>
+  <g id="Y" data-chars="Y" data-width="667" transform="translate(1510 1730)">
+    <path d="M37 136C5 77 9 54 87 18C155 -13 196 -12 215 24L337 260L449 27C467 -10 507 -14 583 16C651 43 668 69 639 127C604 198 515 354 438 447L441 638C442 693 421 705 330 707C248 709 226 695 227 636L231 451C155 350 83 223 37 136Z"/>
+    <use href="#glint" transform="translate(73 104) rotate(-16) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(439 483) rotate(-4) scale(-1.17 1)"/>
+  </g>
+  <g id="GHE" data-chars="Г" data-width="567" transform="translate(2260 1730)">
+    <path d="M36 80C36 28 51 14 91 11C176 5 378 0 477 3C532 5 543 26 541 110C539 184 521 197 475 198L254 205C263 368 266 535 261 627C258 685 242 703 157 704C71 705 47 696 45 641C38 460 36 285 36 80Z"/>
+    <use href="#glint" transform="translate(88 85) rotate(4)"/>
+    <use href="#turn" transform="translate(41 293) rotate(-7)"/>
+  </g>
+  <g id="CYRO" data-chars="О" data-width="676" transform="translate(60 2560)">
+    <path d="M27 357C35 151 151 -10 361 -13C548 -16 655 117 649 348C644 574 528 719 318 718C135 717 17 575 27 357Z"/>
+    <path fill="white" d="M216 311C217 210 290 169 345 248C398 166 472 210 468 317C465 394 411 466 343 518C326 532 310 529 298 514C247 448 215 384 216 311Z"/>
+    <use href="#glint" transform="translate(114 177) rotate(-22) scale(1.12 1.14)"/>
+    <!-- Local finish. Leave the long curling thread on the right of this O. -->
+    <path fill="white" d="M690 380C633 356 547 371 531 417C514 468 587 458 576 425C574 418 570 413 578 409C601 398 599 467 553 479C496 494 480 430 513 388C551 338 619 327 682 344Z"/>
+  </g>
+  <g id="T" data-chars="TТ" data-width="625" transform="translate(770 2560)">
+    <path d="M71 11C171 7 407 1 541 4C588 5 600 28 603 94C606 174 598 191 552 194L427 199C427 332 429 508 424 630C422 690 405 704 320 706C228 708 207 698 205 635C200 547 200 359 203 201L83 209C36 210 22 193 19 115C16 40 27 13 71 11Z"/>
+    <use href="#glint" transform="translate(74 82) rotate(5)"/>
+    <use href="#turn" transform="translate(201 374) rotate(-8) scale(1.13 1)"/>
+  </g>
+  <g id="SOFT" data-chars="Ь" data-width="634" transform="translate(1510 2560)">
+    <path d="M36 74C36 26 50 13 134 6C216 -1 243 11 245 64L252 234C446 201 595 271 600 452C606 630 459 711 261 706C173 704 99 699 74 688C48 677 45 659 46 613C48 458 37 204 36 74Z"/>
+    <path fill="white" d="M253 418Q252 401 286 398C344 391 391 413 390 468C389 529 338 551 272 542Q257 540 256 524Z"/>
+    <use href="#glint" transform="translate(83 81) rotate(1) scale(.84 .9)"/>
+    <use href="#turn" transform="translate(43 321) rotate(-11) scale(1.1 .95)"/>
+  </g>
+</svg>

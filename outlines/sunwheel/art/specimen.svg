@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1360" height="1220" viewBox="0 0 1360 1220" aria-labelledby="specimen-title specimen-description">
+<title id="specimen-title">Sunwheel display capitals and score figures</title>
+<desc id="specimen-description">Compare the original round rivets with the revised four-point stars. Both versions retain the round cutout on L, the crossed 7 and fitted kerning. The score clock can be started, paused or reset.</desc>
+<defs>
+  <g id="logo">
+    <path d="M-143 -38H-29M-121 -11H-22M-90 16H-11" stroke="#ff548d" stroke-width="14" stroke-linecap="round"/>
+    <circle r="65" fill="#ffdb44"/>
+    <circle r="51" fill="#211042"/>
+    <path d="M-2 -41H2Q7 -7 39 -2V2Q7 7 2 41H-2Q-7 7 -39 2V-2Q-7 -7 -2 -41Z" fill="#fff1cf"/>
+    <circle r="8" fill="#ff548d"/>
+  </g>
+  <path id="star" d="M-1 -14H1Q3 -3 14 -1V1Q3 3 1 14H-1Q-3 3 -14 1V-1Q-3 -3 -1 -14Z"/>
+  <style>
+    .label{font-family:"DejaVu Sans",sans-serif;font-size:20px;font-weight:700;letter-spacing:3px}
+    .sw{font-family:Sunwheel}
+    .rivet{font-family:Round}
+    .action{outline:none;cursor:pointer;user-select:none}
+    .action:focus-visible rect,.action:hover rect{fill:#fff1cd}
+  </style>
+</defs>
+<rect width="1360" height="1220" fill="#fff2d4"/>
+<rect width="1360" height="182" fill="#211042"/>
+<path d="M0 182H1360" stroke="#ff548d" stroke-width="10"/>
+<path d="M0 194H1360" stroke="#ffdb44" stroke-width="8"/>
+<use href="#logo" transform="translate(177 90)"/>
+<text class="sw" font-size="127" transform="translate(268 134) skewX(-9)" fill="#fff2cd">SUNWHEEL</text>
+<g class="label" fill="#69e8d2" letter-spacing="2" text-anchor="end">
+  <text x="1295" y="78">DISPLAY CAPS</text>
+  <text x="1295" y="115">TABULAR FIGURES</text>
+</g>
+<g fill="#211042" text-anchor="middle">
+  <g class="label">
+    <circle cx="225" cy="250" r="9" fill="#c72261"/>
+    <text x="365" y="258">ROUND RIVETS</text>
+    <use href="#star" transform="translate(877 250)" fill="#c72261"/>
+    <text x="1036" y="258">STAR CUTOUTS</text>
+  </g>
+  <g class="rivet" font-size="143" transform="translate(345 381) skewX(-7)">
+    <text>ROLLER</text><text y="112">DAZE</text>
+  </g>
+  <g class="sw" font-size="143" transform="translate(1015 381) skewX(-7)">
+    <text>ROLLER</text><text y="112">DAZE</text>
+  </g>
+  <path d="M633 373H690L668 351L683 336L733 386L683 436L668 421L690 399H633Z" fill="#c72261"/>
+  <path d="M58 538H1302" stroke="#211042" stroke-width="3"/>
+  <g class="label" style="font-size:18px;letter-spacing:1.4px">
+    <use href="#star" transform="translate(181 583)" fill="#c72261"/>
+    <text x="325" y="590" fill="#c72261">14 REVISED CAPS</text>
+    <circle cx="516" cy="583" r="9" fill="#006e72"/>
+    <text x="682" y="590" fill="#006e72">L KEEPS ITS RIVET</text>
+    <path d="M890 583H914" stroke="#211042" stroke-width="7"/>
+    <text x="1060" y="590" fill="#211042">27 OTHER DRAWINGS</text>
+  </g>
+  <g class="sw" font-size="97">{{CHARACTERS}}</g>
+  <path d="M58 813H1302" stroke="#211042" stroke-dasharray="4 10" stroke-width="2"/>
+  <g class="sw" font-size="82">{{NUMBERS}}</g>
+</g>
+<rect y="939" width="1360" height="281" fill="#211042"/>
+<path d="M0 939H1360" stroke="#ff528d" stroke-width="8"/>
+<path d="M431 984V1175M929 984V1175" stroke="#675289" stroke-width="2" stroke-dasharray="5 9"/>
+<g text-anchor="middle">
+  <g class="label" fill="#fff2d4">
+    <text x="229" y="1008">SUNS</text>
+    <text x="680" y="1008">JAM CLOCK</text>
+    <text x="1131" y="1008">WAVES</text>
+  </g>
+  <g class="sw" font-size="128">
+    <text x="229" y="1127" fill="#ff739f">0275</text>
+    <text id="timer" role="timer" x="680" y="1127" fill="#ffdf43">01:27</text>
+    <text x="1131" y="1127" fill="#64e6d3">0250</text>
+  </g>
+  <g class="label" style="font-size:17px;letter-spacing:2px" fill="#211042">
+    <g class="action" id="start" tabindex="0" role="button" aria-label="Start clock">
+      <rect x="510" y="1150" width="156" height="46" rx="23" fill="#ffdc44"/>
+      <text id="start-text" x="588" y="1179">START</text>
+    </g>
+    <g class="action" id="reset" tabindex="0" role="button" aria-label="Reset clock">
+      <rect x="694" y="1150" width="156" height="46" rx="23" fill="#65e7d0"/>
+      <text x="772" y="1179">RESET</text>
+    </g>
+  </g>
+</g>
+</svg>

@@ -1,0 +1,309 @@
+//! Keep the master sheet with its editable output pages. Compare old and
+//! new masters first. An unchanged panel preserves a later local drawing.
+use super::{Item, Request, Source, edit, manifest, prepare};
+use crate::{digest, project};
+use serde::{Deserialize, Serialize};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
+mod proof;
+pub use proof::{Specimen, review};
+
+type Check<T> = Result<T, String>;
+
+pub(super) const FILE: &str = "sheet.svg";
+
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Master {
+    pub sha256: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub cutout: Option<String>,
+}
+
+/// One accepted master in addition to the ordinary drawing records.
+/// Review and apply recheck the mapping and all affected pages.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Change {
+    pub source_sha256: String,
+    pub sheet: String,
+    pub before: Option<String>,
+    pub cutout: Option<String>,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+enum Kind {
+    Add,
+    Redraw,
+    Detach,
+}
+type Edits = BTreeMap<String, (Kind, String)>;
+
+impl Change {
+    pub(super) fn manifest(&self, data: &[u8]) -> Check<Vec<u8>> {
+        let mut text =
+            String::from_utf8(data.to_vec()).map_err(|_| "expected UTF-8 outline.json")?;
+        let fields = manifest::object(&text)?;
+        let value = serde_json::to_string(&Master {
+            sha256: digest(self.sheet.as_bytes()),
+            cutout: self.cutout.clone(),
+        })
+        .unwrap();
+        if let Some(existing) = fields.get("sheet") {
+            let index = manifest::start(&text, existing);
+            text.replace_range(index..index + existing.get().len(), &value);
+        } else {
+            let newline = if text.contains("\r\n") {
+                "\r\n"
+            } else if text.contains('\n') {
+                "\n"
+            } else {
+                ""
+            };
+            let at = fields
+                .values()
+                .map(|v| manifest::start(&text, v) + v.get().len())
+                .max()
+                .ok_or("empty outline.json")?;
+            text.insert_str(at, &format!(",{newline}  \"sheet\": {value}"));
+        }
+        Ok(text.into_bytes())
+    }
+
+    fn pages(&self, dir: &Path, source: &Source) -> Check<Edits> {
+        let design = &source.design;
+        let prev = design.sheet.as_ref();
+        if self.source_sha256 != source.fingerprint
+            || prev.map(|s| &s.sha256) != self.before.as_ref()
+        {
+            return Err("conflict: expected the previous accepted sheet. Use redraw DIR --sheet BEFORE.svg and keep that file for --from".into());
+        }
+        if prev.is_some_and(|s| s.cutout != self.cutout) {
+            return Err("keep the accepted cutout color for this sheet".into());
+        }
+        if prev.is_none() {
+            for entry in fs::read_dir(dir.join("art")).map_err(|_| "cannot list artwork")? {
+                if entry
+                    .map_err(|_| "cannot check the artwork folder")?
+                    .file_name()
+                    .eq_ignore_ascii_case(FILE)
+                {
+                    return Err("conflict: art/sheet.svg is already occupied".into());
+                }
+            }
+        }
+        let make = |s: &str| prepare::sheet(design.page, s, self.cutout.as_deref());
+        let old = if prev.is_some() {
+            make(&source.files[FILE])?
+        } else {
+            BTreeMap::new()
+        };
+        let mut new = make(&self.sheet)?;
+        let mut changes = Edits::new();
+        let files = &design.drawings.0;
+        // Validate group membership even for untouched drawings. Silently
+        // regrouping here could transfer an exception to another character.
+        for (chars, before) in old {
+            let Some(file) = files.get(&chars) else {
+                // --detach can give one member its own page outside a sheet.
+                // Preserve the split on unrelated revisions. Never mass-edit
+                // those independent originals under the former group name.
+                let mut members = chars.chars();
+                if members.all(|c| {
+                    files
+                        .keys()
+                        .any(|g| g.contains(c) && g.chars().all(|m| chars.contains(m)))
+                }) && new
+                    .get(&chars)
+                    .is_some_and(|p| p.page.svg == before.page.svg)
+                {
+                    new.remove(&chars);
+                    continue;
+                }
+                return Err(format!(
+                    "conflict: {chars:?} no longer shares its accepted sheet page. Check the group in outline.json"
+                ));
+            };
+            let intact = source.files[file] == before.page.svg;
+            if let Some(next) = new.remove(&chars) {
+                if next.page.svg != before.page.svg {
+                    if !intact {
+                        return Err(local(&chars, file));
+                    }
+                    changes.insert(chars, (Kind::Redraw, next.page.svg));
+                }
+            } else {
+                if !intact {
+                    return Err(local(&chars, file));
+                }
+                split(&chars, &before, &mut new, &mut changes)?;
+            }
+        }
+        for (chars, panel) in new {
+            if let Some(file) = files.get(&chars) {
+                if source.files[file] != panel.page.svg {
+                    return Err(local(&chars, file));
+                }
+            } else {
+                changes.insert(chars, (Kind::Add, panel.page.svg));
+            }
+        }
+        if changes.is_empty() && prev.is_some_and(|m| m.sha256 == digest(self.sheet.as_bytes())) {
+            return Err("this sheet already matches the accepted source".into());
+        }
+        Ok(changes)
+    }
+}
+
+fn local(group: &str, file: &str) -> String {
+    format!(
+        "conflict: {group:?} in art/{file} has a separate drawing. Keep that panel unchanged on the new sheet or reconcile its artwork first"
+    )
+}
+
+// The original file stays with a retained subset. Extra members can
+// split off onto individual pages, exactly as in --detach.
+fn split(
+    chars: &str,
+    old: &prepare::Panel,
+    new: &mut BTreeMap<String, prepare::Panel>,
+    out: &mut Edits,
+) -> Check<()> {
+    let error = || {
+        format!(
+            "keep {chars:?} on the sheet. To split a group, keep its original drawing for the remaining members and give each detached character a separate page"
+        )
+    };
+    let mut related: Vec<_> = new
+        .keys()
+        .filter(|key| key.chars().any(|c| chars.contains(c)))
+        .cloned()
+        .collect();
+    let mut covered = BTreeSet::new();
+    let mut kept = false;
+    // A remaining shared page has priority over an identical singleton.
+    related.sort_by_key(|g| g.chars().count() == 1);
+    for group in &related {
+        let panel = new.remove(group).unwrap();
+        for c in group.chars() {
+            if !chars.contains(c) || !covered.insert(c) {
+                return Err(error());
+            }
+        }
+        if !kept
+            && panel.page.svg == old.page.svg
+            && chars
+                .chars()
+                .filter(|c| group.contains(*c))
+                .eq(group.chars())
+        {
+            kept = true;
+        } else if group.chars().count() == 1 {
+            out.insert(group.to_owned(), (Kind::Detach, panel.page.svg));
+        } else {
+            return Err(error());
+        }
+    }
+    if !kept || covered.len() != chars.chars().count() {
+        return Err(error());
+    }
+    Ok(())
+}
+
+pub(super) fn checked<'a>(
+    dir: &Path,
+    source: &Source,
+    items: &'a [Item],
+) -> Check<Option<&'a Change>> {
+    let mut sheets = items.iter().filter_map(|i| {
+        if let Item::Sheet(change) = i {
+            Some(change)
+        } else {
+            None
+        }
+    });
+    let Some(sheet) = sheets.next() else {
+        return Ok(None);
+    };
+    if sheets.next().is_some() {
+        return Err("use only one sheet per proposal".into());
+    }
+    let mut required = sheet.pages(dir, source)?;
+    for item in items {
+        let (key, kind, svg) = match item {
+            Item::Sheet(_) => continue,
+            Item::Addition(a) => (a.add.clone(), Kind::Add, &a.svg),
+            Item::Drawing(d) => (d.group.clone(), Kind::Redraw, &d.svg),
+            Item::Detach(d) => (d.detach.to_string(), Kind::Detach, &d.svg),
+            Item::Spacing(_) => continue,
+            _ => {
+                return Err(
+                    "use one sheet with its own drawings and optional pair adjustments".into(),
+                );
+            }
+        };
+        if required
+            .remove(&key)
+            .is_none_or(|(k, s)| k != kind || s != *svg)
+        {
+            return Err(format!("drawing {key:?} does not match this sheet"));
+        }
+    }
+    if let Some(key) = required.keys().next() {
+        return Err(format!("missing drawing {key:?} from the sheet proposal"));
+    }
+    Ok(Some(sheet))
+}
+
+/// Read the accepted sheet byte for byte for a new illustration pass.
+pub fn original(dir: &Path) -> Check<String> {
+    let source = Source::load(dir, &project(dir)?)?;
+    if source.design.sheet.is_none() {
+        return Err("no sheet yet. Use propose DIR --sheet ART.svg".into());
+    }
+    Ok(source.files[FILE].clone())
+}
+
+/// Propose a first sheet or a revision of the provided previous copy.
+/// The cutout color is inherited on revisions. New characters may join
+/// the project's tabular set. Other widths and local edits are protected.
+pub fn propose(
+    dir: &Path,
+    svg: &str,
+    previous: Option<&[u8]>,
+    cutout: Option<&str>,
+    tabular: Option<&str>,
+    kerning: Option<&[u8]>,
+) -> Check<Vec<Item>> {
+    let p = project(dir)?;
+    let source = Source::load(dir, &p)?;
+    let cutout = cutout
+        .map(prepare::color)
+        .transpose()?
+        .or_else(|| source.design.sheet.as_ref().and_then(|s| s.cutout.clone()));
+    let change = Change {
+        sheet: svg.to_owned(),
+        source_sha256: source.fingerprint.clone(),
+        before: previous.map(digest),
+        cutout,
+    };
+    let pages = change.pages(dir, &source)?;
+    let mut actions: Vec<_> = pages
+        .iter()
+        .map(|(key, (kind, svg))| match kind {
+            Kind::Add => Request::Add(key, svg.as_bytes()),
+            Kind::Redraw => Request::Redraw(key, svg.as_bytes()),
+            Kind::Detach => Request::Detach(key.parse().unwrap(), svg.as_bytes()),
+        })
+        .collect();
+    if let Some(chars) = tabular {
+        actions.push(Request::Tabular(chars));
+    }
+    edit::capture(dir, p, source, &actions, kerning, vec![Item::Sheet(change)])
+}
+
+#[cfg(test)]
+mod tests;

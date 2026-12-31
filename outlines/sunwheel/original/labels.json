@@ -1,0 +1,21 @@
+[
+ {"text":"ROLLER DAZE","min_gap":27},
+ {"text":"SUNWHEEL","min_gap":28},
+ {"text":"SKATE NIGHT","min_gap":28},
+ {"text":"ROLL OUT","min_gap":28},
+ {"text":"ROLLER SKATE","min_gap":27},
+ {"text":"BAY CITY","min_gap":27},
+ {"text":"BEACH CLUB","min_gap":27},
+ {"text":"SATURDAY","min_gap":27},
+ {"text":"WAVY DREAMS","min_gap":27},
+ {"text":"SALTY AIR","min_gap":27},
+ {"text":"PLAY ALL DAY","min_gap":27},
+ {"text":"LT LV LY FA PA TO OT YO LO","min_gap":27},
+ {"text":"TAXI PARTY","min_gap":27},
+ {"text":"YA VA AW LV RA KE","min_gap":27},
+ {"text":"0123456789","guard":true},
+ {"text":"09:10 08:09 00:27","guard":true},
+ {"text":"1111 8888 7777 0000","guard":true},
+ {"text":"SCORE 012750","guard":true},
+ {"text":"9:59 - 00:00","guard":true}
+]

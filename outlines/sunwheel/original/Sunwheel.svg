@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1220 1100" width="1220" height="1100" data-em="200" data-baseline="140" data-cap="140">
+  <title>Sunwheel • master sheet • 200 units per em</title>
+  <desc>Each data-char group has local cap y=0 and baseline y=140. White punches are subtracted in painting order. The visible board is disposable.</desc>
+  <defs>
+    <circle id="rivet" cx="0" cy="0" r="9" fill="white"/>
+    <g id="hub"><use href="#rivet"/></g>
+    <g id="square-lead">
+      <path d="M5 140V12Q5 0 17 0H47V140Z"/>
+      <use href="#hub" x="26" y="21"/>
+    </g>
+    <path id="p-loop" d="M26 0H68C108 0 126 16 126 52C126 87 106 103 72 103H26Z"/>
+    <path id="p-eye" d="M47 34V69H66Q83 69 83 51Q83 34 66 34Z" fill="white"/>
+    <path id="orbit" d="M4 70C4 21 27 -2 72 -2C117 -2 140 21 140 70C140 119 117 142 72 142C27 142 4 119 4 70Z"/>
+    <path id="orbit-eye" d="M48 70C48 98 56 106 72 106C88 106 96 98 96 70C96 42 88 34 72 34C56 34 48 42 48 70Z" fill="white"/>
+    <path id="c-back" d="M137 54H94C92 40 85 34 72 34C56 34 48 42 48 70C48 98 56 106 72 106C85 106 93 100 95 85H138C135 122 114 142 71 142C27 142 4 119 4 70C4 21 27 -2 71 -2C114 -2 135 18 137 54Z"/>
+    <path id="six" d="M49 48Q55 45 67 45C103 45 125 61 125 93C125 125 101 142 65 142C26 142 5 126 5 94C5 73 12 60 30 33L53 0H102Z"/>
+    <path id="six-eye" d="M48 93Q48 110 65 110Q82 110 82 93Q82 76 65 76Q48 76 48 93Z" fill="white"/>
+  </defs>
+  <g id="board">
+    <rect width="1220" height="1100" fill="white"/>
+    <path stroke="#ff84aa" stroke-width=".6" opacity=".8" d="M10 20h1200M10 160h1200M10 202h1200M10 342h1200M10 384h1200M10 524h1200M10 566h1200M10 706h1200M10 748h1200M10 888h1200M10 930h1200M10 1070h1200"/>
+  </g>
+  <g id="art" fill="#30145e">
+    <!-- A–G -->
+    <g id="A" data-char="A" data-advance="146" transform="translate(20 20)">
+      <g transform="translate(2 0)">
+        <path d="M1 140L33 24C38 5 49 -2 71 -2C93 -2 104 5 109 24L141 140H96L91 116H51L46 140Z"/>
+        <path fill="white" d="M57 84H85L74 36Q71 32 68 36Z"/>
+      </g>
+    </g>
+    <g id="B" data-char="B" data-advance="134" transform="translate(196 20)">
+      <path d="M24 0H76C114 0 126 16 126 38Q126 60 107 67Q130 75 130 99C130 124 112 140 78 140H24Z"/>
+      <use href="#square-lead"/>
+      <path fill="white" d="M47 31V55H68Q83 55 83 43Q83 31 68 31Z M47 83V109H70Q86 109 86 96Q86 83 70 83Z"/>
+    </g>
+    <g id="C" data-char="C" data-advance="142" transform="translate(364 20)">
+      <use href="#c-back"/>
+    </g>
+    <g id="D" data-char="D" data-advance="140" transform="translate(537 20)">
+      <path d="M23 0H68C113 0 136 22 136 70C136 118 113 140 68 140H23Z"/>
+      <use href="#square-lead"/>
+      <path fill="white" d="M47 35V105H65Q92 105 92 70Q92 35 65 35Z"/>
+    </g>
+    <g id="E" data-char="E" data-advance="118" transform="translate(720 20)">
+      <path d="M25 0H113V35H47V53H103V85H47V105H114V140H25Z"/>
+      <use href="#square-lead"/>
+    </g>
+    <g id="F" data-char="F" data-advance="116" transform="translate(894 20)">
+      <path d="M25 0H113V36H47V58H102V93H25Z"/>
+      <use href="#square-lead"/>
+    </g>
+    <g id="G" data-char="G" data-advance="146" transform="translate(1050 20)">
+      <path d="M139 48H94Q88 33 72 33C55 33 48 44 48 70C48 98 56 108 73 108Q95 108 99 90H73V62H142V78C142 120 119 142 71 142C27 142 4 119 4 70C4 21 27 -2 71 -2C111 -2 133 16 139 48Z"/>
+    </g>
+    <!-- H–N -->
+    <g id="H" data-char="H" data-advance="140" transform="translate(21 202)">
+      <use href="#square-lead"/>
+      <path d="M46 51H93V0H135V140H93V88H46Z"/>
+    </g>
+    <g id="I" data-char="I" data-advance="54" transform="translate(236 202)">
+      <use href="#square-lead"/>
+    </g>
+    <g id="J" data-char="J" data-advance="126" transform="translate(372 202)">
+      <path d="M3 79H45V88Q45 106 62 106Q79 106 79 88V0H121V86C121 125 100 142 62 142C24 142 3 125 3 86Z"/>
+      <use href="#hub" x="100" y="21"/>
+    </g>
+    <g id="K" data-char="K" data-advance="144" transform="translate(537 202)">
+      <path d="M44 58L88 0H139L85 66L141 140H89L44 78Z"/>
+      <use href="#square-lead"/>
+    </g>
+    <g id="L" data-char="L" data-advance="112" transform="translate(723 202)">
+      <path d="M5 0H47V103H109V140H17Q5 140 5 128Z"/>
+      <use href="#hub" x="26" y="21"/>
+    </g>
+    <g id="M" data-char="M" data-advance="168" transform="translate(867 202)">
+      <path d="M5 140V24Q5 0 29 0H39Q56 0 63 19L84 75L105 19Q112 0 129 0H139Q163 0 163 24V140H123V74L100 136H68L45 74V140Z"/>
+    </g>
+    <g id="N" data-char="N" data-advance="143" transform="translate(1052 202)">
+      <path d="M5 140V18Q5 0 23 0H33Q46 0 55 13L98 78V0H138V122Q138 140 120 140H110Q97 140 88 127L45 62V140Z"/>
+      <use href="#hub" x="26" y="21"/>
+    </g>
+    <!-- O–U -->
+    <g id="O" data-char="O" data-advance="144" transform="translate(19 384)">
+      <use href="#orbit"/>
+      <use href="#orbit-eye"/>
+    </g>
+    <g id="P" data-char="P" data-advance="129" transform="translate(198 384)">
+      <use href="#p-loop"/>
+      <use href="#square-lead"/>
+      <use href="#p-eye"/>
+    </g>
+    <g id="Q" data-char="Q" data-advance="151" transform="translate(362 384)">
+      <use href="#orbit"/>
+      <use href="#orbit-eye"/>
+      <path d="M75 89H119L148 141H104Z"/>
+    </g>
+    <g id="R" data-char="R" data-advance="139" transform="translate(539 384)">
+      <use href="#p-loop"/>
+      <use href="#square-lead"/>
+      <path d="M53 92H101L136 140H85Z"/>
+      <use href="#p-eye"/>
+    </g>
+    <g id="S" data-char="S" data-advance="132" transform="translate(713 384)">
+      <path d="M4 94H47Q49 110 68 110Q86 110 86 100C86 80 6 100 6 44C6 15 30 -2 66 -2C103 -2 124 13 126 45H84Q83 30 65 30Q48 30 48 40C48 59 128 40 128 96C128 125 105 142 66 142C28 142 5 126 4 94Z"/>
+    </g>
+    <g id="T" data-char="T" data-advance="130" transform="translate(887 384)">
+      <g transform="translate(1 0)">
+        <path d="M2 38V12Q2 0 14 0H126V38H85V140H43V38Z"/>
+        <use href="#hub" x="23" y="19"/>
+      </g>
+    </g>
+    <g id="U" data-char="U" data-advance="140" transform="translate(1053 384)">
+      <path d="M5 0H47V81Q47 105 70 105Q93 105 93 81V0H135V80Q135 142 70 142Q5 142 5 80Z"/>
+      <use href="#hub" x="26" y="21"/>
+    </g>
+    <!-- V–Z and two stops -->
+    <g id="V" data-char="V" data-advance="148" transform="translate(20 566)">
+      <g transform="translate(3 0)">
+        <path d="M0 0H46L68 101Q71 106 74 101L96 0H142L109 116C104 135 93 142 71 142C49 142 38 135 33 116Z"/>
+      </g>
+    </g>
+    <g id="W" data-char="W" data-advance="186" transform="translate(173 566)">
+      <g transform="translate(3 0)">
+        <path d="M0 0H42L53 84L71 7H109L127 84L138 0H180L156 119Q152 142 130 142H124Q104 142 99 122L90 78L81 122Q76 142 56 142H50Q28 142 24 119Z"/>
+      </g>
+    </g>
+    <g id="X" data-char="X" data-advance="146" transform="translate(365 566)">
+      <g transform="translate(3 0)">
+        <path d="M1 0H49L70 39L91 0H139L98 68L140 140H92L70 99L48 140H0L42 68Z"/>
+      </g>
+    </g>
+    <g id="Y" data-char="Y" data-advance="146" transform="translate(537 566)">
+      <g transform="translate(3 0)">
+        <path d="M0 0H47L70 48L93 0H140L91 88V140H49V88Z"/>
+      </g>
+    </g>
+    <g id="Z" data-char="Z" data-advance="128" transform="translate(715 566)">
+      <path d="M5 0H103Q124 0 124 21Q124 33 115 43L59 105H124V140H25Q4 140 4 119Q4 107 13 97L69 35H5Z"/>
+      <use href="#hub" x="102" y="20"/>
+    </g>
+    <g id="bang" data-char="!" data-advance="56" transform="translate(923 566)">
+      <path d="M5 0H51L46 89H10Z"/>
+      <circle cx="28" cy="120" r="22"/>
+    </g>
+    <g id="colon" data-char=":" data-advance="56" transform="translate(1095 566)">
+      <circle cx="28" cy="39" r="21"/>
+      <circle cx="28" cy="112" r="21"/>
+    </g>
+    <!-- Equal advances of 130 for all score figures. -->
+    <g id="zero" data-char="0" data-advance="130" transform="translate(26 748)">
+      <path d="M5 70C5 20 24 -2 65 -2C106 -2 125 20 125 70C125 120 106 142 65 142C24 142 5 120 5 70Z"/>
+      <path fill="white" d="M48 70C48 102 53 107 65 107C77 107 82 102 82 70C82 38 77 33 65 33C53 33 48 38 48 70Z"/>
+    </g>
+    <g id="one" data-char="1" data-advance="130" transform="translate(198 748)">
+      <path d="M11 22L54 0H92V106H118V140H15V106H50V43L25 55Z"/>
+    </g>
+    <g id="two" data-char="2" data-advance="130" transform="translate(370 748)">
+      <path d="M7 51Q7 -2 66 -2C104 -2 123 13 123 44C123 84 70 91 62 105H124V140H6V128C6 77 81 66 81 45Q81 31 66 31Q48 31 48 51Z"/>
+    </g>
+    <g id="three" data-char="3" data-advance="130" transform="translate(542 748)">
+      <path d="M7 44Q11 -2 66 -2C102 -2 122 12 122 38Q122 59 104 67Q125 76 125 98C125 127 103 142 65 142Q8 142 5 94H47Q49 110 65 110Q82 110 82 96Q82 84 65 84H50V55H65Q79 55 79 43Q79 30 65 30Q50 30 48 44Z"/>
+    </g>
+    <g id="four" data-char="4" data-advance="130" transform="translate(714 748)">
+      <path d="M2 87L43 0H86L46 80H72V58H110V80H127V113H110V140H69V113H2Z"/>
+    </g>
+    <g id="five" data-char="5" data-advance="130" transform="translate(886 748)">
+      <path d="M11 0H117V34H49L48 51Q57 45 75 45C104 45 125 61 125 92C125 124 102 142 65 142Q12 142 5 97H47Q50 109 65 109Q82 109 82 93Q82 76 65 76Q53 76 49 84L7 80Z"/>
+    </g>
+    <g id="six-digit" data-char="6" data-advance="130" transform="translate(1058 748)">
+      <use href="#six"/>
+      <use href="#six-eye"/>
+    </g>
+    <g id="seven" data-char="7" data-advance="130" transform="translate(26 930)">
+      <path d="M8 0H123V31L73 140H26L78 36H8Z"/>
+    </g>
+    <g id="eight" data-char="8" data-advance="130" transform="translate(198 930)">
+      <path d="M65 -2Q121 -2 121 37Q121 58 103 66Q125 75 125 99Q125 142 65 142Q5 142 5 99Q5 75 27 66Q9 58 9 37Q9 -2 65 -2Z"/>
+      <path fill="white" d="M65 28Q50 28 50 41Q50 54 65 54Q80 54 80 41Q80 28 65 28Z M65 81Q47 81 47 96Q47 111 65 111Q83 111 83 96Q83 81 65 81Z"/>
+    </g>
+    <g id="nine" data-char="9" data-advance="130" transform="translate(370 930)">
+      <g transform="rotate(180 65 70)"><use href="#six"/><use href="#six-eye"/></g>
+    </g>
+    <g id="dash" data-char="-" data-advance="90" transform="translate(562 930)">
+      <path d="M6 59H84V94H6Z"/>
+    </g>
+    <g id="dot" data-char="." data-advance="56" transform="translate(751 930)">
+      <circle cx="28" cy="120" r="22"/>
+    </g>
+    <g id="slash" data-char="/" data-advance="99" transform="translate(901 930)">
+      <path d="M3 148L58 -8H96L41 148Z"/>
+    </g>
+    <g id="asterisk" data-char="*" data-advance="124" transform="translate(1061 930)">
+      <path d="M48 0H76L73 34L104 17L116 45L82 54L108 78L84 98L62 68L40 98L16 78L42 54L8 45L20 17L51 34Z"/>
+    </g>
+  </g>
+</svg>

@@ -16,7 +16,7 @@ concurrency:
 jobs:
   workspace:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,6 +98,19 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
+      - name: Reopen the illustrator sheets and play both games offline
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          river="$RUNNER_TEMP/river"
+          rink="$RUNNER_TEMP/rink"
+          python3 -B outlines/bobbin/replay.py "$river"
+          python3 -B outlines/bobbin/spacing.py
+          python3 -B outlines/sunwheel/replay.py "$rink"
+          python3 -B outlines/check_sheet.py "$river/02.html" "$river/04.html" "$river/05.html" "$rink/01-base.html" "$rink/03-shine.html"
+          python3 -B arcade/bobbin/build.py "$river" "$RUNNER_TEMP/bobbin.html"
+          python3 -B arcade/bobbin/verify.py "$RUNNER_TEMP/bobbin.html"
+          python3 -B arcade/rink/build.py "$rink" "$RUNNER_TEMP/skate.html"
+          python3 -B arcade/rink/verify.py "$RUNNER_TEMP/skate.html" "$RUNNER_TEMP/skate-shots"
       - name: Recut the ticket star and play Wren Express
         run: |
           python3 arcade/wren/build.py "$RUNNER_TEMP/wren.html" --binary ./target/debug/glyphry

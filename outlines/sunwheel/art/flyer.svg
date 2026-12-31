@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1440" viewBox="0 0 1080 1440" role="img" aria-labelledby="flyer-title flyer-detail">
+<title id="flyer-title">Roller Daze at Sunwheel Roller Rink</title>
+<desc id="flyer-detail">A cream roller skate with a rainbow wing, pink wheels and a four-point star sails over a checkered floor between palm trees at sunset. Saturday July 18, 7 PM. Bay City Boardwalk. All ages. Skate rentals included. Fictional event.</desc>
+<defs>
+  <clipPath id="trim"><rect x="15" y="15" width="1050" height="1410" rx="14"/></clipPath>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#29104d"/><stop offset=".31" stop-color="#68268c"/>
+    <stop offset=".58" stop-color="#e83587"/><stop offset=".86" stop-color="#ff765a"/><stop offset="1" stop-color="#ffb275"/>
+  </linearGradient>
+  <linearGradient id="sun-color" x2="0" y2="1">
+    <stop stop-color="#fff4a3"/><stop offset=".39" stop-color="#ffd13e"/><stop offset=".83" stop-color="#ff7637"/>
+  </linearGradient>
+  <linearGradient id="tiles" x2="0" y2="1">
+    <stop stop-color="#fe55a1"/><stop offset=".4" stop-color="#b34cae"/><stop offset="1" stop-color="#5f3eac"/>
+  </linearGradient>
+  <linearGradient id="water" x2="0" y2="1">
+    <stop stop-color="#ffc972"/><stop offset=".48" stop-color="#fc618e"/><stop offset="1" stop-color="#9b379b"/>
+  </linearGradient>
+  <pattern id="inkdots" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+    <circle cx="5" cy="5" r="1.7" fill="#201147"/>
+  </pattern>
+  <pattern id="peaches" width="7.5" height="7.5" patternUnits="userSpaceOnUse" patternTransform="rotate(30)">
+    <circle cx="3.75" cy="3.75" r="1.5" fill="#fb5488"/>
+  </pattern>
+  <clipPath id="sunstripes">
+    <path d="M50 430H1030V683H50Z M50 690H1030V742H50Z M50 753H1030V788H50Z M50 801H1030V828H50Z M50 843H1030V864H50Z M50 879H1030V894H50Z M50 909H1030V921H50Z"/>
+  </clipPath>
+  <path id="spark" d="M0 -50Q4 -5 39 0Q4 5 0 50Q-4 5 -39 0Q-4 -5 0 -50Z"/>
+  <path id="flare" d="M0 -52L7 -14L36 -35L15 -6L53 0L15 6L36 35L7 14L0 52L-7 14L-36 35L-15 6L-53 0L-15 -6L-36 -35L-7 -14Z"/>
+  <path id="burst" d="M0 -56L7 -33L22 -51L20 -28L40 -40L31 -19L54 -21L34 -7L59 0L34 7L54 21L31 19L40 40L20 28L22 51L7 33L0 56L-7 33L-22 51L-20 28L-40 40L-31 19L-54 21L-34 7L-59 0L-34 -7L-54 -21L-31 -19L-40 -40L-20 -28L-22 -51L-7 -33Z"/>
+  <g id="palm" fill="#28104b">
+    <path d="M-63 380C-58 189 -29 89 0 0L10 2C-19 103 -37 229 -22 380Z"/>
+    <path d="M4 2Q-85 -108 -190 -24Q-165 -33 -142 -32L-136 -43L-138 -31L-115 -31L-108 -43L-107 -29L-81 -26L-79 -39L-74 -25L-42 -14L-42 -22L-35 -10Z"/>
+    <path d="M0 2Q-99 -35 -161 85L-126 62L-118 43L-118 56L-96 41L-91 24L-88 38L-72 28L-69 14L-66 24L-45 14L-44 5L-40 11Z"/>
+    <path d="M2 1Q-71 -2 -78 119L-62 95L-62 82L-58 89L-42 66L-44 55L-36 60L-27 42L-30 34L-22 38Z"/>
+    <path d="M2 9Q-29 -107 -118 -134L-88 -100L-80 -101L-81 -94L-65 -77L-53 -77L-59 -71L-38 -44L-28 -44L-34 -38Z"/>
+    <path d="M3 3Q36 -124 150 -93L126 -82L113 -87L119 -79L97 -68L82 -72L90 -64L71 -53L58 -57L64 -48L40 -30L32 -31L34 -25Z"/>
+    <path d="M4 1Q77 -68 182 36L150 27L140 15L142 25L110 15L104 6L103 15L78 8L69 -5L69 8L47 2L42 -7L40 3Z"/>
+    <path d="M1 1Q101 -5 102 125L85 102L84 86L80 97L67 74L67 55L61 70L49 52L46 36L42 46L28 29L29 21L22 24Z"/>
+    <path d="M3 0Q46 42 8 123L3 100L10 85L1 94L-3 67L3 52L-4 60Z"/>
+  </g>
+  <g id="wheel" stroke="#211042" stroke-linejoin="round">
+    <path d="M0 -79H-35C-139 -79 -139 79 -35 79H0" fill="#a82677" stroke-width="11"/>
+    <path d="M-78 -49Q-114 -4 -77 47" fill="none" stroke="#fc5198" stroke-width="8" stroke-linecap="round"/>
+    <circle r="79" fill="#ff548d" stroke-width="11"/>
+    <circle r="62" fill="none" stroke="#cb2f70" stroke-width="5"/>
+    <circle r="45" fill="#211042" stroke-width="4"/>
+    <circle r="32" fill="#ffdc44" stroke-width="0"/>
+    <path d="M-27 10A29 29 0 0 0 27 10L0 4Z" fill="#f48b36" stroke-width="0"/>
+    <circle r="13" fill="#fdf1cc" stroke-width="7"/>
+    <path d="M-51 -37Q-32 -63 0 -64M9 -63L19 -61" stroke="#fff0d5" fill="none" stroke-linecap="round" stroke-width="7"/>
+    <path d="M32 57Q54 45 63 20" stroke="#9e2873" fill="none" stroke-linecap="round" stroke-width="6"/>
+  </g>
+  <g id="lace" stroke="#211042" stroke-linejoin="round">
+    <circle r="16" fill="#f15c90" stroke-width="6"/>
+    <path d="M-4 -6Q28 -22 70 -19Q80 -19 81 -10Q81 -1 70 0Q34 1 3 10Q-9 12 -9 4Q-11 -3 -4 -6Z" fill="#fff4d1" stroke-width="6"/>
+  </g>
+</defs>
+<rect width="1080" height="1440" fill="#fff2cd"/>
+<g clip-path="url(#trim)">
+  <rect width="1080" height="1040" fill="url(#sky)"/>
+  {{STARS}}
+  <circle cx="539" cy="931" r="430" fill="url(#sun-color)" clip-path="url(#sunstripes)"/>
+  <rect x="0" y="923" width="1080" height="89" fill="url(#water)"/>
+  <path fill="#fff1a1" d="M90 935H598L355 941Z M602 933H979L808 939Z M2 950H196L99 955Z M700 956H1080L842 963Z M440 970H157L318 976Z M839 980H1002L895 984Z"/>
+  <use href="#palm" transform="translate(943 669) scale(-.86 .86) rotate(-1)"/>
+  <use href="#palm" transform="translate(1039 783) scale(-.53 .62) rotate(12)"/>
+  <use href="#palm" transform="translate(99 595) scale(1.04) rotate(4)"/>
+  <use href="#palm" transform="translate(190 780) scale(.57) rotate(9)"/>
+  <path d="M0 903Q121 931 239 978L436 1003H0Z M1080 919Q978 938 886 981L730 1004H1080Z" fill="#28104b"/>
+  <rect y="998" width="1080" height="212" fill="url(#tiles)"/>
+  <g fill="#2a144f">{{FLOOR}}</g>
+  <ellipse cx="543" cy="1136" rx="369" ry="29" fill="#180939" opacity=".8"/>
+  <!-- Five painted tracks behind the boot -->
+  <g fill="none" stroke-linecap="butt">
+    <path d="M-30 791Q244 886 511 719" stroke="#211042" stroke-width="144"/>
+    <path d="M-30 791Q244 886 511 719" stroke="#fff2cf" stroke-width="125"/>
+    <path d="M-30 803Q244 898 511 731" stroke="#ff528d" stroke-width="96"/>
+    <path d="M-30 818Q244 913 511 746" stroke="#ffcf34" stroke-width="65"/>
+    <path d="M-30 833Q244 928 511 761" stroke="#3cdec4" stroke-width="32"/>
+    <path d="M-30 886Q165 940 392 849" stroke="#211042" stroke-width="8"/>
+  </g>
+  {{SKATE}}
+  <g fill="#fff6db">
+    <use href="#spark" transform="translate(198 670) scale(.69)"/>
+    <use href="#spark" transform="translate(90 916) scale(.52)"/>
+    <use href="#spark" transform="translate(292 1066) scale(.58)"/>
+    <use href="#spark" transform="translate(855 554) scale(.68)"/>
+    <use href="#spark" transform="translate(971 831) scale(.65)"/>
+    <use href="#spark" transform="translate(906 1050) scale(.7)"/>
+  </g>
+  <g fill="#ffdc44"><use href="#flare" transform="translate(135 1025) scale(.44)"/><use href="#flare" transform="translate(970 998) scale(.26)"/></g>
+  <g fill="#fff2cd" font-family="Sunwheel" font-size="34" letter-spacing="6" text-anchor="middle">
+    <text x="544" y="75">SUNWHEEL ROLLER RINK</text>
+  </g>
+  <g stroke="#5eebd7" stroke-width="4" fill="none">
+    <path d="M65 58H225M65 68H208M855 58H1015M872 68H1015"/>
+  </g>
+  <g fill="#ffdf4b"><use href="#spark" transform="translate(247 63) scale(.39)"/><use href="#spark" transform="translate(833 63) scale(.39)"/></g>
+  <g transform="translate(540 298) rotate(-3.2) skewX(-9)" text-anchor="middle" font-family="Sunwheel" stroke-linejoin="round">
+    {{TITLE}}
+  </g>
+  <g fill="#fff7d7" stroke="#211042" stroke-linejoin="round" stroke-width="4" paint-order="stroke fill">
+    <use href="#spark" transform="translate(115 433) scale(1.13)"/>
+    <use href="#spark" transform="translate(167 490) scale(.53)"/>
+    <use href="#spark" transform="translate(953 411) scale(1.12)"/>
+    <use href="#spark" transform="translate(994 354) scale(.52)"/>
+  </g>
+  <!-- Door information -->
+  <rect y="1193" width="1080" height="247" fill="#211042"/>
+  <path d="M0 1193H1080" stroke="#fff2cd" stroke-width="8"/>
+  <path d="M0 1206H1080" stroke="#ff528d" stroke-width="6"/>
+  <g fill="#fff2cd" text-anchor="middle" font-family="Sunwheel">
+    <text x="307" y="1314" font-size="94">SAT JUL 18</text>
+    <text x="824" y="1314" font-size="94" fill="#ffdc44">7:00 PM</text>
+    <use href="#flare" transform="translate(601 1281) scale(.58)" fill="#ff548d"/>
+  </g>
+  <g font-family="DejaVu Sans" font-weight="bold" font-size="20" fill="#65e7d0" letter-spacing="2.4" text-anchor="middle">
+    <text x="540" y="1381">BAY CITY BOARDWALK   •   ALL AGES   •   SKATE RENTAL INCLUDED</text>
+  </g>
+</g>
+</svg>

@@ -303,3 +303,106 @@ fn close_round_joins_at_any_origin() {
         assert_eq!((page.left, page.contours), (x - 75, 1));
     }
 }
+
+#[test]
+fn local_instances_use_call_site_style_and_target_transform() {
+    use kurbo::Shape;
+    let source = r##"
+    <g transform="translate(20 30)" fill="white">
+      <use href="#fleck" x="25px" y="10" transform="translate(300 0) scale(-2 3)" style="fill:#246"/>
+    </g>
+    <defs>
+      <g fill="white" transform="translate(90 150)">
+        <path id="fleck" transform="translate(5 7)" d="M0 0H45V20H0Z"/>
+      </g>
+    </defs>"##;
+    let p = paint(source, Some("white")).unwrap();
+    let drawing = super::svg::parse(&PAGE, &p.svg).unwrap();
+    assert_eq!(
+        drawing.paths[0].bounding_box(),
+        kurbo::Rect::new(170., 559., 260., 619.)
+    );
+    assert!(p.svg.contains("#224466"));
+    assert!(one(source).is_err());
+}
+
+#[test]
+fn instances_expand_each_stroke_before_placing_it() {
+    use kurbo::Shape;
+    let p = paint(
+        r##"
+      <defs><line id="bar" x1="20" y1="20" x2="120" y2="20" stroke-linecap="square"/></defs>
+      <g xmlns:xlink="http://www.w3.org/1999/xlink" fill="none" stroke="#246" stroke-width="40">
+        <use xlink:href="#bar" x="20" y="30" stroke-width="20" transform="scale(2 3)"/>
+        <use href="#bar" x="200" y="300"/>
+      </g>"##,
+        None,
+    )
+    .unwrap();
+    let drawing = super::svg::parse(&PAGE, &p.svg).unwrap();
+    let boxes: Vec<_> = drawing.paths.iter().map(|p| p.bounding_box()).collect();
+    assert_eq!(boxes.len(), 2);
+    assert!(boxes.contains(&kurbo::Rect::new(60., 520., 300., 580.)));
+    assert!(boxes.contains(&kurbo::Rect::new(200., 360., 340., 400.)));
+}
+
+#[test]
+fn nested_cutters_share_a_path_and_keep_independent_fill_rules() {
+    use kurbo::Shape;
+    let p = paint(
+        r##"
+    <defs>
+      <g id="inlay">
+        <use href="#port"/>
+        <rect x="60" y="70" width="40" height="60" fill="black"/>
+      </g>
+      <path id="port" d="M0 0H160V200H0Z M40 40H120V160H40Z"/>
+    </defs>
+    <rect x="20" y="50" width="460" height="600"/>
+    <g style="fill:white">
+      <use href="#inlay" x="60" y="150" fill-rule="evenodd"/>
+      <use href="#inlay" x="280" y="150"/>
+    </g>"##,
+        Some("white"),
+    )
+    .unwrap();
+    let art = super::svg::parse(&PAGE, &p.svg).unwrap();
+    let ink = |x, y| {
+        art.paths
+            .iter()
+            .map(|p| p.winding((x, 700. - y).into()))
+            .sum::<i32>()
+            != 0
+    };
+    assert_eq!(p.contours, 5);
+    assert!(!ink(70., 210.) && !ink(290., 210.));
+    assert!(ink(105., 205.) && !ink(325., 205.));
+    assert!(ink(140., 250.) && ink(360., 250.));
+}
+
+#[test]
+fn require_a_unique_local_target_and_bound_the_painted_page() {
+    let common = r#"<rect x="10" y="10" width="20" height="20"/>"#;
+    for body in [
+        r##"<use href="#missing"/>"##,
+        r##"<defs><g id="a"><use href="#a"/></g></defs><use href="#a"/>"##,
+        r##"<defs><g id="a"><use href="#b"/></g><g id="b"><use href="#a"/></g></defs><use href="#a"/>"##,
+        r##"<defs><g id="a"/></defs><use href="other.svg#a"/>"##,
+        r##"<defs><g id="a"/></defs><use href="#a" x="20%"/>"##,
+        r##"<defs><g id="a"/></defs><use href="#a" transform="scale(0)"/>"##,
+        r##"<defs><g id="a"/></defs><use href="#a" style="fill:black" fill="white"/>"##,
+        r##"<defs><g id="a"/></defs><use href="#a"><g/></use>"##,
+        r##"<defs><g id="a" opacity=".5"/></defs>"##,
+        r##"<defs><g id="a"/></defs><g id="a"/>"##,
+        r##"<defs><g id="a"/></defs><use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#a" href="#a"/>"##,
+    ] {
+        assert!(paint(&format!("{common}{body}"), None).is_err(), "{body}");
+    }
+    let mut body = r#"<defs><rect id="square" width="10" height="10"/></defs>"#.to_string();
+    for i in 0..32 {
+        body += &format!(r##"<use href="#square" y="{}"/>"##, i * 20);
+    }
+    assert_eq!(paint(&body, None).unwrap().contours, 32);
+    body += common;
+    assert!(paint(&body, None).is_err());
+}

@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest and Beacon Bay run in Godot.
@@ -213,6 +213,28 @@ Pick a stop, log your visit and ride on to the moon ferry. Move the slider
 to **16 px** to compare the cable car windows.
 [Switch to Russian on a phone](arcade/nightline/screenshots/nightline-ru.png) ·
 [Catch the ferry](arcade/nightline/screenshots/new-stop-16px.png)
+
+### Bobbin · Alder Bark
+
+[![A beaver winds red thread around floating letter spools in a sunlit river puzzle](arcade/bobbin/proof/play-en.png)](arcade/bobbin/)
+
+[Wind every spool once](arcade/bobbin/) and finish on the heart. Twelve
+puzzles spell words in English and Russian. Switch languages on the
+title screen and look for the heart inside the Cyrillic **О**.
+[Meet the beaver](arcade/bobbin/proof/title-en.png) ·
+[Play in Russian on a phone](arcade/bobbin/proof/play-ru-phone.png) ·
+[See the six lettering trials](outlines/bobbin/)
+
+### Roller Daze · Sunwheel
+
+[![A winged roller skate flies above a pink checkerboard at the sunset roller rink](arcade/rink/proof/desktop-title.png)](arcade/rink/)
+
+[Skate the pier](arcade/rink/). Tap a lane or use the arrow keys. Catch
+seven stars for a 777-point bonus and reach **7,777** in 47 seconds.
+The crossbar on each 7 was drawn by hand after the first poster.
+[Hit the jackpot](arcade/rink/proof/desktop-jackpot.png) ·
+[Try the phone course](arcade/rink/proof/phone-rink.png) ·
+[Compare the round rivets and stars](outlines/sunwheel/)
 
 ### Make your own
 

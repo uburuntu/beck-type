@@ -37,10 +37,12 @@ const code = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(
 const titleOf = (text) =>
   Array.from(text, (c) => (model.icons[c] ? "@" + model.icons[c] : c)).join("");
 const hasIcon = (text) => Array.from(text).some((c) => model.icons[c]);
-const pages = model.drawings.filter((item) => !item.icon);
-const countChanges = () => edits.size + pages.length;
-if (pages.length) {
+const pages = model.drawings.filter((item) => !item.icon && !item.sheet);
+const master = model.drawings.some((item) => item.sheet);
+const countChanges = () => edits.size + pages.length + Number(master);
+if (pages.length || master) {
   const names = pages.map((d) => titleOf(d.detach || d.group || d.add));
+  if (master) names.unshift("Master sheet");
   $("pendingArt").hidden = false;
   $("artSummary").textContent = "Proposed artwork · " + names.join(" · ");
   $("artReview").hidden = false;
@@ -56,6 +58,7 @@ if (pages.length) {
           : "Replace the drawing for " + titleOf(d.group) + ".",
     )
     .join(" ");
+  if (master) $("artReview").textContent = "Save the editable master. " + $("artReview").textContent;
   $("privacy").textContent =
     "The patch includes the proposed SVG artwork, pair edits and source fingerprint. Labels and pins stay in this session.";
   $("before").title = "Toggle original artwork and spacing (B)";

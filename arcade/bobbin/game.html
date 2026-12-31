@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#137d95">
+<meta name="rights" content="Alder Bark — @@NOTICE@@">
+<title>Bobbin</title>
+<style>
+@font-face {font-family: Alder; src: url(data:font/ttf;base64,@@FONT@@) format('truetype')}
+@@river.css@@
+</style>
+</head>
+<body>
+<main>
+  <svg id="art" aria-hidden="true">
+    @@ART@@
+    <g id="valleyView"></g>
+    <g id="coverView"></g>
+    <g id="lace"></g>
+    <g id="line"></g>
+    <g id="swimmer"></g>
+    <g id="hearts"></g>
+  </svg>
+  <div id="cover">
+    <h1 id="name" class="sr"></h1>
+    <button id="play"></button>
+    <button id="language">
+      <svg viewBox="-26 -26 52 52" aria-hidden="true"><use href="#planet"/></svg>
+      <span></span>
+    </button>
+  </div>
+  <section id="river" hidden>
+    <h2 id="progress"></h2>
+    <div id="pins"></div>
+    <svg id="arrows" aria-hidden="true"></svg>
+    <div id="bubble">
+      <div id="say" role="status" aria-live="polite"></div>
+      <button id="next" hidden><span></span>
+        <svg viewBox="-27 -27 54 54" aria-hidden="true"><use href="#arrow"/></svg>
+      </button>
+    </div>
+    <div id="tools">
+      <button id="home"></button>
+      <button id="map"><svg viewBox="-28 -28 56 56" aria-hidden="true"><use href="#chart"/></svg><span></span></button>
+      <button id="undo"></button>
+      <button id="restart"></button>
+      <button id="hint"></button>
+    </div>
+  </section>
+  <svg aria-hidden="true" id="grain">
+    <pattern id="paper" width="210" height="210" patternUnits="userSpaceOnUse">
+      <rect width="210" height="210" filter="url(#paperNoise)"/>
+    </pattern>
+    <rect width="100%" height="100%" fill="url(#paper)"/>
+  </svg>
+  <dialog aria-labelledby="journey">
+    <h2 id="journey"></h2>
+    <p id="rules"></p>
+    <div id="choices"></div>
+    <button id="back"></button>
+    <small id="keys"></small>
+    <details><summary>Alder Bark</summary>@@NOTICE@@</details>
+  </dialog>
+</main>
+<script>
+'use strict';
+@@puzzles.js@@
+@@scene.js@@
+@@river.js@@
+</script>
+</body>
+</html>

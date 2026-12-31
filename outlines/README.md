@@ -32,6 +32,18 @@ just enough room beside a curve](toovo/). The sample file works with
 `spacing`, `clearance` and `compare-text`. Only the ink check can find
 a new contact when every glyph position stays fixed.
 
+## Several letters on one sheet
+
+[Alder Bark](bobbin/) shares glints and cuts across a bilingual title.
+[Sunwheel](sunwheel/) uses a smaller drawing grid and keeps a hand-cut
+digit while changing fourteen letters. Both projects use ordinary SVG
+definitions and local references. Try `glyphry sheet --help` for a two-letter
+example. To see what the next edit will affect, filter the offline sheet
+proof by part name. Select a drawing for the exact Unicode characters,
+metrics and an overlay of the compiled versions.
+
+[![A shared detail changed in twelve drawings while the heart in О stayed in place](bobbin/review.png)](bobbin/)
+
 ## Reproduce a TTF
 
 Use the FontTools version listed by `glyphry doctor`. TTF builds of

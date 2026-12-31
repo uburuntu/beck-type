@@ -1,6 +1,6 @@
 //! Keep the SVG originals on disk. The project only chooses drawings,
 //! group membership, vertical metrics and deliberate pair adjustments.
-use super::{Page, geometry::Drawing, icons};
+use super::{Page, geometry::Drawing, icons, sheet};
 use crate::{Project, digest, document::Unique, parse, read};
 use serde::Deserialize;
 use std::{
@@ -19,6 +19,7 @@ pub(super) struct Design {
     pub space: u16,
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
+    pub sheet: Option<sheet::Master>,
     pub icons: Option<Unique<String, icons::Definition>>,
     #[serde(skip)]
     pub icon_names: BTreeMap<char, String>,
@@ -59,6 +60,9 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
     }
     let mut seen = BTreeSet::from([' ']);
     let mut paths = BTreeSet::new();
+    if spec.sheet.is_some() {
+        paths.insert(sheet::FILE.to_owned());
+    }
     for (chars, file) in &spec.drawings.0 {
         if !filename(file) {
             return Err("use a simple SVG filename in art/ with ASCII letters, digits, dash or underscore and .svg".into());
@@ -140,7 +144,14 @@ impl Source {
         }
         let mut files = BTreeMap::new();
         let mut digests = BTreeMap::new();
-        for name in design.drawings.0.values() {
+        let original = design.sheet.iter().map(|_| sheet::FILE);
+        for name in design
+            .drawings
+            .0
+            .values()
+            .map(String::as_str)
+            .chain(original)
+        {
             let path = art.join(name);
             if !path
                 .symlink_metadata()
@@ -153,7 +164,12 @@ impl Source {
             let svg =
                 fs::read_to_string(path).map_err(|_| format!("cannot read UTF-8 art/{name}"))?;
             digests.insert(name, digest(svg.as_bytes()));
-            files.insert(name.clone(), svg);
+            files.insert(name.to_owned(), svg);
+        }
+        if let Some(master) = &design.sheet
+            && digests[sheet::FILE] != master.sha256
+        {
+            return Err("conflict: art/sheet.svg changed. Keep a copy of the edit, restore the accepted sheet and submit the copy using propose --sheet".into());
         }
         let fingerprint =
             digest(&serde_json::to_vec(&(digest(&project), digest(&manifest), digests)).unwrap());

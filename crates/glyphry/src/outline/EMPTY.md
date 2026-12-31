@@ -33,3 +33,11 @@ SVG next to its icon list, propose the list with `--icons` and review it
 in an offline specimen. After applying, use `glyphry icons .` for the
 character map and `glyphry redraw . @key copy.svg` to reopen a named drawing.
 Keep this folder, including its manifest, artwork and notice.
+
+## Keep shared details on an editable sheet
+
+Try `glyphry sheet --help` for a complete SVG example. Use
+`glyphry propose . --sheet letters.svg > letters.patch` and review
+`glyphry sheet . letters.patch --proof letters.html`. After applying,
+use `glyphry redraw . --sheet before.svg` to recover the layered original.
+Edit a separate copy and pass `--from before.svg` with the new sheet.

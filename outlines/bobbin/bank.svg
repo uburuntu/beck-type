@@ -1,0 +1,50 @@
+<g id="riverbank" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="rush">
+      <path d="M0 0Q18 -155 -9 -290" stroke="#175966" stroke-width="9" fill="none"/>
+      <path d="M-5 -195Q-6 -220 -11 -263" stroke="#493347" stroke-width="36" fill="none"/>
+      <path d="M-7 -201Q-6 -216 -12 -261" stroke="#9b5641" stroke-width="25" fill="none"/>
+      <path d="M-16 -224L-19 -256" stroke="#df9953" stroke-width="7" fill="none"/>
+    </g>
+    <g id="grass">
+      <path d="M-45 0Q-95 -102 -169 -131Q-93 -121 -41 -72Q-90 -188 -124 -201Q-51 -175 -21 -111Q-20 -176 4 -237Q9 -137 13 -105Q41 -195 96 -211Q51 -147 45 -83Q86 -143 175 -148Q92 -108 51 0Z" fill="url(#reeds)"/>
+      <path d="M-45 -43Q-38 -68 -95 -139Q-36 -101 -32 -62M-1 -81Q-8 -120 0 -174Q8 -115 -1 -81M21 -25Q51 -90 94 -112Q59 -77 21 -25" fill="#56b16a"/>
+    </g>
+    <g id="buds">
+      <path d="M0 -1C-23 -26 10 -37 9 -9C21 -37 47 -6 18 0C49 18 17 37 8 11C1 45 -22 25 -10 11C-31 17 -32 -16 0 -1Z" fill="#ffb571" stroke="#3e4d4e" stroke-width="3"/>
+      <circle cx="4" cy="3" r="8" fill="#fff982"/>
+    </g>
+  </defs>
+  <use href="#lily" transform="translate(1449 809) rotate(-5) scale(.93 .92)"/>
+  <use href="#lotus" transform="translate(1448 803) rotate(-5) scale(.94)"/>
+  <use href="#lily" transform="translate(1211 861) rotate(2) scale(-.7 .69)"/>
+  <use href="#lily" transform="translate(278 833) rotate(5) scale(.74 .68)"/>
+  <use href="#lily" transform="translate(180 782) rotate(-4) scale(-.86 .84)"/>
+  <use href="#lotus" transform="translate(174 784) rotate(-7) scale(.82)"/>
+  <path d="M0 803Q56 785 118 823Q132 811 155 828Q220 819 270 905H0Z M1600 756C1544 784 1556 805 1518 822Q1419 830 1347 901H1600Z" fill="#195065"/>
+  <use href="#rush" transform="translate(50 856) rotate(-4)"/>
+  <use href="#rush" transform="translate(46 855) rotate(20) scale(.83)"/>
+  <use href="#rush" transform="translate(1560 888) rotate(7)"/>
+  <use href="#rush" transform="translate(1574 896) rotate(-14) scale(.71)"/>
+  <use href="#grass" transform="translate(1598 894) rotate(-17) scale(-.9 .94)"/>
+  <use href="#grass" transform="translate(59 919) rotate(14) scale(.85 1.02)"/>
+  <g color="#20666a">
+    <use href="#sprig" transform="translate(103 900) scale(1.15 .77)"/>
+    <use href="#sprig" transform="translate(1512 913) rotate(-13) scale(-1 .79)"/>
+  </g>
+  <path d="M0 800Q81 851 94 888Q152 817 190 859Q248 850 259 902H0Z M1600 819Q1542 853 1512 879Q1440 830 1393 904H1600Z" fill="#133e58"/>
+  <use href="#buds" transform="translate(128 845) rotate(-9) scale(.83)"/>
+  <use href="#buds" transform="translate(165 857) rotate(21) scale(.53)"/>
+  <use href="#buds" transform="translate(1506 861) rotate(-3) scale(.72)"/>
+  <use href="#buds" transform="translate(1545 866) rotate(12) scale(.44)"/>
+  <g fill="#ffffd4">
+    <use href="#spark" transform="translate(428 753) rotate(-8) scale(.58)"/>
+    <use href="#spark" transform="translate(390 770) scale(.28)"/>
+    <use href="#spark" transform="translate(1253 811) rotate(-6) scale(.57)"/>
+    <use href="#spark" transform="translate(1288 800) scale(.36)"/>
+    <use href="#spark" transform="translate(711 522) rotate(7) scale(.53)"/>
+    <use href="#spark" transform="translate(1416 544) rotate(2) scale(.59)"/>
+    <use href="#spark" transform="translate(242 503) scale(.45)"/>
+    <circle cx="313" cy="773" r="5"/><circle cx="1056" cy="846" r="3"/><circle cx="849" cy="857" r="5"/>
+  </g>
+</g>

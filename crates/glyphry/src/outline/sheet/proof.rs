@@ -1,0 +1,80 @@
+//! Review the actual font and identify master parts behind each drawing.
+use super::{Check, FILE, prepare};
+pub use crate::outline::proof::Specimen;
+use crate::{
+    digest, label,
+    outline::proof::{Snapshot, html},
+};
+use base64::{Engine, engine::general_purpose::STANDARD};
+use serde_json::json;
+use std::{collections::BTreeMap, path::Path};
+
+/// Make a private, offline type tester for an outline project. If a patch
+/// is given, also show the previous font and the effect on each drawing.
+/// Samples are embedded only in the HTML.
+pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check<Specimen> {
+    let samples = samples
+        .map(label::sample_texts)
+        .transpose()?
+        .unwrap_or_default();
+    let proof = Snapshot::load(dir, patch)?;
+    let art = &proof.source;
+    let mut panels = BTreeMap::new();
+    let prepared;
+    let master = art.design.sheet.as_ref();
+    if let Some(spec) = master {
+        prepared = prepare::sheet(art.design.page, &art.files[FILE], spec.cutout.as_deref())?;
+        for (group, panel) in &prepared {
+            for c in group.chars() {
+                panels.insert(c, (group, panel));
+            }
+        }
+    }
+    let mut groups = vec![];
+    for (group, file) in &art.design.drawings.0 {
+        let c = group.chars().next().unwrap();
+        let panel = panels.get(&c);
+        let separate = panel.is_some_and(|(key, p)| group != *key || art.files[file] != p.page.svg);
+        let tile = &proof.glyphs[&c];
+        let before = proof.previous.as_ref().and_then(|glyphs| glyphs.get(&c));
+        let change = if proof.detached.contains(&c) {
+            "detached"
+        } else if proof.edited.contains(&c) && before.is_none() {
+            "added"
+        } else if before.is_some_and(|old| old.contours != tile.contours) {
+            "redrawn"
+        } else if separate {
+            "independent"
+        } else {
+            "kept"
+        };
+        let parts = panel.map_or(&[][..], |(_, p)| p.parts.as_slice());
+        let mut row = json!({
+            "group":group, "file":file, "source_sha256":digest(art.files[file].as_bytes()),
+            "change":change, "advance":tile.width, "left":tile.left, "parts":parts,
+            "independent":separate
+        });
+        if let Some(old) = before {
+            row["before"] = json!({"advance":old.width, "left":old.left});
+        }
+        groups.push(row);
+    }
+    let original = proof.original()?;
+    proof.confirm(dir)?;
+    let report = json!({
+        "family":proof.family(), "sha256":digest(&proof.font),
+        "original_sha256":original.as_deref().map(digest),
+        "sheet_sha256":master.map(|s| &s.sha256), "groups":groups
+    });
+    let data = json!({
+        "family":proof.family(), "font": STANDARD.encode(&proof.font),
+        "original":original.as_ref().map(|font| STANDARD.encode(font)),
+        "coverage":proof.glyphs.keys().collect::<String>(),
+        "previousCoverage":proof.previous.as_ref().map(|o| o.keys().collect::<String>()),
+        "groups":report["groups"], "notice":proof.notice.trim(), "samples":samples
+    });
+    Ok(Specimen {
+        report,
+        html: html(include_str!("page.html"), &data),
+    })
+}

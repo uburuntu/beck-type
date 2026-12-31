@@ -1,0 +1,76 @@
+<g id="skate" transform="translate(3 39) scale(.974) rotate(-12 565 825)" stroke="#211042" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <path id="boot-shape" d="M302 561C304 627 309 689 294 745C274 810 263 842 276 900Q279 915 293 916L789 916C865 916 903 893 904 858C906 824 883 799 842 789L738 770Q678 758 633 716C579 666 549 588 528 553C481 537 337 509 302 561Z"/>
+    <clipPath id="shoe-mask"><use href="#boot-shape"/></clipPath>
+  </defs>
+  <!-- Rear plate and the toe stop -->
+  <path d="M315 884H844L830 969H772L750 952H474L455 969H336Z" fill="#3f2d83"/>
+  <path d="M463 925H703V952H463Z" fill="#56dfd0" stroke-width="8"/>
+  <path d="M774 910L862 894L901 965L856 977Z" fill="#ffcf3b"/>
+  <path d="M845 967L905 949Q917 944 924 956L934 986Q938 998 924 1002L860 1022Q847 1025 842 1013L834 987Q829 972 845 967Z" fill="#ff568e"/>
+  <path d="M842 994L927 968" stroke-width="6"/>
+  <path d="M348 937L394 1017H448L497 923Z M679 933L739 1017H788L831 922Z" fill="#ffb442"/>
+  <path d="M368 953L403 1004 M707 953L737 1004" stroke="#fff2cd" stroke-width="7"/>
+  <!-- Far wheels, then the visible pair -->
+  <g transform="translate(408 1011)">
+    <use href="#wheel"/>
+    <use href="#wheel" x="349"/>
+  </g>
+  <!-- Protective welt -->
+  <path d="M276 874L343 871L896 842C918 867 902 903 873 920Q854 936 781 942L546 942Q519 942 489 931L456 928L454 951H285Q269 951 269 935V891Q269 879 276 874Z" fill="#53dac8"/>
+  <path d="M275 922H454" stroke-width="6"/>
+  <path d="M534 928H782Q853 928 881 898" stroke="#fff2cd" stroke-width="6" fill="none"/>
+  <path d="M291 933H432" stroke="#2b7a9e" stroke-width="5"/>
+  <!-- Tongue and padded collar -->
+  <path d="M486 558Q512 494 551 515Q570 526 591 573C630 659 678 713 787 765L755 804L636 763L543 654Z" fill="#ff5b88"/>
+  <path d="M531 532Q548 525 558 543L573 573" stroke="#fff1cf" stroke-width="7" fill="none"/>
+  <path d="M559 543L626 660L564 690L515 563Z" fill="url(#inkdots)" stroke="none"/>
+  <use href="#boot-shape" fill="#fff1cc"/>
+  <g clip-path="url(#shoe-mask)" stroke="none">
+    <path d="M247 688L328 715C310 830 412 886 518 880L809 880Q869 878 913 841V941H235Z" fill="#ffc48a"/>
+    <path d="M249 833C323 861 368 848 431 842C501 832 566 860 627 879L746 913H261Z" fill="url(#peaches)"/>
+    <path d="M294 566L509 583L532 622Q420 597 302 612Z" fill="#ffbc82"/>
+    <path d="M291 584L496 595L511 619Q421 603 302 626Z" fill="url(#peaches)"/>
+    <!-- Heel counter -->
+    <path d="M246 812Q355 759 410 803C453 835 457 877 478 931H245Z" fill="#ff608e" stroke="#211042" stroke-width="8"/>
+    <path d="M247 829Q360 779 393 814C418 838 433 868 446 907H243Z" fill="url(#inkdots)" opacity=".52"/>
+    <path d="M265 833Q347 793 386 816Q414 831 441 903" fill="none" stroke="#fff2d3" stroke-width="4" stroke-dasharray="8 9"/>
+    <!-- Toe reinforcement -->
+    <path d="M762 765C805 790 759 846 714 913H924V740Z" fill="#ff5a8b" stroke="#211042" stroke-width="8"/>
+    <path d="M775 811C784 860 840 890 917 845L904 921L704 922Z" fill="#d92d70"/>
+    <path d="M766 785Q774 825 697 904" fill="none" stroke="#211042" stroke-width="4" stroke-dasharray="7 10"/>
+    <path d="M796 805Q843 801 867 833" fill="none" stroke="#fff1cc" stroke-width="11"/>
+    <path d="M873 844L875 850" fill="none" stroke="#fff1cc" stroke-width="9"/>
+    <!-- Triple color swoop, hand drawn -->
+    <path d="M266 612C435 652 456 766 603 817Q673 841 729 839C650 890 511 874 429 805C366 751 331 745 258 750Z" fill="#53dfcf" stroke="#211042" stroke-width="8"/>
+    <path d="M270 615C435 648 457 766 607 819Q660 838 710 840C644 856 539 842 459 783C372 718 348 704 266 702Z" fill="#ffce37"/>
+    <path d="M267 615C418 647 446 744 592 814C468 786 402 678 266 662Z" fill="#ff598d"/>
+    <path d="M267 612C435 652 456 766 603 817Q673 841 729 839" fill="none" stroke="#211042" stroke-width="8"/>
+    <path d="M295 727Q367 726 430 784" fill="none" stroke="#fff4cf" stroke-width="5"/>
+    <path d="M475 818Q552 862 625 860" fill="none" stroke="#fff4cf" stroke-width="5"/>
+    <path d="M260 879Q362 875 447 887Q492 900 537 900H828Q899 885 913 842" fill="none" stroke="#211042" stroke-width="5" stroke-dasharray="8 9"/>
+  </g>
+  <use href="#boot-shape" fill="none"/>
+  <path d="M296 515C304 489 352 498 414 508Q477 515 515 539Q532 551 525 575L517 590Q507 598 477 590C416 574 361 569 305 579Q289 574 291 556Z" fill="#ff567e"/>
+  <path d="M302 559C349 549 426 554 482 571Q500 580 507 572" fill="none" stroke="#af2866" stroke-width="8"/>
+  <path d="M314 521Q336 514 394 523M411 526L430 529" stroke="#fff2d3" stroke-width="8" fill="none"/>
+  <path d="M478 557C522 637 548 746 691 801Q721 811 740 795L750 769C661 723 588 631 543 536Q519 520 478 557Z" fill="#ffba6e" stroke-width="7"/>
+  <path d="M465 585C503 674 567 767 693 810" stroke-width="4" stroke-dasharray="8 8" fill="none"/>
+  <path d="M619 824Q643 834 688 836" stroke="#fff7d8" stroke-width="5" fill="none"/>
+  <!-- Seven knotted laces -->
+  <use href="#lace" transform="translate(515 563) rotate(1)"/>
+  <use href="#lace" transform="translate(536 608) rotate(-3)"/>
+  <use href="#lace" transform="translate(560 649) rotate(-9)"/>
+  <use href="#lace" transform="translate(587 689) rotate(-14)"/>
+  <use href="#lace" transform="translate(620 722) rotate(-21)"/>
+  <use href="#lace" transform="translate(658 750) rotate(-28)"/>
+  <use href="#lace" transform="translate(702 773) rotate(-34)"/>
+  <!-- Star medallion -->
+  <g transform="translate(437 700) rotate(9)">
+    <circle r="83" fill="#ffcf37" stroke-width="9"/>
+    <circle r="67" fill="#211042" stroke-width="0"/>
+    <path d="M-11 -48Q-12 -40 -20 -29Q-36 -9 -54 -7Q-63 -5 -63 2Q-63 6 -54 8Q-17 13 -9 50Q-7 60 0 60Q7 60 8 49Q16 16 50 8Q61 6 61 0Q60 -7 50 -8Q13 -16 8 -50Q6 -59 0 -59Q-8 -59 -11 -48Z" fill="#fff1cd" stroke="none"/>
+    <use href="#spark" fill="#ff568a" stroke="none" transform="scale(.58)"/>
+    <path d="M-69 -26Q-58 -57 -24 -70" stroke="#fff3d4" stroke-width="6" fill="none"/>
+  </g>
+</g>

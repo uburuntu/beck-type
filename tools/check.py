@@ -122,6 +122,36 @@ def check_additions(prefix, tmp):
     return json.loads(patch.read_bytes()), trial, result, report, snapshot(project)
 
 
+def check_sheet(prefix, tmp):
+    # Exercise the documented example through each client.
+    project = tmp / "lamps"
+    run(*prefix, "init", project, "Lamps", "--outline", "--empty")
+    guide = (ROOT / "crates/glyphry-cli/src/guide.md").read_text()
+    first = guide.split("# Draw a sheet\n", 1)[1].split("<svg", 1)[1].split("</svg>", 1)[0]
+    master = tmp / "master.svg"
+    master.write_text("<svg" + first + "</svg>")
+    patch = tmp / "first.patch"
+    patch.write_text(run(*prefix, "propose", project, "--sheet", master, capture=True))
+    result = json.loads(run(*prefix, "apply", project, patch, capture=True))
+    before = tmp / "before.svg"
+    run(*prefix, "redraw", project, "--sheet", before)
+    assert before.read_bytes() == master.read_bytes()
+    master.write_text(before.read_text().replace('rx="50"', 'rx="10"', 1))
+    patch.write_text(run(*prefix, "propose", project, "--sheet", master, "--from", before,
+                         capture=True))
+    proof = tmp / "letters.html"
+    samples = tmp / "lights.json"
+    samples.write_text('["ILL","LIL"]')
+    report = json.loads(run(*prefix, "sheet", project, patch, "--samples", samples,
+                            "--proof", proof, capture=True))
+    assert report["original_sha256"] == result["sha256"]
+    assert [r["group"] for r in report["groups"]] == ["IІ", "L"]
+    assert all(r["parts"] == ["stem"] and r["change"] == "redrawn" for r in report["groups"])
+    approved = json.loads(run(*prefix, "apply", project, patch, capture=True))
+    assert approved["sha256"] == report["sha256"]
+    return json.loads(patch.read_bytes()), report, proof.read_bytes(), snapshot(project)
+
+
 def check_icons(prefix, tmp):
     project = tmp / "night"
     run(*prefix, "init", project, "Nightline", "--outline", "--empty")
@@ -212,7 +242,8 @@ def check_edits(binary):
             split = check_split(prefix, Path(tmp))
             additions = check_additions(prefix, Path(tmp))
             icons = check_icons(prefix, Path(tmp))
-            results.append((split, additions, icons, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
+            letters = check_sheet(prefix, Path(tmp))
+            results.append((split, additions, icons, letters, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
                             drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),

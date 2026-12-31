@@ -1,6 +1,9 @@
 //! Convert single-ink SVG pages into editable compound paths for review.
 //! Runs the locally installed Inkscape only for explicitly requested strokes.
+mod parts;
 mod shapes;
+mod sheet;
+pub use sheet::{Panel, sheet};
 mod unite;
 use super::{
     Page, contours,
@@ -33,6 +36,9 @@ impl Style {
         self.0.get(name).map(String::as_str).unwrap_or(default)
     }
     fn derive(&self, node: Node, primitives: bool) -> Check<Self> {
+        self.read(node, primitives, false)
+    }
+    fn read(&self, node: Node, primitives: bool, panel: bool) -> Check<Self> {
         let mut s = self.clone();
         let mut seen = BTreeSet::new();
         let mut set = |key: &str, value: &str| -> Check<()> {
@@ -69,12 +75,16 @@ impl Style {
             Ok(())
         };
         for a in node.attributes() {
+            if primitives && parts::placement(node, a) {
+                continue;
+            }
             if a.namespace().is_some() {
                 return Err(PROFILE.into());
             }
             match a.name() {
                 "d" if node.has_tag_name((NS, "path")) => (),
                 k if primitives && shapes::attribute(node.tag_name().name(), k) => (),
+                "data-char" | "data-chars" | "data-width" | "data-advance" if panel => (),
                 "id" | "style" | "transform" => (),
                 k => set(k, a.value().trim())?,
             }
@@ -180,104 +190,69 @@ impl Scene {
             layers: vec![],
             ink: String::new(),
         };
-        result.visit(root, Style::default(), Affine::IDENTITY, 0, mode)?;
+        parts::Painter::new(root, mode)?.page(
+            &mut result,
+            root,
+            Style::default(),
+            Affine::IDENTITY,
+        )?;
         if result.layers.is_empty() {
             return Err("empty artwork".into());
         }
         Ok(result)
     }
-    fn visit(
-        &mut self,
-        node: Node,
-        parent: Style,
-        outer: Affine,
-        depth: usize,
-        mode: &Method,
-    ) -> Check<()> {
+    fn paint(&mut self, child: Node, style: Style, matrix: Affine, mode: &Method) -> Check<()> {
         let unite = matches!(mode, Method::Unite(_));
-        if depth > 8 {
-            return Err("too many nested groups".into());
+        let tag = child.tag_name();
+        if tag.namespace() != Some(NS)
+            || !(tag.name() == "path" || unite && shapes::supported(tag.name()))
+            || !child.children().all(inert)
+        {
+            return Err(PROFILE.into());
         }
-        for child in node.children().filter(|n| !inert(*n)) {
-            if depth == 0
-                && ((child.has_tag_name((NS, "title")) && child.children().all(|n| n.is_text()))
-                    || ((child.has_tag_name((NS, "defs"))
-                        || child.has_tag_name((SODIPODI, "namedview")))
-                        && child.children().all(inert)))
-            {
-                continue;
-            }
-            if !unite && shapes::supported(child.tag_name().name()) {
-                return Err(
-                    "use --unite for basic SVG shapes or convert them to paths first".into(),
-                );
-            }
-            let style = parent.derive(child, unite)?;
-            let mut matrix = outer;
-            if let Some(t) = child.attribute("transform") {
-                let m = t
-                    .parse::<svgtypes::Transform>()
-                    .map_err(|_| "invalid transform")?;
-                matrix = outer * Affine::new([m.a, m.b, m.c, m.d, m.e, m.f]);
-                if !matrix.is_finite()
-                    || matrix.determinant().abs() < 1e-7
-                    || matrix.as_coeffs().iter().any(|x| x.abs() > 16000.)
-                {
-                    return Err("invalid or collapsed transform".into());
-                }
-            }
-            if child.has_tag_name((NS, "g")) {
-                self.visit(child, style, matrix, depth + 1, mode)?;
-                continue;
-            }
-            let tag = child.tag_name();
-            if tag.namespace() != Some(NS)
-                || !(tag.name() == "path" || unite && shapes::supported(tag.name()))
-                || !child.children().all(inert)
-                || self.layers.len() >= 32
-            {
-                return Err(PROFILE.into());
-            }
-            let fill = style.get("fill", "#000000");
-            let stroke = style.get("stroke", "none");
-            if (fill == "none") == (stroke == "none") {
-                return Err(PROFILE.into());
-            }
-            let c = if stroke != "none" { stroke } else { fill };
-            let cutter = matches!(mode, Method::Unite(Some(color)) if color == c);
-            if !cutter {
-                if !self.ink.is_empty() && self.ink != c {
-                    return Err(if unite {
-                        format!(
-                            "found both {} and {c}. Use one ink and choose an explicit --cutout COLOR for holes",
-                            self.ink
-                        )
-                    } else {
-                        "multiple inks. Cut holes into a compound path or use --unite --cutout COLOR".into()
-                    });
-                }
-                self.ink = c.to_owned();
-            }
-            let path = if tag.name() == "path" {
-                let policy = if stroke == "none" {
-                    PathMode::Filled
-                } else if unite {
-                    PathMode::Stroke
+        if self.layers.len() >= 32 {
+            return Err("use up to 32 painted objects per glyph, including repeated parts".into());
+        }
+        let fill = style.get("fill", "#000000");
+        let stroke = style.get("stroke", "none");
+        if (fill == "none") == (stroke == "none") {
+            return Err(PROFILE.into());
+        }
+        let c = if stroke != "none" { stroke } else { fill };
+        let cutter = matches!(mode, Method::Unite(Some(color)) if color == c);
+        if !cutter {
+            if !self.ink.is_empty() && self.ink != c {
+                return Err(if unite {
+                    format!(
+                        "found both {} and {c}. Use one ink and choose an explicit --cutout COLOR for holes",
+                        self.ink
+                    )
                 } else {
-                    PathMode::StraightStroke
-                };
-                read_path(child.attribute("d").ok_or("missing d")?, policy)?
-            } else {
-                shapes::path(child, stroke != "none", unite::tolerance(matrix)?)?
-            };
-            self.layers.push(Layer {
-                style,
-                matrix,
-                path,
-                id: None,
-                cutter,
-            });
+                    "multiple inks. Cut holes into a compound path or use --unite --cutout COLOR"
+                        .into()
+                });
+            }
+            self.ink = c.to_owned();
         }
+        let path = if tag.name() == "path" {
+            let policy = if stroke == "none" {
+                PathMode::Filled
+            } else if unite {
+                PathMode::Stroke
+            } else {
+                PathMode::StraightStroke
+            };
+            read_path(child.attribute("d").ok_or("missing d")?, policy)?
+        } else {
+            shapes::path(child, stroke != "none", unite::tolerance(matrix)?)?
+        };
+        self.layers.push(Layer {
+            style,
+            matrix,
+            path,
+            id: None,
+            cutter,
+        });
         Ok(())
     }
     fn finish(self, expanded: &BTreeMap<String, BezPath>) -> Check<String> {

@@ -12,3 +12,5 @@ examples/field-notes/*/OFL.txt -text -whitespace
 *.beck text eol=lf
 arcade/seed/**/*.svg text eol=lf
 arcade/nightline/art/**/*.svg text eol=lf
+outlines/bobbin/**/*.svg text eol=lf
+outlines/sunwheel/**/*.svg text eol=lf

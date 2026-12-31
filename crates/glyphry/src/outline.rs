@@ -4,6 +4,8 @@ mod contours;
 mod geometry;
 pub mod icons;
 pub mod prepare;
+mod proof;
+pub mod sheet;
 mod source;
 pub mod spacing;
 mod svg;

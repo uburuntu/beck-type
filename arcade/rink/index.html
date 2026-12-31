@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="rights" content="{{NOTICE}}">
+<title>Roller Daze · Sunwheel Roller Rink</title>
+<style>{{CSS}}</style>
+</head>
+<body>
+<main id="rink" data-mode="title" aria-label="Roller Daze">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <section id="poster" aria-label="Start">
+    <div class="brand"><i></i>SUNWHEEL ROLLER RINK<i></i></div>
+    <svg id="title" role="img" aria-label="ROLLER DAZE" viewBox="-509 -264 1018 530"
+         fill="var(--ink)" stroke="var(--ink)" stroke-linejoin="round" text-anchor="middle" paint-order="stroke fill">
+      <defs>
+        <g id="letters">
+          <text font-size="241" x="-10" y="-13">ROLLER</text>
+          <text font-size="247" x="9" y="180">DAZE</text>
+        </g>
+        <path id="flash" d="M0 -52Q4 -7 39 0Q4 7 0 52Q-4 7 -39 0Q-4 -7 0 -52Z"/>
+      </defs>
+      <g transform="rotate(-4) skewX(-10)">
+        <g stroke-width="27">
+          <use href="#letters" x="19" y="27"/>
+          <use href="#letters" x="12" y="18"/>
+          <use href="#letters" x="6" y="9"/>
+          <use href="#letters"/>
+        </g>
+        <use href="#letters" x="11" y="15" fill="var(--pink)" stroke="var(--pink)" stroke-width="10"/>
+        <use href="#letters" x="4" y="7" stroke-width="14"/>
+        <text font-size="241" x="-10" y="-13" fill="var(--cream)" stroke-width="13">ROLLER</text>
+        <text font-size="247" x="9" y="180" fill="var(--gold)" stroke-width="13">DAZE</text>
+        <g fill="var(--cream)" stroke-width="7">
+          <use href="#flash" x="-386" y="93"/>
+          <use href="#flash" transform="translate(-343 155) scale(.5)"/>
+          <use href="#flash" x="384" y="115"/>
+          <use href="#flash" transform="translate(429 54) scale(.54)"/>
+        </g>
+      </g>
+    </svg>
+    <div id="result" hidden>
+      <h1 id="outcome">YOU WIN!</h1>
+      <strong id="total">00000</strong>
+      <div id="stats"></div>
+    </div>
+    <div id="objective">HIT 7777 IN 47 SECONDS</div>
+    <button id="play" class="primary"><i></i><span id="action">PLAY</span></button>
+    <div id="tip">USE ARROWS OR TAP A LANE</div>
+  </section>
+  <section id="guide" aria-label="How to score">
+    <div><img alt="" data-key="star"><div>STAR<strong>100 PTS</strong></div></div>
+    <div><span id="lucky">7</span><div>7 STARS<strong>777 BONUS</strong></div></div>
+    <div><img alt="" data-key="cone"><div>CONE<strong>RESETS METER</strong></div></div>
+  </section>
+  <section id="hud" aria-label="Scoreboard" hidden>
+    <div id="readouts">
+      <div class="counter">SCORE<strong id="score">00000</strong></div>
+      <div id="middle">
+        <div id="meter" role="meter" aria-label="Stars toward jackpot" aria-valuemin="0" aria-valuemax="7" aria-valuenow="0">
+          <b>J</b><b>A</b><b>C</b><b>K</b><b>P</b><b>O</b><b>T</b>
+        </div>
+        <span id="target">GOAL 7777</span>
+      </div>
+      <div class="counter">TIME<strong id="clock">00:47</strong></div>
+      <button id="pause" aria-label="Pause"><i></i><i></i></button>
+    </div>
+    <div id="steer" aria-label="Choose a lane">
+      <button data-lane="-1" aria-label="Left lane"><i></i></button>
+      <button data-lane="0" aria-label="Middle lane"><i></i></button>
+      <button data-lane="1" aria-label="Right lane"><i></i></button>
+    </div>
+  </section>
+  <section id="break" aria-label="Paused" hidden>
+    <h1>PAUSED</h1>
+    <button id="resume" class="primary"><i></i>RESUME</button>
+  </section>
+  <div id="live" role="status"></div>
+</main>
+<script>
+"use strict";
+(() => {
+const sprites={{SPRITES}};
+{{SCENE}}
+{{GAME}}
+})();
+</script>
+</body>
+</html>

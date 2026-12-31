@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Glyphry · Sheet proof</title>
+<style>
+  :root {
+    --paper: #f6f4ec;
+    --ink: #172725;
+    --muted: #525e59;
+    --rule: #cdcfc3;
+    --red: #af3922;
+    --cool: #215da0;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; min-width: 0 }
+  [hidden] { display: none !important }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 15px/1.4 "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  main { width: min(92%, 1260px); margin: 0 auto 48px }
+  h1, h2, p { margin: 0 }
+  h1, h2 { font: 500 2.5rem/1.08 Georgia, "Times New Roman", serif; letter-spacing: -.035em }
+  h2 { font-size: 1.65rem }
+  button, input, select {
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    min-height: 40px;
+    padding: 0 10px;
+  }
+  option { background: var(--paper); color: var(--ink) }
+  select, button { cursor: pointer; touch-action: manipulation }
+  button:disabled { opacity: .45; cursor: default }
+  button, select { font-weight: 500; font-size: .875rem }
+  button:hover:enabled, select:hover { border-color: currentColor }
+  :focus-visible { outline: 3px solid #0070d2; outline-offset: 2px; z-index: 2 }
+  .small, code { font: .78rem/1.4 var(--mono); letter-spacing: .01em }
+  .muted { color: var(--muted) }
+  .row { display: flex; align-items: center; gap: 8px }
+  .between { justify-content: space-between; flex-wrap: wrap }
+  .masthead { margin: 22px 0 18px }
+  .identity { gap: 15px }
+  #total { padding-left: 15px; border-left: 1px solid var(--rule) }
+  .brand { color: var(--red); text-transform: uppercase; font-weight: bold; letter-spacing: .08em }
+  #notice { max-width: 100ch; margin-top: 8px }
+  #error { margin: 50px 0 }
+  .hero {
+    --rule: #67736f;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 0 clamp(12px, 2vw, 28px);
+  }
+  .hero :focus-visible { outline-color: #ffb674 }
+  #sample {
+    min-height: clamp(6rem, 15vw, 12rem);
+    align-content: center;
+    text-align: center;
+    padding: 12px 0;
+    font-weight: normal;
+    font-synthesis: none;
+    font-kerning: normal;
+    line-height: 1.18;
+    white-space: pre-wrap;
+    max-height: max(20rem, 50vh);
+    overflow: auto;
+  }
+  .missing {
+    display: inline-block;
+    height: .7em;
+    width: .52em;
+    margin: 0 .04em;
+    vertical-align: baseline;
+    background: repeating-linear-gradient(-45deg, transparent 0 4px, #ffb674 5px 6px);
+    border: 1px solid #ffb674;
+  }
+  #warning { color: #ffca92; text-align: center; padding-bottom: 12px }
+  .tools { border-top: 1px solid var(--rule); padding: 12px 0; gap: 16px }
+  .switch { gap: 0 }
+  .switch button { padding: 0 16px }
+  .switch button:first-child { border-radius: 3px 0 0 3px }
+  .switch button:last-child { border-radius: 0 3px 3px 0 }
+  .switch button[aria-pressed=true] { color: var(--ink); background: var(--paper); border-color: var(--paper) }
+  .title { flex: 1 }
+  #title { flex: 1 1 6ch; font-size: 1rem; width: 100% }
+  #samples { max-width: 9rem; flex: 0 1 9rem }
+  #size { max-width: 8rem }
+  .filters { margin: 18px 0 14px; gap: 10px }
+  #statuses { flex-wrap: wrap; gap: 6px }
+  #statuses button { gap: 7px; border-color: transparent; padding-inline: 9px }
+  #statuses button:hover { border-color: var(--rule) }
+  #statuses button[aria-pressed=true], #overlay[aria-pressed=true] {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .mark { display: inline-block; height: 9px; width: 9px; flex: none; background: currentColor }
+  .redrawn { background: #c24728; border-radius: 50% }
+  .independent { background: var(--cool); transform: rotate(45deg); margin-inline: 1px }
+  .kept { border: 1.5px solid currentColor; color: #667069; background: none }
+  .added { background: #157748; clip-path: polygon(0 34%,34% 34%,34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%) }
+  .detached { background: #7f3888; clip-path: polygon(50% 0,100% 100%,0 100%) }
+  [aria-pressed=true] .redrawn { background: #ff9371 }
+  [aria-pressed=true] .independent { background: #85c6ff }
+  [aria-pressed=true] .kept { color: #ccd5cf }
+  [aria-pressed=true] .added { background: #b1e6aa }
+  [aria-pressed=true] .detached { background: #e4a2f0 }
+  #part { max-width: min(15rem, 100%) }
+  .browser { display: grid; grid-template-columns: 1.32fr minmax(380px, 1fr); gap: clamp(18px, 3vw, 44px); align-items: start }
+  #index { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 1px; padding: 1px }
+  .tile {
+    position: relative;
+    box-shadow: 0 0 0 1px var(--rule);
+    padding: 11px 0 7px;
+    border: none;
+    background: var(--paper);
+    border-radius: 0;
+    color: var(--ink);
+  }
+  .tile:hover { background: #ebe9dc }
+  .tile[aria-pressed=true] { background: var(--ink); color: var(--paper) }
+  .tile .mark { position: absolute; top: 8px; right: 7px }
+  .tile b { display: block; font: 44px/54px Candidate; font-synthesis: none }
+  .tile code { display: block; font-size: .71rem; opacity: .84 }
+  #inspector {
+    position: sticky;
+    top: 12px;
+    grid-column: 2;
+    grid-row: 1;
+    scroll-margin-top: 12px;
+    border-block: 2px solid var(--ink);
+    padding-bottom: 13px;
+  }
+  .leaf { padding: 10px 0 }
+  .leaf button { font-size: 1.35rem; width: 42px; padding: 0 }
+  #position { margin-right: 4px }
+  .stage {
+    display: flex;
+    align-items: stretch;
+    background: #eaeae0;
+    gap: 1px;
+    isolation: isolate;
+  }
+  .frame { flex: 1; text-align: center; padding: 9px 0 12px }
+  .frame + .frame { border-left: 1px solid var(--rule) }
+  .frame svg, .absent { display: block; margin: 8px auto 0; height: clamp(160px, 15vw, 210px); width: 94%; overflow: visible }
+  .absent { align-content: center }
+  .frame text { white-space: pre; font-synthesis: none }
+  .caption button { min-height: 38px }
+  .caption { padding: 9px 0; border-bottom: 1px solid var(--rule) }
+  #state { font-weight: 600 }
+  #metrics { padding: 12px 0 4px; gap: 14px; flex-wrap: wrap }
+  #parts, #explanation { font-size: .875rem; padding-top: 5px }
+  .append { flex-wrap: wrap; margin-top: 12px }
+  .append button { font-size: .82rem }
+  #empty { margin: 10px 0 30px }
+  @media (min-width: 821px) {
+    .browser.few { grid-template-columns: var(--shelf) 1fr }
+    .few .frame svg, .few .absent { height: clamp(220px, 20vw, 280px) }
+  }
+  .browser.large { grid-template-columns: 1fr }
+  .large #inspector { position: static; grid-column: 1 }
+  .large .frame svg, .large .absent { height: clamp(250px, min(42vw, 55vh), 630px) }
+  @media (max-width: 820px) {
+    .tools { flex-wrap: wrap; gap: 10px; justify-content: space-between }
+    .title { order: -1; flex-basis: 100% }
+    .browser { grid-template-columns: 1fr }
+    #inspector { position: static; grid-column: 1 }
+    .frame svg, .absent { height: clamp(135px, 38vw, 220px) }
+    .filters { margin: 12px 0 }
+  }
+  @media (max-width: 560px) {
+    h1 { font-size: 2rem }
+    h2 { font-size: 1.4rem }
+    .masthead { margin: 14px 0 10px }
+    .identity { gap: 3px 8px }
+    #total { padding: 0; border: none }
+    .brand { font-size: .7rem; flex-basis: 100%; order: -1 }
+    #notice { font-size: .9rem }
+    #index { grid-template-columns: repeat(auto-fill, minmax(68px, 1fr)) }
+    #statuses { gap: 1px }
+    #statuses button { gap: 5px; padding: 0 6px; font-size: .8125rem }
+    #position { display: none }
+    .large .stage { flex-direction: column }
+    .large .frame + .frame { border-left: none; border-top: 1px solid var(--rule) }
+    .large .frame svg, .large .absent { height: clamp(195px, min(75vw, 32vh), 340px) }
+    .large .frame:only-child svg { height: min(97vw, 55vh) }
+    .caption button { padding-inline: 7px }
+    .leaf { gap: 4px }
+    .leaf .row { gap: 4px }
+    .switch button { padding: 0 9px }
+    #size { max-width: 7rem; padding-inline: 4px }
+    #size-label { display: none }
+    #samples { flex-basis: 6rem; padding-inline: 4px }
+    .title { gap: 5px }
+    .tools { gap: 8px 4px }
+    #metrics { gap: 5px 12px }
+  }
+  @media print {
+    * { print-color-adjust: exact }
+    #inspector { position: static }
+    .browser { display: block }
+    .filters, .tools { break-inside: avoid }
+    .tile, #inspector, .hero { break-inside: avoid }
+    #index { margin-top: 15px }
+    .append, .leaf button, .caption button { display: none }
+  }
+</style>
+<main>
+  <header class="masthead">
+    <div class="row between">
+      <div class="row between identity">
+        <h1 id="family"></h1>
+        <span class="small muted" id="total"></span>
+      </div>
+      <span class="brand row small">
+        <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true">
+          <path fill="none" stroke="currentColor" stroke-width="4" d="M12 0v24M0 12h24M3.5 3.5l17 17M3.5 20.5l17-17"/>
+        </svg>
+        Glyphry / Sheet proof
+      </span>
+    </div>
+    <p class="muted" id="notice"></p>
+  </header>
+  <noscript>Enable JavaScript to compare the embedded fonts.</noscript>
+  <p id="error" role="alert" hidden></p>
+  <div id="proof" hidden>
+    <section class="hero" aria-label="Title preview">
+      <div id="sample" dir="auto"></div>
+      <p id="warning" role="status"></p>
+      <div class="tools row">
+        <div class="switch row" id="versions" role="group" aria-label="Title version">
+          <button id="before" aria-pressed="false">Before</button>
+          <button id="after" aria-pressed="true">After</button>
+        </div>
+        <div class="title row">
+          <label for="title">Title</label>
+          <input id="title" autocomplete="off" spellcheck="false" placeholder="Type a title" dir="auto">
+          <select aria-label="Sample titles" id="samples"><option value="">Samples</option></select>
+        </div>
+        <label class="row"><span id="size-label">Size</span>
+          <select id="size" aria-label="Title size"><option value="0">Fit</option></select>
+        </label>
+      </div>
+    </section>
+    <div class="filters row between">
+      <div class="row" role="group" aria-label="Filter drawings" id="statuses"></div>
+      <select id="part" aria-label="Filter by sheet part"><option value="">All parts</option></select>
+    </div>
+    <div class="browser" id="browser">
+      <section id="inspector" aria-label="Drawing detail">
+        <div class="row between leaf">
+          <div class="row" aria-live="polite" aria-atomic="true">
+            <h2 id="name"></h2><code class="muted" id="code"></code>
+          </div>
+          <div class="row">
+            <span class="small muted" id="position"></span>
+            <button id="prev" aria-label="Previous drawing" title="Previous drawing (←)">←</button>
+            <button id="next" aria-label="Next drawing" title="Next drawing (→)">→</button>
+          </div>
+        </div>
+        <div class="stage" id="stage"></div>
+        <div class="row between caption">
+          <div class="row" id="state"></div>
+          <div class="row">
+            <button aria-pressed="false" id="overlay">Overlay</button>
+            <button id="enlarge" aria-expanded="false" aria-controls="stage">Enlarge</button>
+          </div>
+        </div>
+        <div id="metrics" class="row small"></div>
+        <p id="parts" class="muted"></p>
+        <p id="explanation"></p>
+        <div class="row append" id="append"></div>
+      </section>
+      <div id="index" role="group" aria-label="Drawings. Use the arrow keys to move through the index."></div>
+      <p id="empty" hidden>No drawings match these filters.</p>
+    </div>
+  </div>
+</main>
+<script type='application/json' id='data'>@@DATA@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const item = (tag, text, cls) => {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+};
+const pressed = (node, on) => node.setAttribute("aria-pressed", String(on));
+const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const code = c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+const nameOf = c => {
+  if (/\p{Script=Cyrillic}/u.test(c)) return "Cyrillic " + c;
+  if (/\p{Script=Greek}/u.test(c)) return "Greek " + c;
+  if (/\p{Script=Latin}/u.test(c)) return "Latin " + c;
+  return c === " " ? "Space" : c;
+};
+const mark = change => item("span", "", "mark " + change);
+const states = {
+  all: "All", redrawn: "Redrawn", added: "Added",
+  detached: "Detached", independent: "Hand edits", kept: "Kept"
+};
+async function install(name, base64) {
+  const bytes = Uint8Array.from(atob(base64), c => c.charCodeAt(0));
+  const face = await new FontFace(name, bytes).load();
+  document.fonts.add(face);
+}
+
+async function init() {
+  const data = JSON.parse($("data").textContent);
+  const {family, notice, groups, samples, font, original} = data;
+  document.title = family + " · Glyphry sheet proof";
+  $("family").textContent = family;
+  $("notice").hidden = !notice;
+  $("notice").textContent = notice;
+  const letters = groups.map(g => g.group).join("");
+  $("total").textContent = count(groups.length, "drawing") + " · " + count([...letters].length, "character");
+  await Promise.all([install("Candidate", font), original && install("Original", original)]);
+  $("proof").hidden = false;
+  $("versions").hidden = !original;
+  const available = {
+    Candidate: new Set(data.coverage ?? letters + " "),
+    Original: new Set(data.previousCoverage ?? groups.filter(g => g.change !== "added").map(g => g.group).join("") + " ")
+  };
+  const ctx = document.createElement("canvas").getContext("2d");
+  function measure(face, text) {
+    ctx.font = "1000px " + face;
+    ctx.fontKerning = "normal";
+    return ctx.measureText(text);
+  }
+
+  // Preserve uninterrupted shaping runs. Missing characters never reach a font.
+  let face = "Candidate";
+  function runs(fontName) {
+    const result = [];
+    let run = "";
+    for (const c of $("title").value) {
+      if (available[fontName].has(c)) run += c;
+      else {
+        if (run) result.push({run});
+        result.push({missing: c});
+        run = "";
+      }
+    }
+    if (run) result.push({run});
+    return result;
+  }
+  function width(fontName, pieces) {
+    return pieces.reduce((sum, r) => sum + (r.run ? measure(fontName, r.run).width : 600), 0);
+  }
+  function preview() {
+    const sample = $("sample");
+    const current = runs(face);
+    const other = face === "Original" ? "Candidate" : "Original";
+    const extent = Math.max(1, width(face, current), original ? width(other, runs(other)) : 0);
+    // Compare versions at one size, allowing for sidebearings and overshoots.
+    const fit = Math.max(16, Math.min(184, Math.floor(sample.clientWidth * 925 / extent)));
+    $("size").options[0].text = "Fit · " + fit + " px";
+    sample.style.fontSize = (Number($("size").value) || fit) + "px";
+    sample.style.fontFamily = face;
+    const absent = new Set();
+    const content = document.createDocumentFragment();
+    for (const piece of current) {
+      if (piece.run) content.append(piece.run);
+      else {
+        absent.add(piece.missing);
+        const box = item("span", "", "missing");
+        box.title = "Missing " + code(piece.missing);
+        content.append(box);
+      }
+    }
+    sample.replaceChildren(content);
+    if (!current.length) {
+      sample.style.fontSize = "1rem";
+      sample.append(item("span", "Type a title below", "small"));
+    }
+    const version = original ? (face === "Original" ? "Before" : "After") : "this font";
+    $("warning").hidden = !absent.size;
+    $("warning").textContent = absent.size ? "Missing in " + version + " · " +
+      [...absent].map(c => c + " " + code(c)).join(" · ") : "";
+  }
+  for (const [i, title] of samples.entries()) $("samples").add(new Option(title, String(i)));
+  $("samples").hidden = !samples.length;
+  const alphabet = groups.map(g => [...g.group][0]).filter(c => /\p{L}/u.test(c));
+  $("title").value = samples[0] || (alphabet.length ? alphabet : [...letters]).slice(0, 7).join("");
+  $("samples").onchange = event => {
+    if (event.target.value === "") return;
+    $("title").value = samples[Number(event.target.value)];
+    event.target.value = "";
+    preview();
+  };
+  for (const px of [16, 24, 32, 48, 64, 96, 128, 160, 192, 256]) {
+    $("size").add(new Option(px + " px", String(px)));
+  }
+  $("title").oninput = $("size").onchange = preview;
+  $("before").onclick = $("after").onclick = event => {
+    face = event.target.id === "before" ? "Original" : "Candidate";
+    pressed($("before"), face === "Original");
+    pressed($("after"), face === "Candidate");
+    preview();
+  };
+  window.addEventListener("resize", preview);
+  preview();
+
+  // Use a common em, origin and baseline. Overprinting reveals ink gained and lost.
+  function svg(tag, attributes) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
+    return node;
+  }
+  let overlay = false;
+  function compare(c) {
+    const stage = $("stage");
+    const hasBefore = original && available.Original.has(c);
+    const both = hasBefore && available.Candidate.has(c);
+    $("overlay").hidden = !both;
+    pressed($("overlay"), overlay && both);
+    const metrics = [measure("Candidate", c)];
+    if (hasBefore) metrics.push(measure("Original", c));
+    const x = Math.min(0, ...metrics.map(m => -m.actualBoundingBoxLeft));
+    const end = Math.max(...metrics.map(m => Math.max(m.width, m.actualBoundingBoxRight)));
+    const top = -Math.max(730, ...metrics.map(m => m.actualBoundingBoxAscent));
+    const bottom = Math.max(0, ...metrics.map(m => m.actualBoundingBoxDescent));
+    const viewBox = [x - 75, top - 90, end - x + 150, bottom - top + 180].join(" ");
+    stage.replaceChildren();
+    function panel(label, fonts) {
+      const wrapper = item("div", "", "frame");
+      stage.append(wrapper);
+      wrapper.append(item("div", label, "small muted"));
+      if (!fonts.length) {
+        wrapper.append(item("p", "Not in font", "absent muted"));
+        return;
+      }
+      const paper = svg("svg", {viewBox, "aria-hidden": true});
+      wrapper.append(paper);
+      const rule = (x1, y1, x2, y2) => paper.append(svg("line", {
+        x1, y1, x2, y2, stroke: "#c7c8bc", "vector-effect": "non-scaling-stroke"
+      }));
+      rule(x - 75, 0, end + 75, 0);
+      rule(0, top - 90, 0, bottom + 90);
+      for (const [fontName, color] of fonts) {
+        const width = measure(fontName, c).width;
+        rule(width, top - 90, width, bottom + 90);
+        const glyph = svg("text", {"font-family": fontName, "font-size": "1000", fill: color});
+        glyph.textContent = c;
+        if (fonts.length > 1) glyph.style.mixBlendMode = "multiply";
+        paper.append(glyph);
+      }
+    }
+    if (overlay && both) {
+      panel("Overlay", [["Original", "#e14929"], ["Candidate", "#268eba"]]);
+      const key = stage.querySelector(".small");
+      key.replaceChildren(item("span", "Ink lost"), "  /  ", item("span", "Ink gained"));
+      key.firstChild.style.color = "var(--red)";
+      key.lastChild.style.color = "var(--cool)";
+    } else {
+      if (original) panel("Before", hasBefore ? [["Original", "var(--ink)"]] : []);
+      panel(original ? "After" : "Current", available.Candidate.has(c) ? [["Candidate", "var(--ink)"]] : []);
+    }
+  }
+
+  let visible, active, status = "all";
+  function inspect(g) {
+    active = g;
+    const at = visible.indexOf(g);
+    const chars = [...g.group], c = chars[0];
+    $("name").textContent = nameOf(c);
+    $("code").textContent = code(c);
+    $("position").textContent = (at + 1) + " / " + visible.length;
+    $("next").disabled = $("prev").disabled = visible.length < 2;
+    compare(c);
+    const state = g.change === "independent" ? "Hand edit kept" : states[g.change];
+    $("state").replaceChildren(mark(g.change), state);
+    const metric = (label, key) => {
+      const changed = g.before && g.before[key] !== g[key];
+      return item("span", label + " " + (changed ? g.before[key] + " → " : "") + g[key]);
+    };
+    $("metrics").replaceChildren(metric("Advance", "advance"), metric("Left bearing", "left"));
+    $("parts").hidden = !g.parts.length;
+    $("parts").textContent = (g.parts.length === 1 ? "Sheet part " : "Sheet parts ") +
+      g.parts.map(p => "#" + p).join(", ");
+    const note = {
+      independent: "The font keeps your drawing. It differs from the sheet.",
+      detached: "This drawing now has its own page, separate from its old group."
+    }[g.change];
+    $("explanation").hidden = !note;
+    $("explanation").textContent = note || "";
+    $("append").replaceChildren(item("span", "Add to title", "small muted"));
+    for (const ch of chars) {
+      const button = item("button", "+ " + nameOf(ch) + " " + code(ch));
+      button.onclick = () => {
+        $("title").value += ch;
+        preview();
+        $("title").focus();
+      };
+      $("append").append(button);
+    }
+    const previous = $("index").querySelector("[aria-pressed=true]");
+    if (previous) {
+      pressed(previous, false);
+      previous.tabIndex = -1;
+    }
+    const tile = $("index").children[at];
+    pressed(tile, true);
+    tile.tabIndex = 0;
+  }
+  $("overlay").onclick = () => {
+    overlay = !overlay;
+    compare([...active.group][0]);
+  };
+  $("enlarge").onclick = () => {
+    const large = $("browser").classList.toggle("large");
+    $("enlarge").setAttribute("aria-expanded", String(large));
+    $("enlarge").textContent = large ? "Reduce" : "Enlarge";
+    $("inspector").scrollIntoView({block: large ? "start" : "nearest"});
+  };
+  function move(step, focus = false) {
+    const n = visible.length;
+    if (!n) return;
+    const to = (visible.indexOf(active) + (step % n) + n) % n;
+    inspect(visible[to]);
+    if (focus) $("index").children[to].focus();
+    else $("inspector").scrollIntoView({block: "nearest"});
+  }
+  $("prev").onclick = () => move(-1);
+  $("next").onclick = () => move(1);
+  document.addEventListener("keydown", event => {
+    if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey ||
+        event.target.matches("input,select") || !visible.length) return;
+    if (event.key === "Escape" && $("browser").classList.contains("large")) {
+      $("enlarge").click();
+      return;
+    }
+    const grid = $("index").contains(event.target);
+    let step = {ArrowLeft: -1, ArrowRight: 1}[event.key];
+    if (grid) {
+      const columns = getComputedStyle($("index")).gridTemplateColumns.split(" ").length;
+      const offset = visible.indexOf(active);
+      const last = visible.length - offset - 1;
+      step ??= {ArrowUp: -Math.min(columns, offset), ArrowDown: Math.min(columns, last), Home: -offset, End: last}[event.key];
+    }
+    if (typeof step === "number") {
+      event.preventDefault();
+      move(step, grid);
+    }
+  });
+
+  function filter() {
+    const part = $("part").value;
+    const subset = groups.filter(g => !part || g.parts.includes(part));
+    for (const button of $("statuses").children) {
+      const key = button.value;
+      const n = key === "all" ? subset.length : subset.filter(g => g.change === key).length;
+      button.lastChild.textContent = n;
+      button.disabled = n === 0;
+      pressed(button, key === status);
+    }
+    visible = subset.filter(g => status === "all" || g.change === status);
+    $("browser").classList.toggle("few", visible.length <= 4);
+    $("browser").style.setProperty("--shelf", visible.length * 82 + "px");
+    $("empty").hidden = !!visible.length;
+    $("inspector").hidden = $("index").hidden = !visible.length;
+    const tiles = document.createDocumentFragment();
+    for (const g of visible) {
+      const chars = [...g.group];
+      const tile = item("button", "", "tile");
+      const desc = chars.map(c => nameOf(c) + " " + code(c)).join(", ") + " · " + states[g.change];
+      tile.title = desc;
+      tile.setAttribute("aria-label", desc);
+      pressed(tile, false);
+      tile.tabIndex = -1;
+      const glyph = item("b", chars[0]);
+      const size = Math.min(44, 58000 / Math.max(1, measure("Candidate", chars[0]).width));
+      glyph.style.fontSize = size + "px";
+      tile.append(mark(g.change), glyph, item("code", code(chars[0]) + (chars.length > 1 ? " +" + (chars.length - 1) : "")));
+      tile.onclick = () => {
+        inspect(g);
+        const box = $("inspector").getBoundingClientRect();
+        if (box.top < 0 || box.bottom > innerHeight)
+          $("inspector").scrollIntoView({block: "nearest"});
+      };
+      tiles.append(tile);
+    }
+    $("index").replaceChildren(tiles);
+    if (!visible.length) return;
+    const changed = g => g.change === "redrawn" || g.change === "added" || g.change === "detached";
+    const first = visible.find(g => changed(g) && /\p{L}/u.test(g.group)) || visible.find(changed) || visible[0];
+    inspect(visible.includes(active) ? active : first);
+  }
+  for (const [key, label] of Object.entries(states)) {
+    if (key !== "all" && !groups.some(g => g.change === key)) continue;
+    const button = item("button", "", "row");
+    button.value = key;
+    if (key !== "all") button.append(mark(key));
+    button.append(label, item("code", ""));
+    button.onclick = () => {
+      status = key;
+      filter();
+    };
+    $("statuses").append(button);
+  }
+  const partCounts = new Map();
+  for (const g of groups) {
+    for (const id of new Set(g.parts)) partCounts.set(id, (partCounts.get(id) || 0) + 1);
+  }
+  $("part").hidden = !partCounts.size;
+  for (const id of [...partCounts.keys()].sort()) {
+    $("part").add(new Option("#" + id + " (" + partCounts.get(id) + ")", id));
+  }
+  $("part").onchange = () => {
+    status = "all";
+    filter();
+  };
+  filter();
+}
+init().catch(() => {
+  $("proof").hidden = true;
+  $("error").hidden = false;
+  $("error").textContent = "The embedded proof could not load. Regenerate it before reviewing the drawings.";
+});
+</script>
+</html>

@@ -1,0 +1,103 @@
+* {box-sizing:border-box}
+[hidden] {display:none !important}
+html {background:#126c8e; color:#482532; font:bold 16px/1.18 "Trebuchet MS", system-ui, sans-serif}
+body,h2 {margin:0}
+body {overscroll-behavior:none}
+main {width:100%; height:100vh; height:100dvh; min-width:300px; min-height:300px; position:relative;
+      overflow:hidden; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent}
+.sr {position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden}
+svg {display:block; stroke-linecap:round; stroke-linejoin:round; pointer-events:none}
+#art, #grain, #arrows {position:absolute; inset:0; width:100%; height:100%}
+#grain {mix-blend-mode:overlay; opacity:.115}
+button {appearance:none; border:0; margin:0; padding:0; font:inherit; cursor:pointer;
+        color:inherit; background:transparent; touch-action:manipulation; border-radius:50%;
+        transition:filter .12s, transform .12s}
+button:focus-visible {outline:3px solid #fff; box-shadow:0 0 0 6px #402337}
+button:disabled {cursor:default; filter:saturate(.45) brightness(.92)}
+button svg {height:100%; width:100%}
+@media (hover:hover) {
+  button:hover:enabled {transform:translateY(-2px); filter:brightness(1.1)}
+  #play:hover {transform:none}
+  main:has(#play:hover) #startView {filter:brightness(1.08)}
+}
+button:active:enabled {transform:translateY(2px) scale(.97)}
+#play,#language,#progress,#bubble,#tools button,#pins button {position:absolute}
+#play {border-radius:100vmax; rotate:-3deg}
+#language, #map, #next, #back {
+  border-radius:3em; display:flex; align-items:center; justify-content:center; gap:.31em;
+  border:.14em solid #412334; box-shadow:0 .12em 0 #492539, inset 0 0 0 .11em #ffeab7;
+  color:#fff7ce; background:linear-gradient(#23b4a9,#097279);
+  text-shadow:0 .08em #205064; padding:0 .64em
+}
+#language {right:2.2%; top:3%; font-size:clamp(15px,2.5vmin,32px); height:max(40px,2.23em); min-width:4.1em}
+#language svg {width:1.2em}
+#map {padding:0 .32em; gap:.28em; color:#532738; background:linear-gradient(#fff6ce,#ffc670); text-shadow:0 .07em #ffedbd}
+#map svg {width:1.25em}
+#next,#back {min-height:2.1em; padding:.26em .8em; background:linear-gradient(#ff7553,#df3342);
+             text-shadow:0 .08em #9c3441; font-weight:800; letter-spacing:.01em}
+#next {margin:.36em auto .06em}
+#next svg {width:1.15em; height:1.15em}
+#bubble {position:absolute; text-align:center; background:linear-gradient(#fffddb,#ffe8a5);
+         border:.145em solid #4b2936; box-shadow:inset 0 -.16em #fbbe74, 0 .16em #34264042;
+         border-radius:1.3em; line-height:1.19; padding:.62em .76em .7em; text-wrap:balance; transform:translateY(-50%)}
+#bubble::after {content:""; position:absolute; bottom:-.42em; left:60%; width:.82em; height:.82em;
+                border:solid #4b2936; border-width:0 .14em .14em 0; border-bottom-right-radius:.19em;
+                background:#ffe8a5; transform:rotate(45deg)}
+.portrait #bubble::after {left:auto; bottom:auto; right:-.43em; top:48%; transform:rotate(-45deg)}
+#progress svg {width:100%; height:100%; overflow:visible}
+.glyph {font-family:Alder; font-weight:400; font-synthesis:none; text-anchor:middle; paint-order:stroke fill}
+#pins button {touch-action:none; outline-offset:-6px}
+#pins button svg {overflow:visible}
+#pins button:focus-visible {box-shadow:none}
+#pins button:focus-visible svg {filter:drop-shadow(0 0 3px #442233)}
+#pins button.suggest svg {animation:nod .7s alternate ease-in-out infinite}
+#pins button.warn svg {animation:rattle .3s linear}
+#pins button.current .aura {animation:glimmer 1.8s alternate ease-in-out infinite}
+#pins button.pop svg, .just {animation:pop .36s ease-out; transform-box:fill-box; transform-origin:center}
+#startView {animation:drift 3.6s ease-in-out infinite alternate}
+dialog {width:min(91%,28em); padding:1em 1.5em; max-height:92%; border:.24em solid #402337;
+        border-radius:2em; color:inherit; background:linear-gradient(#fff2bf,#ffb656);
+        box-shadow:0 .35em #703444, inset 0 0 0 .28em #fbdb93; text-align:center; font-size:clamp(16px,2.55vmin,25px)}
+dialog::backdrop {background:#07334e99}
+#choices {display:grid; grid-template-columns:repeat(4,1fr); gap:.5em; margin:1em 0}
+#choices button {background:#fff2c3; border:.13em solid #4a2b37; height:2.75em; position:relative; border-radius:1.5em;
+                 box-shadow:0 .16em #9c4a35}
+#choices button.done {background:#118887; color:#fff7cf}
+#choices button[aria-current] {background:#da3a44; color:#fff7cf}
+#choices svg {position:absolute; width:1.4em; height:1.4em; right:-.25em; top:-.45em}
+#back {margin:auto}
+small {display:block; font-size:max(.68em,12px); font-weight:500; margin:1.1em auto 0}
+@keyframes drift {to {transform:translateY(-4px)}}
+@keyframes glimmer {to {opacity:.46}}
+@keyframes nod {to {transform:translateY(-4px) scale(1.05)}}
+@keyframes rattle {25%,75% {transform:translateX(-4px)}50% {transform:translateX(4px)}}
+@keyframes pop {35% {transform:translateY(-5px) scale(1.12)}}
+@media (prefers-reduced-motion:reduce) {
+  *, *::after {transition:none !important; animation:none !important}
+}
+.wink {display:var(--wink,none)}
+.open-eye {display:var(--eye,inline)}
+.happy #swimmer {--wink:inline; --eye:none}
+#hearts {display:none}
+.happy #hearts {display:inline}
+#hearts {animation:float 1.5s alternate ease-in-out infinite}
+@keyframes float {to {transform:translateY(-5px)}}
+[data-chapter="4"] #sky stop:first-child {stop-color:#65cddb}
+[data-chapter="4"] #sky stop:nth-child(2) {stop-color:#a2f3df}
+[data-chapter="4"] #pool stop:nth-child(2) {stop-color:#3fc1a7}
+[data-chapter="6"] #sky stop:first-child {stop-color:#f08fa5}
+[data-chapter="6"] #sky stop:nth-child(2) {stop-color:#ffac92}
+[data-chapter="6"] #pool stop:first-child {stop-color:#87d5cc}
+[data-chapter="6"] #pool stop:nth-child(2) {stop-color:#42acc2}
+[data-chapter="6"] #pool stop:nth-child(3) {stop-color:#176fa1}
+[data-chapter="6"] #pool stop:last-child {stop-color:#24497c}
+#rules {font-size:.85em; margin:.55em 0; text-wrap:balance}
+details {font-size:.68em; font-weight:500; margin-top:.7em}
+summary {cursor:pointer; font-weight:bold}
+@media (max-width:459px) {main {min-height:465px}}
+@media (max-height:520px) and (min-width:460px) {
+  dialog {width:96%; max-height:97%; padding:.55em 1em}
+  dialog h2 {font-size:1.18em}
+  #choices {grid-template-columns:repeat(6,1fr); margin:.5em 0}
+  #keys,details {margin-top:.45em}
+}

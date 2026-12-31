@@ -1,0 +1,237 @@
+//! Extract letter groups in their own local coordinates. Moving a group
+//! on the contact sheet does not move its glyph on the baseline.
+use super::{
+    Affine, BTreeMap, BTreeSet, Check, Method, NS, Node, Page, Prepared, Scene, Style, inert,
+    parts, unite,
+};
+use crate::outline::measure;
+
+fn number(s: &str) -> Check<f64> {
+    s.parse::<f64>()
+        .ok()
+        .filter(|n| n.is_finite())
+        .ok_or_else(|| format!("expected a number in SVG units, got {s:?}"))
+}
+fn field<'a>(node: Node<'a, '_>, key: &str, other: &str) -> Check<&'a str> {
+    match (node.attribute(key), node.attribute(other)) {
+        (Some(a), None) | (None, Some(a)) => Ok(a),
+        _ => Err(format!("give each glyph group a single {key} attribute")),
+    }
+}
+
+fn layers<'a, 'i>(root: Node<'a, 'i>) -> Check<Vec<(Node<'a, 'i>, Style)>> {
+    let mut groups = vec![];
+    for node in root.children().filter(|n| !inert(*n)) {
+        if node.has_tag_name((NS, "defs"))
+            || (node.has_tag_name((NS, "title")) || node.has_tag_name((NS, "desc")))
+                && node.children().all(|n| n.is_text())
+        {
+            continue;
+        }
+        if !node.has_tag_name((NS, "g")) {
+            return Err(
+                "put the artwork for each glyph in a group with data-chars and data-width".into(),
+            );
+        }
+        match node.attribute("id") {
+            Some("board")
+                if !node.has_attribute("data-chars") && !node.has_attribute("data-char") =>
+            {
+                // Only the explicitly designated guide layer is excluded.
+                // Do not let a misplaced letter disappear into that layer.
+                for item in node.descendants().filter(|n| !inert(*n)) {
+                    if !matches!(item.tag_name().name(), "g" | "rect" | "line" | "path")
+                        || item.tag_name().namespace() != Some(NS)
+                        || item.attributes().any(|a| {
+                            !matches!(
+                                a.name(),
+                                "id" | "x"
+                                    | "y"
+                                    | "x1"
+                                    | "x2"
+                                    | "y1"
+                                    | "y2"
+                                    | "width"
+                                    | "height"
+                                    | "d"
+                                    | "fill"
+                                    | "stroke"
+                                    | "stroke-width"
+                                    | "opacity"
+                                    | "transform"
+                            ) || a.namespace().is_some()
+                                || matches!(a.name(), "fill" | "stroke")
+                                    && !a
+                                        .value()
+                                        .chars()
+                                        .all(|c| c.is_ascii_alphanumeric() || c == '#')
+                        })
+                    {
+                        return Err("keep only static guides in the board layer".into());
+                    }
+                }
+            }
+            Some("art")
+                if !node.has_attribute("data-chars") && !node.has_attribute("data-char") =>
+            {
+                let parent = Style::default().derive(node, true)?;
+                if node.has_attribute("transform") {
+                    return Err(
+                        "place a sheet translation on each glyph group and keep art untransformed"
+                            .into(),
+                    );
+                }
+                for child in node.children().filter(|n| !inert(*n)) {
+                    if !child.has_tag_name((NS, "g")) {
+                        return Err("expected only glyph groups inside art".into());
+                    }
+                    groups.push((child, parent.clone()));
+                }
+            }
+            _ => groups.push((node, Style::default())),
+        }
+    }
+    if !(1..=256).contains(&groups.len()) {
+        return Err("include 1 to 256 glyph groups on the sheet".into());
+    }
+    Ok(groups)
+}
+
+/// One measured page and the shared definitions it used, including
+/// references nested inside other definitions.
+pub struct Panel {
+    pub page: Prepared,
+    pub parts: Vec<String>,
+}
+
+/// Convert a contact sheet of labeled groups to one measured SVG page
+/// per group. A group like `data-chars="OО" data-width="650"` shares a
+/// drawing. Its own translation arranges the sheet. Child transforms
+/// change the artwork. Use `data-em` on the root to scale the whole set
+/// from a different unit grid. The default is 1,000 units per em.
+pub fn sheet(page: Page, source: &str, cutout: Option<&str>) -> Check<BTreeMap<String, Panel>> {
+    if source.len() > 256 * 1024 {
+        return Err("SVG sheet exceeds 256 KiB".into());
+    }
+    let doc =
+        roxmltree::Document::parse(source).map_err(|e| format!("invalid SVG near {}", e.pos()))?;
+    let root = doc.root_element();
+    if !root.has_tag_name((NS, "svg")) || doc.descendants().any(|n| n.is_pi()) {
+        return Err("expected a plain SVG contact sheet".into());
+    }
+    for a in root.attributes() {
+        if a.namespace().is_some()
+            || !matches!(
+                a.name(),
+                "id" | "width"
+                    | "height"
+                    | "version"
+                    | "viewBox"
+                    | "data-em"
+                    | "data-cap"
+                    | "data-baseline"
+            )
+        {
+            return Err(format!("unsupported sheet attribute {}", a.name()));
+        }
+    }
+    for node in root.descendants().filter(Node::is_element) {
+        if (node.has_tag_name((NS, "title")) || node.has_tag_name((NS, "desc")))
+            && node
+                .attributes()
+                .any(|a| a.name() != "id" || a.namespace().is_some())
+        {
+            return Err("keep only plain text in title and desc".into());
+        }
+        if node.has_tag_name((NS, "defs")) && node.parent() != Some(root) {
+            return Err("keep shared definitions in defs at the root of the sheet".into());
+        }
+        if node.tag_name().namespace() != Some(NS) {
+            return Err("use only plain SVG elements in the sheet".into());
+        }
+    }
+    let em = number(root.attribute("data-em").unwrap_or("1000"))?;
+    if !(10.0..=16000.0).contains(&em) {
+        return Err("use a data-em between 10 and 16000".into());
+    }
+    let scale = 1000.0 / em;
+    let baseline = f64::from(page.baseline);
+    if let Some(y) = root.attribute("data-baseline")
+        && (number(y)? * scale - baseline).abs() > 1e-7
+    {
+        return Err(format!(
+            "check data-em. The sheet baseline must scale to {baseline}"
+        ));
+    }
+    if let Some(cap) = root.attribute("data-cap")
+        && number(cap)? <= 0.
+    {
+        return Err("expected a positive cap height".into());
+    }
+    let mode = Method::unite(cutout)?;
+    let mut painter = parts::Painter::new(root, &mode)?;
+    let mut result = BTreeMap::new();
+    let mut seen = BTreeSet::new();
+    for (group, parent) in layers(root)? {
+        let chars = field(group, "data-chars", "data-char")?;
+        if chars.is_empty()
+            || !chars
+                .chars()
+                .all(|c| !c.is_control() && crate::label::visible(c) && seen.insert(c))
+        {
+            return Err(format!(
+                "choose distinct visible characters for each group, check {chars:?}"
+            ));
+        }
+        let page_art = || -> Check<Scene> {
+            let width = number(field(group, "data-width", "data-advance")?)? * scale;
+            if (width - width.round()).abs() > 1e-7 || !(1.0..=4000.0).contains(&width.round()) {
+                return Err(
+                    "choose an advance that scales to a whole number between 1 and 4000".into(),
+                );
+            }
+            // The board can be many rows tall. Its translation never
+            // enters glyph space, so only the artwork has a size bound.
+            let [a, b, c, d, ..] = parts::local_transform(group)?.as_coeffs();
+            if [a, b, c, d] != [1., 0., 0., 1.] {
+                return Err("only a layout translation belongs on the page. Move other transforms inside its group".into());
+            }
+            Ok(Scene {
+                page,
+                width: width.round() as u16,
+                layers: vec![],
+                ink: String::new(),
+            })
+        };
+        let mut render = || -> Check<Prepared> {
+            let mut scene = page_art()?;
+            let style = parent.read(group, true, true)?;
+            painter.page(&mut scene, group, style, Affine::scale(scale))?;
+            if scene.layers.is_empty() {
+                return Err("empty drawing".into());
+            }
+            let expanded = scene
+                .layers
+                .iter()
+                .any(|l| l.style.get("stroke", "none") != "none");
+            let svg = unite::finish(&scene)?;
+            let (advance, left, contours) = measure(page, &svg)?;
+            Ok(Prepared {
+                svg,
+                expanded,
+                advance,
+                left,
+                contours,
+            })
+        };
+        let prepared = render().map_err(|e| format!("glyph {chars:?}: {e}"))?;
+        result.insert(
+            chars.to_owned(),
+            Panel {
+                page: prepared,
+                parts: std::mem::take(&mut painter.used).into_iter().collect(),
+            },
+        );
+    }
+    Ok(result)
+}

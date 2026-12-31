@@ -27,7 +27,7 @@ pub(super) fn supported(tag: &str) -> bool {
     !attributes(tag).is_empty()
 }
 
-fn length(node: Node, key: &str) -> Result<f64, String> {
+pub(super) fn length(node: Node, key: &str) -> Result<f64, String> {
     let value = node.attribute(key).unwrap_or("0").trim_ascii();
     if let Ok(Length {
         number,

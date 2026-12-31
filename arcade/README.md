@@ -36,6 +36,13 @@ For [a family with several cuts](FAMILIES.md), compare the weights in
 [Pine Post](post/) or put a hand-cut italic on the [Berry Rally](rally/)
 dashboard. Both games run offline in English and Russian.
 
+## From an illustrator’s sheet
+
+[Bobbin](bobbin/) uses the same cuts in two alphabets and keeps one
+Cyrillic heart. [Roller Daze](rink/) shows the original circular rivet
+on L and the new star in fourteen other letters. Both are offline games.
+[Compare their master sheets](../outlines/#several-letters-on-one-sheet).
+
 ## Give game items names
 
 [Seed Library](seed/night/) uses nine small drawings from a single font.

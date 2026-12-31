@@ -1,7 +1,7 @@
 //! Confirm one source snapshot for all edits before preparing the font.
 mod add;
 mod detach;
-use super::{Source, compile, icons, manifest, source::Design, spacing};
+use super::{Source, compile, icons, manifest, sheet, source::Design, spacing};
 use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
@@ -124,6 +124,7 @@ pub enum Item {
     Detach(Detached),
     Addition(Addition),
     Icon(icons::Registration),
+    Sheet(sheet::Change),
     Spacing(spacing::Proposal),
 }
 
@@ -247,11 +248,12 @@ impl Plan {
         let mut edited = BTreeSet::new();
         let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
         let mut spacing = None;
+        let master = sheet::checked(dir, &source, edits)?;
         let registrations = icons::registrations(&source.design, edits)?;
         let mut additions = BTreeMap::new();
         for item in edits {
             match item {
-                Item::Icon(_) => (),
+                Item::Icon(_) | Item::Sheet(_) => (),
                 Item::Addition(page) => {
                     page.check(dir, p, &source)?;
                     if !page.add.chars().all(|c| edited.insert(c)) {
@@ -334,6 +336,13 @@ impl Plan {
                 manifest.as_deref().unwrap_or(&source.manifest),
                 &registrations,
             )?);
+        }
+        if let Some(master) = master {
+            manifest = Some(master.manifest(manifest.as_deref().unwrap_or(&source.manifest))?);
+            let old = source
+                .files
+                .insert(sheet::FILE.into(), master.sheet.clone());
+            originals.insert(sheet::FILE.into(), old);
         }
         if let Some(patch) = spacing {
             manifest = Some(spacing::revise(

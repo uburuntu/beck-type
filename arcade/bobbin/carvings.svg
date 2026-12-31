@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <clipPath id="west"><rect width="800" height="940"/></clipPath>
+  <clipPath id="east"><rect width="800" height="940" x="800"/></clipPath>
+  <g id="wink" fill="none">
+    <path d="M-29 20Q-7 -17 31 14" stroke="#ffb375" stroke-width="14"/>
+    <path d="M-29 13Q-7 -24 31 7" stroke="#3a2431" stroke-width="14"/>
+  </g>
+  <g id="shoal">
+    <path d="M-31 1Q-36 -9 -56 -14Q-48 -5 -48 0Q-52 13 -56 14Q-34 13 -31 4" fill="#08748b"/>
+    <path d="M-34 3Q-26 -15 11 -14Q46 -8 45 4Q30 22 -1 16Q-30 14 -34 3" fill="#08748b"/>
+    <path d="M-12 -11Q-9 -17 6 -23Q0 -13 3 -11M-3 14Q1 23 14 24Q4 15 10 12" fill="#08748b"/>
+    <path d="M-23 -3Q0 -16 24 -8Q12 -5 5 -6Q1 2 -8 4L-7 -3Z" fill="#36a9a5"/>
+    <circle cx="29" cy="2" r="3" fill="#134e68"/>
+  </g>
+  <g id="minnows">
+    <use href="#shoal" transform="translate(9 -19) rotate(-19) scale(.83)"/>
+    <use href="#shoal" transform="translate(-44 15) rotate(-18) scale(.52)"/>
+    <use href="#shoal" transform="translate(28 22) rotate(-13) scale(.42)"/>
+    <g stroke="#aeefd9" stroke-width="2">
+      <circle cx="61" cy="-36" r="7" fill="#36bba9"/>
+      <circle cx="54" cy="-57" r="4" fill="#49c9b6"/>
+      <circle cx="54" cy="5" r="3" fill="#49c9b6"/>
+    </g>
+  </g>
+  <!-- Round alder end grain. The thread picks up currentColor. -->
+  <linearGradient id="edge" x2="1" y2=".06">
+    <stop stop-color="#a24b34"/><stop offset=".16" stop-color="#e7783f"/>
+    <stop offset=".44" stop-color="#ff9a3f"/><stop offset=".78" stop-color="#c25936"/>
+    <stop offset="1" stop-color="#863539"/>
+  </linearGradient>
+  <linearGradient id="rim" x2=".19" y2="1">
+    <stop stop-color="#ffe29a"/><stop offset=".42" stop-color="#ffbc55"/>
+    <stop offset="1" stop-color="#f88836"/>
+  </linearGradient>
+  <linearGradient id="cut" x2=".26" y2="1">
+    <stop stop-color="#fffbe0"/><stop offset="1" stop-color="#ffda8b"/>
+  </linearGradient>
+  <linearGradient id="knot" x2=".14" y2="1">
+    <stop stop-color="#ff7c53"/><stop offset=".5" stop-color="#f34e49"/>
+    <stop offset="1" stop-color="#c72447"/>
+  </linearGradient>
+  <linearGradient id="begun" x2="0" y2="1">
+    <stop stop-color="#ff9961"/><stop offset=".39" stop-color="#f85342"/>
+    <stop offset="1" stop-color="#d12e47"/>
+  </linearGradient>
+  <linearGradient id="mint" x2=".17" y2="1">
+    <stop stop-color="#54e7c2"/><stop offset="1" stop-color="#048d92"/>
+  </linearGradient>
+  <radialGradient id="firefly">
+    <stop stop-color="#fff1a3"/><stop offset=".55" stop-color="#ffe859" stop-opacity=".75"/>
+    <stop offset="1" stop-color="#ffea5f" stop-opacity="0"/>
+  </radialGradient>
+  <g id="wake">
+    <ellipse cy="44" rx="59" ry="19" fill="#0b5d7a" opacity=".56"/>
+    <path d="M-63 39Q-68 31 -44 26 M-42 57Q3 65 37 58 M52 52Q69 42 57 36" fill="none" stroke="#8ff2d1" stroke-width="3.4"/>
+    <path d="M-55 53L-51 54M-44 56L-30 58M50 54L46 55" stroke="#fff9ce" stroke-width="3"/>
+    <ellipse cy="38" rx="44" ry="14" fill="#124963" opacity=".7"/>
+  </g>
+  <g id="peg" stroke="#442537" stroke-width="4.8">
+    <path d="M-46 17Q-48 55 0 55Q48 55 46 17L36 -4H-36Z" fill="url(#edge)"/>
+    <path d="M-38 29V4H38V29C30 52 -30 52 -38 29Z" fill="currentColor" stroke-width="3.5"/>
+    <path d="M-33 28C-24 40 23 46 36 22" fill="none" stroke="#4f2537" stroke-width="2" opacity=".6"/>
+    <path d="M-29 37Q-22 41 -16 41M-22 47L-17 48" stroke="#ffc36d" stroke-width="3"/>
+    <path d="M-47 -12V-4C-47 50 47 50 47 -4V-12Z" fill="url(#edge)"/>
+    <ellipse cy="-11" rx="47" ry="41" fill="url(#rim)"/>
+    <ellipse cy="-11" rx="37" ry="33" stroke="#ab5332" stroke-width="2.1" fill="url(#cut)"/>
+    <path d="M-37 -29Q-26 -43 -15 -44M-7 -47L-3 -47" stroke="#fffee3" fill="none" stroke-width="4"/>
+    <path d="M9 25Q19 24 25 19M27 28L31 25" fill="none" stroke="#ffdf7a" stroke-width="3"/>
+  </g>
+  <g id="bore">
+    <ellipse cy="-10" rx="13.8" ry="12.8" fill="#fff2bb"/>
+    <ellipse cy="-12" rx="14" ry="12" fill="#74343a"/>
+    <path d="M-10 -6Q-5 -13 10 -9Q6 2 -10 -6Z" fill="#b15538"/>
+    <path d="M-27 -8Q-24 4 -16 6M-25 -20L-23 -23M24 -16Q23 -22 16 -26M20 1L23 -3" fill="none" stroke="#e7a057" stroke-width="3"/>
+  </g>
+  <g id="stitched">
+    <ellipse cy="-10" rx="37.5" ry="33.5" fill="url(#knot)" stroke="#812239" stroke-width="2.5"/>
+    <ellipse cy="-10" rx="33.5" ry="29.5" fill="none" stroke="#ffbb7a" stroke-dasharray="4 7" stroke-width="2.2"/>
+  </g>
+  <g id="tick">
+    <path d="M-14 -10L-4 0L15 -20" fill="none" stroke="#8d283d" stroke-width="11" transform="translate(0 3)"/>
+    <path d="M-14 -10L-4 0L15 -20" fill="none" stroke="#ffface" stroke-width="10"/>
+  </g>
+  <g id="heart">
+    <path d="M0 18C-45 -7 -14 -28 0 -12C14 -28 45 -7 0 18Z" fill="url(#begun)" stroke="#472337" stroke-width="4"/>
+    <path d="M-14 -6Q-13 -11 -8 -10" fill="none" stroke="#fff7ba" stroke-width="4"/>
+  </g>
+  <g id="float">
+    <path d="M-43 -5C-44 -54 44 -54 43 -5V6C44 56 -44 56 -43 6Z" fill="url(#edge)" stroke="#422534" stroke-width="5"/>
+    <circle cy="-3" r="43" fill="url(#rim)" stroke="#422534" stroke-width="5"/>
+    <circle cy="-3" r="34" fill="url(#cut)" stroke="#a95934" stroke-width="2"/>
+    <path d="M-34 -18Q-31 -28 -21 -33M-13 -39L-10 -39" fill="none" stroke="#fffae1" stroke-width="5"/>
+    <path d="M20 29L15 31M-18 38L-13 39" fill="none" stroke="#ffdf83" stroke-width="3"/>
+  </g>
+  <g id="cottage">
+    <path d="M-17 0V16Q-17 20 -12 20H12Q17 20 17 16V-1L0 -16Z" fill="#542c34"/>
+    <path d="M-6 20V12A6 6 0 0112 12V20Z" fill="#ffe09b" transform="translate(-2) scale(.8 1)"/>
+    <path d="M-22 -1L-2 -20Q0 -22 2 -20L22 -1" stroke="#542c34" stroke-width="8" fill="none"/>
+  </g>
+  <g id="undoArrow" fill="#542c34">
+    <path d="M-22 -8L-4 -22Q0 -24 0 -20V4Q0 8 -4 6L-22 -5Q-24 -6 -22 -8Z"/>
+    <path d="M-6 -7Q24 -10 18 9Q15 21 -6 17" fill="none" stroke="#542c34" stroke-width="9"/>
+  </g>
+  <g id="resetArrow">
+    <path d="M8 -17A19 19 0 1018 1" fill="none" stroke="#542c34" stroke-width="8"/>
+    <path d="M-6 -13L12 -25Q16 -28 16 -23V-5Q16 -2 12 -3L-5 -8Q-9 -10 -6 -13Z" fill="#542c34"/>
+  </g>
+  <g id="idea" stroke="#532738" stroke-width="5">
+    <path d="M-8 10C-9 3 -17 2 -17 -8C-17 -29 17 -29 17 -8C17 2 9 3 8 10Z" fill="#ffbd22"/>
+    <path d="M-7 17H7M-2 21H2M0 8V0L-4 -4M0 0L4 -4" fill="none"/>
+    <path d="M-10 -10L-7 -14" stroke="#fffde4" stroke-width="4"/>
+  </g>
+  <g id="chart" stroke="#532738" stroke-width="5">
+    <path d="M-21 -14L-7 -20L7 -14L21 -20V14L7 20L-7 14L-21 20ZM-7 -20V14M7 -14V20" fill="#fff4b7"/>
+    <path d="M-20 2L-8 -4L6 2L20 -4" stroke="#e05945" fill="none" stroke-width="4" stroke-dasharray="3 6"/>
+  </g>
+  <g id="arrow">
+    <path d="M-18 0H18M4 15L19 0L4 -15" fill="none" stroke="#fff7cc" stroke-width="10"/>
+  </g>
+  <g id="planet" stroke="#fff6c9" stroke-width="5" fill="none">
+    <circle r="22"/><path d="M-21 0H21M0 -21C-11 -13 -11 13 0 21C11 13 11 -13 0 -21"/>
+  </g>
+</svg>
