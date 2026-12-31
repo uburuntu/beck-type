@@ -76,3 +76,8 @@ jobs:
           python3 arcade/studio_test.py
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
+      - name: Rebuild and compare both Sugar Lamp menus
+        run: |
+          python3 arcade/lamp/build.py "$RUNNER_TEMP/first.html" --binary ./target/debug/glyphry
+          python3 arcade/lamp/build.py "$RUNNER_TEMP/revised.html" --binary ./target/debug/glyphry --revised
+          python3 arcade/lamp/check.py "$RUNNER_TEMP/first.html" "$RUNNER_TEMP/revised.html"

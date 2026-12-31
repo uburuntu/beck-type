@@ -92,6 +92,17 @@ at two optical sizes. Tap the animals to say hello. The
 Inter web font. Build the offline field guide with
 `python3 meridian/nori/replay.py --standalone Nori-Aquarium.html`.
 
+## Draw in Studio
+
+[![A glowing coffee cup and black cat above the Sugar Lamp café menu in English and Russian](arcade/lamp/revised.png)](arcade/lamp/)
+
+[See both editions of Sugar Lamp](arcade/lamp/). The artist lowered the
+crossbar in **A** and **А** across four styles and drew a little heart
+on the cup. All 20 labels stayed in place. Run
+`glyphry studio arcade/lamp/fonts menu.html` to try the
+[offline editor](arcade/lamp/studio.png) on the original lettering.
+Save a private draft at any point, then reopen it with **Resume**.
+
 ## Develop Glyphry
 
 Install [rustup](https://rustup.rs/) and [uv](https://docs.astral.sh/uv/).

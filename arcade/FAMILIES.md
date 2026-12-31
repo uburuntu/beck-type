@@ -128,7 +128,10 @@ Playwright, Chromium and FontTools available. It checks live pixels, the
 downloaded proposals, preview and export hashes, untouched styles,
 coverage, spacing and a stale revision. Run
 `python3 arcade/studio_draft_test.py` to [resume an owl on a phone](studio_draft_test.py)
-and check the resulting fonts.
+and check the resulting fonts. For a full editable project, open the
+[Sugar Lamp menu and its Studio revision](lamp/).
+
+[![Editing the R in Sugar Lamp while comparing four styles](lamp/studio.png)](lamp/)
 
 ## Start another family
 

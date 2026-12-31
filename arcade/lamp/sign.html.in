@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Sugar Lamp · Сахарный фонарь</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rights" content="{{rights}}">
+<style>/* family.css */</style>
+<style>/* sign.css */</style>
+<main>
+  <header>
+    <canvas id="sky" width="300" height="112" aria-hidden="true"></canvas>
+    <div class="name">
+      <h1><span>SUGAR</span><span>LAMP</span></h1>
+      <p lang="ru">САХАРНЫЙ ФОНАРЬ</p>
+    </div>
+  </header>
+  <ul aria-label="Menu">
+    <li><canvas width="40" height="36" id="latte" aria-hidden="true"></canvas><div><strong>LATTE</strong><span lang="ru">ЛАТТЕ</span></div><i>250 ₽</i></li>
+    <li><canvas width="40" height="36" id="mocha" aria-hidden="true"></canvas><div><strong>MOCHA</strong><span lang="ru">МОККО</span></div><i>320 ₽</i></li>
+    <li><canvas width="40" height="36" id="tea" aria-hidden="true"></canvas><div><strong>TEA</strong><span lang="ru">ЧАЙ</span></div><i>180 ₽</i></li>
+    <li><canvas width="40" height="36" id="cocoa" aria-hidden="true"></canvas><div><strong>COCOA</strong><span lang="ru">КАКАО</span></div><i>280 ₽</i></li>
+  </ul>
+  <footer>
+    <span class="stars" aria-hidden="true">✦</span>
+    <span>OPEN 08—21</span>
+    <span class="cup" aria-hidden="true">☕</span>
+    <span lang="ru">ОТКРЫТО 08—21</span>
+    <span class="stars" aria-hidden="true">✦</span>
+  </footer>
+</main>
+<script>/* art.js */</script>
+</html>
