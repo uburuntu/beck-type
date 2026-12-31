@@ -266,7 +266,7 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
     start(dir, family, None)
 }
 
-fn start(dir: &Path, family: &str, cuts: Option<Value>) -> Result<Value, String> {
+fn start(dir: &Path, family: &str, draft: Option<family::Draft>) -> Result<Value, String> {
     if !valid_family(family) {
         return Err("use 1–50 ASCII letters, digits and spaces; Base is reserved".into());
     }
@@ -279,20 +279,25 @@ fn start(dir: &Path, family: &str, cuts: Option<Value>) -> Result<Value, String>
         .unwrap_or(Path::new("."));
     let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage in project parent")?;
     let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
-    let (kind, source, art, readme, next) = if let Some(cuts) = cuts {
+    let (kind, source, art, readme, next) = if let Some(draft) = draft {
+        write(
+            stage.path(),
+            "changes.json",
+            &serde_json::to_vec_pretty(&draft.changes).unwrap(),
+        )?;
         (
             "family",
             "family.json",
-            cuts,
-            include_bytes!("family/DRAFT.md").as_slice(),
-            "Draw each style in family.json, then follow README.md",
+            draft.source,
+            draft.readme,
+            "Follow README.md to preview the A in changes.json for every style",
         )
     } else {
         (
             "grid",
             "art.json",
             json!({" ":vec!["...";16]}),
-            include_bytes!("DRAFT.md").as_slice(),
+            include_str!("DRAFT.md").to_owned(),
             "Draw in tile.json, then follow README.md",
         )
     };
@@ -306,7 +311,7 @@ fn start(dir: &Path, family: &str, cuts: Option<Value>) -> Result<Value, String>
         ),
         (source, &serde_json::to_vec_pretty(&art).unwrap()),
         ("tile.json", &serde_json::to_vec_pretty(&rows).unwrap()),
-        ("README.md", readme),
+        ("README.md", readme.as_bytes()),
     ] {
         write(stage.path(), name, bytes)?;
     }

@@ -73,9 +73,10 @@ glyphry init game 'Sky Pier' --styles Regular,Bold,Italic,BoldItalic
 glyphry init --help
 ```
 
-Include Regular and at least one of the other three styles. The help
-includes a two-weight letter I to try with `--styles Regular,Bold`.
-Draw the actual strokes for each style in its own `art` map. Each tile
+Include Regular and at least one of the other three styles. The generated
+`changes.json` has an original A in every selected cut. Try the steps
+in the new project's README. Count rows from one. Row 12 (index 11)
+is the last row above the baseline. Draw the actual strokes for each style in its own `art` map. Each tile
 has 16 equal rows. The baseline follows row 12. A link always stays
 inside its style. A change to just one existing tile can name only that
 style. When adding a character supply it across the family.

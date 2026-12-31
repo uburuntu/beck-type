@@ -2,8 +2,9 @@
 
 The only existing tile is a space. Paint the eight-column blank tile.json
 with # for ink and . for air. Use sixteen rows, each 1–64 cells wide.
-The last four rows descend below the baseline. Reserve the first three for
-accents. The pen advances the tile width plus one.
+Counting from 1, row 12 (array index 11) is the last row above the
+baseline. Row 13 (index 12) starts the four rows below it. Reserve
+the first three rows for accents. The pen advances the tile width plus one.
 
 From inside this folder, after drawing a letter A, run
 

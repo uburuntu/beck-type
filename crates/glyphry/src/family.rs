@@ -11,7 +11,7 @@ mod source;
 mod style;
 use crate::{Project, project, read};
 pub use output::Preview;
-use serde_json::Value;
+use serde_json::{Value, json};
 use std::path::Path;
 pub(crate) use style::Metadata;
 pub use style::Style;
@@ -42,11 +42,60 @@ pub(crate) fn terminal(dir: &Path, text: &str) -> Result<String, String> {
     Ok(blocks.join("\n\n"))
 }
 
-/// Start a private project with a blank space in each cut. Draw an italic
-/// with the correct slope, or change the default [1, 4] in family.json.
+pub(crate) struct Draft {
+    pub source: Value,
+    pub changes: Value,
+    pub readme: String,
+}
+
+// A nine-cell capital with space for accents above and descenders below.
+// Both slants step one cell right for each four cells up.
+fn starter_a(style: Style) -> Value {
+    let cap = match style {
+        Style::Regular => [
+            "..###..", ".##.##.", ".#...#.", "##...##", "#.....#", "#######", "#.....#", "#.....#",
+            "##...##",
+        ],
+        Style::Bold => [
+            "..####..", ".######.", ".##..##.", "###..###", "##....##", "########", "########",
+            "##....##", "###..###",
+        ],
+        Style::Italic => [
+            "....###..",
+            "...##.##.",
+            "..##...#.",
+            ".##....#.",
+            ".#.....#.",
+            ".#######.",
+            ".#....##.",
+            "##....#..",
+            "##...##..",
+        ],
+        Style::BoldItalic => [
+            "....####..",
+            "...######.",
+            "..###..##.",
+            ".###...##.",
+            ".##....##.",
+            ".########.",
+            ".########.",
+            "###...##..",
+            "###..###..",
+        ],
+    };
+    let blank = ".".repeat(cap[0].len());
+    let mut rows = [blank.as_str(); 16];
+    rows[3..12].copy_from_slice(&cap);
+    json!({"A":rows})
+}
+
+/// Start a private project with a blank space in each cut. The example A
+/// in changes.json stays separate until the artist proposes and applies it.
+/// The italic examples follow the default slope of [1, 4] in family.json.
 pub fn init(dir: &Path, family: &str, styles: &[Style]) -> Result<Value, String> {
-    use serde_json::json;
-    let mut cuts = std::collections::BTreeMap::new();
+    use std::collections::BTreeMap;
+    let mut cuts = BTreeMap::new();
+    let mut changes = BTreeMap::new();
     for &style in styles {
         let mut cut = json!({"art":{" ":vec!["...";16]}});
         if style.italic() {
@@ -55,9 +104,20 @@ pub fn init(dir: &Path, family: &str, styles: &[Style]) -> Result<Value, String>
         if cuts.insert(style, cut).is_some() {
             return Err("duplicate style".into());
         }
+        changes.insert(style, starter_a(style));
     }
     source::repertoire(&cuts)?;
-    crate::start(dir, family, Some(json!(cuts)))
+    let names = cuts
+        .keys()
+        .map(|style| format!("`{style:?}`"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let draft = Draft {
+        source: json!(cuts),
+        changes: json!(changes),
+        readme: include_str!("family/DRAFT.md").replace("{{styles}}", &names),
+    };
+    crate::start(dir, family, Some(draft))
 }
 
 impl Preview {

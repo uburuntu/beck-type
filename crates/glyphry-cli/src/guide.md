@@ -25,8 +25,9 @@ after applying.
 
 Alternatively edit art.json and run glyphry build . directly. Each key is
 a single character. The value is a 16-row array or a link to another key.
-Each row has the same length. Use # for ink and . for air. The baseline
-is below row 12. Each advance equals row width plus one. Set required and
+Each row has the same length. Use # for ink and . for air. Counting from 1,
+row 12 (array index 11) is the last row above the baseline. Row 13 (index 12)
+starts below it. Each advance equals row width plus one. Set required and
 tabular in project.json for the final repertoire and fixed-width digits.
 
 # Conditional revision
@@ -100,32 +101,28 @@ in art.json. Use new patch filenames to avoid overwriting the old ones.
 
 # Draw a family
 
-    glyphry init game "Sky Pier" --styles Regular,Bold
+Use Regular and any combination of Bold, Italic and BoldItalic with at
+least two styles in total. Each starts with just a space in family.json.
+The separate changes.json includes a drawing of A for each selected style.
+
+    glyphry init game "Sky Pier" --styles Regular,Bold,Italic,BoldItalic
     cd game
+    glyphry propose . changes.json > first.patch
+    glyphry preview . first.patch "A AA" first.svg
+
+Open first.svg and compare the cuts. The source stays blank until apply.
+
+    glyphry apply . first.patch
+    glyphry show . "A AA"
     glyphry build .
 
-Edit family.json. Each style has its own "art" map with the same
-characters. Set required and tabular in project.json for the whole family.
-Use Regular and one or more of Bold, Italic or BoldItalic. Draw each
-cut yourself. Every style has an independent set of links. For an italic
-draw the slant in the rows. Set its "slope" to [1,3] for one cell to the
-right per three cells up. This describes the angle and caret.
-
-Save this as changes.json to add the letter I in two weights.
-
-    {
-      "Regular": {
-        "I": ["...","...","...","###",".#.",".#.",".#.",".#.",".#.",".#.",".#.","###","...","...","...","..."]
-      },
-      "Bold": {
-        "I": ["....","....","....","####",".##.",".##.",".##.",".##.",".##.",".##.",".##.","####","....","....","....","...."]
-      }
-    }
-
-    glyphry propose . changes.json > type.patch
-    glyphry preview . type.patch "I II" pair.svg
-    glyphry apply . type.patch
-    glyphry build .
+Each style in family.json has its own "art" map and independent links.
+Set required and tabular in project.json for the whole family. In a copy
+of changes.json replace A with a new key and draw 16 equal-width rows.
+Counting from 1, row 12 (array index 11) is the last row above the
+baseline. Row 13 (index 12) starts below it. Draw the slant yourself.
+The default italic "slope" of [1,4] describes a caret leaning one cell
+to the right per four cells up. Change this to match your drawing.
 
 Review the targets per style. A new letter needs every cut. For a
 redraw include just the styles involved. A proposal includes both project

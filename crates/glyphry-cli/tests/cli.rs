@@ -117,3 +117,80 @@ fn family_guide_and_actual_terminal_overhang() {
         assert!(help.contains(term), "{term}");
     }
 }
+
+#[test]
+fn family_starter_proposes_a_for_every_selected_style_without_touching_the_source() {
+    use serde_json::{Value, json};
+    use std::fs;
+    let root = tempfile::tempdir().unwrap();
+    for styles in [
+        "Regular,Bold",
+        "Regular,Italic",
+        "Regular,BoldItalic",
+        "Regular,Bold,Italic",
+        "Regular,Bold,BoldItalic",
+        "Regular,Italic,BoldItalic",
+        "Italic,BoldItalic,Bold,Regular",
+    ] {
+        let dir = root.path().join(styles);
+        let path = dir.to_str().unwrap();
+        let result = run(&["init", path, "Toy Press", "--styles", styles]);
+        assert!(result.status.success(), "{styles}: {result:?}");
+        let readme = fs::read_to_string(dir.join("README.md")).unwrap();
+        assert!(readme.contains("glyphry propose . changes.json > first.patch"));
+        assert!(readme.contains("glyphry preview . first.patch \"A AA\" first.svg"));
+        assert!(readme.contains("array index 11"));
+
+        let source = dir.join("family.json");
+        let before = fs::read(&source).unwrap();
+        let cuts: Value = serde_json::from_slice(&before).unwrap();
+        let file = dir.join("changes.json");
+        let result = run(&["propose", path, file.to_str().unwrap()]);
+        assert!(result.status.success(), "{styles}: {result:?}");
+        let patch: Value = serde_json::from_slice(&result.stdout).unwrap();
+        assert_eq!(
+            patch["styles"].as_object().unwrap().len(),
+            styles.split(',').count()
+        );
+        for style in styles.split(',') {
+            assert!(readme.contains(&format!("`{style}`")));
+            assert_eq!(cuts[style]["art"], json!({" ":vec!["...";16]}));
+            let edits = patch["styles"][style].as_array().unwrap();
+            assert_eq!(edits.len(), 1);
+            assert_eq!(edits[0]["target"], "A");
+            let rows = edits[0]["after"].as_array().unwrap();
+            assert_eq!(rows.len(), 16);
+            for (i, row) in rows.iter().enumerate() {
+                assert_eq!(row.as_str().unwrap().contains('#'), (3..12).contains(&i));
+            }
+            assert_eq!(
+                rows[3].as_str().unwrap().starts_with("...."),
+                style.contains("Italic")
+            );
+            assert_eq!(
+                rows[3].as_str().unwrap().contains("####"),
+                style.starts_with("Bold")
+            );
+        }
+        assert_eq!(fs::read(source).unwrap(), before);
+        assert!(!dir.join("dist").exists());
+    }
+}
+
+#[test]
+fn grid_starts_blank_without_a_family_example() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("grid");
+    assert!(
+        run(&["init", dir.to_str().unwrap(), "Toy Press"])
+            .status
+            .success()
+    );
+    assert!(dir.join("art.json").exists());
+    assert!(!dir.join("changes.json").exists());
+    assert!(
+        std::fs::read_to_string(dir.join("README.md"))
+            .unwrap()
+            .contains("array index 11")
+    );
+}
