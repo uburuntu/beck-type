@@ -8,7 +8,7 @@ use std::{
     path::Path,
 };
 
-#[derive(Default)]
+#[derive(Default, PartialEq)]
 pub(super) struct Assets(BTreeMap<String, Vec<u8>>);
 
 impl Assets {

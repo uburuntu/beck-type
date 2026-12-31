@@ -21,7 +21,7 @@ pub struct Edit {
     pub svg: String,
 }
 
-pub(super) fn source_face(source: &[u8]) -> Result<Face<'_>, String> {
+pub(crate) fn source_face(source: &[u8]) -> Result<Face<'_>, String> {
     let face = Face::parse(source, 0).map_err(|_| "invalid TrueType source")?;
     if source.starts_with(b"ttcf")
         || face.tables().glyf.is_none()
@@ -122,13 +122,23 @@ fn verify(base: &[u8], output: &[u8], drawings: &BTreeMap<char, Drawing>) -> Res
             ));
         }
     }
-    verify_slots(&before, &after, &edited)?;
     let delta = compare::fonts(base, output)?;
     let mut changes = delta.changes;
     changes.redrawn.retain(|c| !drawings.contains_key(c));
     if changes != compare::Changes::default() || delta.line_metrics.is_some() {
         return Err("redraw changed an unrelated drawing, mapping or metric".into());
     }
+    protect(&before, &after, &edited)
+}
+
+// The same invariants apply between two accepted builds of a static face
+// and between two exports of the same web selection.
+pub(crate) fn protect(
+    before: &Face<'_>,
+    after: &Face<'_>,
+    edited: &BTreeSet<GlyphId>,
+) -> Result<(), String> {
+    verify_slots(before, after, edited)?;
     // Only the packed drawings, offsets, maxima and font checksum can change.
     let a = before.raw_face();
     let b = after.raw_face();

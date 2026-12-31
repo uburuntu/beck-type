@@ -21,6 +21,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   build DIR                        Validate and export TTFs
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
+  web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -141,7 +142,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -196,6 +197,12 @@ fn run(args: &[&str]) -> Result<Value, String> {
             proof(&read(font)?, text, dest, options)
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
+        ["web-update", recipe, project, chars, dest] => glyphry::web::update(
+            Path::new(recipe),
+            Path::new(project),
+            chars,
+            Path::new(dest),
+        ),
         ["web-plan", recipe] => glyphry::web::plan(Path::new(recipe)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
         ["compare", old, new, rest @ ..] if rest.len() <= 1 => {
@@ -341,7 +348,7 @@ fn command_help(name: &str) -> Option<String> {
         return None;
     }
     let topic = match name {
-        "web-plan" | "web" => "# Web kit",
+        "web-plan" | "web" | "web-update" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "kern" | "spacing" => "# Adjust pairs",
         "paths" => "# Set a label in your own illustration",

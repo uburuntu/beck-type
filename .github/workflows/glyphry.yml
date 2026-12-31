@@ -50,6 +50,7 @@ jobs:
           python3 meridian/profiles.py
           python3 meridian/lantern/replay.py
           python3 tools/check_delivery.py target/debug/glyphry
+          python3 tools/check_update.py target/debug/glyphry
           python3 meridian/nori/replay.py --standalone "$RUNNER_TEMP/nori.html"
       - name: Revise the postcard and trading card from their SVG sources
         run: |

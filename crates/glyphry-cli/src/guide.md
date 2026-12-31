@@ -382,6 +382,17 @@ For example, test an Inter kit with both weight and optical size.
 To carry custom edits through builds, list files next to the recipe in
 "preview_files": ["index.html", "theme.css"]. Use ordinary relative files
 without symlinks. Build into a fresh directory for each revision.
+After accepting a redraw of 7 in a static repair project, update a kit
+made from that same project. Keep the existing report, base.ttf, OFL.txt,
+font.css and font.woff2. List new page assets and extend "required" as
+needed. Name each changed character once. All must be in the web selection.
+
+    glyphry web-update new-kit/recipe.json my-project 7 next-kit
+
+Check the ttf and woff2 comparisons, then the kit report. Use a fresh
+web export for intentional changes to coverage, layout or names.
+The compiler never infers assets or test strings from a page.
+
 Try http://127.0.0.1:8000/ in your browser while running
 
     python3 -m http.server --bind 127.0.0.1 --directory new-kit 8000

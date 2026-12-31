@@ -66,7 +66,7 @@ the generated delivery directory.
 | Set a label in an illustration | `label::paths` | `paths` |
 | Compare actual glyph placement | `compare::placement` | `compare-text` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
-| Measure and deliver a web kit | `web::plan`, `web::export` | `web-plan`, `web` |
+| Measure, deliver and revise a web kit | `web::plan`, `web::export`, `web::update` | `web-plan`, `web`, `web-update` |
 | Check the isolated Python environment | `doctor` | `doctor` |
 
 Use `cargo doc --locked -p glyphry --no-deps` for the API and a tested

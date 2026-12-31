@@ -2,6 +2,7 @@
 mod assets;
 #[cfg(test)]
 mod tests;
+mod update;
 mod variation;
 use super::{digest, parse, python, read, write};
 use crate::label::settings::{feature_tags, tag};
@@ -10,6 +11,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, path::Path};
 use ttf_parser::Face;
+pub use update::update;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -191,11 +193,14 @@ impl Job {
         let r: Recipe = parse(&data, "web recipe")?;
         let source = read(dir, "base.ttf")?;
         let notice = read(dir, "OFL.txt")?;
-        if digest(&source) != r.source_sha256
-            || digest(&notice) != r.notice_sha256
-            || !String::from_utf8_lossy(&notice).contains("SIL OPEN FONT LICENSE Version 1.1")
-        {
-            return Err("check base.ttf and OFL.txt against recipe".into());
+        if digest(&source) != r.source_sha256 {
+            return Err("check base.ttf against source_sha256 in the web recipe".into());
+        }
+        if digest(&notice) != r.notice_sha256 {
+            return Err("check OFL.txt against notice_sha256 in the web recipe".into());
+        }
+        if !String::from_utf8_lossy(&notice).contains("SIL OPEN FONT LICENSE Version 1.1") {
+            return Err("expected an OFL 1.1 notice in OFL.txt".into());
         }
         if r.family.trim().is_empty()
             || r.family.len() > 60
@@ -351,11 +356,15 @@ pub fn plan(recipe: &Path) -> Result<Value, String> {
 /// A requested keep_features tag must survive subsetting.
 pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
     let job = Job::load(recipe)?;
+    let product = ready(&job, dest)?;
+    install(&job, product, dest, || Ok(()))
+}
+
+fn ready(job: &Job, dest: &Path) -> Result<Product, String> {
     job.coverage.validate()?;
-    if dest.symlink_metadata().is_ok() {
-        return Err("choose a new destination".into());
-    }
-    let Product { font, css, report } = job.produce(job.r.layout.as_deref())?;
+    fresh(dest)?;
+    let product = job.produce(job.r.layout.as_deref())?;
+    let font = &product.font;
     if let Some(limit) = job.r.max_bytes
         && font.len() > limit
     {
@@ -366,15 +375,25 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
             limit
         ));
     }
-    let family = &job.r.family;
-    let html = format!(
-        r#"<!doctype html><meta charset="utf-8"><title>{family}</title>
-<link rel="stylesheet" href="font.css">
-<style>body{{max-width:42rem;margin:12vh auto;padding:1em;color:#193132;background:#fff9ec;font:1rem system-ui}}p{{font:2rem/1.6 '{family}',monospace;overflow-wrap:anywhere;border-bottom:2px solid #eb7456}}</style>
-<h1>{family}</h1>Type to try the font. Check for fallback in developer tools.
-<p contenteditable="true" spellcheck="false">O0 1Il 105080</p>
-<a href="OFL.txt">License</a>"#
-    );
+    Ok(product)
+}
+
+fn fresh(dest: &Path) -> Result<(), String> {
+    match dest.symlink_metadata() {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(_) => Err("cannot check destination".into()),
+        Ok(_) => Err("choose a new destination".into()),
+    }
+}
+
+fn install(
+    job: &Job,
+    product: Product,
+    dest: &Path,
+    confirm: impl FnOnce() -> Result<(), String>,
+) -> Result<Value, String> {
+    let Product { font, css, report } = product;
+    let html = fallback(&job.r.family);
     let parent = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -391,9 +410,19 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
         write(stage.path(), name, bytes)?;
     }
     job.assets.install(stage.path(), &html)?;
-    if dest.try_exists().map_err(|_| "cannot check destination")? {
-        return Err("choose a new destination".into());
-    }
+    confirm()?;
+    fresh(dest)?;
     std::fs::rename(stage.path(), dest).map_err(|_| "cannot install kit")?;
     Ok(report)
+}
+
+fn fallback(family: &str) -> String {
+    format!(
+        r#"<!doctype html><meta charset="utf-8"><title>{family}</title>
+<link rel="stylesheet" href="font.css">
+<style>body{{max-width:42rem;margin:12vh auto;padding:1em;color:#193132;background:#fff9ec;font:1rem system-ui}}p{{font:2rem/1.6 '{family}',monospace;overflow-wrap:anywhere;border-bottom:2px solid #eb7456}}</style>
+<h1>{family}</h1>Type to try the font. Check for fallback in developer tools.
+<p contenteditable="true" spellcheck="false">O0 1Il 105080</p>
+<a href="OFL.txt">License</a>"#
+    )
 }

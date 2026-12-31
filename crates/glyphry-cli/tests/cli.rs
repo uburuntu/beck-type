@@ -78,11 +78,18 @@ fn installed_guide_and_capabilities_agree() {
 
 #[test]
 fn web_help_explains_selection_cost_and_installation() {
-    for command in ["web", "web-plan"] {
+    for command in ["web", "web-plan", "web-update"] {
         let output = run(&[command, "--help"]);
         assert!(output.status.success());
         let text = String::from_utf8(output.stdout).unwrap();
-        for term in ["web-plan", "max_bytes", "preview_files", "--bind 127.0.0.1"] {
+        for term in [
+            "web-plan",
+            "web-update",
+            "next-kit",
+            "max_bytes",
+            "preview_files",
+            "--bind 127.0.0.1",
+        ] {
             assert!(text.contains(term));
         }
     }

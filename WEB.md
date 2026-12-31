@@ -152,6 +152,49 @@ ligatures under 74,000 bytes. Turn the dial with the arrow keys. The
 browser check toggles each setting and confirms that both the change and
 the restoration are visible.
 
+## Return a redraw to a working page
+
+Start with a complete kit previously built with `glyphry web` from a
+static repair project. For example, the [Fathom Flora](arcade/fathom/)
+project is named `sub`. Use the accepted **lantern zero** for the kit,
+then accept the **hooked seven** in the project. Save any new game files
+beside the first kit’s recipe and list them in `preview_files`. Update
+`required` to include the new labels. Run this from the parent directory.
+
+```sh
+glyphry web-update lantern/recipe.json sub 7 rescue
+glyphry compare-text lantern/font.woff2 rescue/font.woff2 'O01-700 107-701'
+glyphry web rescue/recipe.json replay
+```
+
+Name the changed characters together, once each. For example, use `07`
+to take both drawings from the unmodified build to the second revision.
+Check the separate `ttf` and `woff2` comparisons. For the seven alone,
+both should report only `"redrawn":["7"]`, with no metric differences.
+The `kit` object holds the normal delivery report. The `working_copy`
+summary lists new and edited files and reports if the incoming recipe
+changed. Review this against your page’s linked files and test strings.
+A later `web` export with the same settings should reproduce every file.
+
+- Keep the original `report.json`, `base.ttf`, `OFL.txt`, `font.woff2`
+  and `font.css` intact. Put styling in a separate listed file. List
+  `index.html` if you have edited the generated page.
+- The command checks the project’s TTF against a fresh compilation.
+  It verifies the named redraws in both formats, including the new
+  outlines after subsetting. Names, layout tables, metrics, other glyphs,
+  CSS and coverage must survive. Keep every earlier `keep_features` tag.
+  Use a new `web` export if you intend to change coverage, layout,
+  family or other protected properties.
+- The new kit retains the current bytes of all listed files, including
+  earlier edits. It refuses to drop a previously listed asset. Only the
+  `source_sha256` value changes in the recipe. The original project and
+  working kit stay untouched.
+- New links and game strings are your responsibility. Glyphry reads the
+  manifest and samples you supply. Test the result in the browser with
+  the real page, language and feature settings. [June Port’s alternate
+  zero](meridian/june/#see-the-edited-zero-on-a-page) hides a redraw
+  even when the underlying character is present.
+
 ## Choose OpenType features
 
 The optional `layout` field selects which features the subsetter should

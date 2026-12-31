@@ -40,3 +40,20 @@ The trial also found a symbol, **⊡**, whose inner dot and hole share
 a winding direction. The editor normalizes the direction of nested
 contours. It refuses to export that glyph because the normalized path
 would differ from the original.
+
+## See the edited zero on a page
+
+A code specimen used `"zero" 1` to ask for the font's slashed alternate.
+That alternate has its own drawing. It stayed identical across three
+[web updates](../../WEB.md#return-a-redraw-to-a-working-page) even as the
+default zero changed each time. To see your own slash, set
+`font-feature-settings: "zero" 0` on the element and compare both proofs.
+
+```sh
+glyphry proof june/June/JunePort.ttf 'O0О 21:00' custom.svg --feature zero=0
+glyphry proof june/June/JunePort.ttf 'O0О 21:00' alternate.svg --feature zero=1
+```
+
+Keeping the feature in a web export only makes it available. The page
+chooses which form to show. You can still enable contextual alternates
+with `"calt" 1` for operators like **!=** and **->**.
