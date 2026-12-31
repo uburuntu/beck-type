@@ -221,11 +221,23 @@ impl Project {
 
 // Lock a stable project file, not art.json which is replaced by rename.
 // This coordinates CLI and SDK writers. External editors need not honor it.
-fn writer(dir: &Path) -> Result<fs::File, String> {
+struct Writer(fs::File);
+
+impl Drop for Writer {
+    fn drop(&mut self) {
+        // Between fork and exec, an unrelated child of a multithreaded
+        // host can briefly own another descriptor for this open file.
+        // Closing just ours need not release the lock in time for the
+        // next SDK call. Release it explicitly at the end of our scope.
+        let _ = self.0.unlock();
+    }
+}
+
+fn writer(dir: &Path) -> Result<Writer, String> {
     let file = fs::File::open(dir.join("project.json")).map_err(|_| "cannot read project.json")?;
     file.try_lock()
         .map_err(|_| "cannot lock project.json, check for another writer")?;
-    Ok(file)
+    Ok(Writer(file))
 }
 
 /// Build beside the sources. A failed check leaves the previous TTF in place.
@@ -383,6 +395,9 @@ mod tests {
         let pending = propose(&dir, 'A', &read(&dir, "tile.json").unwrap()).unwrap();
         let data = serde_json::to_vec(&pending).unwrap();
         let guard = writer(&dir).unwrap();
+        // Keep another descriptor alive past the end of the write.
+        #[cfg(unix)]
+        let _during_spawn = guard.0.try_clone().unwrap();
         assert!(apply(&dir, &data).unwrap_err().contains("lock"));
         assert!(build(&dir).unwrap_err().contains("lock"));
         drop(guard);

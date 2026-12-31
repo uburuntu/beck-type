@@ -90,7 +90,8 @@ fn one_adjustment_survives_a_second_visit_and_all_drawings_stay_identical() {
     assert_eq!(apply(&dir, &data).unwrap(), candidate.report());
     assert_eq!(candidate.source, read(&dir, "outline.json").unwrap());
     assert_eq!(candidate.font, read(&dir, "Flare.ttf").unwrap());
-    assert!(apply(&dir, &data).unwrap_err().contains("conflict"));
+    let message = apply(&dir, &data).unwrap_err();
+    assert!(message.contains("conflict"), "{message}");
     let later = proposal(&dir, br#"{"AA":null,"0A":-10}"#);
     let applied = apply(&dir, &later).unwrap();
     let manifest: serde_json::Value =
@@ -151,7 +152,8 @@ fn incomplete_or_conflicting_groups_never_install() {
     let mut hand = read(&dir, "art/zero.svg").unwrap();
     hand.push(b'\n');
     fs::write(dir.join("art/zero.svg"), &hand).unwrap();
-    assert!(apply(&dir, &data).unwrap_err().contains("conflict"));
+    let message = apply(&dir, &data).unwrap_err();
+    assert!(message.contains("conflict"), "{message}");
     assert_eq!(hand, read(&dir, "art/zero.svg").unwrap());
     assert_eq!(old, read(&dir, "outline.json").unwrap());
     assert!(!dir.join("Flare.ttf").exists());
