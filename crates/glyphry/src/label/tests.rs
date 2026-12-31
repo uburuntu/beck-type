@@ -158,3 +158,34 @@ fn an_isolate_can_hide_the_first_strong_character_from_paragraph_detection() {
     assert_eq!(explicit.direction, Direction::Rtl);
     assert_ne!(auto.glyphs[0].byte, explicit.glyphs[0].byte);
 }
+
+#[test]
+fn review_compares_ink_without_penalizing_a_negative_bearing() {
+    let port = include_bytes!("../../../../arcade/port/PortPicnic.ttf");
+    let mono = include_bytes!("../../../../meridian/base.ttf");
+    let sample = "Оле\u{301}г";
+    let review = inspect(port, sample, Options::default()).unwrap();
+    assert!(!review.shaped_missing);
+    assert_eq!(review.mark_review.len(), 1);
+    let note = &review.mark_review[0];
+    assert_eq!(note.bytes, [4, 8]);
+    assert_eq!(note.reason, Reason::BesideBase);
+    assert_eq!(note.mark, 3);
+    let control = inspect(mono, sample, Options::default()).unwrap();
+    assert!(control.glyphs[3].x_offset > 0);
+    assert!(control.mark_review.is_empty());
+    for (font, text) in [
+        (GAME, "Оле\u{301}г"),
+        (port.as_slice(), "Пе\u{308}тр"),
+        (SANS, sample),
+        (INTER, "Mā\u{301}ra"),
+        (port, "е\u{301}\u{308}"),
+    ] {
+        assert!(
+            inspect(font, text, Options::default())
+                .unwrap()
+                .mark_review
+                .is_empty()
+        );
+    }
+}

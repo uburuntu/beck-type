@@ -26,6 +26,7 @@ still describe an incomplete label.
 | `shaped_missing` or a red frame | A glyph ID is zero. Check the source or delivered subset. |
 | `unrendered` or an orange frame | The listed glyph indices have no drawable outline. Check the target renderer for bitmap or color support. |
 | `script_conflicts` | Inspect those UTF-8 byte positions. A single grapheme has conflicting script requirements. The base kept its script. |
+| `mark_review` | `beside_base` means the mark has no horizontal overlap with its letter. For `check_clearance`, inspect the gap above or below it. |
 | All glyphs draw | Check placement and the font actually used by the target browser or game. |
 
 The SVG draws outlines at 16, 32 and 64 px without raster hinting. It
@@ -51,6 +52,13 @@ upwards. `ink`, when present, is the positioned left, bottom, right and
 top of the outline. For a 32 px label, multiply these numbers and each
 `advance` by `32 / upem`. A mark with zero advance can still extend
 beyond its base. A clean glyph count cannot tell you where it landed.
+
+For example, try `glyphry inspect arcade/port/PortPicnic.ttf 'Оле́г'`.
+The acute maps correctly but lies entirely over the next letter. The
+review compares ink bounds for simple Latin, Cyrillic and Greek pairs
+with one separately shaped above or below mark. It skips stacks and
+precomposed glyphs. Overlapping bounds call for review and can be
+intentional.
 
 ## Choose context
 

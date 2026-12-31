@@ -149,7 +149,8 @@ and offsets are in font units. Positive y points up.
 
 Check shaped_missing (red frame), unrendered indices (orange frame) and
 script_conflicts even when exit status is zero. A missing_direct mark can
-shape successfully. Check placement visually and verify actual font selection
+shape successfully. Review mark_review for detached marks or tight vertical
+spacing in simple Latin, Cyrillic or Greek pairs. Verify actual font selection
 in the target app. The SVG uses only that face and never substitutes fonts.
 Commands emit JSON except show, help, guide and version. An unexpected comparison
 exits 1 with the full report on stdout. Other errors use stderr. Discovery

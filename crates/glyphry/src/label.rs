@@ -1,6 +1,8 @@
 //! Shape one horizontal label in a single face, without system fallback.
 //! Byte offsets always refer to the original UTF-8 input. Runs and glyphs
 //! are in visual order. All ranges are half-open.
+pub(crate) mod placement;
+pub use placement::{MarkReview, Reason};
 mod scripts;
 #[cfg(test)]
 mod tests;
@@ -82,6 +84,8 @@ pub struct Report {
     pub shaped_missing: bool,
     /// Indices of visible, non-.notdef glyphs lacking an outline for SVG.
     pub unrendered: Vec<usize>,
+    /// Geometric review of simple above/below marks in Latin, Greek and Cyrillic.
+    pub mark_review: Vec<MarkReview>,
 }
 
 /// Shape an explicit label, optionally specifying paragraph direction and
@@ -147,6 +151,7 @@ pub(crate) fn layout(
             .collect(),
         shaped_missing: false,
         unrendered: Vec::new(),
+        mark_review: Vec::new(),
     };
     if text.is_empty() {
         return Ok(report);
@@ -182,6 +187,7 @@ pub(crate) fn layout(
             report.append(face, text, range, script, level)?;
         }
     }
+    report.mark_review = placement::review(text, &report.glyphs);
     Ok(report)
 }
 
