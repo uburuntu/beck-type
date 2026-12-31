@@ -32,3 +32,19 @@ For a visual brush run `glyphry studio . draw.html` and open draw.html
 locally. Download a patch, place it in the project and use
 `glyphry apply . U+0041.patch` for A. Use the actual downloaded filename
 for other characters. Regenerate the snapshot after applying.
+
+## Change a set together
+
+Put just the new or revised entries in changes.json, in the format of
+art.json. For example, if A and B exist, `{"А":"A","В":"B"}` links
+Cyrillic А and В to those drawings. To change a shared donor include
+its dependent letters in the same map, keeping their links if desired.
+
+```sh
+glyphry propose . changes.json > set.patch
+glyphry preview . set.patch 'АВ' sample-set.svg
+glyphry apply . set.patch
+```
+
+The preview does not modify your project. One stale tile blocks the
+entire set. Use a fresh output path for each proof.

@@ -1,0 +1,282 @@
+//! Conditional edits for a group of glyphs. Resolve dependencies against a
+//! single snapshot, then validate and compile the proposed source once.
+use crate::{
+    Document, digest,
+    grid::{self, Art, Drawing},
+    parse, project, read, write, writer,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::{collections::BTreeSet, path::Path};
+
+/// One edit in a proposal. A linked drawing includes the intended pixels
+/// after the change, so external edits to the donor cannot silently win.
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Edit {
+    pub target: char,
+    pub before: Option<Drawing>,
+    pub resolved: Option<Vec<String>>,
+    pub after: Drawing,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub result: Option<Vec<String>>,
+}
+
+fn current(art: &Art, target: char) -> Result<Option<Vec<String>>, String> {
+    art.contains_key(&target)
+        .then(|| grid::resolve(art, target).map(Vec::from))
+        .transpose()
+}
+
+/// Prepare a batch from a partial character map. Unmentioned glyphs,
+/// including live aliases, must keep their current ink and advance.
+pub fn propose(dir: &Path, changes: &[u8]) -> Result<Vec<Edit>, String> {
+    let old = Document::load(&read(dir, "art.json")?)?.art;
+    let changes = Document::load(changes)
+        .map_err(|e| e.replace("art.json", "changes file"))?
+        .art;
+    let mut candidate = old.clone();
+    candidate.extend(changes.clone());
+    let mut edits = Vec::with_capacity(changes.len());
+    for (target, after) in changes {
+        let result = match &after {
+            Drawing::Rows(_) => None,
+            Drawing::Link(_) => current(&candidate, target)?,
+        };
+        edits.push(Edit {
+            target,
+            before: old.get(&target).cloned(),
+            resolved: current(&old, target)?,
+            after,
+            result,
+        });
+    }
+    plan(&old, &edits)?;
+    Ok(edits)
+}
+
+fn targets(chars: &BTreeSet<char>) -> String {
+    chars
+        .iter()
+        .map(|c| format!("U+{:04X}", *c as u32))
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+fn plan(old: &Art, edits: &[Edit]) -> Result<Art, String> {
+    if edits.is_empty() {
+        return Err("expected at least one edit".into());
+    }
+    let mut named = BTreeSet::new();
+    let mut conflicts = BTreeSet::new();
+    for edit in edits {
+        let c = edit.target;
+        if !named.insert(c) {
+            return Err(format!("duplicate target U+{:04X}", c as u32));
+        }
+        if old.get(&c) != edit.before.as_ref() || current(old, c)? != edit.resolved {
+            conflicts.insert(c);
+        }
+    }
+    if !conflicts.is_empty() {
+        return Err(format!(
+            "conflict: target changed since proposal at {}",
+            targets(&conflicts)
+        ));
+    }
+    let mut art = old.clone();
+    for edit in edits {
+        art.insert(edit.target, edit.after.clone());
+    }
+    for edit in edits {
+        let c = edit.target;
+        let new = grid::resolve(&art, c)?;
+        grid::validate(c, new)?;
+        if (matches!(edit.after, Drawing::Link(_)) || edit.result.is_some())
+            && edit.result.as_deref() != Some(new)
+        {
+            return Err(format!(
+                "conflict: linked result changed at U+{:04X}",
+                c as u32
+            ));
+        }
+    }
+    let mut protected = BTreeSet::new();
+    for &c in old.keys() {
+        let a = grid::resolve(old, c)?;
+        let b = grid::resolve(&art, c)?;
+        if !named.contains(&c) && a != b {
+            protected.insert(c);
+        }
+        if a.first().map(String::len) != b.first().map(String::len) {
+            return Err(format!("edit would change advance at U+{:04X}", c as u32));
+        }
+    }
+    if !protected.is_empty() {
+        return Err(format!(
+            "edit would change linked {}. Include those tiles in the proposal or detach them first",
+            targets(&protected)
+        ));
+    }
+    Ok(art)
+}
+
+/// A checked in-memory build. No files have been changed yet.
+pub struct Preview {
+    pub font: Vec<u8>,
+    pub source: Vec<u8>,
+    pub file: String,
+    pub edited: BTreeSet<char>,
+    pub protected: usize,
+}
+impl Preview {
+    pub fn report(&self) -> Value {
+        json!({"source_sha256":digest(&self.source),"file":self.file,"sha256":digest(&self.font),"protected":self.protected,"targets":self.edited})
+    }
+}
+
+fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> {
+    let edits: Vec<Edit> = if data.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'[') {
+        parse(data, "edit list")?
+    } else {
+        vec![parse(data, "patch")?]
+    };
+    let p = project(dir)?;
+    let document = Document::load(snapshot)?;
+    let art = plan(&document.art, &edits)?;
+    let changes = edits
+        .into_iter()
+        .map(|e| (e.target, e.after))
+        .collect::<Art>();
+    let revised = document.replace(&changes);
+    if Document::load(&revised)?.art != art {
+        return Err("failed to preserve artwork".into());
+    }
+    let font = p.grid(&art)?;
+    Ok(Preview {
+        source: revised,
+        font,
+        file: format!("{}.ttf", p.family.replace(' ', "")),
+        protected: art.len() - changes.len(),
+        edited: changes.into_keys().collect(),
+    })
+}
+
+/// Compile a patch or list of patches for review without changing the project.
+pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
+    prepare(dir, &read(dir, "art.json")?, data)
+}
+
+/// Apply a single edit or a list of edits to the current artwork. Conflicts
+/// and validation errors reject the entire proposal before either file changes.
+pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
+    let _guard = writer(dir)?;
+    let snapshot = read(dir, "art.json")?;
+    let preview = prepare(dir, &snapshot, data)?;
+    if read(dir, "art.json")? != snapshot {
+        return Err("conflict: project changed during build".into());
+    }
+    write(dir, "art.json", &preview.source)?;
+    if let Err(e) = write(dir, &preview.file, &preview.font) {
+        if read(dir, "art.json")? == preview.source {
+            write(dir, "art.json", &snapshot)?;
+        }
+        return Err(e);
+    }
+    Ok(preview.report())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::init;
+    use std::fs;
+
+    fn rows(ink: &str) -> Drawing {
+        Drawing::Rows(vec![ink.into(); 16])
+    }
+    fn write_art(dir: &Path, art: &Art) {
+        fs::write(dir.join("art.json"), serde_json::to_vec(art).unwrap()).unwrap();
+    }
+    #[test]
+    fn shared_redraw_is_explicit_and_tracks_the_new_donor() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("links");
+        init(&dir, "Links").unwrap();
+        let mut art = Art::from([
+            ('A', rows("##.")),
+            ('А', Drawing::Link('A')),
+            ('Δ', Drawing::Link('А')),
+        ]);
+        write_art(&dir, &art);
+        let mut edits = Art::from([('A', rows(".##"))]);
+        let prepare = |map: &Art| propose(&dir, &serde_json::to_vec(map).unwrap());
+        let error = prepare(&edits).err().unwrap();
+        assert!(error.contains("U+0394") && error.contains("U+0410"));
+        edits.insert('А', Drawing::Link('A'));
+        edits.insert('Δ', Drawing::Link('А'));
+        let pending = prepare(&edits).unwrap();
+        let after = plan(&art, &pending).unwrap();
+        assert_eq!(grid::resolve(&after, 'Δ').unwrap()[0], ".##");
+        assert_eq!(after[&'А'], Drawing::Link('A'));
+        let alias = prepare(&Art::from([('Z', Drawing::Link('А'))])).unwrap();
+        art.insert('A', rows("#.#"));
+        assert!(
+            plan(&art, &alias)
+                .unwrap_err()
+                .contains("linked result changed")
+        );
+        assert!(plan(&art, &pending).unwrap_err().contains("U+0410"));
+    }
+    #[test]
+    fn two_conflicts_reject_every_target_before_compiling() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("three");
+        init(&dir, "Three").unwrap();
+        let original = Art::from([('X', rows("##.")), ('Y', rows("##.")), ('Z', rows("##."))]);
+        write_art(&dir, &original);
+        let change = original.keys().map(|&c| (c, rows(".##"))).collect::<Art>();
+        let pending = propose(&dir, &serde_json::to_vec(&change).unwrap()).unwrap();
+        let duplicate = [&pending[0], &pending[0]];
+        assert!(
+            apply(&dir, &serde_json::to_vec(&duplicate).unwrap())
+                .unwrap_err()
+                .contains("duplicate")
+        );
+        assert!(apply(&dir, b"[]").unwrap_err().contains("at least one"));
+        let mut manual = original.clone();
+        manual.insert('X', rows("#.#"));
+        manual.insert('Z', rows("###"));
+        write_art(&dir, &manual);
+        let old = read(&dir, "art.json").unwrap();
+        let err = apply(&dir, &serde_json::to_vec(&pending).unwrap()).unwrap_err();
+        assert_eq!(
+            err,
+            "conflict: target changed since proposal at U+0058, U+005A"
+        );
+        assert_eq!(read(&dir, "art.json").unwrap(), old);
+        assert!(!dir.join("Three.ttf").exists());
+    }
+    #[test]
+    fn mixed_edits_preserve_raw_neighbors_and_spacing() {
+        let original = br#"{ "B": "A", "C" : ["..."], "A":"Z", "Z":"C" }"#;
+        let source = Document::load(original).unwrap();
+        let changes = Art::from([
+            ('B', rows("#.#")),
+            ('A', rows("##.")),
+            ('D', Drawing::Link('C')),
+            ('E', Drawing::Link('D')),
+        ]);
+        let bytes = source.replace(&changes);
+        let modified = Document::load(&bytes).unwrap();
+        assert_eq!(modified.art.len(), 6);
+        assert!(
+            std::str::from_utf8(&bytes)
+                .unwrap()
+                .contains(r#", "C" : ["..."], "A":"#)
+        );
+        for (key, drawing) in changes {
+            assert_eq!(modified.art[&key], drawing);
+        }
+    }
+}

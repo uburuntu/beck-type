@@ -14,13 +14,15 @@ class GlyphryError(RuntimeError):
         super().__init__(report.get("error", "comparison did not match"))
 
 
-def invoke(command: str, *args: str | PathLike[str], binary: str | PathLike[str] = "glyphry") -> dict:
+def invoke(command: str, *args: str | PathLike[str], binary: str | PathLike[str] = "glyphry") -> dict | list[dict]:
     """Run one JSON command without a shell. Pass each argument separately."""
     result = subprocess.run([binary, command, *args], capture_output=True)
     if result.returncode:
         report = json.loads(result.stdout or result.stderr)
         raise GlyphryError(result.returncode, report)
     value = json.loads(result.stdout)
+    if command == "propose" and isinstance(value, list) and all(isinstance(v, dict) for v in value):
+        return value
     if not isinstance(value, dict):
         raise ValueError("Expected a JSON object from Glyphry")
     return value
@@ -29,7 +31,7 @@ def invoke(command: str, *args: str | PathLike[str], binary: str | PathLike[str]
 def describe(binary: str | PathLike[str] = "glyphry") -> dict:
     """Query the available commands and check the process protocol."""
     info = invoke("describe", binary=binary)
-    protocol = info.get("protocol")
+    protocol = info.get("protocol") if isinstance(info, dict) else None
     if isinstance(protocol, bool) or protocol != 1:
         raise ValueError("Unsupported Glyphry protocol")
     return info

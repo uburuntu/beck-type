@@ -25,6 +25,8 @@ pub mod compare;
 pub mod grid;
 pub mod proof;
 pub mod repair;
+pub mod revision;
+pub use revision::apply;
 pub mod studio;
 pub mod web;
 use serde::{Deserialize, Serialize};
@@ -231,54 +233,6 @@ pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
         after: parse(rows, "alternate drawing")?,
     })
 }
-/// Apply against the latest artwork, keeping every other resolved drawing fixed.
-pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
-    let patch: Patch = parse(data, "patch")?;
-    let _guard = writer(dir)?;
-    let p = project(dir)?;
-    let snapshot = read(dir, "art.json")?;
-    let document = Document::load(&snapshot)?;
-    let art = &document.art;
-    if art.get(&patch.target) != patch.before.as_ref()
-        || (art.contains_key(&patch.target)
-            && Some(grid::resolve(art, patch.target)?) != patch.resolved.as_deref())
-    {
-        return Err("conflict: target changed since proposal".into());
-    }
-    let old = art;
-    let mut art = old.clone();
-    art.insert(patch.target, grid::Drawing::Rows(patch.after));
-    for &c in old.keys() {
-        let a = grid::resolve(old, c)?;
-        let b = grid::resolve(&art, c)?;
-        if c != patch.target && a != b {
-            return Err(format!("edit would change linked U+{:04X}", c as u32));
-        }
-        if a.first().map(String::len) != b.first().map(String::len) {
-            return Err("edit would change advance".into());
-        }
-    }
-    let font = p.grid(&art)?;
-    let revised = document.replace(patch.target, &art[&patch.target]);
-    if Document::load(&revised)?.art != art {
-        return Err("failed to preserve artwork".into());
-    }
-    if read(dir, "art.json")? != snapshot {
-        return Err("conflict: project changed during build".into());
-    }
-    let name = format!("{}.ttf", p.family.replace(' ', ""));
-    write(dir, "art.json", &revised)?;
-    if let Err(e) = write(dir, &name, &font) {
-        if read(dir, "art.json")? == revised {
-            write(dir, "art.json", &snapshot)?;
-        }
-        return Err(e);
-    }
-    Ok(
-        json!({"source_sha256":digest(&revised),"file":name,"sha256":digest(&font),"protected":art.len()-1}),
-    )
-}
-
 /// Start a private grid project. The only initial character is space.
 pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
     if !valid_family(family) {

@@ -38,6 +38,11 @@ const report = await invoke('compare', [
 console.log(report.changes.added);
 ```
 
+For a group of edits, `invoke("propose", project, changes_file)` in Python
+or `invoke("propose", [project, changesFile])` in Node returns an array of
+patches. Write the entire array as JSON to a new file. Pass that file to
+`preview` and `apply`. A single-character proposal returns one patch object.
+
 CLI failures raise GlyphryError with status and report. An unexpected
 comparison carries the full change report. The input text and paths are
 process arguments, so avoid private data on shared machines.

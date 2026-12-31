@@ -21,7 +21,9 @@ export async function invoke(command, args = [], binary = 'glyphry') {
     throw new GlyphryError(error.code, JSON.parse(error.stdout || error.stderr));
   }
   const value = JSON.parse(stdout);
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+  const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (command === 'propose' && Array.isArray(value) && value.every(isObject)) return value;
+  if (!isObject(value)) {
     throw new Error('Expected a JSON object from Glyphry');
   }
   return value;

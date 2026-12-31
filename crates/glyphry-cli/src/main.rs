@@ -17,6 +17,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
+  propose DIR CHANGES.json         Propose a set of drawings together
+  preview DIR PATCH.json TEXT NEW.svg  Review pending edits without applying
   apply DIR PATCH.json             Update art.json and export TTF
   -V, --version
   -h, --help";
@@ -27,7 +29,7 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","apply","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","preview","apply","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
@@ -70,6 +72,22 @@ fn run(args: &[&str]) -> Result<Value, String> {
             c.parse().map_err(|_| "expected a single character")?,
             &read(file)?
         )?)),
+        ["propose", dir, file] => Ok(json!(glyphry::revision::propose(
+            Path::new(dir),
+            &read(file)?
+        )?)),
+        ["preview", dir, file, text, dest] => {
+            use std::io::Write;
+            let preview = glyphry::revision::preview(Path::new(dir), &read(file)?)?;
+            let svg = glyphry::proof::svg(&preview.font, text)?;
+            fs::File::create_new(dest)
+                .map_err(|_| "choose a new SVG path")?
+                .write_all(svg.as_bytes())
+                .map_err(|_| "cannot write SVG")?;
+            let mut report = preview.report();
+            report["sample"] = glyphry::inspect(&preview.font, text)?;
+            Ok(report)
+        }
         ["apply", dir, file] => glyphry::apply(Path::new(dir), &read(file)?),
         _ => Err("invalid_arguments".into()),
     }

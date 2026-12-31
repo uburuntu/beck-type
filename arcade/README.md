@@ -139,3 +139,23 @@ or apply fails while another writer holds the file. External text editors
 may ignore this lock. Save and close the file before applying a patch.
 The two file replacements are individually atomic. After an interruption
 between them, rerun build to export from the saved artwork.
+
+## Revise a group
+
+[Try the four-arrow handoff](crest/). Put the desired entries in a
+JSON object using the same keys and values as art.json. Include only
+the targets you intend to change. Run `glyphry propose DIR CHANGES.json`
+and save stdout to a patch. A JSON array of existing patches is also
+accepted. Duplicate targets are errors. Every before value refers to
+the same baseline. One edit may not depend on another having been
+applied earlier in the array.
+
+To redraw a shared Latin O and its Cyrillic partner, include both O and
+О. Give O the new rows and keep `"О": "O"` to preserve the link.
+Omitting О rejects an indirect change. To detach О, put its own rows
+in that entry. Another change to the donor since review makes a stale
+linked result fail. The report names conflicting code points.
+
+Use `glyphry preview DIR PATCH.json 'OО' NEW.svg` to inspect the shaped
+candidate before writing to the project. Apply checks the current source
+again. The preview and export hashes agree if the inputs are unchanged.

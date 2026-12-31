@@ -10,7 +10,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **What we learned.** [Apple Run](arcade/proof/) shows both faces covering the 132 game characters in Chromium on Linux. [Revision replay](arcade/replay.py) protects all 167 neighbors. The [second creator](arcade/README.md#revision-evidence) added an inventory tile through the CLI after the first exposed a stale export. Pip Orchard attribution and release terms still need owner confirmation.
 
-**Open question.** Which design would a game creator keep after a second edit? The automated, native and agent trials cannot answer that. A consented trial should let creators choose the first or seeded zero and record any outside intervention. No recruitment or publishing is authorized.
+**Open question.** When a design change spans several tiles, can the artist see the whole result and keep every other drawing? The [weather trial](arcade/crest/) exposed a partial four-arrow edit. Batch proposal, preview and conflict checks now work from the CLI. Test a visual handoff with linked forms and fresh artwork next.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
@@ -23,7 +23,10 @@ Help people turn a brief into a font they can use, trust and refine in their own
 | C11 | Proven | A creator can discover and run the workflow from an installed binary | [Shout](arcade/shout/) was designed with only the executable. Feedback led to terminal previews and an explicit readiness summary. [Parity checks](tools/check.py) run both clients on actual fonts and errors. |
 | C12 | Proven | A game developer can use the letters outside a browser | [Godot 4.7.2](arcade/godot/) verified both selected fonts, name equivalence, a missing-letter warning, stable score edges and exact doubling. [FreeType and canvas](arcade/proof/#exact-grid-check) matched 1,344 aligned masks. Native app packaging and IMEs remain untested. |
 | C5 | Proven | One detail changes safely | [Replay](arcade/replay.py) checks every drawing and advance after moving the ! dot, applying a zero patch, rejecting the stale version and building again. Compare [the result](arcade/proof/revised-16.png) at native size. Single writer only. |
-| C7 | Active | A creator chooses to keep the result | With consent, observe real use and a return for a change. Record time to first useful preview, manual interventions, rejections, fallback incidents and whether the revised font stayed in use. Separate agent completion from human preference. |
+| C13 | Active | Revise a group without a partial update | [Crest Kiln](arcade/crest/replay.py) protects a hand-edited colon and rejects all four arrows on one stale tile. Extend the trial to the visual editor and a second creator. |
+| C14 | Next | Share matching accents and keep local exceptions | A first agent needed a script for Zoë, Chloé, Raúl and Åke. Test an acute revision with a hand-adjusted É, keep all original drawings, exercise decomposed names and show where placement fails. |
+| C15 | Next | Meet a web size target while preserving multilingual names | Fit Latin and Cyrillic map labels into a measured budget, retain a distinct zero for coordinates, then extend to Greek without losing manual previews. Check real browser selection and the shaping tradeoffs. |
+| C7 | Next | A creator chooses to keep the result | With consent, observe real use and a return for a change. Record time to first useful preview, manual interventions, rejections, fallback incidents and whether the revised font stayed in use. Separate agent completion from human preference. |
 
 **How the trials connect.** The [game repair](arcade/port/) fills a real source gap. In [Meridian](meridian/), Ł was already in the source and needed different delivery. The [Sprout Log handoff](sprout/) tests that web path on the repaired game font. These results concern the specified fonts, versions and test text.
 

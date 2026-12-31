@@ -4,7 +4,9 @@ import json
 import os
 from pathlib import Path
 import subprocess
+import shutil
 import sys
+from tempfile import TemporaryDirectory
 import tomllib
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,6 +35,7 @@ def check_clients():
         raise SystemExit(f"Unexpected CLI description: {direct}")
 
     for args in [(), ("inspect", "arcade/pip/revised.ttf", "Але\u0308на"),
+                 ("propose", "arcade/crest", "arcade/crest/arrows.json"),
                  ("compare", "arcade/port/base.ttf", "arcade/port/PortPicnic.ttf"),
                  ("inspect", "missing.ttf", "sample")]:
         python = run(sys.executable, "bindings/python/smoke.py", binary, *args, capture=True)
@@ -44,6 +47,28 @@ def check_clients():
             expected = json.loads(run(binary, *args, capture=True)) if args else direct
         if not expected == json.loads(python) == json.loads(node):
             raise SystemExit("CLI, Python and Node disagree")
+    if json.loads(run(binary, "doctor", capture=True))["matches_pins"]["ttf"]:
+        check_edits(binary)
+    else:
+        print("Skipped binding export tests. See glyphry doctor for the FontTools pin.")
+
+
+def check_edits(binary):
+    results = []
+    for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
+                   ["node", "bindings/node/smoke.mjs", binary]):
+        with TemporaryDirectory() as tmp:
+            project = Path(tmp) / "weather"
+            shutil.copytree(ROOT / "arcade/crest", project)
+            patch = Path(tmp) / "arrows.patch"
+            patch.write_text(run(*prefix, "propose", project, project / "arrows.json", capture=True))
+            proof = Path(tmp) / "pending.svg"
+            preview = run(*prefix, "preview", project, patch, "↑→↓←", proof, capture=True)
+            applied = run(*prefix, "apply", project, patch, capture=True)
+            results.append((json.loads(preview), proof.read_bytes(), json.loads(applied),
+                            (project / "CrestKiln.ttf").read_bytes()))
+    if not results[0] == results[1] == results[2]:
+        raise SystemExit("CLI, Python and Node disagree about grouped edits")
 
 
 if __name__ == "__main__":

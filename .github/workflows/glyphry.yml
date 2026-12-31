@@ -31,15 +31,16 @@ jobs:
       - name: Install the pinned Rust toolchain
         run: rustup toolchain install
       - name: Check plan, Rust workspace and client parity
-        run: python3 tools/check.py
-      - name: Rebuild both game fonts and exercise revision conflicts
         run: |
           python3 -m pip install fonttools==4.61.1
+          python3 tools/check.py
+      - name: Rebuild both game fonts and exercise revision conflicts
+        run: |
           python3 arcade/replay.py
+          python3 arcade/crest/replay.py
           python3 qa/pixel_game.py arcade/pip/PipOrchard.ttf
           python3 qa/pixel_game.py --pixelify arcade/port/base.ttf arcade/port/PortPicnic.ttf
       - name: Reopen and reproduce the Meridian web kits
         run: |
           python3 -m pip install brotli==1.2.1 uharfbuzz==0.55.0
-          python3 arcade/replay.py
           python3 meridian/replay.py

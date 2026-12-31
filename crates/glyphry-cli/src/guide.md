@@ -38,6 +38,21 @@ Compare two files with glyphry compare old.ttf Lantern.ttf. An optional
 third argument is a JSON file of exact change sets, such as {"redrawn":["A"]}.
 Omitted groups (added, removed, redrawn, metrics) must be empty.
 
+# Review a group
+
+For CHANGES.json use a partial art.json object. Each key is a single
+character and each value is its new array of rows or a linked character.
+For example, {"А":"A"} links Cyrillic А to Latin A. Include linked
+neighbors explicitly if the donor edit should change them too.
+
+    glyphry propose . CHANGES.json > group.patch
+    glyphry preview . group.patch "A А" pending.svg
+    glyphry apply . group.patch
+
+Apply also accepts an array of single patches. Use each target once.
+A conflict rejects the whole group. Preview returns the candidate digest
+and writes only the SVG. Recheck the digest after applying.
+
 # Web kit
 
 Use an OFL Regular TTF or single-axis weight font spanning 400–600.
