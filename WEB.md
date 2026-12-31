@@ -156,15 +156,18 @@ the restoration are visible.
 
 Start with a complete kit previously built with `glyphry web` from a
 static repair project. For example, the [Fathom Flora](arcade/fathom/)
-project is named `sub`. Use the accepted **lantern zero** for the kit,
-then accept the **hooked seven** in the project. Save any new game files
-beside the first kit’s recipe and list them in `preview_files`. Update
-`required` to include the new labels. Run this from the parent directory.
+project is named `sub`. Its first kit uses the **lantern zero**.
+The artist has now accepted the **hooked seven** in the project.
+The recipient saved the new drawing beside the working recipe and listed
+it in `preview_files`. Run these commands from the repository root with
+the [web dependencies](#deliver-one-web-face) installed.
 
 ```sh
-glyphry web-update lantern/recipe.json sub 7 rescue
-glyphry compare-text lantern/font.woff2 rescue/font.woff2 'O01-700 107-701'
-glyphry web rescue/recipe.json replay
+python3 arcade/fathom/build.py signal.html --keep dive
+glyphry web-update dive/working/recipe.json dive/sub 7 review
+glyphry compare-text dive/first/font.woff2 review/font.woff2 'O01-700 107-701'
+glyphry web review/recipe.json replay
+diff -r review replay
 ```
 
 Name the changed characters together, once each. For example, use `07`
@@ -194,6 +197,36 @@ A later `web` export with the same settings should reproduce every file.
   the real page, language and feature settings. [June Port’s alternate
   zero](meridian/june/#see-the-edited-zero-on-a-page) hides a redraw
   even when the underlying character is present.
+
+## Check linked files in a browser
+
+An edited page can reference a file that never made it into the kit.
+In a handoff trial the new page loaded the correct font but lost
+`new.css`. Text intended for 10 px appeared at 54 px. The
+[optional browser check](tools/check_page.py) detected the failed
+request on both desktop and phone.
+
+Run this only on **trusted** pages. The check executes their scripts.
+Use Python with Playwright 1.48 or later and its Chromium browser,
+or pass `--chromium /path/to/chromium` to use an installed executable.
+
+```sh
+python3 tools/check_page.py review
+```
+
+The test loads the current `index.html` in an offline context. Only
+files listed in the report's `preview_sha256` plus the standard page,
+stylesheet, WOFF2 and license are served. A file next to the recipe
+still needs to be listed to load. Inspect `loaded`, `blocked`, `errors`
+and the fonts Chromium used for text. A blocked resource or reported
+browser error gives a nonzero exit. Add missing local files to
+`preview_files`, re-export in a fresh directory and check that copy.
+
+This is an initial load check. It uses the report as a file list and
+does not verify its digests. Test later interactions and dynamic labels
+separately. The presence of a web font on one element cannot rule out
+fallback on another. For an example, see the
+[Rescue Signal playthrough](arcade/fathom/check.py).
 
 ## Choose OpenType features
 

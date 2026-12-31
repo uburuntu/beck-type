@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fathom Flora · Rescue signal</title>
+<link rel="stylesheet" href="./font.css">
+<link rel="stylesheet" href="./reef.css">
+<main>
+  <header>
+    <h1>
+      <svg viewBox="0 0 21 20" aria-hidden="true"><path fill="#fff1a2" d="M1 3h6v2h2v3h2V4h2V2h6v6h-2v2h-4v2h-2v6H9v-6H7v-2H3V8H1Z"/><path fill="#35e2bb" d="M3 14h4v2H5v2H3zm10 0h4v4h-2v-2h-2Z"/></svg>
+      Fathom Flora
+    </h1>
+    <div class="score"><img src="./beacon.svg" alt=""><span id="progress"></span></div>
+    <button type="button" id="language"></button>
+  </header>
+  <aside class="rescue" role="status" aria-atomic="true">
+    <div id="feedback"></div>
+    <span id="target" aria-hidden="true"></span><span id="objective" class="sr"></span>
+  </aside>
+  <div class="sea" aria-hidden="true">
+    <div class="scene">
+      <div id="sub"></div>
+      <div id="school"><img src="./beacon.svg" alt=""></div>
+      <div class="pulse"></div>
+    </div>
+  </div>
+  <div class="station">
+    <section>
+      <div class="pilot">
+        <button type="button" id="back"><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M8 1h3v3H8v2H5v2h3v2h3v3H8v-2H5V9H2V5h3V3h3Z"/></svg></button>
+        <div class="identity">
+          <label for="person"><span id="nameLabel"></span> <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 11h2V9h2V7h2V5h2V3h2V1h2v2h2v2h-2v2h-2v2H9v2H7v2H5v2H1Z"/></svg></label>
+          <input id="person" maxlength="24" autocomplete="off" spellcheck="false">
+        </div>
+        <button type="button" id="next"><svg aria-hidden="true" viewBox="0 0 12 14"><path d="M8 1h3v3H8v2H5v2h3v2h3v3H8v-2H5V9H2V5h3V3h3Z"/></svg></button>
+      </div>
+      <div class="callsign">
+        <span id="hull"></span>
+        <output aria-labelledby="hull" aria-atomic="true"><span id="code" aria-hidden="true"></span><span id="spoken" class="sr"></span></output>
+      </div>
+      <button type="button" id="signal"></button>
+    </section>
+    <div class="position" aria-hidden="true"><span id="count"></span><div id="markers"></div></div>
+    <button type="button" id="info" aria-haspopup="dialog">?</button>
+  </div>
+</main>
+<dialog id="guide" aria-labelledby="heading">
+  <form method="dialog"><button id="close">×</button></form>
+  <h2 id="heading"></h2>
+  <p id="instructions"></p>
+  <details>
+    <summary id="license"></summary>
+    <pre lang="en"><a href="CREDITS.txt">CREDITS.txt</a> · <a href="OFL.txt">OFL.txt</a></pre>
+  </details>
+</dialog>
+<script src="./dive.js"></script>
+</html>

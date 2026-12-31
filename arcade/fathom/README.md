@@ -1,5 +1,105 @@
 # Fathom Flora
 
+[![A submarine with a sprout on the roof, hull O01-700, answering a distress call in the kelp](desktop.png)](phone.png)
+
+## Play Rescue Signal
+
+[Install Glyphry](../../README.md#develop-glyphry) and its
+[web dependencies](../../WEB.md). From the repository root, build
+a game and retain the editable project and both web kits.
+
+```sh
+python3 arcade/fathom/build.py Rescue-Signal.html --keep dive
+```
+
+Open **Rescue-Signal.html** offline. Match the call at the top to
+one of twelve hulls. The first fish needs **107-701**. Press **→** twice
+and **Enter**, or tap the arrows and **Signal**. Watch for a lantern in
+each zero. Latin **O** and Cyrillic **О** look the same, so each has a
+script label. Switch between English and Russian during play. Open
+**?** for controls and font credits.
+
+Rescue five fish, then dive again for a shuffled route. Tap a name to
+edit it. The arrow keys move within the text until you press Enter.
+The game remembers names and language on this device when local
+storage works. A private window or a file URL can limit persistence.
+An [edited name](../../LABELS.md) can still fall back to a system font
+if it uses characters outside the 576 supplied.
+
+[Russian rescue](phone.png) · [320 px screen](compact.png) ·
+[Garden and pilot art](scene.py) · [Game rules](dive.js)
+
+## Reissue the game
+
+The [builder](build.py) starts with a licensed font, makes the lantern
+edit and builds the first complete game. A second visit adds a hook to
+seven. All the page files remain independently editable.
+
+| Inside `dive` | Contents |
+| --- | --- |
+| `sub` | Editable repair with both accepted drawings |
+| `lantern`, `hook` | Candidate TTFs from the two visits |
+| `first` | First playable web kit with the lantern zero |
+| `working` | First kit plus the new hook SVG in the preview list |
+| `rescue` | Reissued game, including the second drawing in both fonts |
+| `review.json` | Font comparisons, labels checked and files added |
+
+Try a hand edit in `dive/working/reef.css`. For example, change
+`--gold` from `#ffcf69` to `#ffe680`. Then deliver the accepted **7**
+to a new copy of the game.
+
+```sh
+glyphry web-update dive/working/recipe.json dive/sub 7 fresh
+glyphry compare-text dive/first/font.woff2 fresh/font.woff2 --samples arcade/fathom/labels.json
+cmp dive/working/reef.css fresh/reef.css
+glyphry web fresh/recipe.json again
+diff -r fresh again
+```
+
+Look for `reef.css` in `working_copy.preview_edited`. The hooked seven
+should be the only redraw in both comparisons. Serve the new folder
+with `python3 -m http.server --bind 127.0.0.1 --directory fresh 8000`
+and open <http://127.0.0.1:8000/>. The original offline game remains
+a snapshot. The [web guide](../../WEB.md#return-a-redraw-to-a-working-page)
+explains which inputs can change and how to check new page dependencies.
+
+## Check the result
+
+The [recipe](recipe.json) pins the first accepted TTF and original OFL.
+The second WOFF2 uses **13,124 of 14,000 bytes** with the locked compiler.
+It keeps all 14 feature tags, including kerning, localized forms and
+mark placement. The byte limit applies to the font alone.
+
+```sh
+python3 arcade/fathom/audit.py dive
+```
+
+[The audit](audit.py) checks every glyph, including alternates, and
+uses HarfBuzz on the original TTF, renamed baseline and both web
+fonts. Positions matched for all 331,776 ordered pairs and 1,000 digit
+triples. This full selection keeps the original glyph order. A narrower
+subset may renumber the glyphs.
+
+With Playwright and Chromium installed, run the [browser checks](check.py).
+Use `--chromium /path/to/chromium` for an installed browser executable.
+
+```sh
+python3 tools/check_page.py dive/rescue
+python3 arcade/fathom/check.py dive/first early
+python3 arcade/fathom/check.py Rescue-Signal.html final --compare early/browser.json
+```
+
+The playthrough checks the actual font, all twelve pilot layouts,
+both languages, a wrong call, a rescue, replay and reloading a name.
+At all three sizes the first **1** in **O01-700** starts 50.6875 px
+after the first **O** at a 44 px font size. In a separate control,
+splitting digits into another font changed positioning despite equal
+nominal advances. The two revisions here stay in one face.
+
+These measurements used Linux Chromium with reduced motion. The test
+reads the accessible names in the browser. Physical phones and screen
+reader speech have not been tested. Viewports shorter than 530 px scroll.
+
 The hull number **O01-700** contains a Latin O, a zero and a narrow 1.
 [Port Picnic](../port/) gives O, Cyrillic О and zero the same shape.
 The artist cut a [lantern](edits/lantern.svg) into zero and added a

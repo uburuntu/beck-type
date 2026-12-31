@@ -102,6 +102,15 @@ jobs:
         run: |
           python3 arcade/wren/build.py "$RUNNER_TEMP/wren.html" --binary ./target/debug/glyphry
           python3 arcade/wren/check.py "$RUNNER_TEMP/wren.html"
+      - name: Replay two Rescue Signal deliveries and check the offline game
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B tools/test_check_page.py
+          python3 arcade/fathom/build.py "$RUNNER_TEMP/rescue.html" --keep "$RUNNER_TEMP/dive"
+          python3 arcade/fathom/audit.py "$RUNNER_TEMP/dive"
+          python3 -B tools/check_page.py "$RUNNER_TEMP/dive/rescue"
+          python3 arcade/fathom/check.py "$RUNNER_TEMP/dive/first" "$RUNNER_TEMP/early"
+          python3 arcade/fathom/check.py "$RUNNER_TEMP/rescue.html" "$RUNNER_TEMP/final" --compare "$RUNNER_TEMP/early/browser.json"
       - name: Fit a heading without shifting the score
         run: python3 outlines/spacing/replay.py
       - name: Check line clipping and deliver six letters in Chromium

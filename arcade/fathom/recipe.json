@@ -1,0 +1,24 @@
+{
+  "family": "Fathom Flora",
+  "required": " !-./0123456789?ACEFGHLMNOPRSTUabcdefghilmnoprstuvwxyz·ėŒŠ́̈ΑίαθορЇАВДЕИКЛНОПРСЩЮабвгдежзийклмнопрстуфхчшщыьюяё",
+  "notice_sha256": "b66ba46f511a851ab09998b5a5a9fdbb102545a3864cb993095e1745996873a7",
+  "source_sha256": "f0efff63f1dd4c76577901db06088c6990d26c39b9fa0cdb5a08325ec53fb3eb",
+  "layout": "all",
+  "ranges": [],
+  "preview_files": [
+    "index.html",
+    "reef.css",
+    "dive.js",
+    "garden.svg",
+    "pilots.svg",
+    "beacon.svg",
+    "CREDITS.txt",
+    "edits/lantern.svg"
+  ],
+  "max_bytes": 14000,
+  "keep_features": [
+    "kern",
+    "locl",
+    "mark"
+  ]
+}

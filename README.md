@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -112,6 +112,17 @@ a zero cut twice for [a clearer star at small sizes](arcade/wren/ticket.png).
 Run `python3 arcade/wren/build.py Wren-Express.html`. Press **1**, **2**
 or **3**, or tap a ticket. [Portrait](arcade/wren/phone.png) ·
 [Landscape](arcade/wren/landscape.png)
+
+### Rescue Signal · Fathom Flora
+
+[![A sprout-topped submarine meets a lantern fish in a garden of glowing sea lilies. The first call is for hull 107-701.](arcade/fathom/desktop.png)](arcade/fathom/)
+
+[Rescue five lantern fish](arcade/fathom/). Tap the arrows to pick a
+pilot, then signal the matching hull. Look for the little light in
+each zero and the diver’s hook on seven. Run
+`python3 arcade/fathom/build.py Rescue-Signal.html` with the
+[web tools](WEB.md) installed. [See a rescue in Russian](arcade/fathom/phone.png)
+or [try a 320 px screen](arcade/fathom/compact.png).
 
 ### Make your own
 
