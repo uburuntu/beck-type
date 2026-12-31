@@ -90,3 +90,30 @@ fn anchor_help_supplies_a_complete_repair_project() {
         String::from_utf8(run(&["help", "anchors"]).stdout).unwrap()
     );
 }
+
+#[test]
+fn family_guide_and_actual_terminal_overhang() {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../arcade/rally/fonts");
+    let preview = run(&["show", dir.to_str().unwrap(), "ПИТ-СТОП"]);
+    assert!(preview.status.success());
+    let output = String::from_utf8(preview.stdout).unwrap();
+    let (regular, italic) = output.split_once("\n\n").unwrap();
+    for (block, style, width) in [(regular, "Regular", 60), (italic, "Italic", 61)] {
+        let mut lines = block.lines();
+        assert_eq!(lines.next(), Some(style));
+        assert_eq!(
+            lines.map(|l| l.chars().count()).collect::<Vec<_>>(),
+            vec![width; 8]
+        );
+    }
+    let help = String::from_utf8(run(&["init", "--help"]).stdout).unwrap();
+    for term in [
+        "--styles",
+        "family.json",
+        "match_advances",
+        "spacing",
+        "BoldItalic",
+    ] {
+        assert!(help.contains(term), "{term}");
+    }
+}

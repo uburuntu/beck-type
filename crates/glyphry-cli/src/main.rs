@@ -9,10 +9,11 @@ const HELP: &str = "Usage: glyphry COMMAND
   doctor                           Check Python and compiler dependencies
   guide                            Read a complete grid and web walkthrough
   init NEW_DIR FAMILY              Start a private grid project
+  init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
   studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
-  build DIR                        Validate project and export Regular TTF
+  build DIR                        Validate and export TTFs
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
@@ -65,13 +66,17 @@ fn proof(
     dest: &str,
     options: glyphry::label::Options<'_>,
 ) -> Result<Value, String> {
-    use std::io::Write;
     let (svg, report) = glyphry::proof::render(bytes, text, options)?;
+    save_svg(dest, &svg)?;
+    Ok(json!(report))
+}
+
+fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
+    use std::io::Write;
     fs::File::create_new(dest)
         .map_err(|_| "choose a new SVG path")?
         .write_all(svg.as_bytes())
-        .map_err(|_| "cannot write SVG")?;
-    Ok(json!(report))
+        .map_err(|_| "cannot write SVG".into())
 }
 
 fn run(args: &[&str]) -> Result<Value, String> {
@@ -80,6 +85,13 @@ fn run(args: &[&str]) -> Result<Value, String> {
             "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
+        ["init", dir, family, "--styles", list] => {
+            let styles = list
+                .split(',')
+                .map(str::parse)
+                .collect::<Result<Vec<_>, _>>()?;
+            glyphry::family::init(Path::new(dir), family, &styles)
+        }
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["studio", dir, files @ .., dest] if files.len() <= 1 => {
             use std::io::Write;
@@ -121,6 +133,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
             c.parse().map_err(|_| "expected a single character")?,
             &read(file)?
         )?)),
+        ["propose", dir, file] if glyphry::family::is_family(Path::new(dir))? => Ok(json!(
+            glyphry::family::propose(Path::new(dir), &read(file)?)?
+        )),
         ["propose", dir, file] => Ok(json!(glyphry::revision::propose(
             Path::new(dir),
             &read(file)?
@@ -137,6 +152,12 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["preview", dir, file, text, dest, flags @ ..] => {
             let options = label_options(flags)?;
+            if glyphry::family::is_family(Path::new(dir))? {
+                let preview = glyphry::family::preview(Path::new(dir), &read(file)?)?;
+                let (svg, report) = preview.proof(text, options)?;
+                save_svg(dest, &svg)?;
+                return Ok(report);
+            }
             let preview = glyphry::revision::preview(Path::new(dir), &read(file)?)?;
             let mut report = preview.report();
             report["sample"] = proof(&preview.font, text, dest, options)?;
@@ -164,12 +185,20 @@ fn command_help(name: &str) -> bool {
         _ => "# From a blank grid",
     };
     println!("Usage: glyphry {}", usage.join("\n       glyphry "));
-    let text = include_str!("guide.md")
+    let guide = include_str!("guide.md");
+    let text = guide
         .split("\n\n# ")
         .map(|s| s.trim_start_matches("# "))
         .find(|s| s.starts_with(topic.trim_start_matches("# ")))
         .unwrap_or("See glyphry guide.");
     println!("\n{text}");
+    if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
+        && let Some(family) = guide
+            .split("\n\n# ")
+            .find(|s| s.starts_with("Draw a family"))
+    {
+        println!("\n{family}");
+    }
     true
 }
 

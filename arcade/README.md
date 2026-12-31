@@ -32,6 +32,10 @@ In [Forest Express](stress/), the name Оле́г has all the right letters
 but the accent sits on г. Compare the repaired font on a passenger list
 and a phone ticket, then adjust just one placement.
 
+For [a family with several cuts](FAMILIES.md), compare the weights in
+[Pine Post](post/) or put a hand-cut italic on the [Berry Rally](rally/)
+dashboard. Both games run offline in English and Russian.
+
 ## Take a project with you
 
 Copy [pip](pip/) or [port](port/) anywhere. Keep project.json with the

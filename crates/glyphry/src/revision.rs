@@ -67,7 +67,7 @@ fn targets(chars: &BTreeSet<char>) -> String {
         .join(", ")
 }
 
-fn plan(old: &Art, edits: &[Edit]) -> Result<Art, String> {
+pub(crate) fn plan(old: &Art, edits: &[Edit]) -> Result<Art, String> {
     if edits.is_empty() {
         return Err("expected at least one edit".into());
     }
@@ -207,19 +207,19 @@ fn prepare(
     })
 }
 
-fn snapshot(dir: &Path) -> Result<(crate::Project, &'static str, Vec<u8>), String> {
-    let p = project(dir)?;
+fn snapshot(dir: &Path, p: &crate::Project) -> Result<(&'static str, Vec<u8>), String> {
     let name = match p.kind.as_str() {
         "repair" => "additions.json",
         "grid" => "art.json",
         _ => return Err("expected grid or repair".into()),
     };
-    Ok((p, name, read(dir, name)?))
+    Ok((name, read(dir, name)?))
 }
 
 /// Compile a grid or anchor proposal for review without changing the project.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
-    let (p, _, snapshot) = snapshot(dir)?;
+    let p = project(dir)?;
+    let (_, snapshot) = snapshot(dir, &p)?;
     prepare(dir, &p, &snapshot, data)
 }
 
@@ -227,7 +227,11 @@ pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
 /// and validation errors reject the entire proposal before either file changes.
 pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let _guard = writer(dir)?;
-    let (p, name, snapshot) = snapshot(dir)?;
+    let p = project(dir)?;
+    if p.kind == "family" {
+        return crate::family::apply_locked(dir, &p, data);
+    }
+    let (name, snapshot) = snapshot(dir, &p)?;
     let preview = prepare(dir, &p, &snapshot, data)?;
     if read(dir, name)? != snapshot {
         return Err("conflict: project changed during build".into());

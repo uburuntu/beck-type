@@ -96,15 +96,41 @@ pub(crate) fn validate(c: char, rows: &[String]) -> Result<(), String> {
 
 /// Validate all cells and convert artwork into closed TrueType contours.
 pub fn compile(art: &Art, family: &str, copyright: &str) -> Result<Vec<u8>, String> {
-    let mut glyphs = vec![];
+    let metadata = crate::family::Style::Regular.metadata(None)?;
+    compile_style(art, family, copyright, &metadata, &BTreeMap::new())
+}
+
+/// Advance in cells and optional origin shift, independent of the ink box.
+/// Two slanted letters may share columns without touching on any row.
+#[derive(Debug, Copy, Clone)]
+pub(crate) struct Spacing {
+    pub advance: u16,
+    pub shift: i16,
+}
+pub(crate) fn compile_style(
+    art: &Art,
+    family: &str,
+    copyright: &str,
+    metadata: &crate::family::Metadata,
+    spacing: &BTreeMap<char, Spacing>,
+) -> Result<Vec<u8>, String> {
+    let mut glyphs = Vec::with_capacity(art.len());
     for &c in art.keys() {
         let rows = resolve(art, c)?;
         validate(c, rows)?;
-        glyphs.push((c as u32, rows[0].len() + 1, contours(rows)));
+        let metrics = spacing.get(&c).copied().unwrap_or(Spacing {
+            advance: rows[0].len() as u16 + 1,
+            shift: 0,
+        });
+        let mut paths = contours(rows);
+        for (x, _) in paths.iter_mut().flatten() {
+            *x += i32::from(metrics.shift);
+        }
+        glyphs.push((c as u32, metrics.advance, paths));
     }
     super::python(
         include_str!("serialize.py"),
-        &serde_json::to_vec(&(family, copyright, glyphs)).unwrap(),
+        &serde_json::to_vec(&(family, copyright, glyphs, metadata)).unwrap(),
     )
 }
 
@@ -114,24 +140,58 @@ pub fn terminal(dir: &std::path::Path, text: &str) -> Result<String, String> {
     if text.is_empty() || text.chars().count() > 256 {
         return Err("expected 1–256 characters".into());
     }
+    if dir.join("family.json").is_file() && crate::family::is_family(dir)? {
+        return crate::family::terminal(dir, text);
+    }
     let art = crate::document::Document::load(&crate::read(dir, "art.json")?)?.art;
-    let mut lines: [String; 8] = Default::default();
+    render_tiles(&art, text, &BTreeMap::new())
+}
+
+pub(crate) fn render_tiles(
+    art: &Art,
+    text: &str,
+    spacing: &BTreeMap<char, Spacing>,
+) -> Result<String, String> {
+    let mut pen = 0;
+    let mut left = 0;
+    let mut right = 0;
+    let mut tiles = Vec::new();
     for c in text.chars() {
-        let rows = resolve(&art, c)?;
+        let rows = resolve(art, c)?;
         validate(c, rows)?;
-        for (line, pair) in lines.iter_mut().zip(rows.as_chunks::<2>().0) {
-            for (a, b) in pair[0].bytes().zip(pair[1].bytes()) {
-                line.push(match (a, b) {
-                    (b'#', b'#') => '█',
-                    (b'#', _) => '▀',
-                    (_, b'#') => '▄',
-                    _ => ' ',
-                });
+        let metric = spacing.get(&c).copied().unwrap_or(Spacing {
+            advance: rows[0].len() as u16 + 1,
+            shift: 0,
+        });
+        let origin = pen + i32::from(metric.shift);
+        pen += i32::from(metric.advance);
+        for row in rows {
+            if let Some(first) = row.find('#') {
+                left = left.min(origin + first as i32);
+                right = right.max(origin + row.rfind('#').unwrap() as i32 + 1);
             }
-            line.push(' ');
+        }
+        tiles.push((origin, rows));
+    }
+    let mut lines = vec![vec![0u8; (right.max(pen) - left) as usize]; 8];
+    for (origin, rows) in tiles {
+        for (index, row) in rows.iter().enumerate() {
+            for (x, cell) in row.bytes().enumerate() {
+                if cell == b'#' {
+                    lines[index / 2][(origin - left + x as i32) as usize] |= 1 << (index % 2);
+                }
+            }
         }
     }
-    Ok(lines.join("\n"))
+    Ok(lines
+        .into_iter()
+        .map(|line| {
+            line.into_iter()
+                .map(|mask| [' ', '▀', '▄', '█'][mask as usize])
+                .collect::<String>()
+        })
+        .collect::<Vec<_>>()
+        .join("\n"))
 }
 
 #[cfg(test)]

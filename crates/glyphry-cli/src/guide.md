@@ -98,6 +98,47 @@ An empty edits array requires no apply. A changed base can invalidate a
 pending group. After a base edit, compose again to refresh the flat rows
 in art.json. Use new patch filenames to avoid overwriting the old ones.
 
+# Draw a family
+
+    glyphry init game "Sky Pier" --styles Regular,Bold
+    cd game
+    glyphry build .
+
+Edit family.json. Each style has its own "art" map with the same
+characters. Set required and tabular in project.json for the whole family.
+Use Regular and one or more of Bold, Italic or BoldItalic. Draw each
+cut yourself. Every style has an independent set of links. For an italic
+draw the slant in the rows. Set its "slope" to [1,3] for one cell to the
+right per three cells up. This describes the angle and caret.
+
+Save this as changes.json to add the letter I in two weights.
+
+    {
+      "Regular": {
+        "I": ["...","...","...","###",".#.",".#.",".#.",".#.",".#.",".#.",".#.","###","...","...","...","..."]
+      },
+      "Bold": {
+        "I": ["....","....","....","####",".##.",".##.",".##.",".##.",".##.",".##.",".##.","####","....","....","....","...."]
+      }
+    }
+
+    glyphry propose . changes.json > type.patch
+    glyphry preview . type.patch "I II" pair.svg
+    glyphry apply . type.patch
+    glyphry build .
+
+Review the targets per style. A new letter needs every cut. For a
+redraw include just the styles involved. A proposal includes both project
+and source digests. After another edit, propose again. Each complete
+export has a directory under dist with TTFs, family.css and the notice.
+The report gives its relative path. Previous exports remain usable.
+
+For an italic timer, add "match_advances":"Regular" alongside "art".
+This keeps advances equal, including spaces. For individual spacing
+instead, set "spacing":{"1":[7,-1]} on that style. The tuple gives
+advance and artwork shift in grid cells. Check the first and last ink
+against margins in the target renderer. Use one spacing method per style.
+
 # Attach an existing mark in a licensed face
 
 Start in a repair project with base.ttf, OFL.txt, project.json and

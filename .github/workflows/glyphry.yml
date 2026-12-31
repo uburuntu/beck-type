@@ -61,3 +61,8 @@ jobs:
           python3 tools/check_protection.py target/debug/glyphry
           python3 arcade/stress/replay.py
           python3 arcade/stress/inter.py
+      - name: Check style selection and replay a family revision
+        run: |
+          python3 arcade/families.py
+          python3 arcade/post/build.py "$RUNNER_TEMP/pine-post.html" --binary ./target/debug/glyphry
+          python3 arcade/rally/build.py "$RUNNER_TEMP/rally.html" --binary ./target/debug/glyphry

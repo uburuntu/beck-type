@@ -40,8 +40,8 @@ Loading a project should never execute embedded code by surprise. Make execution
 ## Current creator interfaces
 
 The project directory contains the inputs needed to rebuild a design.
-The [game walkthrough](arcade/) describes both JSON formats. A private
-grid draft starts with RIGHTS.txt. The repair and web paths require
+The [game walkthrough](arcade/) covers grids and repairs. A [family](arcade/FAMILIES.md)
+uses a single source containing all cuts. A private grid or family draft starts with RIGHTS.txt. The repair and web paths require
 pinned inputs. A notice digest establishes identity, not licensing
 permission. The [web procedure](WEB.md) covers the CSS alias and
 the generated delivery directory.
@@ -53,6 +53,7 @@ the generated delivery directory.
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
+| Design and revise related styles | `family::init`, `family::propose`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `preview`, `apply` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |

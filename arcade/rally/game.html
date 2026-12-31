@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="rights" content="{{rights}}">
+  <title>Berry Rally · Пит-стоп</title>
+  <link rel="icon" href="data:,">
+  <style>
+    /* family.css */
+    body {
+      margin: 0;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      background: #17132e;
+      font-family: "Berry Rally", monospace;
+      font-synthesis: none;
+      user-select: none;
+    }
+    main {
+      position: relative;
+      width: min(100vw, 143.75svh, 1472px);
+      aspect-ratio: 368/256;
+    }
+    canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated }
+    button {
+      cursor: pointer;
+      border: 0;
+      position: absolute;
+      background: none;
+      touch-action: manipulation;
+      min-height: 44px;
+      min-width: 44px;
+    }
+    button:focus-visible { outline: 3px dashed white; outline-offset: 2px }
+    #play { left: 61%; width: 35%; bottom: 2%; height: 16% }
+    #lang { right: 3%; top: 1%; width: 15%; height: 11% }
+    @media (max-aspect-ratio: 4/5) {
+      main { width: min(100vw, 50svh, 800px); aspect-ratio: 1/2 }
+      #play { left: 5%; width: 90%; bottom: 4%; height: 17% }
+      #lang { right: 3%; top: 1%; width: 27%; height: 7% }
+    }
+    .sr { position: absolute; top: 0; left: 0; clip-path: inset(100%); width: 1px; height: 1px; overflow: hidden }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas width="368" height="256"></canvas>
+    <button id="lang" aria-label="English" disabled></button>
+    <button id="play" aria-label="ГАЗ" aria-describedby="instructions" disabled></button>
+    <div class="sr" id="instructions"></div>
+    <div class="sr" id="result" aria-live="polite"></div>
+  </main>
+  <script src="scene.js"></script>
+  <script src="race.js"></script>
+</body>
+</html>

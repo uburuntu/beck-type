@@ -1,0 +1,9 @@
+{
+  "copyright": "Private draft. Rights unverified.",
+  "draft": true,
+  "family": "Berry Rally",
+  "kind": "family",
+  "notice_sha256": "a98fe033f9a853fd36e84ec41887f703a8eb58a16372d59dc3ab96df45c69acb",
+  "required": " ABCDEFGHIJKLMNOPQRSTUVWXYZБГДЖЗИЛПУФЦЧШЩЪЫЬЭЮЯ0123456789:./-+!ЁЙАВСЕКМНОРТХ",
+  "tabular": "0123456789"
+}

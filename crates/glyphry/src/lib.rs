@@ -22,6 +22,7 @@
 mod document;
 use document::Document;
 pub mod compare;
+pub mod family;
 pub mod grid;
 pub mod label;
 pub mod marks;
@@ -82,7 +83,7 @@ fn python(script: &str, input: &[u8]) -> Result<Vec<u8>, String> {
     Ok(output.stdout)
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Project {
     family: String,
@@ -109,7 +110,7 @@ fn project(dir: &Path) -> Result<Project, String> {
     if !valid_family(&p.family) || p.required.is_empty() {
         return Err("expected ASCII family name and required characters".into());
     }
-    let notice = if p.draft && p.kind == "grid" {
+    let notice = if p.draft && matches!(p.kind.as_str(), "grid" | "family") {
         read(dir, "RIGHTS.txt")?
     } else {
         read(dir, "OFL.txt")?
@@ -221,6 +222,7 @@ pub fn build(dir: &Path) -> Result<Value, String> {
     let _guard = writer(dir)?;
     let p = project(dir)?;
     let bytes = match p.kind.as_str() {
+        "family" => return family::build(dir, &p),
         "grid" => p.grid(&Document::load(&read(dir, "art.json")?)?.art)?,
         "repair" => repair::build(
             &read(dir, "base.ttf")?,
@@ -228,7 +230,7 @@ pub fn build(dir: &Path) -> Result<Value, String> {
             std::str::from_utf8(&read(dir, "additions.json")?)
                 .map_err(|_| "invalid additions.json")?,
         )?,
-        _ => return Err("expected grid or repair".into()),
+        _ => return Err("expected grid, family or repair".into()),
     };
     p.check(&bytes)?;
     let name = format!("{}.ttf", p.family.replace(' ', ""));
@@ -261,6 +263,10 @@ pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
 }
 /// Start a private grid project. The only initial character is space.
 pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
+    start(dir, family, None)
+}
+
+fn start(dir: &Path, family: &str, cuts: Option<Value>) -> Result<Value, String> {
     if !valid_family(family) {
         return Err("use 1–50 ASCII letters, digits and spaces; Base is reserved".into());
     }
@@ -273,23 +279,39 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
         .unwrap_or(Path::new("."));
     let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage in project parent")?;
     let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
-    let project = json!({"family":family,"kind":"grid","required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
+    let (kind, source, art, readme, next) = if let Some(cuts) = cuts {
+        (
+            "family",
+            "family.json",
+            cuts,
+            include_bytes!("family/DRAFT.md").as_slice(),
+            "Draw each style in family.json, then follow README.md",
+        )
+    } else {
+        (
+            "grid",
+            "art.json",
+            json!({" ":vec!["...";16]}),
+            include_bytes!("DRAFT.md").as_slice(),
+            "Draw in tile.json, then follow README.md",
+        )
+    };
+    let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
     let rows = vec!["........"; 16];
-    let art = json!({" ":vec!["...";16]});
     for (name, bytes) in [
         ("RIGHTS.txt", rights.as_slice()),
         (
             "project.json",
             &serde_json::to_vec_pretty(&project).unwrap(),
         ),
-        ("art.json", &serde_json::to_vec_pretty(&art).unwrap()),
+        (source, &serde_json::to_vec_pretty(&art).unwrap()),
         ("tile.json", &serde_json::to_vec_pretty(&rows).unwrap()),
-        ("README.md", include_bytes!("DRAFT.md").as_slice()),
+        ("README.md", readme),
     ] {
         write(stage.path(), name, bytes)?;
     }
     std::fs::rename(stage.path(), dir).map_err(|_| "cannot create project")?;
-    Ok(json!({"family":family,"next":"Draw in tile.json, then follow README.md"}))
+    Ok(json!({"family":family,"next":next}))
 }
 
 /// Probe the same isolated interpreter used by the compiler. Inspection

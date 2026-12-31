@@ -10,6 +10,11 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/)
+
+[Install Glyphry](#develop-glyphry) once to build the games below. Open
+each generated HTML file offline. Moon Harvest runs in Godot.
+
 ### Apple Run · Pip Orchard
 
 [![A fox catches apples under the name Олег и Паша and a score of 105080 in Pip Orchard](arcade/proof/apple-run.png)](arcade/proof/revised-32.png)
@@ -51,10 +56,30 @@ and open the file offline.
 keeps its thin bar. Run `python3 arcade/grove/build.py market.html` with
 Glyphry installed. [See the phone layout](arcade/grove/phone.png).
 
+### Pine Post · Sprigpost
+
+[![A fox with a letter for Pip Willow and three delivery routes outside the woodland post office](arcade/post/desktop.png)](arcade/post/)
+
+[Deliver twelve letters](arcade/post/). Match **Moss Lane 2** to the
+right road and number range. Press **L** to switch languages mid-round.
+The address uses Sprigpost Regular. The recipient and counters use Bold.
+Run `python3 arcade/post/build.py pine-post.html`.
+[See the Russian phone layout](arcade/post/phone.png).
+
+### Berry Rally · Regular and Italic
+
+[![A puppy in kart seven racing the pit clock on the second lap with 0.19 seconds to go](arcade/rally/desktop.png)](arcade/rally/)
+
+[Stop the clock at **05.00**](arcade/rally/). The pit sign leans into
+the race while the timer holds steady. Press **Space** or tap the pedal
+and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
+[Try the portrait dashboard](arcade/rally/phone.png).
+
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
 
-Keep Pip Orchard playtests private pending owner review of its proposed
-terms. Port Picnic is an OFL derivative.
+[Build a family](arcade/FAMILIES.md) with separate cuts and a shared character set.
+Keep games using the original draft faces private until the owners
+confirm attribution and distribution terms. Port Picnic is an OFL derivative.
 
 ## Develop Glyphry
 

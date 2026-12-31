@@ -2,29 +2,32 @@
 use crate::grid::Art;
 use serde::de::{Deserialize, Deserializer, Error, MapAccess, Visitor};
 use serde_json::value::RawValue;
-use std::{collections::BTreeMap, fmt};
+use std::{collections::BTreeMap, fmt, marker::PhantomData};
 
-struct Tiles<'a>(BTreeMap<char, &'a RawValue>);
-struct ReadTiles;
+// serde's standard map accepts a repeated key and silently keeps the
+// last drawing. Reject duplicates, including alternate JSON escapes.
+pub(crate) struct Unique<K, V>(pub BTreeMap<K, V>);
+struct Entries<K, V>(PhantomData<(K, V)>);
+type Tiles<'a> = Unique<char, &'a RawValue>;
 
-impl<'de> Visitor<'de> for ReadTiles {
-    type Value = Tiles<'de>;
+impl<'de, K: Ord + Deserialize<'de>, V: Deserialize<'de>> Visitor<'de> for Entries<K, V> {
+    type Value = Unique<K, V>;
     fn expecting(&self, f: &mut fmt::Formatter) -> fmt::Result {
-        f.write_str("a character map")
+        f.write_str("an object with distinct keys")
     }
     fn visit_map<A: MapAccess<'de>>(self, mut items: A) -> Result<Self::Value, A::Error> {
         let mut tiles = BTreeMap::new();
         while let Some((c, value)) = items.next_entry()? {
             if tiles.insert(c, value).is_some() {
-                return Err(A::Error::custom("duplicate tile"));
+                return Err(A::Error::custom("duplicate key"));
             }
         }
-        Ok(Tiles(tiles))
+        Ok(Unique(tiles))
     }
 }
-impl<'de> Deserialize<'de> for Tiles<'de> {
+impl<'de, K: Ord + Deserialize<'de>, V: Deserialize<'de>> Deserialize<'de> for Unique<K, V> {
     fn deserialize<D: Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        d.deserialize_map(ReadTiles)
+        d.deserialize_map(Entries(PhantomData))
     }
 }
 

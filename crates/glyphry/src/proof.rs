@@ -33,6 +33,16 @@ pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
 /// Return the proof and its exact layout. Red frames indicate missing
 /// glyphs. Orange frames show visible glyphs without drawable outlines.
 pub fn render(bytes: &[u8], text: &str, options: Options<'_>) -> Result<(String, Report), String> {
+    let (svg, report, _, _) = panel(bytes, text, options, "")?;
+    Ok((svg, report))
+}
+
+pub(crate) fn panel(
+    bytes: &[u8],
+    text: &str,
+    options: Options<'_>,
+    scope: &str,
+) -> Result<(String, Report, i64, i64), String> {
     if text.is_empty() || text.chars().count() > 256 {
         return Err("expected a single label of 1–256 printable characters".into());
     }
@@ -85,7 +95,7 @@ pub fn render(bytes: &[u8], text: &str, options: Options<'_>) -> Result<(String,
     }
     // Distinct drawings can sit inline on one page. The fragment ID is
     // scoped to geometry, so equivalent shaped runs still compare equally.
-    let id = format!("glyphry-{}", &super::digest(ink.as_bytes())[..24]);
+    let id = format!("glyphry-{scope}{}", &super::digest(ink.as_bytes())[..24]);
     let width = 32 + ((right - left) as f64 * 64. / em).ceil() as i64;
     let mut height = 0;
     let mut rows = String::new();
@@ -104,5 +114,5 @@ pub fn render(bytes: &[u8], text: &str, options: Options<'_>) -> Result<(String,
     let svg = format!(
         r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs><g id="{id}">{ink}</g></defs>{rows}</svg>"#
     );
-    Ok((svg, report))
+    Ok((svg, report, width, height))
 }
