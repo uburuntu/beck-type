@@ -77,6 +77,7 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         }
     }
     let Layout {
+        forms,
         advance,
         scripts,
         scores,
@@ -85,7 +86,7 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         ..
     } = layout;
     let ink = ink(&bytes, advance.keys().copied())?;
-    let data = json!({"icons":names,"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":tabular,"added":added,"scripts":scripts,"scores":scores,
+    let data = json!({"forms":forms,"icons":names,"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":tabular,"added":added,"scripts":scripts,"scores":scores,
         "advance":advance,"kern":pairs,"labels":labels,"upem":1000,"source_sha256":fingerprint});
     Ok(include_str!("page.html")
         .replacen("{{BASELINE}}", &baseline, 1)

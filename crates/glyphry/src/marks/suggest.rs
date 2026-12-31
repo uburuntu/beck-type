@@ -1,7 +1,7 @@
 //! Small editable starting points for single accents on a sixteen-row grid.
 //! The candidate goes through the same collision checks as a hand placement.
 use super::{Placement, Recipe, Rows, draw};
-use crate::{Document, grid, read};
+use crate::grid;
 use std::path::Path;
 use unicode_normalization::UnicodeNormalization;
 
@@ -105,7 +105,7 @@ pub fn plan(dir: &Path, text: &str) -> Result<Recipe, String> {
     if text.is_empty() || text.chars().count() > 4096 || text.chars().any(char::is_control) {
         return Err("expected 1–4096 printable characters".into());
     }
-    let art = Document::load(&read(dir, "art.json")?)?.art;
+    let art = super::grid_art(dir)?;
     let mut recipe = Recipe::default();
     for c in text.nfc() {
         if art.contains_key(&c)

@@ -21,7 +21,11 @@ For [overlapping ink](outlines/splash/), `kurbo` expands strokes in local coordi
 
 The [sheet importer](outlines/bobbin/) resolves local SVG parts in drawing order. The master and generated pages travel together in an outline patch. On each revision Rust prepares both sheets, compares each affected page to the current drawing and checks all patch entries before installation. A page that changed only on disk stays independent. The master participates in conflict checks. Ordinary builds use the editable pages. The [offline proof](crates/glyphry/src/outline/sheet/proof.rs) compiles the current and proposed fonts directly from those sources.
 
+A [board](crates/glyphry/src/outline/prepare/board.rs) resolves the same local coordinates, shared parts, transforms and strokes without joining contours. Bounds before subtraction help choose a new page. During a single proposal or proof, identical resolved scenes can reuse their prepared curves. The cache includes the page, panel width, ink, transforms, paths and paint properties. Source validation and the comparison with each accepted page still run.
+
 The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
+
+[Typed forms](crates/glyphry/src/outline/composition.rs) are specific to a compiled font. The SDK checks candidate spellings against glyph identity, positions and advances. The label editor retains the original input and uses the mapped drawing for pair keys. The [pair scan](crates/glyphry/src/outline/spacing/clearance/pairs.rs) tests the union of both kerning tables. Static outline exports place unadjusted neighbors at nominal advances, so separated ink bounds can rule out close contact cheaply. Only the supported one-script horizontal model uses that shortcut.
 
 ## What the first projects should teach us
 

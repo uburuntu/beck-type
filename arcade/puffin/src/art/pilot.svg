@@ -1,0 +1,46 @@
+<g stroke="#38213e" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round">
+<!-- A pocket air courier. Felt wings, little aviator goggles and a silk scarf. -->
+ <path fill="url(#navy)" d="M105 242C73 249 34 288 25 325C20 350 36 363 61 352Q124 324 147 266Z"/>
+ <path fill="url(#navy)" d="M305 239C325 240 354 201 370 210C399 229 359 306 307 316Q249 295 305 239Z"/>
+ <path fill="url(#coral)" d="M259 245C295 222 320 231 358 208L342 237L373 249Q316 282 255 279Z"/>
+ <path d="M327 225L345 262" stroke="#ffbd66" stroke-width="11"/>
+ <path fill="url(#navy)" d="M123 214Q197 170 271 217C306 250 323 290 315 332C304 389 255 395 195 395C128 395 76 374 78 314Q82 252 123 214Z"/>
+ <path fill="url(#cream)" stroke="none" d="M200 249C258 252 279 296 276 340Q276 386 200 388Q123 386 119 338C117 288 146 251 200 249Z"/>
+ <path fill="none" d="M201 286L201 376" stroke="#e5a067" stroke-width="3.3" stroke-dasharray="4 9"/>
+ <path fill="#ffb543" d="M93 338Q102 335 112 339C160 326 194 376 159 395C122 413 51 406 55 376Q56 354 74 353Q78 340 93 338Z"/>
+ <path fill="#ffb543" d="M299 338Q289 335 279 339C231 326 197 376 232 395C269 413 340 406 336 376Q335 354 317 353Q313 340 299 338Z"/>
+ <path fill="none" d="M73 355L78 365M111 341L109 351M281 341L284 351M317 355L313 365" stroke="#cd5731" stroke-width="4.2"/>
+ <path fill="none" d="M67 375Q73 390 122 391M244 386Q266 396 303 389" stroke="#f08d33" stroke-width="11"/>
+ <path fill="none" d="M117 350Q136 347 148 363M277 350Q260 348 254 357" stroke="#fff6b8" stroke-width="7"/>
+ <path fill="url(#coral)" d="M238 256Q282 236 295 277Q303 296 297 333L279 322L257 338Q267 304 238 256Z"/>
+ <path d="M265 309L298 304" stroke="#ffb552" stroke-width="9"/>
+ <path fill="url(#coral)" d="M89 227C146 194 237 219 291 218Q319 225 306 257C289 284 216 293 149 285C98 282 66 254 89 227Z"/>
+ <path d="M110 257Q157 275 215 268" stroke="#ff9f76" stroke-width="7" fill="none"/>
+ <use href="#clasp" transform="translate(247 274) scale(.86)"/>
+ <g transform="rotate(-5 200 169)">
+  <path fill="url(#navy)" d="M54 162C54 72 118 35 203 35C287 35 346 92 346 177C346 247 292 263 197 261C111 260 54 239 54 162Z"/>
+  <path fill="url(#cream)" stroke="none" d="M74 179C74 114 141 92 182 130Q198 144 213 130C263 82 327 130 326 184C325 233 276 253 201 253C126 253 74 239 74 179Z"/>
+  <path d="M101 217Q127 237 177 236M224 236Q272 237 299 217" stroke="#d88e63" stroke-width="2.7" stroke-dasharray="4 8" fill="none"/>
+  <use href="#eye" transform="translate(138 173) scale(1.08)"/>
+  <use href="#eye" transform="translate(258 173) scale(1.08)"/>
+  <use href="#cheek" transform="translate(111 206) scale(.83)"/>
+  <use href="#cheek" transform="translate(287 206) scale(.83)"/>
+  <path fill="#f26441" d="M160 195Q168 231 198 235Q229 234 239 194Z" stroke-width="5.5"/>
+  <path fill="url(#lemon)" d="M153 191Q174 157 200 160Q227 161 247 194C250 204 224 215 199 216Q181 215 155 204Q146 200 153 191Z" stroke-width="5.5"/>
+  <path d="M168 189Q178 176 189 175" stroke="#fffcbe" fill="none" stroke-width="6.5"/>
+  <path fill="url(#wood)" d="M57 162C50 57 110 21 189 19C296 15 345 64 343 157L313 146C301 92 267 87 219 102C205 106 197 106 180 101C143 88 102 92 83 149Z"/>
+  <path stroke="#ffb562" stroke-width="4" stroke-dasharray="4 8" fill="none" d="M190 22Q174 45 174 85M208 22Q220 43 222 91"/>
+  <path fill="url(#brass)" d="M63 100L94 78L311 76L341 101L342 121Q276 91 203 94Q109 88 55 131Z"/>
+  <rect x="41" y="117" width="38" height="75" rx="19" fill="url(#oak)" transform="rotate(9 60 155)"/>
+  <rect x="322" y="117" width="38" height="75" rx="19" fill="url(#oak)" transform="rotate(-9 341 155)"/>
+  <use href="#stud" x="60" y="157"/>
+  <use href="#stud" x="340" y="157"/>
+  <g id="pilotGlass">
+   <rect x="89" y="41" width="104" height="80" rx="35" fill="url(#brass)"/>
+   <rect x="100" y="51" width="82" height="59" rx="26" fill="url(#lens)" stroke-width="5.5"/>
+   <path d="M114 81Q118 64 134 64H146" stroke="#e8ffff" stroke-width="8" fill="none"/>
+   <path d="M143 101L168 70M160 98L170 86" stroke="#bdfafd" stroke-width="6.4" opacity=".67"/>
+  </g>
+  <use href="#pilotGlass" x="118"/>
+ </g>
+</g>

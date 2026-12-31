@@ -12,6 +12,13 @@ use std::{
     path::Path,
 };
 
+fn grid_art(dir: &Path) -> Result<Art, String> {
+    if dir.join("outline.json").exists() && crate::outline::is_outline(dir)? {
+        return Err("accents and compose need a pixel grid. For outlines, draw shared accents on the master sheet and check the compiled forms with glyphry sheet --help".into());
+    }
+    Ok(Document::load(&read(dir, "art.json")?)?.art)
+}
+
 mod suggest;
 pub use suggest::plan;
 
@@ -200,7 +207,7 @@ fn fingerprint(rows: &[String]) -> String {
 /// protected unless the last proposal still accounts for those exact rows.
 pub fn compose(dir: &Path, recipe: &[u8], previous: Option<&[u8]>) -> Result<Proposal, String> {
     let plan: Recipe = parse(recipe, "mark recipe")?;
-    let old = Document::load(&read(dir, "art.json")?)?.art;
+    let old = grid_art(dir)?;
     let prior = previous
         .map(|data| parse::<Proposal>(data, "previous composition"))
         .transpose()?;

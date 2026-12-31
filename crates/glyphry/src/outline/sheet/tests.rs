@@ -260,3 +260,78 @@ fn failed_install_does_not_claim_any_pages_or_settings() {
     assert_eq!(read(&dir, "outline.json"), manifest);
     assert_eq!(fs::read_dir(dir.join("art")).unwrap().count(), 1);
 }
+
+#[test]
+fn board_sees_ink_outside_the_page_before_a_font_can_build() {
+    let (_root, dir) = project_dir();
+    let master = FIRST.replace(
+        r#"<rect width="40" height="140" x="40"/>"#,
+        r#"<path transform="translate(40 -14)" fill="none" stroke="black" stroke-width="4" stroke-linecap="round" d="M0 0V166"/>"#,
+    );
+    let settings = read(&dir, "outline.json");
+    let board = prepare::board(&dir, Some(&master), Some("white")).unwrap();
+    let panels = &board.report["panels"];
+    assert_eq!(panels[0]["parts"], json!(["body", "glass"]));
+    assert_eq!(panels[0]["bounds"], json!([50., 0., 550., 700.]));
+    assert_eq!(panels[1]["outside"], json!(["top", "bottom"]));
+    assert_eq!(board.report["suggested_page"], json!([-80, 770]));
+    assert_eq!(
+        board.report["sheet_sha256"],
+        crate::digest(master.as_bytes())
+    );
+    assert!(board.html.contains(r#""ink":false"#));
+    assert!(!board.html.contains("@@DATA@@"));
+    assert!(!board.report.to_string().contains("layers"));
+    assert!(propose(&dir, &master, None, Some("white"), None, None).is_err());
+    assert_eq!(settings, read(&dir, "outline.json"));
+    assert!(!dir.join("PaperLantern.ttf").exists());
+    assert!(original(&dir).is_err());
+    assert!(prepare::board(&dir, None, None).is_err());
+}
+
+#[test]
+fn board_keeps_the_original_masters_erasers_and_verifies_the_notice() {
+    let (_root, dir) = project_dir();
+    let initial = prepare::board(&dir, Some(FIRST), Some("white")).unwrap();
+    apply(&dir, &first(&dir)).unwrap();
+    let accepted = prepare::board(&dir, None, None).unwrap();
+    assert_eq!(accepted.html, initial.html);
+    assert_eq!(accepted.report["suggested_page"], json!([-50, 750]));
+    fs::write(dir.join("RIGHTS.txt"), "</script>").unwrap();
+    assert!(
+        prepare::board(&dir, None, None)
+            .err()
+            .unwrap()
+            .contains("notice")
+    );
+}
+
+#[test]
+fn cache_reuses_only_equal_local_artwork_and_retains_current_part_names() {
+    let page = outline::Page {
+        top: -50,
+        height: 800,
+        baseline: 700,
+    };
+    let mut cache = prepare::PageCache::default();
+    let mut load = |s: &str, cutout| cache.sheet(page, s, cutout).unwrap();
+    let before = load(FIRST, Some("white"));
+    let renamed = FIRST.replace("body", "shell");
+    let linked = load(&renamed, Some("white"));
+    assert_eq!(linked["OО0"].parts, ["glass", "shell"]);
+    assert_eq!(before["OО0"].page.svg, linked["OО0"].page.svg);
+    for (change, cut) in [
+        (renamed.replace("x=\"10\"", "x=\"5\""), Some("white")),
+        (renamed.replace("120", "130"), Some("white")),
+        (
+            renamed.replace("<use href=\"#glass\"", "<use x=\"1\" href=\"#glass\""),
+            Some("white"),
+        ),
+        (renamed.replace("white", "black"), None),
+    ] {
+        let hot = load(&change, cut);
+        let cold = prepare::sheet(page, &change, cut).unwrap();
+        assert_ne!(hot["OО0"].page.svg, before["OО0"].page.svg);
+        assert_eq!(hot["OО0"].page.svg, cold["OО0"].page.svg);
+    }
+}

@@ -98,6 +98,18 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
+      - name: Fit two alphabets on toy tags and issue tickets in both Unicode forms
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B outlines/check_composition.py
+          shop="$RUNNER_TEMP/puffin"
+          fair="$RUNNER_TEMP/fair"
+          bash arcade/puffin/replay.sh "$shop"
+          python3 -B arcade/puffin/proof.py "$shop"
+          python3 -B arcade/puffin/cabinet.py "$shop"
+          python3 -B arcade/fair/replay.py "$fair"
+          python3 -B arcade/fair/verify.py "$fair"
+          python3 -B outlines/check_board.py "$shop/board.html" "$fair/review/board.html"
       - name: Reopen the illustrator sheets and play both games offline
         run: |
           export PATH="$PWD/target/debug:$PATH"

@@ -11,6 +11,7 @@ from base64 import b64decode
 from hashlib import sha256
 from math import isqrt
 from pathlib import Path
+from unicodedata import normalize
 
 from playwright.sync_api import sync_playwright
 
@@ -225,7 +226,23 @@ def exercise(page, shots):
     return flights
 
 
-def test(before, after, output, chromium):
+def check_names(page, html):
+    load(page, html)
+    page.locator("#language").click()
+    place = page.locator("#place")
+    for i, name in enumerate(["МАКОВЫЙ ХОЛМ", "ТЁПЛЫЙ ВЕТЕР"]):
+        if i:
+            page.locator("#select").click()
+            page.locator(f'[data-level="{i}"]').click()
+        assert place.text_content() == normalize("NFD", name)
+        fonts(page, ["#place"])
+        original = place.screenshot()
+        place.evaluate("(el, text) => el.textContent = text", name)
+        fonts(page, ["#place"])
+        assert place.screenshot() == original, name
+
+
+def test(before, after, output, chromium, decomposed=None):
     output.mkdir()
     old, new = before.read_text(), after.read_text()
     network, errors = [], []
@@ -283,6 +300,10 @@ def test(before, after, output, chromium):
         results["same_night_rectangles"] = len(night_marks)
         b.close()
         saved_progress(browser, new)
+        if decomposed:
+            names = page(375, 812)
+            check_names(names, decomposed.read_text())
+            names.close()
         print("Touch, font and layout checks passed", flush=True)
 
         c = page(1380, 875)
@@ -315,5 +336,6 @@ if __name__ == "__main__":
     p.add_argument("preview", type=Path)
     p.add_argument("new_directory", type=Path)
     p.add_argument("--chromium", default=shutil.which("chromium"))
+    p.add_argument("--decomposed", type=Path)
     opts = p.parse_args()
-    test(opts.before, opts.preview, opts.new_directory, opts.chromium)
+    test(opts.before, opts.preview, opts.new_directory, opts.chromium, opts.decomposed)

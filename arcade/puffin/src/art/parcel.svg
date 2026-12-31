@@ -1,0 +1,16 @@
+<g id="box" stroke="#462039" stroke-linecap="round" stroke-linejoin="round" stroke-width="8">
+ <path fill="url(#coral)" d="M62 207H338V366Q338 395 306 395H91Q62 395 62 364Z"/>
+ <path fill="#a22c4e" stroke="none" d="M67 220H334V255H67Z"/>
+ <rect x="44" y="154" width="312" height="84" rx="19" fill="url(#coral)"/>
+ <path d="M65 167H326" stroke="#ffb688" stroke-width="8"/>
+ <rect x="162" y="154" width="76" height="240" rx="6" fill="url(#lemon)"/>
+ <path fill="url(#lemon)" fill-rule="evenodd" d="M196 154Q41 172 83 79C104 38 179 84 196 154ZM158 127Q112 92 109 110Q108 130 158 127ZM204 154Q238 61 287 68C345 78 334 173 204 154ZM242 127Q298 126 290 105Q282 91 242 127Z"/>
+ <use href="#star" transform="translate(200 153) scale(1.45)" fill="url(#cream)" stroke-width="5"/>
+ <use href="#heart" transform="translate(287 282) rotate(9)" fill="#ffb478" stroke="none"/>
+ <use href="#heart" transform="translate(112 325) rotate(-14)" fill="#ffb478" stroke="none"/>
+ <g fill="#ffe998" stroke="none">
+  <use href="#twinkle" x="347" y="120"/>
+  <use href="#twinkle" x="61" y="62"/>
+  <use href="#twinkle" x="226" y="50"/>
+ </g>
+</g>

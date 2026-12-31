@@ -137,7 +137,15 @@ pub fn propose_set(
 ) -> Result<Vec<Item>, String> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
-    capture(dir, p, source, requests, kerning, Vec::new())
+    capture(
+        dir,
+        p,
+        source,
+        requests,
+        kerning,
+        Vec::new(),
+        &mut Default::default(),
+    )
 }
 
 pub(super) fn capture(
@@ -147,6 +155,7 @@ pub(super) fn capture(
     requests: &[Request<'_>],
     kerning: Option<&[u8]>,
     mut items: Vec<Item>,
+    cache: &mut super::prepare::PageCache,
 ) -> Result<Vec<Item>, String> {
     let mut tabular = BTreeSet::new();
     for request in requests {
@@ -189,7 +198,7 @@ pub(super) fn capture(
     if let Some(data) = kerning {
         items.push(Item::Spacing(spacing::capture(&source, data)?));
     }
-    let plan = Plan::new(dir, &p, source, &items)?;
+    let plan = Plan::assemble(dir, &p, source, &items, cache)?;
     let drawings = plan.source.drawings()?;
     if !fixed.is_empty() {
         let mut width = None;
@@ -238,8 +247,18 @@ impl Plan {
     pub(super) fn new(
         dir: &Path,
         p: &Project,
+        source: Source,
+        edits: &[Item],
+    ) -> Result<Self, String> {
+        Self::assemble(dir, p, source, edits, &mut Default::default())
+    }
+
+    pub(super) fn assemble(
+        dir: &Path,
+        p: &Project,
         mut source: Source,
         edits: &[Item],
+        cache: &mut super::prepare::PageCache,
     ) -> Result<Self, String> {
         if edits.is_empty() {
             return Err("expected at least one outline edit".into());
@@ -248,7 +267,7 @@ impl Plan {
         let mut edited = BTreeSet::new();
         let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
         let mut spacing = None;
-        let master = sheet::checked(dir, &source, edits)?;
+        let master = sheet::checked(dir, &source, edits, cache)?;
         let registrations = icons::registrations(&source.design, edits)?;
         let mut additions = BTreeMap::new();
         for item in edits {

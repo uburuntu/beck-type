@@ -8,6 +8,7 @@ from base64 import b64encode
 from hashlib import sha256
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unicodedata import combining, normalize
 
 from src.plates import grain, plates
 from src.puzzles import solve
@@ -48,16 +49,35 @@ def samples(data):
     return [s for pair in labels for s in pair] + dynamic
 
 
+def inspect(font, text):
+    return json.loads(subprocess.check_output(["glyphry", "inspect", font, text]))
+
+
+def composed(font, text, shaped):
+    # Only a missing combining mark can use this exception. Compare the actual
+    # run with a directly mapped spelling, ignoring the different byte ranges.
+    marks = {f"U+{ord(c):04X}" for c in text if combining(c)}
+    spelling = normalize("NFC", text)
+    if spelling == text or not marks.issuperset(shaped["missing_direct"]):
+        return False
+    reference = inspect(font, spelling)
+
+    def positions(run):
+        return [(g["id"], g["x"], g["x_offset"], g["y_offset"], g["advance"]) for g in run["glyphs"]]
+
+    return not reference["missing_direct"] and positions(shaped) == positions(reference)
+
+
 def validate(font, text):
     # Fail before creating output. Browser fallback could otherwise hide missing letters.
     for s in text:
-        shaped = json.loads(subprocess.check_output(["glyphry", "inspect", font, s]))
+        shaped = inspect(font, s)
         if (
-            shaped["missing_direct"]
-            or shaped["shaped_missing"]
+            shaped["shaped_missing"]
             or shaped["covered_blanks"]
             or shaped["unrendered"]
             or shaped["direction"] != "ltr"
+            or (shaped["missing_direct"] and not composed(font, s, shaped))
         ):
             raise ValueError(
                 f"Unsupported display text {s!r} in {font}: {shaped['missing_direct']}"

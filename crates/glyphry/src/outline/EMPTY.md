@@ -1,12 +1,12 @@
 # Draw the first letters
 
-This outline project starts with a space. Choose the width of each letter on its first page. Use 1,000 units per em, capital tops at y=0 and a baseline at y=700. Keep the page from y=−50 to 750.
+This outline project starts with a space. Choose the width of each letter on its first page. Use 1,000 units per em, capital tops at y={cap} and a baseline at y=700. Your page runs from y={top} to {bottom}. Keep these edges when adding drawings.
 
 Try this page for a chunky L. Save it beside the project as `ell.svg`.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" width="530" height="800" viewBox="0 -50 530 800">
-  <path d="M40 0H210V540H490V700H40Z"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="530" height="{height}" viewBox="0 {top} 530 {height}">
+  <path d="M40 {cap}H210V{bar}H490V700H40Z"/>
 </svg>
 ```
 
@@ -36,7 +36,10 @@ Keep this folder, including its manifest, artwork and notice.
 
 ## Keep shared details on an editable sheet
 
-Try `glyphry sheet --help` for a complete SVG example. Use
+Try `glyphry sheet --help` for a complete SVG example. Check a
+work in progress with `glyphry board . letters.svg --proof board.html`
+before building. To reserve more room for accents and descenders in
+a new project, start with `--outline --empty --page -200 950`. Use
 `glyphry propose . --sheet letters.svg > letters.patch` and review
 `glyphry sheet . letters.patch --proof letters.html`. After applying,
 use `glyphry redraw . --sheet before.svg` to recover the layered original.

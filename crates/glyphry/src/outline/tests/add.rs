@@ -188,7 +188,8 @@ fn empty_canvas_chooses_the_first_width_and_keeps_it_on_return() {
     crate::outline::init_empty(&dir, "First").unwrap();
     assert!(build(&dir).unwrap_err().contains("--add"));
     assert!(redraw(&dir, 'A').is_err());
-    let example = include_str!("../EMPTY.md")
+    let guide = fs::read_to_string(dir.join("README.md")).unwrap();
+    let example = guide
         .split_once("```svg\n")
         .unwrap()
         .1

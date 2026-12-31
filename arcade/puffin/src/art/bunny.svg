@@ -1,0 +1,44 @@
+<g stroke="#422139" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">
+<!-- A dressmaker with a carrot pocket. Double rows of blanket stitching. -->
+ <circle fill="url(#cream)" cx="323" cy="332" r="35"/>
+ <path fill="url(#cream)" d="M118 230Q64 327 111 374C152 404 273 410 301 372Q334 320 282 239Z"/>
+ <path fill="url(#berry)" d="M135 245Q194 267 272 246L308 334Q244 384 95 337Z"/>
+ <path fill="url(#coral)" d="M113 309Q122 326 164 318H248Q291 325 295 307Q311 320 322 365Q285 399 203 396Q99 394 82 362Q84 331 113 309Z"/>
+ <path d="M97 356Q187 393 306 357" stroke="#ffb078" stroke-width="5" fill="none" stroke-dasharray="6 9"/>
+ <path d="M139 268L150 326H254L267 261" fill="url(#coral)" stroke-width="5"/>
+ <use href="#stud" x="158" y="303"/><use href="#stud" x="249" y="302"/>
+ <path fill="url(#cream)" d="M259 284C270 233 318 251 322 294Q324 342 283 337Q249 334 259 284Z"/>
+ <g transform="rotate(5 196 185)">
+  <path fill="url(#cream)" d="M116 132Q57 37 94 18C127-1 158 37 176 110Z"/>
+  <path fill="url(#berry)" d="M132 115Q84 40 108 35Q127 29 153 110Z" stroke="none"/>
+  <path fill="url(#cream)" d="M211 108Q247-10 291 8C338 26 284 110 263 135Z"/>
+  <path fill="url(#berry)" d="M238 110Q271 14 290 28Q302 44 256 116Z" stroke="none"/>
+  <path fill="url(#cream)" d="M69 209C55 157 98 96 163 92Q172 79 201 76Q240 76 247 96C308 100 351 171 330 231C314 277 233 283 166 279C102 275 73 245 69 209Z"/>
+  <path fill="none" d="M116 144Q133 123 161 119" stroke="white" stroke-width="9"/>
+  <path fill="none" d="M194 95Q174 92 163 116M191 109Q209 96 225 105" stroke="#e8b684" stroke-width="3.7" stroke-dasharray="4 8"/>
+  <use href="#eye" x="135" y="188"/>
+  <use href="#eye" x="250" y="188"/>
+  <use href="#cheek" transform="translate(113 218) scale(.92)"/>
+  <use href="#cheek" transform="translate(276 218) scale(.92)"/>
+  <ellipse cx="191" cy="224" rx="49" ry="33" fill="#fff9de" stroke="none"/>
+  <path d="M191 212V223Q176 240 166 224M191 223Q205 240 216 224" fill="none" stroke-width="4.5"/>
+  <path fill="#ee7079" d="M178 206Q179 196 196 198Q218 199 195 215Q189 219 178 206Z" stroke-width="4"/>
+  <g transform="translate(280 112) rotate(9)">
+   <path fill="url(#coral)" d="M-8-13Q-52-53-62-17Q-71 31-51 35Q-37 40-7 10M8-13Q57-44 59-9Q65 30 46 34Q27 35 8 13Z"/>
+   <path d="M-48-15Q-49-26-29-17M33-11Q47-18 46 1" stroke-width="7" stroke="#ffaf87" fill="none"/>
+   <use href="#star" transform="scale(.92)" fill="url(#lemon)" stroke-width="5"/>
+  </g>
+ </g>
+ <g transform="translate(143 290) rotate(-34) scale(.88)">
+  <path fill="url(#mint)" d="M-13 0Q-59-14-50-41Q-44-52-28-44Q-42-77-18-80Q-7-81-2-60Q4-81 20-77Q38-72 24-43Q49-57 56-36Q65-13 11 0Z" stroke-width="5.5"/>
+  <path fill="url(#lemon)" d="M-34 14C-36-17 32-27 39 9Q49 37 13 87Q6 100-4 88Q-33 47-34 14Z"/>
+  <path d="M-30 17L-14 15M33 34L16 36M-12 59L-2 57" stroke="#ec6f37" stroke-width="6"/>
+ </g>
+ <path fill="url(#cream)" d="M120 253C87 253 56 303 95 325C125 342 169 314 146 288L130 282" />
+ <path fill="none" d="M101 296Q99 312 128 313" stroke="#e49a6e" stroke-width="3" stroke-dasharray="3 6"/>
+ <g id="pinkFoot">
+  <path fill="url(#cream)" d="M101 343C110 313 147 316 169 338C197 364 179 407 140 404C112 402 90 381 101 343Z"/>
+  <path fill="url(#berry)" d="M113 360Q117 346 134 352Q140 338 153 348C168 362 145 384 137 385Q109 374 113 360Z" stroke="none"/>
+ </g>
+ <use href="#pinkFoot" transform="translate(408 0) scale(-1 1)"/>
+</g>

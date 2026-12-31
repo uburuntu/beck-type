@@ -73,7 +73,7 @@ impl Change {
         Ok(text.into_bytes())
     }
 
-    fn pages(&self, dir: &Path, source: &Source) -> Check<Edits> {
+    fn pages(&self, dir: &Path, source: &Source, cache: &mut prepare::PageCache) -> Check<Edits> {
         let design = &source.design;
         let prev = design.sheet.as_ref();
         if self.source_sha256 != source.fingerprint
@@ -95,7 +95,7 @@ impl Change {
                 }
             }
         }
-        let make = |s: &str| prepare::sheet(design.page, s, self.cutout.as_deref());
+        let mut make = |s: &str| cache.sheet(design.page, s, self.cutout.as_deref());
         let old = if prev.is_some() {
             make(&source.files[FILE])?
         } else {
@@ -217,6 +217,7 @@ pub(super) fn checked<'a>(
     dir: &Path,
     source: &Source,
     items: &'a [Item],
+    cache: &mut prepare::PageCache,
 ) -> Check<Option<&'a Change>> {
     let mut sheets = items.iter().filter_map(|i| {
         if let Item::Sheet(change) = i {
@@ -231,7 +232,7 @@ pub(super) fn checked<'a>(
     if sheets.next().is_some() {
         return Err("use only one sheet per proposal".into());
     }
-    let mut required = sheet.pages(dir, source)?;
+    let mut required = sheet.pages(dir, source, cache)?;
     for item in items {
         let (key, kind, svg) = match item {
             Item::Sheet(_) => continue,
@@ -290,7 +291,8 @@ pub fn propose(
         before: previous.map(digest),
         cutout,
     };
-    let pages = change.pages(dir, &source)?;
+    let mut cache = prepare::PageCache::default();
+    let pages = change.pages(dir, &source, &mut cache)?;
     let mut actions: Vec<_> = pages
         .iter()
         .map(|(key, (kind, svg))| match kind {
@@ -302,7 +304,15 @@ pub fn propose(
     if let Some(chars) = tabular {
         actions.push(Request::Tabular(chars));
     }
-    edit::capture(dir, p, source, &actions, kerning, vec![Item::Sheet(change)])
+    edit::capture(
+        dir,
+        p,
+        source,
+        &actions,
+        kerning,
+        vec![Item::Sheet(change)],
+        &mut cache,
+    )
 }
 
 #[cfg(test)]

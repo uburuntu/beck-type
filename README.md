@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/) · [Puffin Pocket](arcade/puffin/) · [Mothlight Fair](arcade/fair/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest and Beacon Bay run in Godot.
@@ -235,6 +235,23 @@ The crossbar on each 7 was drawn by hand after the first poster.
 [Hit the jackpot](arcade/rink/proof/desktop-jackpot.png) ·
 [Try the phone course](arcade/rink/proof/phone-rink.png) ·
 [Compare the round rivets and stars](outlines/sunwheel/)
+
+### Puffin Pocket · Toy shop
+
+[![Ziggy the wind-up dragon, Пёрышко the puffin pilot and Jojo the rabbit wait for a gift](arcade/puffin/proof/shop.png)](arcade/puffin/)
+
+[Pack five gifts](arcade/puffin/). Match the ribbon to a toy, then switch
+to Russian and play another shift. Look for the tiny star over the **j**
+in Jojo. [See the phone layout](arcade/puffin/proof/phone.png) ·
+[Check all the name tags](arcade/puffin/#check-the-name-tags)
+
+### Mothlight Fair · Thistlewax
+
+[![A fox and an owl at a lantern-lit fair with Nguyệt’s ticket for Hội Đèn](arcade/fair/proof/guest.png)](arcade/fair/)
+
+[Issue tickets to 18 guests](arcade/fair/). Try **Nguyệt** and toggle
+**NFC** and **NFD**. The character count changes while the printed name
+stays the same. [Compare the round dots and stars](arcade/fair/proof/marks.png).
 
 ### Make your own
 

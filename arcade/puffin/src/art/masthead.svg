@@ -1,0 +1,32 @@
+<g id="headline" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" transform="translate(720 8)">
+ <path id="silhouette" d="M-322 31L-270 28C-244 1 251 2 273 29L321 31Q352 31 356 57Q393 63 390 96Q387 127 358 131Q349 164 309 164H-311Q-351 164-355 133Q-390 125-390 96Q-390 61-356 56Q-351 31-322 31Z"/>
+ <use href="#silhouette" y="13" fill="#9f4334" stroke="#432139" stroke-width="12"/>
+ <use href="#silhouette" fill="url(#brass)" stroke="#42213a" stroke-width="9"/>
+ <use href="#silhouette" fill="url(#navy)" stroke="#71343c" stroke-width="6" transform="translate(0 12) scale(.959 .85)"/>
+ <path d="M-267 41Q0 5 267 41M-263 135H263" stroke="#93839f" stroke-width="3.2" stroke-dasharray="5 9" opacity=".7"/>
+ <use href="#star" fill="url(#lemon)" transform="translate(-323 91) rotate(-12) scale(1.08)" stroke="#442139" stroke-width="5"/>
+ <use href="#star" fill="url(#lemon)" transform="translate(323 91) rotate(13) scale(1.08)" stroke="#442139" stroke-width="5"/>
+ <text id="titleShadow" x="0" y="124" fill="#ed7950" stroke="#3a1736" stroke-width="12" paint-order="stroke">Puffin Pocket</text>
+ <text id="title" x="0" y="116" fill="#fff3bc">Puffin Pocket</text>
+</g>
+<g id="order" transform="translate(720 222)" stroke-linecap="round" stroke-linejoin="round">
+ <path id="ribbon" d="M-226-27L-317-16L-286 13L-303 59L-186 40L-177-16M226-27L317-16L286 13L303 59L186 40L177-16Z" fill="url(#coral)" stroke="#422039" stroke-width="7"/>
+ <rect x="-259" y="-37" width="518" height="87" rx="32" fill="#c8613f" stroke="#432039" stroke-width="8"/>
+ <rect x="-259" y="-42" width="518" height="84" rx="32" fill="url(#cream)" stroke="#432039" stroke-width="6"/>
+ <path d="M-221-30H221" stroke="white" stroke-width="5"/>
+ <text id="request" y="14" font-size="44" fill="#452441"></text>
+</g>
+<g id="tally" transform="translate(146 83)" stroke-linejoin="round">
+ <rect x="-108" y="-40" width="216" height="86" rx="43" fill="#ba553e" stroke="#4b1f3b" stroke-width="7"/>
+ <rect x="-108" y="-45" width="216" height="82" rx="40" fill="url(#cream)" stroke="#4b1f3b" stroke-width="6"/>
+ <use href="#star" transform="translate(-56 -7) scale(1.05)" fill="url(#lemon)" stroke="#703439" stroke-width="4.5"/>
+ <text id="count" x="30" y="11" fill="#41203d" font-size="42">0 / 5</text>
+</g>
+<g id="language" class="clickable" tabindex="0" role="button" aria-label="Переключить на русский" transform="translate(1294 83)">
+ <rect class="focus" x="-114" y="-54" width="228" height="110" rx="50" fill="none"/>
+ <rect x="-106" y="-40" width="212" height="86" rx="43" fill="#ba553e" stroke="#4b1f3b" stroke-width="7"/>
+ <rect x="-106" y="-45" width="212" height="82" rx="40" fill="url(#cream)" stroke="#4b1f3b" stroke-width="6"/>
+ <rect id="locale" x="-95" y="-35" width="95" height="63" rx="31" fill="#423157"/>
+ <text id="english" x="-48" y="10" font-size="37" fill="#fff3c2">EN</text>
+ <text id="russian" x="48" y="10" font-size="37" fill="#453158">РУ</text>
+</g>

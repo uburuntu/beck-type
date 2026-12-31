@@ -12,7 +12,7 @@ use std::{collections::BTreeMap, path::Path};
 
 /// Review accepted icons or the result of a proposal without installing it.
 pub fn review(dir: &Path, patch: Option<&[u8]>) -> Check<Specimen> {
-    let proof = Snapshot::load(dir, patch)?;
+    let proof = Snapshot::load(dir, patch, &mut Default::default())?;
     let art = &proof.source;
     if art
         .design

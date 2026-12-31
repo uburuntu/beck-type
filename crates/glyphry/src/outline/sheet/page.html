@@ -342,12 +342,21 @@ async function init() {
   function runs(fontName) {
     const result = [];
     let run = "";
-    for (const c of $("title").value) {
-      if (available[fontName].has(c)) run += c;
-      else {
-        if (run) result.push({run});
-        result.push({missing: c});
-        run = "";
+    // Keep the spelling the user entered. Only allow a missing mark
+    // through when this exact font shaped the whole cluster successfully.
+    const forms = fontName === "Original" ? data.previousForms : data.forms;
+    for (const cluster of $("title").value.match(/[^\p{M}]\p{M}*|\p{M}/gu) ?? []) {
+      if (Object.hasOwn(forms, cluster)) {
+        run += cluster;
+        continue;
+      }
+      for (const c of cluster) {
+        if (available[fontName].has(c)) run += c;
+        else {
+          if (run) result.push({run});
+          result.push({missing: c});
+          run = "";
+        }
       }
     }
     if (run) result.push({run});

@@ -1,5 +1,7 @@
 //! Measure the ink in the current or proposed TTF at actual shaped origins.
 //! Only pairs appear in the report. Labels and decisions never enter a patch.
+mod pairs;
+pub use pairs::Coverage;
 mod sheet;
 use super::{
     Source,
@@ -90,6 +92,8 @@ pub struct Report {
     pub units_per_em: u16,
     pub concerns: usize,
     pub protected_scores_moved: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub coverage: Option<Coverage>,
     pub lines: Vec<Line>,
 }
 
@@ -161,40 +165,93 @@ impl Reader {
 /// for example `{"text":"TOO","min_gap":40,"joins":["OO"]}`.
 /// Geometric clearance is not a judgment of optical balance or rasterization.
 pub fn clearance(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Report, String> {
-    Ok(review(dir, samples, patch)?.report)
+    Ok(review(dir, Selection::Labels(samples), patch)?.report)
 }
 
 /// Include a portable SVG close-up of one pair per label. The sheet uses
 /// the same compiled curves as the report and contains the supplied text.
 pub fn proof(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<(Report, String), String> {
-    let review = review(dir, samples, patch)?;
+    let review = review(dir, Selection::Labels(samples), patch)?;
     let svg = sheet::render(&review);
     Ok((review.report, svg))
 }
 
+/// Select the set of adjacent drawings to inspect. Use [clearance] with
+/// actual words as well, for intentional joins, spaces and score guards.
+#[derive(Clone, Copy, Debug)]
+pub enum Pairs {
+    /// Include existing adjustments as well as proposed changes and removals.
+    Kerned,
+    /// All supported one-script pairs, including figures and punctuation.
+    /// The report includes all adjusted pairs and any other pairs for which
+    /// ink boxes cannot rule out a problem in either version.
+    All,
+}
+
+impl Pairs {
+    /// Check a minimum gap in font units. Zero checks for contact.
+    pub fn check(self, dir: &Path, min_gap: u16, patch: Option<&[u8]>) -> Result<Report, String> {
+        Ok(review(dir, Selection::Pairs(self, min_gap), patch)?.report)
+    }
+
+    /// Include an SVG of up to twelve pairs, prioritizing concerns and fixes.
+    pub fn proof(
+        self,
+        dir: &Path,
+        min_gap: u16,
+        patch: Option<&[u8]>,
+    ) -> Result<(Report, String), String> {
+        let review = review(dir, Selection::Pairs(self, min_gap), patch)?;
+        let svg = sheet::render(&review);
+        Ok((review.report, svg))
+    }
+}
+
+enum Selection<'a> {
+    Labels(&'a [u8]),
+    Pairs(Pairs, u16),
+}
+
 struct Review {
+    isolated: bool,
     report: Report,
     layout: Layout,
     before: Reader,
     after: Option<(Reader, Vec<Vec<i64>>)>,
 }
 
-fn review(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Review, String> {
+fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<Review, String> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
     let items = patch
         .map(outline::edit::items)
         .transpose()?
         .unwrap_or_default();
+    let samples = match selection {
+        Selection::Labels(data) => Some(data),
+        Selection::Pairs(_, _) => None,
+    };
     let super::Baseline {
         bytes: font,
-        layout,
+        mut layout,
         added,
         ..
-    } = super::baseline(dir, &p, &source, &items, Some(samples))?;
+    } = super::baseline(dir, &p, &source, &items, samples)?;
+    let candidate = patch
+        .map(|data| outline::preview(dir, &p, data))
+        .transpose()?;
+    let coverage = match selection {
+        Selection::Pairs(mode, min_gap) => pairs::select(
+            &mut layout,
+            &font,
+            candidate.as_ref(),
+            min_gap,
+            matches!(mode, Pairs::All),
+        )?,
+        Selection::Labels(_) => None,
+    };
     let mut before = Reader::new(&font, &layout)?;
-    let mut after = if let Some(data) = patch {
-        let proposal = outline::preview(dir, &p, data)?;
+    let mut after = if let Some(proposal) = candidate {
         Some((
             digest(&proposal.font),
             Reader::new(&proposal.font, &layout)?,
@@ -278,9 +335,11 @@ fn review(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Review, St
         units_per_em: 1000,
         concerns,
         protected_scores_moved,
+        coverage,
         lines,
     };
     Ok(Review {
+        isolated: samples.is_none(),
         report,
         layout,
         before,

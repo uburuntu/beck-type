@@ -36,6 +36,14 @@ For [a family with several cuts](FAMILIES.md), compare the weights in
 [Pine Post](post/) or put a hand-cut italic on the [Berry Rally](rally/)
 dashboard. Both games run offline in English and Russian.
 
+## Type a name
+
+[Puffin Pocket](puffin/) puts hand-drawn English and Russian names on
+toy tags. Try all ten orders, then type a new name in the matching specimen.
+[Mothlight Fair](fair/) lets you issue tickets to fictional guests and switch
+between two ways to encode the same accents. [Start a taller page](../outlines/#fit-player-names)
+to make room for both accents and descenders.
+
 ## From an illustrator’s sheet
 
 [Bobbin](bobbin/) uses the same cuts in two alphabets and keeps one

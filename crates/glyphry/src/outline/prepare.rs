@@ -1,8 +1,11 @@
 //! Convert single-ink SVG pages into editable compound paths for review.
 //! Runs the locally installed Inkscape only for explicitly requested strokes.
+mod board;
+pub use board::{Board, board};
 mod parts;
 mod shapes;
 mod sheet;
+pub(super) use sheet::PageCache;
 pub use sheet::{Panel, sheet};
 mod unite;
 use super::{
@@ -29,7 +32,7 @@ const SODIPODI: &str = "http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd";
 type Check<T> = Result<T, String>;
 const PROFILE: &str = "Use only closed solid paths or strokes with fill=none. Save one page per character as Plain SVG.";
 
-#[derive(Clone, Default)]
+#[derive(Clone, Default, PartialEq)]
 struct Style(BTreeMap<String, String>);
 impl Style {
     fn get<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
@@ -120,6 +123,7 @@ pub(super) fn color(v: &str) -> Check<String> {
     }
 }
 
+#[derive(PartialEq)]
 struct Layer {
     style: Style,
     matrix: Affine,
@@ -127,6 +131,7 @@ struct Layer {
     id: Option<String>,
     cutter: bool,
 }
+#[derive(PartialEq)]
 struct Scene {
     page: Page,
     width: u16,
@@ -416,6 +421,7 @@ impl Method {
 }
 
 /// One page for side-by-side review against the original source.
+#[derive(Clone)]
 pub struct Prepared {
     pub svg: String,
     pub expanded: bool,

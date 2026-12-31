@@ -52,7 +52,9 @@ python3 -B arcade/nectar/build.py Garden.html --book garden.json
 ```
 
 Try new [labels](src/labels.json) or repaint the [flowers](src/plates.py).
-The build checks font coverage. Check the fit of longer names on a phone.
+The build keeps the spelling you enter. For Ё and Й typed as a base and
+combining mark, it checks that Leaflet draws the same glyphs in the same
+positions as the precomposed letters. Check longer names on a phone.
 The original poppy, bud, bee and leaves are [editable vectors](src/packet.svg)
 from the [Leaflet seed packet](../../outlines/leaflet/).
 
@@ -91,8 +93,9 @@ python3 -B arcade/nectar/replay.py full-study --browser
 python3 -B arcade/nectar/tests/flight.py full-study/Nectar.html flight.jpg
 ```
 
-[Browser checks](tests/browser.py) exercise taps, drags, hints, focus,
-keyboard play, saved progress, font selection and all 15 flights. They
+[Browser checks](tests/browser.py) compare the selected font and nameplate
+pixels for both spellings in the first two meadows. They also exercise taps,
+drags, hints, focus, keyboard play, saved progress and all 15 flights. They
 use offline Chromium on Linux, emulated phones and the page contents
 in memory. Storage tests serve the game at a simulated origin.
 Direct file navigation and physical phones remain untested.

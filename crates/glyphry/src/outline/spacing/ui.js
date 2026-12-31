@@ -267,7 +267,7 @@ function chooseLabel(index) {
   active = (index + labels.length) % labels.length;
   original = false;
   const label = labels[active];
-  $("sample").value = label.text;
+  $("sample").value = label.typed ?? label.text;
   $("sample").readOnly = label.guard;
   $("sample").title = label.guard ? "Protected score label" : "Edit this label";
   $("sample").setAttribute("aria-invalid", "false");
@@ -278,7 +278,10 @@ function chooseLabel(index) {
 $("prev").onclick = () => chooseLabel(active - 1);
 $("next").onclick = () => chooseLabel(active + 1);
 $("sample").oninput = () => {
-  const text = $("sample").value.normalize("NFC");
+  const typed = $("sample").value;
+  // Preserve direct mappings. A stack of marks may need an intermediate
+  // drawing even when the final composed letter exists.
+  const text = typed.replace(/[^\p{M}]\p{M}+/gu, (cluster) => model.forms[cluster] ?? cluster);
   const missing = Array.from(text).find((c) => !Object.hasOwn(model.advance, c));
   const scripts = new Set(Array.from(text, (c) => model.scripts[c]).filter((s) => s !== "Symbols"));
   const warning = missing
@@ -294,6 +297,7 @@ $("sample").oninput = () => {
   $("err").hidden = !warning;
   $("err").textContent = warning;
   if (!warning && !labels[active].guard) {
+    labels[active].typed = typed;
     labels[active].text = text;
     ensureSelected();
   }

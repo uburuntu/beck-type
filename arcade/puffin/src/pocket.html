@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#542541">
+<title>Puffin Pocket</title>
+<!-- Puffin Pocket. {{NOTICE}} -->
+<style>
+ @font-face {font-family: Pocket; src: url(data:font/ttf;base64,{{FONT}}) format('truetype'); font-weight: 400; font-display: block}
+ * {box-sizing: border-box}
+ html, body {margin:0;width:100%; height:100%; overflow:hidden; background:#542541}
+ body {font-family:Pocket; touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent}
+ main {width:100%;height:100%}
+ svg {display:block; width:100%; height:100%; overflow:visible}
+ text {font-family:Pocket; font-kerning:normal; text-anchor:middle; pointer-events:none}
+ .clickable {cursor:pointer; outline:0}
+ .clickable:focus-visible .focus {stroke:#ffed86;stroke-width:6;stroke-dasharray:15 12}
+ .mover {transform-origin:200px 388px;transition:transform .16s cubic-bezier(.23,.54,.32,1.6)}
+ .wrapped {display:none}
+ .packed .wrapped {display:inline}
+ .packed .animal {display:none}
+ .packed .mover {animation:pop .46s ease-out}
+ @media (hover:hover) {
+  .toy:hover:not(.packed) .mover {transform:translateY(-7px) rotate(-2deg) scale(1.03)}
+  #language:hover #locale {fill:#963952}
+ }
+ .toy:active:not(.packed) .mover {transform:translateY(3px) scale(.98,.94)}
+ .wrong .mover {animation:shake .36s ease-in-out}
+ #order {pointer-events:none}
+ #request {letter-spacing:.1px}
+ .offscreen {position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%)}
+ .faint {animation:blink 2.6s ease-in-out infinite alternate}
+ .faint:nth-child(odd){animation-delay:-1.3s}
+ .faint:nth-child(3n){animation-delay:-.85s}
+ @keyframes blink {from{opacity:.98}to{opacity:.53}}
+ @keyframes pop {0%{transform:scale(.45)}48%{transform:scale(1.08)}75%{transform:scale(.94)}100%{transform:scale(1)}}
+ @keyframes shake {0%,100%{transform:rotate(0)}30%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+ @media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after {animation:none!important;transition:none!important}
+ }
+</style>
+</head>
+<body>
+<main aria-label="Puffin Pocket">
+<svg xmlns="http://www.w3.org/2000/svg" id="stage" viewBox="0 0 1440 942" fill="none" role="group" aria-labelledby="game">
+<title id="game">Puffin Pocket</title>
+{{PALETTE}}
+<defs>{{BOX}}</defs>
+{{SHOP}}
+<use id="second" href="#desk" transform="translate(0 400)" visibility="hidden"/>
+{{TOYS}}
+{{MASTHEAD}}
+<g id="win" visibility="hidden" stroke-linejoin="round" transform="translate(720 485)">
+ <rect x="-1900" y="-1900" width="3800" height="3800" fill="#281637" opacity=".75"/>
+ <rect x="-312" y="-209" width="624" height="446" rx="72" fill="url(#brass)" stroke="#401d3e" stroke-width="10"/>
+ <rect x="-296" y="-199" width="592" height="415" rx="62" fill="url(#cream)" stroke="#762d3f" stroke-width="5"/>
+ <g fill="url(#lemon)" stroke="#5e2542" stroke-width="5">
+  <use href="#star" transform="translate(-93 -131) rotate(-13) scale(1.25)"/>
+  <use href="#star" transform="translate(0 -152) scale(2.1)"/>
+  <use href="#star" transform="translate(93 -131) rotate(13) scale(1.25)"/>
+ </g>
+ <text id="cheer" y="-8" fill="#4c2343" font-size="67">All packed!</text>
+ <g id="again" class="clickable" tabindex="-1" role="button" aria-label="Play again">
+  <rect class="focus" x="-218" y="39" width="436" height="139" rx="59" fill="#40223b"/>
+  <rect x="-204" y="52" width="408" height="102" rx="47" fill="url(#coral)" stroke="#5b253e" stroke-width="6"/>
+  <text fill="#fff3c5" font-size="55" y="123" id="restart">Play again</text>
+ </g>
+</g>
+</svg>
+<p id="status" class="offscreen" role="status" aria-live="polite" aria-atomic="true"></p>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const matrix=(id, x,y,s=1,s2=s)=>$(id).setAttribute('transform','translate('+x+' '+y+') scale('+s+' '+s2+')');
+function layout(){
+  const ratio=innerWidth/innerHeight;
+
+  const tall=ratio<.97;
+  const h=tall?Math.max(1498, Math.min(2110,830/ratio)):Math.max(942,Math.min(1480,1440/ratio));
+  $('stage').setAttribute('viewBox','0 0 '+(tall?830:1440)+' '+h);
+  $('second').setAttribute('visibility',tall?'visible':'hidden');
+  $('frontLights').setAttribute('visibility',tall?'hidden':'visible');
+  $('shortLights').setAttribute('visibility',tall?'visible':'hidden');
+  if(tall){
+   const d=h-1498,py=309+.26*d,k=.96+.00053*d;
+   const second=887+.81*d;
+   matrix('back',-305,0,1,1.12+.00062*d);
+   matrix('counter',-305,py+k*405-701);
+   $('second').setAttribute('transform','translate(0 '+(second+.97*400-701)+')');
+   matrix('headline',415,5+.054*d,.96);
+   matrix('order',415,239+.17*d,.749);
+   matrix('tally',92,239+.17*d,.724);
+   matrix('language',738,239+.17*d,.724);
+   matrix('pilot',415-200*k,py,k);
+   matrix('dragon',14,second,.97);
+   matrix('bunny',422,second,.97);
+   matrix('win',415,h/2);
+  }else{
+   const d=h-942;
+   matrix('back',0,0,1,1+.00104*d);
+   matrix('counter',0,.74*d);
+   matrix('headline',720,8+d*.19);
+   matrix('order',720,223+d*.37);
+   matrix('tally',146,84+d*.18);
+   matrix('language',1294,84+d*.18);
+   matrix('pilot',506,278+d*.74,1.07);
+   matrix('dragon',95,303+d*.74,1);
+   matrix('bunny',945,303+d*.74,1);
+   matrix('win',720,470+d*.5);
+  }
+}
+addEventListener('resize',layout);
+layout();
+const toys=[...document.querySelectorAll('.toy')];
+const rows=[
+ ['Ziggy','Пёрышко','Jojo',1],
+ ['Чайка','Fizz Pop','Ёжка',0],
+ ['Шуршик','Tilly','Лисёнок',1],
+ ['Mallow','Майка','Pepper',2],
+ ['Дымка','Jijji','Зёрнышко',0],
+ ['Windy Pip','Рыжик','Лапка',1],
+ ['Плюша','Пушок','Poppy',2],
+ ['Тюбик','Jelly','Бусинка',0],
+ ['Ajji','Шёпот','Pip',2],
+ ['Флюм','Wisp','Ёлочка',1],
+];
+const strings={
+ en:{name:'Puffin Pocket',ask:'A gift for ',ok:'Packed for ',oops:'Find ',done:'All packed!',again:'Play again',toggle:'Переключить на русский',wrap:'Pack a toy for '},
+ ru:{name:'Лавка Пуффи',ask:' ждёт!',ok:', держи!',oops:'Найди ',done:'Всё готово!',again:'Ещё раз',toggle:'Switch to English',wrap:'Выбрать игрушку для игрока '},
+};
+let lang='en', score=0, turn=0, state='ask', timer=0, row=rows[0];
+function fit(el,txt,max,w,anchor) {
+ el.textContent=txt;
+ el.setAttribute('font-size',max);
+ const size=Math.min(max,max*w/Math.max(1,el.getComputedTextLength()));
+ el.setAttribute('font-size',size.toFixed(2));el.setAttribute('y',(anchor+size*.3).toFixed(2));
+}
+function words(){
+ const l=strings[lang],isRu=lang==='ru';
+ document.documentElement.lang=lang;
+ document.title=$('game').textContent=l.name;
+ document.querySelector('main').setAttribute('aria-label',l.name);
+ $('count').textContent=score+' / 5';
+ $('locale').setAttribute('x',isRu?0:-95);
+ $('language').setAttribute('aria-label',l.toggle);
+ $('english').setAttribute('fill',isRu?'#453158':'#fff3c2');
+ $('russian').setAttribute('fill',isRu?'#fff3c2':'#453158');
+ fit($('title'),l.name,91,561,89);
+ fit($('titleShadow'),l.name,91,561,97);
+ const name=row[row[3]],question=state==='done'?l.done:isRu?(state==='oops'?'Найди «'+name+'»!':name+l[state]):l[state]+name+'!';
+ const output=$('request');
+ fit(output,question,49,452,0);
+ output.setAttribute('fill',state==='ok'?'#0e7067':state==='oops'?'#ba344b':'#452441');
+ $('status').textContent=(state==='done'?l.done:question)+' '+score+' / 5';
+ toys.forEach((node,i)=>{
+   const name=row[i];
+   node.setAttribute('aria-label',l.wrap+name);
+   const label=node.querySelector('.name');
+   label.setAttribute('lang',/[А-Яа-яёЁ]/.test(name)?'ru':'en');
+   fit(label,name,72,307,-2);
+ });
+ fit($('cheer'),l.done,78,515,-27);
+ fit($('restart'),l.again,57,355,103);
+ $('again').setAttribute('aria-label',l.again);
+}
+function onPick(node,handler){
+ node.addEventListener('click',handler);
+ node.addEventListener('keydown',event=>{
+   if(event.key==='Enter'||event.key===' '){event.preventDefault();if(!event.repeat)handler();}
+ });
+}
+function finish(ended) {
+ $('win').setAttribute('visibility',ended?'visible':'hidden');
+ $('again').setAttribute('tabindex',ended?0:-1);
+ [...toys,$('language')].forEach(n=>n.setAttribute('tabindex',ended?-1:0));
+ if(ended){state='done';words();$('again').focus()}else{state='ask';words()}
+}
+function advance(){
+ toys.forEach(n=>n.classList.remove('packed','wrong'));
+ turn=(turn+1)%rows.length;row=rows[turn];
+ state='ask';words();
+}
+function choose(i){
+ if(state==='done'||state==='ok')return;
+ clearTimeout(timer);
+ toys.forEach(n=>n.classList.remove('wrong'));
+ if(i===row[3]){
+  score++;state='ok';toys[i].classList.add('packed');
+  timer=setTimeout(()=>score===5?finish(true):advance(),1060);
+ }else {
+  state='oops';toys[i].classList.add('wrong');
+  timer=setTimeout(()=>{toys[i].classList.remove('wrong');state='ask';words()},730);
+ }
+ words();
+}
+toys.forEach((node,i)=>onPick(node,()=>choose(i)));
+onPick($('language'),()=>{if(state==='done')return;lang=lang==='en'?'ru':'en';words()});
+onPick($('again'),()=>{if(state!=='done')return;score=0;advance();finish(false);toys[0].focus()});
+words();document.fonts.ready.then(words);
+</script>
+</body>
+</html>

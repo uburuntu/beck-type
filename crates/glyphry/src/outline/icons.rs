@@ -334,7 +334,15 @@ pub fn propose(dir: &Path, list: &Path) -> Check<Vec<Item>> {
     if !fixed.is_empty() {
         requests.push(Request::Tabular(&fixed));
     }
-    let items = edit::capture(dir, p, source, &requests, None, records)?;
+    let items = edit::capture(
+        dir,
+        p,
+        source,
+        &requests,
+        None,
+        records,
+        &mut Default::default(),
+    )?;
     if read(list)? != data || raw.iter().any(|(path, svg)| read(path).as_ref() != Ok(svg)) {
         return Err("conflict: the icon list or a drawing changed".into());
     }

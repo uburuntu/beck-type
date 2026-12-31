@@ -1,0 +1,11 @@
+[
+ "Puffin Pocket", "Puffin Pip", "Puffin Pip!", "Pepper Pip", "Perry Jingle", "Ginger Paw", "Pick a toy", "Wind-up Wonders", "Mallow", "Jolly Jo", "Ajji", "Jijji", "Tilly", "Tuck", "Milo Blue",
+ "Avery Tug", "Pip & Wisp", "AVATAR", "Tea for Two", "Woozy Fox", "Skipper", "Fizz Pop",
+ "Лавка Пуффи", "Магазин игрушек", "Плюша", "Ёжик", "Ёжка Жужжай", "Игрушки", "Шёпот", "Майка", "Пушок", "Зёрнышко", "Плюшевый", "Быстрая Щука", "Съёмка", "Чайка", "Тюбик", "Рыжик", "Голубка", "Феликс",
+ "Пёрышко", "Флюм", "Щучка", "Жужу", "Шуршик", "Тёпа", "Яблочко", "Лисёнок",
+ "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz",
+ "АБВГДЕЁЖЗИЙКЛМНОП", "РСТУФХЦЧШЩЪЫЬЭЮЯ",
+ "абвгдеёжзийклмноп", "рстуфхцчшщъыьэюя",
+ {"text":"0123456789", "guard":true}, {"text":"#07 10:56", "guard":true},
+ "Djinn", "Buddy!", "«Пуффи»", "Are we there yet?"
+]

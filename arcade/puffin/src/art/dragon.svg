@@ -1,0 +1,48 @@
+<g stroke="#35203d" stroke-width="6.8" stroke-linejoin="round" stroke-linecap="round">
+<!-- Wind-up cloud dragon. A brass key between the wings. -->
+ <path fill="url(#mint)" d="M149 308C85 369 61 310 61 275C11 289 1 367 72 382Q130 391 177 359Z"/>
+ <path fill="url(#lemon)" d="M51 285Q34 265 19 274Q11 280 25 310L39 302Z"/>
+ <path stroke="#166581" fill="none" opacity=".42" stroke-width="3" stroke-dasharray="4 8" d="M33 325Q32 361 82 368"/>
+ <g transform="translate(308 280) rotate(31)">
+  <rect fill="url(#brass)" x="-14" y="-67" width="28" height="82" rx="12"/>
+  <path fill="url(#lemon)" fill-rule="evenodd" d="M0-113C-39-157-92-95-47-64Q-23-48 0-68C40-38 79-86 51-114Q29-137 0-113ZM-18-94A10 10 0 1 0-38-94A10 10 0 1 0-18-94ZM38-94A10 10 0 1 0 18-94A10 10 0 1 0 38-94Z"/>
+  <path d="M-50-98Q-45-111-31-112M15-110Q24-118 38-110" stroke-width="5" stroke="#fff8b0" fill="none"/>
+ </g>
+ <path fill="url(#coral)" d="M130 272Q77 218 38 232L58 259L34 269Q60 319 119 317Z"/>
+ <path fill="url(#lemon)" d="M115 281Q75 255 59 264Q76 269 71 282Q93 302 115 300Z" stroke="none"/>
+ <path fill="url(#mint)" d="M113 212C65 271 72 365 123 386C167 405 264 405 300 379Q357 335 286 213Z"/>
+ <path fill="url(#chest)" d="M217 244Q148 239 144 331Q147 389 219 389Q293 389 296 331Q291 250 217 244Z" stroke="none"/>
+ <path d="M160 293Q217 310 279 294M152 324Q226 339 287 323M157 354Q217 368 278 355" fill="none" stroke="#f1a042" stroke-width="5"/>
+ <path fill="url(#mint)" d="M110 248C83 285 124 341 157 323Q184 305 148 270Z"/>
+ <path fill="url(#mint)" d="M290 247C339 266 339 337 301 330Q274 319 282 282Z"/>
+ <path fill="none" d="M121 275Q120 300 143 311M309 279Q319 302 309 313" stroke="#146e82" stroke-width="3" stroke-dasharray="3 7"/>
+ <path fill="url(#coral)" d="M123 214Q78 235 70 260L92 268L91 288Q134 280 148 239Z"/>
+ <path fill="url(#coral)" d="M113 216Q202 188 300 215Q308 258 223 274Q151 267 113 238Z"/>
+ <path d="M148 241Q191 259 229 262L257 254" stroke="#ffc97f" stroke-width="4" fill="none" stroke-dasharray="6 7"/>
+ <use href="#clasp" transform="translate(135 244) scale(.8)"/>
+ <g id="greenFoot">
+  <path fill="url(#mint)" d="M96 351C96 320 138 312 168 331C205 354 191 403 150 402C113 402 91 390 96 351Z"/>
+  <ellipse cx="133" cy="363" rx="26" ry="22" fill="#adeab9" stroke="none"/>
+  <path d="M108 343L112 336M126 339L129 330M145 340L146 333" stroke-width="10" stroke="#fff5b4"/>
+ </g>
+ <use href="#greenFoot" transform="translate(424 0) scale(-1 1)"/>
+ <g transform="rotate(6 199 145)">
+  <path fill="url(#coral)" d="M111 107Q108 54 130 46Q140 43 167 62Q176 19 195 19Q211 15 233 56Q264 29 277 44Q295 63 280 103Z"/>
+  <path fill="url(#lemon)" d="M102 141Q50 118 55 69Q59 42 84 66Q103 85 143 87L138 135Z"/>
+  <path fill="url(#lemon)" d="M292 125Q348 101 329 58Q320 43 305 63Q287 81 248 85Z"/>
+  <path fill="url(#mint)" d="M69 145C80 78 144 58 215 61C287 64 333 103 331 174C328 249 279 258 208 255C126 253 49 234 69 145Z"/>
+  <path fill="none" d="M111 107Q139 77 192 78" stroke="#cdffe5" stroke-width="10"/>
+  <path fill="url(#mint)" d="M90 154Q50 115 34 140Q6 185 89 190" />
+  <path fill="none" d="M50 156L72 169" stroke="#1e8f96" stroke-width="7"/>
+  <path fill="none" d="M213 72Q228 90 227 132" stroke="#238d92" stroke-width="3.6" stroke-dasharray="4 8"/>
+  <path fill="#29a49d" stroke="none" d="M158 106a11 9 0 1 0 22 0a11 9 0 1 0-22 0M175 88a7 5 0 1 0 14 0a7 5 0 1 0-14 0"/>
+  <use href="#eye" x="145" y="153"/>
+  <use href="#eye" x="282" y="151"/>
+  <use href="#cheek" transform="translate(116 185) scale(.83)"/>
+  <use href="#cheek" transform="translate(305 181) scale(.73)"/>
+  <path fill="url(#cream)" d="M160 204C156 156 255 152 297 181C343 218 285 257 219 253C175 250 154 232 160 204Z" stroke-width="4.4" stroke="#34314c"/>
+  <path d="M204 186L207 193M252 186L249 193" stroke="#78434a" stroke-width="6.5"/>
+  <path d="M202 213Q226 235 251 212" stroke-width="5.3" fill="none"/>
+  <path fill="white" stroke-width="3.8" d="M206 217Q207 243 220 224Z"/>
+ </g>
+</g>

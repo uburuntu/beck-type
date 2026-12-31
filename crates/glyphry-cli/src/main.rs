@@ -10,7 +10,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   guide                            Read the drawing and web walkthroughs
   init NEW_DIR FAMILY              Start a private grid project
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
-  init NEW_DIR FAMILY --outline --empty  Set every width with your own drawings
+  init NEW_DIR FAMILY --outline --empty [--page TOP BOTTOM] [--ascent HEIGHT] [--cap-height HEIGHT] [--space WIDTH]
   init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
   redraw DIR --sheet NEW.svg        Copy the accepted master artwork
   redraw DIR CHAR NEW.svg [--inkscape]  Open an outline or licensed drawing for revision
@@ -28,12 +28,15 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
   sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
+  clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
+  clearance DIR [PATCH.json] --all-pairs [--min-gap N] [--proof NEW.svg]  Include unadjusted neighbors
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
   propose DIR --sheet NEW.svg [--from BEFORE.svg] [--cutout COLOR] [--tabular CHARS] [--kern FILE]
   propose DIR --icons LIST.json    Add or revise named private-use drawings
@@ -270,10 +273,45 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
     }
 }
 
+fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, String> {
+    let mut page = glyphry::outline::Canvas::default();
+    let mut seen = std::collections::BTreeSet::new();
+    while let Some(key) = flags.first() {
+        if !seen.insert(*key) {
+            return Err(format!("give {key} only once"));
+        }
+        flags = match flags {
+            ["--page", top, bottom, rest @ ..] => {
+                page.top = top.parse().map_err(|_| "expected a whole page top")?;
+                page.bottom = bottom.parse().map_err(|_| "expected a whole page bottom")?;
+                rest
+            }
+            ["--ascent", value, rest @ ..] => {
+                page.ascent = Some(value.parse().map_err(|_| "expected a positive ascent")?);
+                rest
+            }
+            ["--space", value, rest @ ..] => {
+                page.space = value
+                    .parse()
+                    .map_err(|_| "expected a positive space width")?;
+                rest
+            }
+            ["--cap-height", value, rest @ ..] => {
+                page.cap_height = value
+                    .parse()
+                    .map_err(|_| "expected a positive cap height")?;
+                rest
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+    }
+    page.init(Path::new(dir), family)
+}
+
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","sheet","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","sheet","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -316,11 +354,33 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 json!({"file":dest,"character":character,"width":page.width,"height":page.height,"baseline":page.baseline,"bounds":page.bounds,"inkscape":guided}),
             )
         }
-        ["init", dir, family, "--outline", "--empty"] => {
-            glyphry::outline::init_empty(Path::new(dir), family)
+        ["init", dir, family, "--outline", "--empty", flags @ ..] => {
+            init_canvas(dir, family, flags)
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["board", dir, flags @ ..] => {
+            let (args, dest) = match flags {
+                [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
+                _ => (flags, None),
+            };
+            let (args, cutout) = match args {
+                [rest @ .., "--cutout", color] => (rest, Some(*color)),
+                _ => (args, None),
+            };
+            let data = match args {
+                [] => None,
+                [path] if !path.starts_with("--") => {
+                    Some(String::from_utf8(read(path)?).map_err(|_| "expected UTF-8 SVG")?)
+                }
+                _ => return Err("invalid_arguments".into()),
+            };
+            let board = glyphry::outline::prepare::board(Path::new(dir), data.as_deref(), cutout)?;
+            if let Some(path) = dest {
+                save_html(path, &board.html)?;
+            }
+            Ok(board.report)
+        }
         [mode @ ("icons" | "sheet"), dir, args @ ..] => {
             let (args, dest) = match args {
                 [rest @ .., "--proof", path] => (rest, Some(path)),
@@ -357,19 +417,45 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
                 other => (other, None),
             };
-            let (patch, labels) = match args {
-                ["--samples", file] => (None, file),
-                [path, "--samples", file] if !path.starts_with("--") => (Some(read(path)?), file),
-                _ => return Err("invalid_arguments".into()),
+            let (patch, args) = match args {
+                [path, rest @ ..] if !path.starts_with("--") => (Some(read(path)?), rest),
+                _ => (None, args),
             };
+            let patch = patch.as_deref();
             let dir = Path::new(dir);
-            let data = sample_bytes(labels)?;
-            let result = if let Some(path) = dest {
-                let (report, svg) = clearance::proof(dir, &data, patch.as_deref())?;
-                save_svg(path, &svg)?;
-                report
-            } else {
-                clearance(dir, &data, patch.as_deref())?
+            let result = match args {
+                ["--samples", file] => {
+                    let data = sample_bytes(file)?;
+                    if let Some(path) = dest {
+                        let (report, svg) = clearance::proof(dir, &data, patch)?;
+                        save_svg(path, &svg)?;
+                        report
+                    } else {
+                        clearance(dir, &data, patch)?
+                    }
+                }
+                [scan @ ("--kerned" | "--all-pairs"), options @ ..] => {
+                    let scope = if *scan == "--kerned" {
+                        clearance::Pairs::Kerned
+                    } else {
+                        clearance::Pairs::All
+                    };
+                    let min_gap = match options {
+                        [] => 0,
+                        ["--min-gap", n] => n
+                            .parse()
+                            .map_err(|_| "choose a minimum gap from 0 to 65535")?,
+                        _ => return Err("invalid_arguments".into()),
+                    };
+                    if let Some(path) = dest {
+                        let (report, svg) = scope.proof(dir, min_gap, patch)?;
+                        save_svg(path, &svg)?;
+                        report
+                    } else {
+                        scope.check(dir, min_gap, patch)?
+                    }
+                }
+                _ => return Err("invalid_arguments".into()),
             };
             Ok(json!(result))
         }
@@ -553,7 +639,7 @@ fn command_help(name: &str) -> Option<String> {
         "clearance" => "# Measure the gap",
         "paths" => "# Set a label in your own illustration",
         "icons" => "# Name an icon",
-        "sheet" => "# Draw a sheet",
+        "board" | "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
@@ -607,7 +693,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         [name, "--help" | "-h"]
         | ["help", name]
         | [
-            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet"),
+            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet" | "board"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,

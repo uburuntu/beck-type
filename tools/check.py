@@ -125,11 +125,17 @@ def check_additions(prefix, tmp):
 def check_sheet(prefix, tmp):
     # Exercise the documented example through each client.
     project = tmp / "lamps"
-    run(*prefix, "init", project, "Lamps", "--outline", "--empty")
+    run(*prefix, "init", project, "Lamps", "--outline", "--empty", "--page", "-120", "870",
+        "--cap-height", "685", "--space", "247")
+    assert "y=-120 to 870" in (project / "README.md").read_text()
     guide = (ROOT / "crates/glyphry-cli/src/guide.md").read_text()
     first = guide.split("# Draw a sheet\n", 1)[1].split("<svg", 1)[1].split("</svg>", 1)[0]
     master = tmp / "master.svg"
     master.write_text("<svg" + first + "</svg>")
+    board = tmp / "board.html"
+    layout = json.loads(run(*prefix, "board", project, master, "--proof", board, capture=True))
+    assert layout["suggested_page"] == [-120, 870] and layout["space"] == 247
+    assert [row["group"] for row in layout["panels"]] == ["IІ", "L"]
     patch = tmp / "first.patch"
     patch.write_text(run(*prefix, "propose", project, "--sheet", master, capture=True))
     result = json.loads(run(*prefix, "apply", project, patch, capture=True))
@@ -149,7 +155,12 @@ def check_sheet(prefix, tmp):
     assert all(r["parts"] == ["stem"] and r["change"] == "redrawn" for r in report["groups"])
     approved = json.loads(run(*prefix, "apply", project, patch, capture=True))
     assert approved["sha256"] == report["sha256"]
-    return json.loads(patch.read_bytes()), report, proof.read_bytes(), snapshot(project)
+    gaps = tmp / "gaps.svg"
+    scan = json.loads(run(*prefix, "clearance", project, "--all-pairs", "--min-gap", "25",
+                          "--proof", gaps, capture=True))
+    assert scan["coverage"]["checked"] == 5
+    return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
+            scan, gaps.read_bytes(), snapshot(project))
 
 
 def check_icons(prefix, tmp):
@@ -167,7 +178,9 @@ def check_icons(prefix, tmp):
     copy = tmp / "cabin.svg"
     run(*prefix, "redraw", project, "@cable-car", copy)
     assert copy.read_bytes() == (source / "cable-car.svg").read_bytes()
-    return json.loads(patch.read_bytes()), report, proof.read_bytes(), snapshot(project)
+    scan = json.loads(run(*prefix, "clearance", project, "--all-pairs", capture=True))
+    assert scan["coverage"]["checked"] == len(report["map"]) ** 2
+    return json.loads(patch.read_bytes()), report, proof.read_bytes(), scan, snapshot(project)
 
 
 def check_edits(binary):

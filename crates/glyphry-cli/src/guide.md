@@ -153,6 +153,7 @@ To keep several glyphs on one editable master, save this as lamps.svg.
     </svg>
 
     glyphry init lamps Lamps --outline --empty
+    glyphry board lamps lamps.svg --proof layout.html
     glyphry propose lamps --sheet lamps.svg > lamps.patch
     glyphry sheet lamps lamps.patch --proof first.html
     glyphry apply lamps lamps.patch
@@ -183,12 +184,31 @@ board. Child transforms affect the actual glyph. Use data-em on svg for a
 different unit grid. For 200 units per em, draw from y=-10 to 150 with the
 baseline at 140. The default is 1000 units, y=-50 to 750, baseline 700.
 
-If the design includes descenders or accents, choose the page before
-the first proposal. For example, set page to {"top":-200,"height":1150,
-"baseline":700} in outline.json to allow for ink from -200 to 950.
-Set ascent to at least 900 for the highest mark. With descent omitted
-Glyphry reserves room for the bottom of the page. All project measurements
-use the 1000-unit grid even when the sheet uses a different data-em.
+Open layout.html before proposing. It shows the source layers with
+guides for the cap height, baseline and page. Pick a part to find all
+its uses. Select Outside page to isolate drawings that need more room.
+Save sheet SVG exports that view for inspection. The board shows raw
+advances, without kerning. It includes all positive ink before cutouts.
+Use the compiled sheet proof to check actual contours and hand edits.
+
+To leave room above capitals and below the baseline, choose a page
+when starting an empty project. For a mixed-case toy shop try
+
+    glyphry init shop "Toy Shop" --outline --empty --page -120 870 --space 247 --cap-height 685
+    glyphry board shop letters.svg --cutout white --proof shop.html
+
+The top and bottom edges are SVG y coordinates. The fixed baseline
+is y=700. Flat capitals here start at 700 - 685 = 15. Page edges must
+include y=0 through 700 and span at most 4,000 units. Ascent defaults
+to the larger of 825 and 700 minus the top. Use --ascent HEIGHT for
+more headroom. Descent covers the bottom of the page. All settings
+use the 1,000-unit grid even on sheets with a different data-em.
+
+After apply, omit the SVG to see the accepted master in board. Use
+sheet for the individual accepted pages. Its JSON includes forms,
+mapping supported base-plus-mark spellings to the drawn letters.
+A spelling can work in one revision but fail in another. For example
+a stacked accent may require a drawing of the intermediate letter.
 
 Local use elements can reference groups, paths, shapes and strokes in
 top-level defs by href="#id". They work in prepare --unite too. The sheet
@@ -269,8 +289,9 @@ sizes in your browser. To try your own labels, save this as labels.json
 
 Omit --samples to use examples from the project. Or use --samples -
 to read private labels from stdin. Each label uses one script, up to
-32 characters. This editor supports precomposed Latin, Cyrillic and
-Greek letters. Use separate labels for different scripts. The HTML
+32 drawn characters. Use Latin, Cyrillic or Greek. Spacing accepts
+a decomposed letter when the font shapes that spelling exactly like
+its mapped form. The field retains what you typed. The HTML
 includes your font and labels. Keep it private.
 
 Open the page, choose adjacent letters and move the slider. Pin a pair
@@ -317,12 +338,32 @@ an outline project, save your headings and scores in labels.json, e.g.
     glyphry propose puzzle T new.svg > edit.json
     glyphry clearance puzzle edit.json --samples labels.json --proof detail.svg
 
-Supply 1 to 64 labels with 1 to 32 characters each. Use directly mapped
-precomposed Latin, Cyrillic or Greek, one script per label. A string
+Supply 1 to 64 labels with 1 to 32 drawn characters each. Use Latin,
+Cyrillic or Greek, one script per label. A base and its accents count
+as one if they shape exactly as the mapped letter. The pair keys and
+indices refer to those drawings. A string
 checks for unexpected contact. min_gap sets a minimum in font units
 (1,000 per em). In joins, name pairs that should touch or overlap in
 this label. An opened join counts as a concern. guard checks that digits
 and tabular characters stay put. Use --samples - for stdin.
+
+To check the whole kerning table even when your examples miss a pair
+
+    glyphry clearance puzzle --kerned --min-gap 26
+    glyphry clearance puzzle edit.json --all-pairs --min-gap 26 --proof closest.svg
+
+Use --kerned for one line per existing or proposed adjustment, including
+removals. --all-pairs also tries unadjusted neighbors among supported
+letters, numbers, punctuation and symbols. It excludes space and pairs
+of letters from different scripts. coverage.checked counts the ordered
+pairs. coverage.clear_by_bounds counts unadjusted pairs with enough
+horizontal separation in both versions. The rest get individual lines.
+Up to 1,024 characters and 65,536 detailed pairs fit in this scan.
+
+Both modes check for contact by default. --min-gap also flags narrow
+gaps. The optional SVG shows up to twelve details with problems first.
+Check intended joins, score positions and distant overhangs separately
+using --samples.
 
 For additions, the comparison font includes the new drawings before
 pair adjustments. The report lists them in baseline_additions. The
@@ -411,6 +452,10 @@ one you tested.
 Recheck against the current project whenever the source changes.
 
 # Share accents
+
+For outline projects, draw a shared accent in the sheet and use
+glyphry sheet --help. Use the compiled proof to try both spellings.
+The accents and compose commands work with pixel grids.
 
 In a grid with the base letters already drawn, try
 

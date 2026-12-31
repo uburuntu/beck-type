@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Thistlewax · Mothlight Fair</title>
+<style>
+@font-face{font-family:Thistlewax;src:url(@@FACE@@) format('truetype')}
+@font-face{font-family:Round;src:url(@@BEFORE@@) format('truetype')}
+*{box-sizing:border-box}
+body{margin:0;color:#ffeebf;background:#0c1b2a;font:16px/1.4 system-ui,sans-serif}
+main{width:min(1240px,93%);margin:2.5vw auto}
+section{display:grid;gap:3.5%;grid-template-columns:64% 32.5%;align-items:center;margin:2.2em 0}
+svg{display:block;width:100%;height:auto}
+h1,h2,p{margin:0}
+h1,.mark,.line{font:normal 1em/1.22 Thistlewax}
+h1{font-size:clamp(40px,6.1vw,84px)}
+h2{color:#edb661;font:700 .8em/2 system-ui,sans-serif;letter-spacing:.17em;text-transform:uppercase}
+.mark{font-size:clamp(23px,3.3vw,44px);color:#87d9c3}
+.round{font-family:Round}
+article{display:grid;grid-template-columns:1fr 1fr;gap:4%;border-top:1px solid #4f6873;padding:1.6em 0}
+.line{font-size:clamp(22px,3.65vw,50px);letter-spacing:.015em}
+.minor{font-size:clamp(20px,2.7vw,36px);color:#87d9c3;font-family:Thistlewax}
+.tag{display:flex;align-items:baseline;justify-content:space-between;color:#87d9c3}
+.tag span{color:#8faeaf}
+small{display:block;color:#a5c8c5;margin:8px 0 14px}
+footer{border-top:1px solid #4f6873;padding:1.5em 0 1em;display:flex;justify-content:space-between;gap:1em;flex-wrap:wrap;font-size:13px;color:#b1c5c5}
+@media(max-width:780px){section,article{grid-template-columns:1fr;gap:22px}main{width:94%}.line{font-size:6.5vw}.mark{font-size:8vw}h1{font-size:14vw}.minor{font-size:5vw}}
+@media print{*{print-color-adjust:exact}main{width:96%}}
+</style>
+<main>
+@@SIGN@@
+<section>
+@@PRINT@@
+<div>
+<h2>Display lettering</h2>
+<h1>Thistlewax</h1>
+<small>First printing</small>
+<p class="mark round">Zoë Žižka Mị Μαΐα</p>
+<small>Second printing</small>
+<p class="mark">Zoë Žižka Mị Μαΐα</p>
+</div>
+</section>
+<article>
+<div>
+<h2>Latin</h2>
+<p class="line">ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>abcdefghijklm<br>nopqrstuvwxyz</p>
+</div>
+<div>
+<h2>Greek</h2>
+<p class="line">ΑΒΓΔΕΖΗΘΙΚΛΜ<br>ΝΞΟΠΡΣΤΥΦΧΨΩ<br>αβγδεζηθικλμ<br>νξοπρςστυφχψω</p>
+</div>
+</article>
+<article>
+<div>
+<h2>Guest names</h2>
+<p class="minor">Cătălin &nbsp; Μαΐα &nbsp; Áine &nbsp; João<br>Nguyệt &nbsp; Huyền &nbsp; Łucja &nbsp; Zoë</p>
+</div>
+<div>
+<h2>Places</h2>
+<p class="minor">Hội Đèn &nbsp; Żółta Łąka &nbsp; Șură<br>São Luar &nbsp; Νύχτα &nbsp; Île Étoilée</p>
+</div>
+</article>
+<footer><span>Thistlewax · Private draft</span><span>@@NOTICE@@</span></footer>
+</main>
+</html>

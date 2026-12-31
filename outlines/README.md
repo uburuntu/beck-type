@@ -44,6 +44,51 @@ metrics and an overlay of the compiled versions.
 
 [![A shared detail changed in twelve drawings while the heart in О stayed in place](bobbin/review.png)](bobbin/)
 
+## Fit player names
+
+To draw mixed-case names, choose the page edges when you start the
+project. Try the [Puffin Pocket](../arcade/puffin/) settings.
+
+```sh
+glyphry init shop "Toy Shop" --outline --empty --page -120 870 --cap-height 685 --space 247
+glyphry board shop letters.svg --cutout white --proof guides.html
+```
+
+A flat capital begins at y=15 and ends at y=700. A descender can go
+170 units further down. The board resolves shared SVG parts and paints
+the layers without compiling a font. Filter by part or by page overflow
+and save that selection as an SVG for review. Bounds include ink that
+a cutout may erase. After applying a sheet, `glyphry board shop` checks
+the accepted master. Use `glyphry sheet shop --proof names.html` to try
+the actual font, including independent redraws, kerning and accents.
+
+The sheet report includes `forms`, a map from verified spellings with
+combining marks to the matching mapped letter. For example, the
+[Mothlight Fair](../arcade/fair/) ticket accepts a decomposed ệ when the
+font shapes it like ệ. A second font with ệ but no ẹ can fall back on
+that spelling. Test your actual font and renderer. This check covers
+one mapped letter per cluster in Latin, Cyrillic and Greek.
+
+For a first pass over an outline project, check every adjusted pair.
+Then search for narrow gaps among other possible neighbors. Check real
+names separately to catch overhangs and intended joins.
+
+```sh
+glyphry clearance shop --kerned --min-gap 26
+glyphry clearance shop --all-pairs --min-gap 26 --proof closest.svg
+glyphry clearance shop --samples names.json --proof words.svg
+```
+
+Add a proposal file immediately after the project path to check both
+versions. `--all-pairs` includes repeated letters, digits and symbols.
+It excludes spaces and pairs of letters from different scripts. The
+`coverage` summary counts all supported combinations and those cleared
+by horizontal ink bounds alone. The detailed lines include all adjusted
+pairs, even removals, and every other pair requiring a contour check.
+The SVG prioritizes up to twelve details. See `glyphry clearance --help`
+for limits and [the toy shop results](../arcade/puffin/#check-the-name-tags)
+for an example.
+
 ## Reproduce a TTF
 
 Use the FontTools version listed by `glyphry doctor`. TTF builds of

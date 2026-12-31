@@ -5,6 +5,10 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub(crate) struct Label {
     pub text: String,
+    // Only present when an offline pair editor displays the original
+    // spelling alongside its verified per-glyph representation.
+    #[serde(skip_deserializing, skip_serializing_if = "Option::is_none")]
+    pub typed: Option<String>,
     #[serde(default)]
     pub guard: bool,
     #[serde(default)]

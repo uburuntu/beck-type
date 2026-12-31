@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Glyphry · SVG proof</title>
+<style>
+  :root {
+    --paper: #f7f6ef;
+    --ink: #192b27;
+    --muted: #515f59;
+    --rule: #c9cfc5;
+    --red: #a63720;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  }
+  * { box-sizing: border-box; min-width: 0 }
+  [hidden] { display: none !important }
+  body {
+    margin: 0;
+    color: var(--ink);
+    background: var(--paper);
+    font: 15px/1.4 "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  main { width: min(94%, 1680px); margin: 22px auto 48px }
+  h1, h2, p { margin: 0 }
+  h1, h2 { font: 500 clamp(2rem, 3.6vw, 3.25rem)/1.05 Georgia, "Times New Roman", serif; letter-spacing: -.035em }
+  h2 { font-size: 2rem }
+  .small, code { font: .78rem/1.4 var(--mono) }
+  .muted { color: var(--muted) }
+  .row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px }
+  .between { justify-content: space-between }
+  .brand { color: var(--red); text-transform: uppercase; letter-spacing: .09em; font-weight: bold }
+  .identity { gap: 14px; margin-bottom: 5px }
+  #total { border-left: 1px solid var(--rule); padding-left: 14px }
+  #notice { margin-top: 6px; max-width: 100ch }
+  button, input, select {
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    min-height: 38px;
+    padding: 0 10px;
+  }
+  input[type=search] { width: 14ch }
+  input[type=checkbox], input[type=range] { margin: 0; min-height: 0; accent-color: var(--ink); padding: 0 }
+  input[type=checkbox] { width: 16px; height: 16px }
+  input[type=range] { width: 108px }
+  option { background: var(--paper); color: var(--ink) }
+  a, select, button, label, input[type=checkbox], input[type=range] { cursor: pointer; touch-action: manipulation }
+  button, select, label { font-size: .9rem }
+  button:disabled { opacity: .45; cursor: default }
+  button:hover:enabled, select:hover { border-color: currentColor }
+  :focus-visible { outline: 3px solid #066bd1; outline-offset: 2px; z-index: 1 }
+  #download { border-color: currentColor; padding: 0 15px }
+  #download:hover:enabled { color: var(--paper); background: var(--ink) }
+  .hero {
+    --rule: #6d7971;
+    margin-top: 18px;
+    color: var(--paper);
+    background: var(--ink);
+    padding: 0 clamp(12px, 2vw, 22px);
+  }
+  .hero :focus-visible { outline-color: #ffc878 }
+  #sample { overflow: auto; text-align: center; align-content: center; padding: 14px 0; min-height: 84px }
+  svg { display: block }
+  #sample svg { margin: auto }
+  #missing { color: #ffcb8e; padding-bottom: 10px; text-align: center }
+  .try { padding: 10px 0; border-top: 1px solid var(--rule); gap: 12px }
+  #title { flex: 1 1 12ch; font-size: 1rem; width: 100% }
+  .try .small { color: #c1cfbf; margin-left: 6px }
+  .bar { position: sticky; top: 0; background: var(--paper); z-index: 2; padding: 16px 0 10px }
+  #part { max-width: min(100%, 13rem) }
+  #overflow { font-variant-numeric: tabular-nums }
+  #overflow:enabled { color: var(--red); border-color: currentColor }
+  #overflow[aria-pressed=true] { background: var(--red); color: var(--paper) }
+  #zoom { gap: 12px }
+  #zoom label { min-height: 38px }
+  #amount { min-width: 6ch; text-align: right }
+  .key { margin: 10px 0 2px; gap: 6px 16px }
+  .key span { display: inline-flex; align-items: center; gap: 6px }
+  .key span::before { content: ""; width: 22px; border-top: 1px solid #a9b3ac }
+  .key .cap::before { border-top: 1px dashed #4d8b90 }
+  .key .base::before { border-top: 2px solid #367c83 }
+  .key .width::before { content: "↔"; width: auto; border: none }
+  #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cell)), 1fr)); padding: 1px; gap: 1px }
+  .tile {
+    position: relative;
+    border-radius: 0;
+    border: none;
+    padding: 0;
+    box-shadow: 0 0 0 1px var(--rule);
+    background: #fffefa;
+    scroll-margin: 145px 0 8px;
+    cursor: zoom-in;
+  }
+  .tile:hover { z-index: 1; box-shadow: 0 0 0 2px var(--ink) }
+  .tile .row { padding: 7px 9px 2px; line-height: 1.2; align-items: baseline; flex-wrap: nowrap }
+  .tile b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .tile code { flex: none }
+  #suggestion { color: var(--red); margin-left: auto; font-weight: 500 }
+  .outside { color: var(--red) }
+  .outside .row { background: #fbe4d7; padding-bottom: 4px; padding-top: 5px }
+  .tile svg { width: min(100%, var(--drawing)); margin: 0 auto }
+  #empty { padding: 42px 12px; border: 1px solid var(--rule); justify-content: center; gap: 18px }
+  dialog { width: min(94%, 760px); color: var(--ink); border: none; background: var(--paper); padding: clamp(10px, 2vw, 24px) }
+  dialog::backdrop { background: #0f201ccc }
+  body:has(dialog[open]) { overflow: hidden }
+  #codes { margin-top: 3px }
+  #detail { margin: 14px 0; background: #fffefa; border: 1px solid var(--rule) }
+  #detail svg { width: 100%; height: clamp(200px, 52vh, 680px) }
+  #risk { color: var(--red); margin-top: 8px }
+  #parts { margin-top: 12px }
+  #parts button { max-width: 100%; padding: 4px 9px; font: .82rem var(--mono) }
+  @media (max-width: 860px) {
+    .try .small { flex: 1 1 100%; margin: 0 }
+    .bar { position: static }
+    .tile { scroll-margin-top: 8px }
+    .key { font-size: .72rem }
+  }
+  @media (max-width: 540px) {
+    main { margin-top: 14px }
+    .identity { gap: 4px 9px; font-size: .69rem }
+    #download { padding: 0 8px; font-size: .82rem }
+    #total { padding: 0; border: 0 }
+    .try { gap: 8px }
+    .try label { display: none }
+    .try .small { font-size: .7rem }
+    #suggestion { margin-left: 0 }
+    .key { font-size: .69rem; gap: 6px 12px }
+    .key span::before { width: 13px }
+    .key .width { margin-left: auto }
+    #search, #part { flex: 1 1 34%; max-width: 100%; font-size: 1rem }
+    #zoom { gap: 8px; justify-content: space-between; width: 100% }
+    input[type=range] { width: 23vw }
+  }
+</style>
+<main>
+  <div class="row identity small"><span class="brand">Glyphry / SVG proof</span><span id="total" class="muted"></span></div>
+  <header class="row between">
+    <h1 id="family"></h1>
+    <button id="download" class="row" title="Save the visible drawings with the current guide setting">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <path d="M8 1v9m-4-4 4 4 4-4M2 10v4h12v-4"/>
+      </svg>
+      Save sheet SVG
+    </button>
+  </header>
+  <p class="small muted" id="notice" hidden></p>
+  <section class="hero" aria-label="Sample">
+    <div id="sample"></div>
+    <p id="missing" class="small" role="status" hidden></p>
+    <div class="try row">
+      <label for="title">Try text</label>
+      <input id="title" aria-label="Try text" placeholder="Try text" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="256">
+      <select id="size" aria-label="Sample size"><option value="0">Fit</option></select>
+      <span class="small">SVG layers · Before build and kerning</span>
+    </div>
+  </section>
+  <section aria-label="Contact sheet">
+    <div class="bar">
+      <div class="row between">
+        <div class="row">
+          <input id="search" type="search" aria-label="Find characters or Unicode code" placeholder="Find letters" spellcheck="false" autocapitalize="off">
+          <select id="part" aria-label="Filter by shared part"><option value="">All parts</option></select>
+          <button id="overflow" aria-pressed="false">Outside page <span id="issues"></span></button>
+          <span class="small muted" id="count" role="status"></span>
+        </div>
+        <div class="row" id="zoom">
+          <label class="row"><input id="guides" type="checkbox" checked> Guides</label>
+          <label class="row">Zoom <input id="scale" type="range" min="64" max="400" step="4" value="112"></label>
+          <output class="small" for="scale" id="amount"></output>
+        </div>
+      </div>
+      <div class="row small muted key" id="key">
+        <span id="page"></span><span class="cap" id="cap"></span><span class="base" id="baseline"></span>
+        <span class="width">Advance</span>
+        <strong id="suggestion"></strong>
+      </div>
+    </div>
+    <div id="grid" role="group" aria-label="Drawings. Use arrow keys to move, Enter to inspect."></div>
+    <div id="empty" class="row" hidden>No matching drawings <button id="clear">Clear filters</button></div>
+  </section>
+</main>
+<dialog id="inspector" aria-labelledby="name">
+  <div class="row between">
+    <div><h2 id="name"></h2><p class="small muted" id="codes"></p></div>
+    <div class="row">
+      <button id="prev" aria-label="Previous drawing">←</button>
+      <span class="small" id="position" role="status"></span>
+      <button id="next" aria-label="Next drawing">→</button>
+      <button id="close" autofocus>Close</button>
+    </div>
+  </div>
+  <div id="detail"></div>
+  <div class="row between">
+    <p id="metrics" class="small"></p>
+    <label class="row"><input id="lines" type="checkbox" checked> Guides</label>
+  </div>
+  <p id="risk" hidden></p>
+  <div class="row" id="parts"></div>
+</dialog>
+<script type='application/json' id='data'>@@DATA@@</script>
+<script type="module">
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const {family, notice, top: pageTop, bottom, baseline, cap, space, panels} = data;
+const capY = baseline - cap;
+const ink = "#192b27", paper = "#fffefa", red = "#a63720";
+const code = c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+const number = n => +n.toFixed(2);
+const count = (n, what) => n + " " + what + (n === 1 ? "" : "s");
+const chars = new Map(), parts = new Map();
+for (const p of panels) {
+  for (const c of p.group) chars.set(c, p);
+  for (const part of new Set(p.parts)) parts.set(part, (parts.get(part) || 0) + 1);
+}
+document.title = family + " · Glyphry SVG proof";
+$("family").textContent = family;
+$("total").textContent = count(panels.length, "drawing") + " · " + count(chars.size, "character");
+$("notice").hidden = !notice;
+$("notice").textContent = notice || "";
+$("page").textContent = "Page " + pageTop + " to " + bottom;
+$("cap").textContent = "Cap " + capY;
+$("baseline").textContent = "Baseline " + baseline;
+
+function svg(name, attrs = {}, text = "") {
+  const el = document.createElementNS("http://www.w3.org/2000/svg", name);
+  for (const [key, val] of Object.entries(attrs)) el.setAttribute(key, val);
+  if (text) el.textContent = text;
+  return el;
+}
+function draw(root, p, color, background) {
+  for (const {d, ink, evenOdd} of p.layers) {
+    root.append(svg("path", {d, fill: ink ? color : background, "fill-rule": evenOdd ? "evenodd" : "nonzero"}));
+  }
+}
+// Keep the common origin, page edges and overshooting ink in view.
+function extent(list) {
+  let width = 0, y = Math.min(pageTop, capY), end = Math.max(bottom, baseline);
+  for (const p of list) {
+    const [l, t, r, b] = p.bounds || [0, y, p.advance, end];
+    width = Math.max(width, Math.max(p.advance, r) - Math.min(0, l));
+    y = Math.min(y, t);
+    end = Math.max(end, b);
+  }
+  return {width: width + 140, y: y - 65, height: end - y + 130};
+}
+
+// Use source advances throughout. Empty spaces and unrepresented characters still take a position.
+function preview() {
+  const sample = $("sample"), text = $("title").value;
+  const missing = new Set(), {y, height} = extent(panels);
+  const defs = svg("defs"), run = svg("g"), seen = new Map();
+  let x = 0, left = 0, right = 0;
+  for (const c of text) {
+    const p = chars.get(c);
+    if (c === " ") x += space;
+    else if (!p) {
+      missing.add(c);
+      run.append(svg("rect", {x: x + 50, y: capY, width: 500, height: cap, fill: "none", stroke: "#ffcb8e", "stroke-width": 20}));
+      x += 600;
+    } else {
+      if (!seen.has(p)) {
+        const id = "drawing-" + seen.size;
+        const g = svg("g", {id});
+        draw(g, p, paper, ink);
+        defs.append(g);
+        seen.set(p, id);
+      }
+      run.append(svg("use", {href: "#" + seen.get(p), x}));
+      if (p.bounds) {
+        left = Math.min(left, x + p.bounds[0]);
+        right = Math.max(right, x + p.bounds[2]);
+      }
+      x += p.advance;
+    }
+  }
+  const width = Math.max(x, right) - left + 40;
+  const fit = Math.max(1, Math.min(156, Math.floor(sample.clientWidth * 1000 / width)));
+  $("size").options[0].text = "Fit · " + fit + " px";
+  const scale = (Number($("size").value) || fit) / 1000;
+  const line = svg("svg", {viewBox: [left - 20, y, width, height].join(" "), width: width * scale, height: height * scale, role: "img", "aria-label": text});
+  line.append(defs, run);
+  sample.replaceChildren(text ? line : "Type a sample below");
+  $("missing").hidden = !missing.size;
+  $("missing").textContent = "Missing · " + [...missing].map(c => c + " " + code(c)).join(" · ");
+}
+for (const px of [12, 16, 24, 32, 48, 64, 96, 128, 160, 256, 384]) {
+  $("size").add(new Option(px + " px", String(px)));
+}
+const alphabet = panels.map(p => [...p.group][0]);
+const letters = alphabet.filter(c => /\p{L}/u.test(c));
+$("title").value = family && [...family].every(c => c === " " || chars.has(c)) ? family :
+  (letters.length ? letters : alphabet).slice(0, 9).join("");
+$("title").oninput = $("size").onchange = preview;
+window.addEventListener("resize", preview);
+preview();
+
+function drawing(p, box, guides) {
+  const {width, y, height} = box;
+  const left = (Math.min(0, p.bounds?.[0] || 0) + Math.max(p.advance, p.bounds?.[2] || 0) - width) / 2;
+  const root = svg("svg", {viewBox: [left, y, width, height].join(" "), "aria-hidden": true});
+  draw(root, p, ink, paper);
+  if (!guides) return root;
+  const rule = (x1, y1, x2, y2, stroke, attrs) => root.append(svg("line", {
+    x1, y1, x2, y2, stroke, "vector-effect": "non-scaling-stroke", ...attrs
+  }));
+  for (const x of [0, p.advance]) rule(x, pageTop, x, bottom, "#a9b3ac", {opacity: .6});
+  for (const [side, edge] of [["top", pageTop], ["bottom", bottom]]) {
+    const outside = p.outside.includes(side);
+    if (outside) {
+      const y1 = side === "top" ? y : edge, y2 = side === "top" ? edge : y + height;
+      root.append(svg("rect", {x: left, y: y1, width, height: y2 - y1, fill: "#ff5828", opacity: .35}));
+    }
+    rule(left, edge, left + width, edge, outside ? red : "#a9b3ac");
+  }
+  rule(left, capY, left + width, capY, "#4d8b90", {"stroke-dasharray": "4 3", opacity: .8});
+  rule(left, baseline, left + width, baseline, "#367c83", {opacity: .85});
+  return root;
+}
+const label = p => [...p.group].join(" · ");
+const flags = p => p.outside.map(edge => edge === "top" ? "↑" : "↓").join("");
+const describe = p => [...p.group].map(c => c + " " + code(c)).join(" · ") + " · Advance " + p.advance +
+  (p.outside.length ? " · Check " + p.outside.join(" and ") : "");
+const outside = panels.filter(p => p.outside.length);
+$("suggestion").hidden = !outside.length || !data.suggested_page;
+if (!$("suggestion").hidden) {
+  $("suggestion").textContent = "Page for all ink before cutouts · " + data.suggested_page.join(" to ");
+}
+if (window.matchMedia("(max-width: 540px)").matches) $("scale").value = "96";
+const grid = $("grid"), inspector = $("inspector");
+let shown = [], active, box, onlyOutside = false;
+function zoom() {
+  const px = Number($("scale").value);
+  const width = Math.min(px * box.width / 1000, Math.max(1, grid.parentElement.clientWidth - 2));
+  $("amount").textContent = Math.round(width * 1000 / box.width) + " px";
+  grid.style.setProperty("--drawing", width + "px");
+  grid.style.setProperty("--cell", Math.max(98, Math.ceil(width)) + "px");
+}
+function tile(p) {
+  const button = document.createElement("button");
+  button.className = "tile" + (p.outside.length ? " outside" : "");
+  button.title = describe(p);
+  button.setAttribute("aria-label", button.title);
+  button.setAttribute("aria-haspopup", "dialog");
+  button.tabIndex = p === active ? 0 : -1;
+  const head = document.createElement("span"), name = document.createElement("b"), value = document.createElement("code");
+  head.className = "row between";
+  name.textContent = label(p) + " " + flags(p);
+  value.className = p.outside.length ? "" : "muted";
+  value.textContent = p.advance;
+  head.append(name, value);
+  button.append(head, drawing(p, box, $("guides").checked));
+  button.onclick = () => {
+    active = p;
+    $("lines").checked = $("guides").checked;
+    inspect();
+    inspector.showModal();
+  };
+  return button;
+}
+function filter() {
+  const query = $("search").value.trim(), part = $("part").value;
+  const codeQuery = /^U\+[\dA-F]{1,6}$/i.test(query);
+  const matches = panels.filter(p => (!part || p.parts.includes(part)) &&
+    (!query || [...p.group].some(c => codeQuery ? c.codePointAt(0) === parseInt(query.slice(2), 16) : query.includes(c))));
+  shown = onlyOutside ? matches.filter(p => p.outside.length) : matches;
+  $("overflow").setAttribute("aria-pressed", String(onlyOutside));
+  $("issues").textContent = matches.filter(p => p.outside.length).length;
+  $("count").textContent = shown.length + " / " + panels.length;
+  $("key").hidden = !$("guides").checked;
+  grid.hidden = $("download").disabled = !shown.length;
+  $("empty").hidden = !!shown.length;
+  if (!shown.includes(active)) active = shown[0];
+  box = extent(shown);
+  zoom();
+  grid.replaceChildren(...shown.map(tile));
+}
+$("part").hidden = !parts.size;
+for (const id of [...parts.keys()].sort()) $("part").add(new Option("#" + id + " (" + parts.get(id) + ")", id));
+$("search").oninput = $("part").onchange = $("guides").onchange = filter;
+$("scale").oninput = zoom;
+window.addEventListener("resize", zoom);
+$("overflow").disabled = !outside.length;
+$("overflow").onclick = () => {
+  onlyOutside = !onlyOutside;
+  filter();
+};
+function reset(part = "") {
+  $("part").value = part;
+  $("search").value = "";
+  onlyOutside = false;
+  filter();
+  $("search").focus();
+}
+$("clear").onclick = () => reset();
+filter();
+
+function inspect() {
+  const p = active;
+  $("name").textContent = label(p);
+  $("codes").textContent = [...p.group].map(code).join(" · ");
+  $("position").textContent = (shown.indexOf(p) + 1) + " / " + shown.length;
+  $("prev").disabled = $("next").disabled = shown.length < 2;
+  $("detail").replaceChildren(drawing(p, extent([p]), $("lines").checked));
+  $("metrics").textContent = "Advance " + p.advance + " · " + (p.bounds ?
+    "Ink x " + number(p.bounds[0]) + " to " + number(p.bounds[2]) + " · y " + number(p.bounds[1]) + " to " + number(p.bounds[3]) : "No positive ink");
+  $("risk").hidden = !p.outside.length;
+  $("risk").textContent = p.outside.map(edge => edge === "top" ?
+    "Above page top by " + number(pageTop - p.bounds[1]) :
+    "Below page bottom by " + number(p.bounds[3] - bottom)).join(" · ") + " units before cutouts.";
+  $("parts").hidden = !p.parts.length;
+  $("parts").replaceChildren("Filter by part");
+  for (const part of p.parts) {
+    const button = document.createElement("button");
+    button.textContent = "#" + part;
+    button.onclick = () => {
+      inspector.close();
+      reset(part);
+    };
+    $("parts").append(button);
+  }
+}
+function move(to) {
+  if (inspector.open) {
+    active = shown[(to + shown.length) % shown.length];
+    inspect();
+  } else {
+    grid.children[shown.indexOf(active)].tabIndex = -1;
+    const index = Math.max(0, Math.min(to, shown.length - 1));
+    active = shown[index];
+    grid.children[index].tabIndex = 0;
+    grid.children[index].focus();
+  }
+}
+grid.onkeydown = event => {
+  const n = Array.from(grid.children).indexOf(event.target);
+  const cols = getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+  const to = {ArrowLeft: n - 1, ArrowRight: n + 1, ArrowUp: n - cols, ArrowDown: n + cols, Home: 0, End: shown.length - 1}[event.key];
+  if (typeof to !== "number") return;
+  event.preventDefault();
+  move(to);
+};
+$("prev").onclick = () => move(shown.indexOf(active) - 1);
+$("next").onclick = () => move(shown.indexOf(active) + 1);
+$("lines").onchange = inspect;
+$("close").onclick = () => inspector.close();
+inspector.onkeydown = event => {
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault();
+    $(event.key === "ArrowLeft" ? "prev" : "next").click();
+  }
+};
+inspector.onclose = () => {
+  const selected = grid.querySelector("[tabindex='0']");
+  if (selected) selected.tabIndex = -1;
+  if (!active) return;
+  grid.children[shown.indexOf(active)].tabIndex = 0;
+  if (document.activeElement !== $("search")) grid.children[shown.indexOf(active)].focus();
+};
+
+// A plain drawing with direct attributes and no stylesheets, scripts or external references.
+$("download").onclick = () => {
+  const cols = Math.min(shown.length, getComputedStyle(grid).gridTemplateColumns.split(" ").length);
+  const drawingWidth = parseFloat(grid.style.getPropertyValue("--drawing"));
+  const w = parseInt(grid.style.getPropertyValue("--cell")), h = Math.ceil(box.height * drawingWidth / box.width) + 30;
+  const width = w * cols, height = h * Math.ceil(shown.length / cols);
+  const sheet = svg("svg", {width, height, viewBox: [0, 0, width, height].join(" "), "font-family": "sans-serif", "font-size": 14});
+  sheet.append(svg("title", {}, family), svg("desc", {}, notice), svg("rect", {width, height, fill: paper}));
+  shown.forEach((p, i) => {
+    const g = svg("g", {transform: "translate(" + (i % cols * w) + " " + (Math.floor(i / cols) * h) + ")"});
+    const face = drawing(p, box, $("guides").checked);
+    face.setAttribute("y", 29);
+    face.setAttribute("x", (w - drawingWidth) / 2);
+    face.setAttribute("width", drawingWidth);
+    face.setAttribute("height", h - 30);
+    const fill = p.outside.length ? red : ink;
+    g.append(svg("title", {}, describe(p)), svg("rect", {width: w, height: h, fill: "none", stroke: "#c9cfc5"}),
+      svg("text", {x: 9, y: 20, fill}, label(p) + " " + flags(p)),
+      svg("text", {x: w - 9, y: 20, fill, "text-anchor": "end"}, String(p.advance)), face);
+    sheet.append(g);
+  });
+  const file = new Blob([new XMLSerializer().serializeToString(sheet)], {type: "image/svg+xml"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(file);
+  link.download = "source-sheet.svg";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
+</script>
+</html>

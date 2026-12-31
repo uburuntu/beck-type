@@ -1,7 +1,7 @@
 //! Shared label selection and direct positioning checks for spacing and clearance.
 use super::{Source, current};
 use crate::label::samples::{self, Label};
-use crate::{Project, label};
+use crate::{Project, label, outline::composition};
 use std::collections::{BTreeMap, BTreeSet};
 use unicode_properties::{GeneralCategory as Cat, UnicodeGeneralCategory};
 use unicode_script::{Script, UnicodeScript};
@@ -176,6 +176,9 @@ fn check(
         }
     }
     let report = instance.shape(text)?;
+    if let Some(raw) = &item.typed {
+        composition::check_label(instance, raw, &report)?;
+    }
     let mut origins = Vec::new();
     let mut pen = 0;
     let mut previous = None;
@@ -204,6 +207,7 @@ fn check(
 }
 
 pub(super) struct Layout {
+    pub forms: composition::Forms,
     pub advance: Widths,
     pub scripts: BTreeMap<char, &'static str>,
     pub scores: String,
@@ -241,9 +245,20 @@ impl Layout {
             .filter(|&&c| c.is_ascii_digit() || p.tabular.contains(c))
             .collect();
         let pairs = current(source);
-        let labels = labels(samples, &advance, &p.tabular, &scores, &pairs)?;
+        let mut labels = labels(samples, &advance, &p.tabular, &scores, &pairs)?;
+        let forms = composition::forms(bytes, advance.keys().copied())?;
+        for item in &mut labels {
+            let displayed = composition::mapped(&item.text, &forms);
+            if displayed != item.text {
+                item.typed = Some(std::mem::replace(&mut item.text, displayed));
+            }
+            for pair in &mut item.joins {
+                *pair = composition::mapped(pair, &forms);
+            }
+        }
         let origins = positions(&mut face, bytes, &labels, &advance, &scores, &pairs)?;
         Ok(Self {
+            forms,
             advance,
             scripts,
             scores,
@@ -251,6 +266,32 @@ impl Layout {
             labels,
             origins,
         })
+    }
+
+    pub fn select_pairs(
+        &mut self,
+        font: &[u8],
+        keys: BTreeSet<String>,
+        min_gap: u16,
+    ) -> Result<(), String> {
+        self.labels = keys
+            .into_iter()
+            .map(|pair| Label {
+                text: pair,
+                min_gap,
+                ..Default::default()
+            })
+            .collect();
+        let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid spacing font")?;
+        self.origins = positions(
+            &mut face,
+            font,
+            &self.labels,
+            &self.advance,
+            &self.scores,
+            &self.pairs,
+        )?;
+        Ok(())
     }
 
     // A proposal deserves a relevant example even when the project

@@ -30,7 +30,11 @@ pub(super) struct Snapshot {
 }
 
 impl Snapshot {
-    pub fn load(dir: &Path, patch: Option<&[u8]>) -> Check<Self> {
+    pub fn load(
+        dir: &Path,
+        patch: Option<&[u8]>,
+        cache: &mut super::prepare::PageCache,
+    ) -> Check<Self> {
         let project = project(dir)?;
         let source = Source::load(dir, &project)?;
         let previous = if patch.is_some() && !source.design.drawings.0.is_empty() {
@@ -42,7 +46,7 @@ impl Snapshot {
         let mut detached = BTreeSet::new();
         let (source, glyphs, font) = if let Some(data) = patch {
             let items = edit::items(data)?;
-            let plan = edit::Plan::new(dir, &project, source, &items)?;
+            let plan = edit::Plan::assemble(dir, &project, source, &items, cache)?;
             let glyphs = plan.source.drawings()?;
             let font = compile_drawings(&plan.project, &plan.source.design, &glyphs)?;
             plan.verify(&font)?;

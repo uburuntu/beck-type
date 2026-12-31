@@ -110,6 +110,94 @@ pub struct Panel {
 /// change the artwork. Use `data-em` on the root to scale the whole set
 /// from a different unit grid. The default is 1,000 units per em.
 pub fn sheet(page: Page, source: &str, cutout: Option<&str>) -> Check<BTreeMap<String, Panel>> {
+    convert(page, source, cutout, |_, scene| prepare(&scene))
+}
+
+fn prepare(scene: &Scene) -> Check<Prepared> {
+    let page = scene.page;
+    let expanded = scene
+        .layers
+        .iter()
+        .any(|l| l.style.get("stroke", "none") != "none");
+    let svg = unite::finish(scene)?;
+    let (advance, left, contours) = measure(page, &svg)?;
+    let prepared = Prepared {
+        svg,
+        expanded,
+        advance,
+        left,
+        contours,
+    };
+    Ok(prepared)
+}
+
+// Within one operation, the same panel can appear in the old master,
+// a proposed revision, its validation and a proof. Always resolve every
+// use, transform and paint property again. Reuse expensive curve unions
+// only when the complete inputs to finish and measure agree.
+#[derive(Default)]
+pub(in crate::outline) struct PageCache {
+    pages: BTreeMap<String, Vec<(Scene, Prepared)>>,
+    retained: usize,
+}
+
+impl PageCache {
+    pub(in crate::outline) fn sheet(
+        &mut self,
+        page: Page,
+        source: &str,
+        cutout: Option<&str>,
+    ) -> Check<BTreeMap<String, Panel>> {
+        convert(page, source, cutout, |group, scene| {
+            let entries = self.pages.entry(group.to_owned()).or_default();
+            if let Some((_, prepared)) = entries.iter().find(|(input, _)| *input == scene) {
+                return Ok(prepared.clone());
+            }
+            let prepared = prepare(&scene)?;
+            // Bound retained geometry even on sheets full of repeated instances.
+            let cost = scene
+                .layers
+                .iter()
+                .map(|l| l.path.elements().len() + 32)
+                .sum::<usize>();
+            if self.retained + cost <= 100_000 {
+                self.retained += cost;
+                entries.push((scene, prepared.clone()));
+            }
+            Ok(prepared)
+        })
+    }
+}
+
+fn convert(
+    page: Page,
+    source: &str,
+    cutout: Option<&str>,
+    mut make: impl FnMut(&str, Scene) -> Check<Prepared>,
+) -> Check<BTreeMap<String, Panel>> {
+    let mut result = BTreeMap::new();
+    each(page, source, cutout, |chars, scene, parts| {
+        let prepared = make(chars, scene)?;
+        result.insert(
+            chars.to_owned(),
+            Panel {
+                page: prepared,
+                parts,
+            },
+        );
+        Ok(())
+    })?;
+    Ok(result)
+}
+
+// The source board and the font must agree on placement, part usage,
+// paint order and inheritance. Only the latter needs a contour union.
+pub(super) fn each(
+    page: Page,
+    source: &str,
+    cutout: Option<&str>,
+    mut visit: impl FnMut(&str, Scene, Vec<String>) -> Check<()>,
+) -> Check<()> {
     if source.len() > 256 * 1024 {
         return Err("SVG sheet exceeds 256 KiB".into());
     }
@@ -170,7 +258,6 @@ pub fn sheet(page: Page, source: &str, cutout: Option<&str>) -> Check<BTreeMap<S
     }
     let mode = Method::unite(cutout)?;
     let mut painter = parts::Painter::new(root, &mode)?;
-    let mut result = BTreeMap::new();
     let mut seen = BTreeSet::new();
     for (group, parent) in layers(root)? {
         let chars = field(group, "data-chars", "data-char")?;
@@ -203,35 +290,17 @@ pub fn sheet(page: Page, source: &str, cutout: Option<&str>) -> Check<BTreeMap<S
                 ink: String::new(),
             })
         };
-        let mut render = || -> Check<Prepared> {
+        let mut render = || -> Check<()> {
             let mut scene = page_art()?;
             let style = parent.read(group, true, true)?;
             painter.page(&mut scene, group, style, Affine::scale(scale))?;
             if scene.layers.is_empty() {
                 return Err("empty drawing".into());
             }
-            let expanded = scene
-                .layers
-                .iter()
-                .any(|l| l.style.get("stroke", "none") != "none");
-            let svg = unite::finish(&scene)?;
-            let (advance, left, contours) = measure(page, &svg)?;
-            Ok(Prepared {
-                svg,
-                expanded,
-                advance,
-                left,
-                contours,
-            })
+            let parts = std::mem::take(&mut painter.used).into_iter().collect();
+            visit(chars, scene, parts)
         };
-        let prepared = render().map_err(|e| format!("glyph {chars:?}: {e}"))?;
-        result.insert(
-            chars.to_owned(),
-            Panel {
-                page: prepared,
-                parts: std::mem::take(&mut painter.used).into_iter().collect(),
-            },
-        );
+        render().map_err(|e| format!("glyph {chars:?}: {e}"))?;
     }
-    Ok(result)
+    Ok(())
 }

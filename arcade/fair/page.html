@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<meta name="color-scheme" content="dark"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Mothlight Fair · Guest book</title>
+<style>
+@font-face{font-family:Thistlewax;src:url(@@FACE@@) format('truetype');font-display:swap}
+@font-face{font-family:Round;src:url(@@BEFORE@@) format('truetype');font-display:swap}
+*{box-sizing:border-box}
+:root{--dark:#0c1b2a;--ink:#122a3a;--cream:#ffefc5;--gold:#efb95f;--aqua:#8de1c6;--muted:#b0c4c4;--border:#465966}
+body{margin:0;background-color:var(--dark);background-image:radial-gradient(ellipse at 54% 45%,#24495660,transparent 65%);font:15px/1.45 system-ui,sans-serif;color:var(--cream)}
+main{width:min(1120px,95%);margin:clamp(12px,2.25vh,30px) auto 30px}
+header svg,#ticket svg{width:100%;height:auto;display:block}
+header{filter:drop-shadow(0 8px 18px #040d1844)}
+header svg{overflow:visible}
+.live, h2,.sample,.label{font:normal 1em/1 Thistlewax}
+h1{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+section{margin-top:24px;display:grid;grid-template-columns:1.92fr minmax(300px,1fr);gap:clamp(18px,2vw,38px);align-items:center}
+#ticket{filter:drop-shadow(0 12px 13px #020f1760);min-width:0}
+#ticket svg{overflow:visible}
+article{padding:2px 0}
+.control{display:flex;justify-content:space-between;align-items:center;gap:10px}
+h2{font-size:33px;margin:0;color:var(--cream);white-space:nowrap}
+button,input{border:1px solid var(--border);border-radius:8px;background:#0d2031;color:var(--cream);font:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;min-width:37px;height:37px;cursor:pointer;font-weight:650;color:var(--gold)}
+button:hover{border-color:var(--aqua);color:var(--aqua)}
+button svg{width:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+input{display:block;width:100%;padding:9px 13px;font-size:17px;line-height:1.2}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+input[aria-invalid="true"]{border-color:#ff9079}
+label{display:block;color:var(--muted);font:600 13px/1.4 system-ui,sans-serif;margin:12px 0 5px}
+#count{color:var(--muted);letter-spacing:.5px;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600}
+#raw{color:var(--muted);font-size:12px}
+.encoding{display:flex;align-items:center;margin-top:15px;gap:13px;flex-wrap:wrap}
+.encoding button{font-size:12px;padding:0 13px;height:33px;border-radius:6px 0 0 6px;letter-spacing:1px}
+.encoding button+button{border-radius:0 6px 6px 0;margin-left:-1px}
+button[aria-pressed="true"]{background:var(--aqua);color:var(--dark);border-color:var(--aqua)}
+#warning{font-size:13px;color:#ffad93;margin:10px 0 0}
+#warning:empty{display:none}
+details{margin-top:22px;border-top:1px solid var(--border);padding:15px 0}
+summary{width:fit-content;color:var(--gold);cursor:pointer;font-size:14px;font-weight:600;padding:3px 0 6px}
+details p{max-width:77ch;color:#d8e3dd}
+#points{display:block;max-width:100%;overflow-wrap:anywhere;letter-spacing:.25px;font:13px/1.75 ui-monospace,monospace;color:var(--aqua)}
+.before{font-family:Round}
+.sample{font-size:clamp(30px,4.9vw,60px);margin:.15em 0 .8em}
+.compare{margin-top:24px}
+.example{margin:11px 0;display:grid;grid-template-columns:100px auto;align-items:baseline;gap:16px}
+.example div{font:normal clamp(21px,3.2vw,42px)/1.25 Thistlewax}
+.example div.before{font-family:Round}
+small,footer{font-size:12px;color:#a9bfc3}
+footer{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+footer strong{font-weight:600;color:var(--aqua)}
+@media(max-width:780px){
+main{width:94%}
+section{grid-template-columns:1fr;margin:18px auto 0;gap:17px}
+article{padding:0 5px}
+h2{font-size:29px}
+.control{gap:7px}
+.example{grid-template-columns:1fr;gap:5px}
+}
+@media(max-width:360px){h2{font-size:25px}.control{gap:5px}}
+@media print{
+main{width:100%;margin:0}
+body{background:#fff}
+#ticket{max-width:80%;margin:auto}
+section{display:block}
+article,details{display:none}
+footer{color:#122a3a;margin:25px auto}
+}
+</style>
+<main>
+<h1>Mothlight Fair</h1>
+<header>@@SIGN@@</header>
+<section aria-label="Make a guest ticket">
+<div id="ticket">@@TICKET@@</div>
+<article>
+<div class="control">
+<h2>Guest book</h2>
+<div class="control">
+<button id="back" aria-label="Previous guest"><svg viewBox="0 0 20 20"><path d="M12 4L6 10L12 16"/></svg></button>
+<span id="count">01 / 18</span>
+<button id="next" aria-label="Next guest"><svg viewBox="0 0 20 20"><path d="M8 4L14 10L8 16"/></svg></button>
+</div>
+</div>
+<label for="who">Guest name</label><input id="who" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="96" value="Nguyệt">
+<label for="from">Home town</label><input id="from" spellcheck="false" autocomplete="off" autocapitalize="off" maxlength="128" value="Hội Đèn">
+<div class="encoding">
+<div role="group" aria-label="Unicode spelling"><button aria-pressed="true" id="nfc">NFC</button><button aria-pressed="false" id="nfd">NFD</button></div>
+<span id="raw"></span>
+</div>
+<p id="warning" role="status"></p>
+</article>
+</section>
+<details>
+<summary>Inspect the lettering</summary>
+<p>Both buttons rewrite the fields. NFC combines letters with their accents where possible. NFD separates them. The ticket prints the exact characters in the fields. Its font contains precomposed letters and relies on the browser to shape the separate accents.</p>
+<code id="points"></code>
+<div class="compare">
+<p>The second printing gives the lantern dots four points. Lowercase i and Greek diaereses keep their round dots.</p>
+<div class="example"><small>First printing</small><div class="before">Zoë - Nguyệt - Żółta - ϊ ϋ ΐ ΰ i</div></div>
+<div class="example"><small>Second printing</small><div>Zoë - Nguyệt - Żółta - ϊ ϋ ΐ ΰ i</div></div>
+</div>
+<p>Use the arrows to visit all 18 fictional guests. The typeface covers Latin and Greek letters, the accents below and a few marks for names and tickets.</p>
+<div class="sample" id="coverage"></div>
+</details>
+<footer><strong>Thistlewax · Private draft</strong><span>@@NOTICE@@</span></footer>
+</main>
+<script>
+'use strict';
+const guests=@@GUESTS@@, letters=@@ABC@@, forms=@@FORMS@@;
+const $=id=>document.getElementById(id);
+let turn=0,mode='NFC';
+const names=[$('who'),$('from')];
+const rows=[$('ticketName'),$('ticketPlace')];
+const points=v=>Array.from(v,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ');
+function fit(el,text,px,width){
+  el.textContent=text;
+  el.setAttribute('font-size',px);
+  const extent=el.getComputedTextLength();
+  if(extent>width)el.setAttribute('font-size',Math.floor(px*width/extent));
+}
+function unsupported(value){
+  const missing=new Set();
+  for(const cluster of value.match(/[^\p{M}]\p{M}*|\p{M}/gu)??[]){
+    if(Object.hasOwn(forms,cluster))continue;
+    const normalized=cluster.normalize('NFC');
+    const unknown=[...normalized].filter(c=>!letters.includes(c));
+    // Never silently replace an untested spelling with a covered alias.
+    for(const c of unknown.length?unknown:[...cluster].filter(c=>!letters.includes(c)))missing.add(c);
+  }
+  return [...missing];
+}
+function refresh(){
+  const values=names.map(field=>field.value);
+  const invalid=values.map(unsupported);
+  const messages=[];
+  let valid=true;
+  values.forEach((v,i)=>{
+    let message='';
+    if(invalid[i].length)message='Outside this face — '+points(invalid[i].join(''));
+    else if(!v.trim())message=i?'Add a home town.':'Add a guest name.';
+    else if([...v.normalize('NFC')].length>(i?23:17))message=i?'Use up to 23 letters for the town.':'Use up to 17 letters for the name.';
+    names[i].setAttribute('aria-invalid',message?'true':'false');
+    if(message){messages.push(message);valid=false}
+    rows[i].setAttribute('lang',guests[turn][2]);
+    const capAccent=/\p{Lu}\p{M}/u.test(v.normalize('NFD'));
+    fit(rows[i],message?'':v,i?51:(capAccent?96:112),i?480:545);
+  });
+  $('warning').textContent=messages.join('  ');
+  const serial=String(701+turn).padStart(4,'0');
+  $('ticketId').textContent=valid?serial:'----';
+  document.querySelector('#ticket svg').setAttribute('aria-label',valid?'Mothlight Fair ticket '+serial+' for '+values.join(' of '):'Mothlight Fair. Incomplete ticket.');
+  $('count').textContent=String(turn+1).padStart(2,'0')+' / '+guests.length;
+  const nfd=values.every(v=>v===v.normalize('NFD')), nfc=values.every(v=>v===v.normalize('NFC'));
+  if(nfd!==nfc)mode=nfd?'NFD':'NFC';
+  if(!nfd&&!nfc)mode='mixed';
+  for(const opt of ['nfc','nfd'])$(opt).setAttribute('aria-pressed',String(mode===opt.toUpperCase()));
+  const count=[...values.join('')].length;
+  $('raw').textContent=(mode==='mixed'?'Mixed · ':'')+count+(count===1?' code point':' code points');
+  $('points').textContent=values.map(points).join('  /  ');
+}
+function choose(delta){
+  turn=(turn+delta+guests.length)%guests.length;
+  if(mode==='mixed')mode='NFC';
+  names.forEach((n,i)=>{n.value=guests[turn][i].normalize(mode)});
+  refresh();
+}
+function convert(f){
+  mode=f;
+  for(const input of names)input.value=input.value.normalize(mode);
+  refresh();
+}
+$('back').onclick=()=>choose(-1);
+$('next').onclick=()=>choose(1);
+$('nfc').onclick=()=>convert('NFC');
+$('nfd').onclick=()=>convert('NFD');
+names.forEach(f=>f.addEventListener('input',refresh));
+$('coverage').textContent=[...letters].filter(s=>s.charCodeAt(0)>127&&s!=='’').join(' ');
+
+choose(0);
+document.fonts.ready.then(refresh);
+</script>
+</html>

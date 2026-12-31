@@ -7,8 +7,9 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from unicodedata import normalize
 
-from build import CUTS, LEAFLET, ROOT, drawings, game_data, samples, validate
+from build import BOOK, CUTS, LEAFLET, ROOT, build, drawings, game_data, samples, validate
 from tests.game import check
 
 
@@ -36,6 +37,26 @@ def glyphry(*args, reject=False):
 
 def game(font, page):
     subprocess.run([sys.executable, "-B", ROOT / "build.py", "--font", font, page], check=True)
+
+
+def check_names(font, logs, data):
+    book, page = logs / "Decomposed.json", logs / "Decomposed.html"
+    book.write_text(normalize("NFD", BOOK.read_text()))
+    build(font, page, book)
+    assert "МАКОВЫИ\u0306 ХОЛМ" in page.read_text()
+    for label in samples(data):
+        spelling = normalize("NFD", label)
+        if spelling != label:
+            validate(font, [spelling])
+    # An unsupported stress mark, an invisible control and a canonical alias
+    # must not slip through alongside a supported decomposed letter.
+    for extra in ["\u0301", "\u200d", "K"]:
+        try:
+            validate(font, ["И\u0306" + extra])
+        except ValueError as error:
+            assert f"U+{ord(extra):04X}" in str(error)
+        else:
+            raise AssertionError(f"Unexpected coverage of {extra!r}")
 
 
 def replay(out, browser):
@@ -84,6 +105,7 @@ def replay(out, browser):
     assert day["accepted"] == moon["initial"]
     game(accepted, out / "Nectar.html")
     assert moon["preview_html"] == sha(out / "Nectar.html")
+    check_names(accepted, logs, data)
 
     # Check the one-command build from a fresh copy with all four cuts together.
     quick = logs / "Quick.html"
@@ -98,6 +120,8 @@ def replay(out, browser):
                 logs / "Before.html",
                 logs / "night/Preview.html",
                 out / "Play",
+                "--decomposed",
+                logs / "Decomposed.html",
             ],
             check=True,
         )

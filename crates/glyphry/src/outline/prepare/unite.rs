@@ -150,12 +150,6 @@ fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
 }
 
 fn operand(path: BezPath) -> Check<Shape> {
-    if path.elements().len() > LIMIT {
-        return Err(COMPLEX.into());
-    }
-    if !path.is_finite() || !COORDS.contains_rect(path.control_box()) {
-        return Err("check the transformed coordinates and stroke width".into());
-    }
     let mut builder = CurveBuilder::new();
     let xy = |p: Point| [p.x, p.y];
     for (i, el) in path.iter().enumerate() {
@@ -173,15 +167,30 @@ fn operand(path: BezPath) -> Check<Shape> {
         .map_err(|_| "expected nonempty closed contours".into())
 }
 
-fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
+pub(super) fn painted(layer: &Layer) -> Check<(BezPath, bool)> {
     let stroke = layer.style.get("stroke", "none") != "none";
     let local = if stroke {
         expand(&layer.style, &layer.path, layer.matrix)?
     } else {
         layer.path.clone()
     };
-    let shape = operand(layer.matrix * local)?;
-    let rule = if !stroke && layer.style.get("fill-rule", "nonzero") == "evenodd" {
+    let path = layer.matrix * local;
+    if path.elements().len() > LIMIT {
+        return Err(COMPLEX.into());
+    }
+    if !path.is_finite() || !COORDS.contains_rect(path.control_box()) {
+        return Err("check the transformed coordinates and stroke width".into());
+    }
+    Ok((
+        path,
+        !stroke && layer.style.get("fill-rule", "nonzero") == "evenodd",
+    ))
+}
+
+fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
+    let (path, even_odd) = painted(layer)?;
+    let shape = operand(path)?;
+    let rule = if even_odd {
         FillRule::EvenOdd
     } else {
         FillRule::NonZero

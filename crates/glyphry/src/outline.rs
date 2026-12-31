@@ -1,5 +1,8 @@
 //! Editable display lettering. One fixed SVG page per source drawing,
 //! including any Unicode characters that share it.
+mod canvas;
+pub use canvas::Canvas;
+mod composition;
 mod contours;
 mod geometry;
 pub mod icons;
@@ -33,18 +36,7 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
 /// advance, including those of A and zero. Prepare accepts this canvas
 /// before any font exists.
 pub fn init_empty(dir: &Path, family: &str) -> Result<Value, String> {
-    crate::start_with(dir, family, "outline", |stage| {
-        let art = stage.join("art");
-        std::fs::create_dir(&art).map_err(|_| "cannot create art directory")?;
-        write(
-            &art,
-            "README.md",
-            b"Accepted SVG pages live here. Keep this directory with outline.json.\n",
-        )?;
-        write(stage, "outline.json", include_bytes!("outline/empty.json"))?;
-        write(stage, "README.md", include_bytes!("outline/EMPTY.md"))?;
-        Ok("Propose your first SVG pages with --add. See README.md for the page and baseline")
-    })
+    Canvas::default().init(dir, family)
 }
 
 /// Distinguish outline artwork from grid rows for the propose command.
@@ -53,7 +45,7 @@ pub fn is_outline(dir: &Path) -> Result<bool, String> {
 }
 
 /// Vertical coordinates in a 1000 units-per-em design. SVG y increases down.
-#[derive(Debug, Clone, Copy, Deserialize)]
+#[derive(Debug, Clone, Copy, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 pub struct Page {
     pub top: i16,

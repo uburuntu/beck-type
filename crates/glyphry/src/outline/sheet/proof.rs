@@ -3,7 +3,10 @@ use super::{Check, FILE, prepare};
 pub use crate::outline::proof::Specimen;
 use crate::{
     digest, label,
-    outline::proof::{Snapshot, html},
+    outline::{
+        composition,
+        proof::{Snapshot, html},
+    },
 };
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
@@ -17,13 +20,14 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
         .map(label::sample_texts)
         .transpose()?
         .unwrap_or_default();
-    let proof = Snapshot::load(dir, patch)?;
+    let mut cache = prepare::PageCache::default();
+    let proof = Snapshot::load(dir, patch, &mut cache)?;
     let art = &proof.source;
     let mut panels = BTreeMap::new();
     let prepared;
     let master = art.design.sheet.as_ref();
     if let Some(spec) = master {
-        prepared = prepare::sheet(art.design.page, &art.files[FILE], spec.cutout.as_deref())?;
+        prepared = cache.sheet(art.design.page, &art.files[FILE], spec.cutout.as_deref())?;
         for (group, panel) in &prepared {
             for c in group.chars() {
                 panels.insert(c, (group, panel));
@@ -60,15 +64,21 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
         groups.push(row);
     }
     let original = proof.original()?;
+    let forms = composition::forms(&proof.font, proof.glyphs.keys().copied())?;
+    let previous_forms = match (&proof.previous, &original) {
+        (Some(drawings), Some(bytes)) => composition::forms(bytes, drawings.keys().copied())?,
+        _ => composition::Forms::new(),
+    };
     proof.confirm(dir)?;
     let report = json!({
         "family":proof.family(), "sha256":digest(&proof.font),
         "original_sha256":original.as_deref().map(digest),
-        "sheet_sha256":master.map(|s| &s.sha256), "groups":groups
+        "sheet_sha256":master.map(|s| &s.sha256), "groups":groups, "forms":forms
     });
     let data = json!({
         "family":proof.family(), "font": STANDARD.encode(&proof.font),
         "original":original.as_ref().map(|font| STANDARD.encode(font)),
+        "forms":forms,"previousForms":previous_forms,
         "coverage":proof.glyphs.keys().collect::<String>(),
         "previousCoverage":proof.previous.as_ref().map(|o| o.keys().collect::<String>()),
         "groups":report["groups"], "notice":proof.notice.trim(), "samples":samples

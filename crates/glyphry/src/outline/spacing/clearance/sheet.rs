@@ -181,7 +181,33 @@ fn focus<'a>(review: &Review, line: &'a Line) -> Option<&'a Pair> {
 
 pub(super) fn render(review: &Review) -> String {
     let report = &review.report;
-    let h = report.lines.len() * 194 + 165;
+    let mut rows: Vec<_> = report.lines.iter().collect();
+    let caption = if review.isolated {
+        rows.sort_by_key(|line| {
+            let pair = &line.pairs[0];
+            let active = pair.candidate.unwrap_or(pair.current);
+            let priority = match active.concern {
+                Some(Concern::Overlap | Concern::Touch | Concern::Uncertain) => 0,
+                Some(_) => 1,
+                None if pair.current.concern.is_some() => 2,
+                None => 3,
+            };
+            (priority, (active.gap * 1000.).round() as u64)
+        });
+        rows.truncate(12);
+        if let Some(scope) = &report.coverage {
+            format!("{} details · {} pairs checked", rows.len(), scope.checked)
+        } else {
+            format!(
+                "Showing {} of {} kerned pairs",
+                rows.len(),
+                report.lines.len()
+            )
+        }
+    } else {
+        "One detail per label".to_string()
+    };
+    let h = rows.len() * 194 + 165;
     let w = if review.after.is_some() { 1112 } else { 580 };
     let mut svg = format!(
         r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" font-family="DejaVu Sans, sans-serif">
@@ -227,7 +253,8 @@ pub(super) fn render(review: &Review) -> String {
         svg.push_str(r#"<text x="563" y="91" font-size="15" letter-spacing="1.6">PROPOSED</text>"#);
     }
     svg.push_str("</g>\n");
-    for (i, line) in report.lines.iter().enumerate() {
+    for (row, line) in rows.into_iter().enumerate() {
+        let i = line.label - 1;
         let chars: Vec<_> = review.layout.labels[i].text.chars().collect();
         let a = Run {
             id: 'a',
@@ -246,13 +273,13 @@ pub(super) fn render(review: &Review) -> String {
             bounds = bounds.union(b.bounds());
         }
         let pair = focus(review, line);
-        writeln!(svg, r#"<g transform="translate(0 {})">"#, 110 + 194 * i).unwrap();
+        writeln!(svg, r#"<g transform="translate(0 {})">"#, 110 + 194 * row).unwrap();
         a.panel(&mut svg, line, pair, bounds, 31);
         if let Some(b) = &b {
             b.panel(&mut svg, line, pair, bounds, 563);
         }
         svg.push_str("</g>\n");
     }
-    writeln!(svg,r##"<text x="31" y="{}" font-size="14" fill="#cdcae4">One detail per label · 1,000 units per em · Private proof</text></svg>"##,h-27).unwrap();
+    writeln!(svg,r##"<text x="31" y="{}" font-size="14" fill="#cdcae4">{caption} · 1,000 units per em · Private proof</text></svg>"##,h-27).unwrap();
     svg
 }

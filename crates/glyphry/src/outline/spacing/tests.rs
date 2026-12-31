@@ -337,3 +337,81 @@ fn clearance_proof_escapes_punctuation_and_handles_a_single_character() {
     assert!(svg.contains("&lt;&amp;") && svg.contains("No adjacent ink"));
     assert!(!svg.contains("PROPOSED") && !svg.contains("<&") && !svg.contains("NaN"));
 }
+
+#[test]
+fn review_an_entire_table_including_removals_and_unadjusted_neighbors() {
+    use clearance::Pairs;
+    let (_root, dir) = draft();
+    assert!(Pairs::Kerned.check(&dir, 0, None).unwrap().lines.is_empty());
+    apply(&dir, &proposal(&dir, br#"{"AA":-100,"A0":25}"#)).unwrap();
+    let changes = proposal(&dir, br#"{"AA":null,"0A":-70}"#);
+    let (report, svg) = Pairs::Kerned.proof(&dir, 40, Some(&changes)).unwrap();
+    let names: Vec<_> = report
+        .lines
+        .iter()
+        .map(|line| line.pairs[0].pair.as_str())
+        .collect();
+    assert_eq!(names, ["0A", "A0", "AA"]);
+    assert!(svg.contains("Showing 3 of 3 kerned pairs"));
+    for (line, delta) in report.lines.iter().zip([-70, 0, 100]) {
+        let p = &line.pairs[0];
+        assert_eq!(p.at, [0, 1]);
+        assert_eq!(
+            p.candidate.unwrap().origin_delta - p.current.origin_delta,
+            delta
+        );
+    }
+    let full = Pairs::All.check(&dir, 1000, Some(&changes)).unwrap();
+    assert_eq!(full.lines.len(), 4);
+    let coverage = full.coverage.unwrap();
+    assert_eq!(
+        (
+            coverage.characters,
+            coverage.checked,
+            coverage.clear_by_bounds
+        ),
+        (2, 4, 0)
+    );
+    for line in full.lines {
+        let p = &line.pairs[0];
+        let sample = serde_json::to_vec(&json!([{"text":p.pair,"min_gap":1000}])).unwrap();
+        let solo = clearance(&dir, &sample, Some(&changes)).unwrap();
+        assert_eq!(json!(line.pairs), json!(solo.lines[0].pairs));
+    }
+    apply(&dir, &changes).unwrap();
+    assert!(Pairs::All.proof(&dir, 10, Some(&changes)).is_err());
+}
+
+#[test]
+fn pairs_include_unadjusted_ink_that_only_moves_in_the_candidate() {
+    use clearance::Pairs;
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("drawing");
+    outline::init_empty(&dir, "Corners").unwrap();
+    let sheet = r#"<svg xmlns="http://www.w3.org/2000/svg">
+        <g data-chars="IІ" data-width="500"><rect x="80" y="0" width="350" height="700"/></g>
+        <g data-char="1" data-width="500"><rect x="1" y="0" width="400" height="700"/></g>
+        </svg>"#;
+    let first = outline::sheet::propose(&dir, sheet, None, None, Some("1"), None).unwrap();
+    apply(&dir, &serde_json::to_vec(&first).unwrap()).unwrap();
+    let base = Pairs::All.check(&dir, 25, None).unwrap();
+    assert!(base.lines.is_empty());
+    let scope = base.coverage.unwrap();
+    assert_eq!(
+        (scope.characters, scope.checked, scope.clear_by_bounds),
+        (3, 7, 7)
+    );
+    let changed = sheet.replace("350", "417");
+    let edit =
+        outline::sheet::propose(&dir, &changed, Some(sheet.as_bytes()), None, None, None).unwrap();
+    let data = serde_json::to_vec(&edit).unwrap();
+    let review = Pairs::All.check(&dir, 25, Some(&data)).unwrap();
+    assert_eq!((review.lines.len(), review.concerns), (2, 2));
+    assert_eq!(review.coverage.unwrap().clear_by_bounds, 5);
+    for line in review.lines {
+        let pair = &line.pairs[0];
+        assert!(matches!(pair.pair.as_str(), "I1" | "І1"));
+        assert_eq!(pair.current.gap, 71.);
+        assert_eq!(pair.candidate.unwrap().gap, 4.);
+    }
+}
