@@ -30,3 +30,8 @@ Keep font.css, font.woff2 and OFL.txt together for deployment. Include
 `<link rel="stylesheet" href="./font.css">` then specify the recipe family
 on the intended elements, including code and form fields. Keep the entire
 kit privately for future edits. Build each change into a new directory.
+
+See the [Sprout Log handoff](sprout/) for a second creator's static
+Regular kit with customized preview, installation steps and font checks.
+The generator never overwrites an existing destination. Carry custom
+preview changes forward separately.

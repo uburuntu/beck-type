@@ -1,0 +1,52 @@
+http://127.0.0.1:18742/ 200
+http://127.0.0.1:18742/font.css 200
+http://127.0.0.1:18742/font.woff2 200
+#en [
+  {
+    familyName: 'Port Picnic',
+    postScriptName: 'PortPicnic-Regular',
+    isCustomFont: true,
+    glyphCount: 18
+  }
+]
+#oleg [
+  {
+    familyName: 'Port Picnic',
+    postScriptName: 'PortPicnic-Regular',
+    isCustomFont: true,
+    glyphCount: 4
+  }
+]
+#pasha [
+  {
+    familyName: 'Port Picnic',
+    postScriptName: 'PortPicnic-Regular',
+    isCustomFont: true,
+    glyphCount: 4
+  }
+]
+#alena [
+  {
+    familyName: 'Port Picnic',
+    postScriptName: 'PortPicnic-Regular',
+    isCustomFont: true,
+    glyphCount: 5
+  }
+]
+#nfd [
+  {
+    familyName: 'Port Picnic',
+    postScriptName: 'PortPicnic-Regular',
+    isCustomFont: true,
+    glyphCount: 5
+  }
+]
+#missing [
+  {
+    familyName: 'DejaVu Sans Mono',
+    postScriptName: 'DejaVuSansMono',
+    isCustomFont: false,
+    glyphCount: 1
+  }
+]
+browser: 2.901s
