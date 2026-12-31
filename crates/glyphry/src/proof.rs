@@ -68,6 +68,9 @@ pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
         left = left.min(x);
         right = right.max(x);
     }
+    // Distinct drawings can sit inline on one page. The fragment ID is
+    // scoped to geometry, so equivalent shaped runs still compare equally.
+    let id = format!("glyphry-{}", &super::digest(ink.as_bytes())[..24]);
     let width = 32 + ((right - left) as f64 * 64. / em).ceil() as i64;
     let mut height = 0;
     let mut rows = String::new();
@@ -80,10 +83,10 @@ pub fn svg(bytes: &[u8], text: &str) -> Result<String, String> {
         let h = 32 + ((top - bottom) as f64 * scale).ceil() as i64;
         let base = height + 16 + (top as f64 * scale).ceil() as i64;
         let start = 16 + (-left as f64 * scale).ceil() as i64;
-        write!(rows,r##"<rect y="{height}" width="{width}" height="{h}" fill="{bg}"/><use xlink:href="#run" fill="{fg}" transform="translate({start} {base}) scale({scale} -{scale})"/>"##).unwrap();
+        write!(rows,r##"<rect y="{height}" width="{width}" height="{h}" fill="{bg}"/><use xlink:href="#{id}" fill="{fg}" transform="translate({start} {base}) scale({scale} -{scale})"/>"##).unwrap();
         height += h;
     }
     Ok(format!(
-        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs><g id="run">{ink}</g></defs>{rows}</svg>"#
+        r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{width}" height="{height}" viewBox="0 0 {width} {height}"><defs><g id="{id}">{ink}</g></defs>{rows}</svg>"#
     ))
 }

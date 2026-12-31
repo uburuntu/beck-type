@@ -76,6 +76,14 @@ the winding at every cell of all 65,536 four-by-four patterns.
 Pip Orchard’s `@` and Jetty Signal’s `9` both exercise this case.
 Separate contours may still touch at a point.
 
+## Put two SVG proofs on one page
+
+The proof command derives each fragment ID from the shaped drawing.
+Run `python3 arcade/proof_test.py` with Chromium and Playwright to
+compare Shout and Crest Kiln before and after. Each inline SVG matches
+its standalone rendering, in either order. Giving both graphics a
+shared ID deliberately reproduces the original false match.
+
 ## Take the game offline
 
 Run `python3 arcade/standalone.py Apple-Run.html` to embed the four

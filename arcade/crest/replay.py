@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 from tempfile import TemporaryDirectory
@@ -55,6 +56,14 @@ with TemporaryDirectory() as temp:
     assert not preview["sample"]["shaped_missing"]
     assert protected == (source.read_bytes(), font.read_bytes())
     assert before.read_bytes() != after.read_bytes()
+    # The two standalone documents can also be embedded side by side.
+    ids = set()
+    for page in (before, after):
+        text = page.read_text()
+        anchor, = re.findall(r'<g id="([^"]+)"', text)
+        assert text.count(f'xlink:href="#{anchor}"') == 3
+        ids.add(anchor)
+    assert len(ids) == 2
 
     # A rival left arrow is the last item of the original agent's batch.
     collision = root / "rival"

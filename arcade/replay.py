@@ -183,6 +183,10 @@ with TemporaryDirectory() as tmp:
     run("build", shout)
     assert saved == (shout / "Shout.ttf").read_bytes()
     assert run("compare", shout / "before.ttf", shout / "Shout.ttf", shout / "expected.json")["matches"]
+    for item, sheet in [("before.ttf", "before.svg"), ("Shout.ttf", "shout.svg")]:
+        proof = Path(tmp) / sheet
+        run("proof", shout / item, "GO! ДА!", proof)
+        assert proof.read_bytes() == (shout / sheet).read_bytes()
     run("apply", shout, shout / "G.patch", error="conflict")
     lines = subprocess.check_output([args.binary.resolve(), "show", shout, "GO! ДА!"]).decode()
     assert len(lines.splitlines()) == 8 and "█" in lines
