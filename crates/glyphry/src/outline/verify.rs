@@ -43,10 +43,21 @@ pub(super) fn check(
 ) -> Result<(), String> {
     p.check(bytes)?;
     let face = Face::parse(bytes, 0).map_err(|_| "invalid outline TTF")?;
+    let os = face.tables().os2.ok_or("missing OS/2 in exported font")?;
+    let header = face.tables().hhea;
+    let bounds = face.global_bounding_box();
     if face.units_per_em() != 1000
         || crate::web::codes(&face)?.len() != drawings.len()
         || face.ascender() != design.ascent as i16
-        || face.descender() != design.ascent as i16 - 1000
+        || face.descender() != design.descent()
+        || header.ascender != design.ascent as i16
+        || header.descender != design.descent()
+        || header.line_gap != 0
+        || !os.use_typographic_metrics()
+        || os.typographic_ascender() != header.ascender
+        || os.typographic_descender() != header.descender
+        || os.windows_descender() != bounds.y_min.min(header.descender)
+        || os.windows_ascender() != bounds.y_max.max(header.ascender)
         || face.capital_height() != Some(design.cap_height as i16)
     {
         return Err("unexpected mapping count or vertical metrics in exported font".into());

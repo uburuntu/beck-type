@@ -14,6 +14,7 @@ use std::{
 pub(super) struct Design {
     pub page: Page,
     pub ascent: u16,
+    descent: Option<i16>,
     pub cap_height: u16,
     pub space: u16,
     pub drawings: Unique<String, String>,
@@ -38,7 +39,8 @@ pub(super) fn filename(name: &str) -> bool {
 
 fn check(spec: &Design, p: &Project) -> Result<(), String> {
     let page = spec.page;
-    if !(1..=1000).contains(&spec.ascent)
+    if !(1..=4000).contains(&spec.ascent)
+        || spec.descent.is_some_and(|n| !(-4000..=0).contains(&n))
         || !(150..=spec.ascent).contains(&spec.cap_height)
         || !(1..=4000).contains(&spec.space)
         || !(1..=4000).contains(&page.height)
@@ -46,7 +48,8 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
             .contains(&i32::from(page.baseline))
     {
         return Err(
-            "check SVG page, baseline, space, ascent and cap height in outline.json".into(),
+            "check SVG page, baseline, space, ascent, descent and cap height in outline.json"
+                .into(),
         );
     }
     let mut seen = BTreeSet::from([' ']);
@@ -93,6 +96,16 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
 }
 
 impl Design {
+    // Reserve the full page depth even before a low letter is added. These
+    // values are stable across revisions, independent of the current ink.
+    pub fn descent(&self) -> i16 {
+        self.descent.unwrap_or_else(|| {
+            let page_end = i32::from(self.page.top) + i32::from(self.page.height);
+            let bottom = i32::from(self.page.baseline) - page_end;
+            (i32::from(self.ascent) - 1000).min(bottom) as i16
+        })
+    }
+
     pub fn load(data: &[u8], p: &Project) -> Result<Self, String> {
         let design: Self = parse(data, "outline.json")?;
         check(&design, p)?;
@@ -151,6 +164,19 @@ impl Source {
         for (chars, file) in &self.design.drawings.0 {
             let tile = svg::parse(&self.design.page, &self.files[file])
                 .map_err(|error| format!("art/{file} ({chars}): {error}"))?;
+            for path in &tile.paths {
+                use kurbo::Shape;
+                let ink = path.bounding_box();
+                if ink.y0 < f64::from(self.design.descent()) - 1e-6
+                    || ink.y1 > f64::from(self.design.ascent) + 1e-6
+                {
+                    return Err(format!(
+                        "art/{file} ({chars}): ink exceeds line metrics. Set ascent to at least {} and descent to {} or lower in outline.json",
+                        ink.y1.ceil().max(f64::from(self.design.ascent)),
+                        ink.y0.floor().min(f64::from(self.design.descent()))
+                    ));
+                }
+            }
             for c in chars.chars() {
                 art.insert(c, tile.clone());
             }

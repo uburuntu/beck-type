@@ -320,3 +320,37 @@ fn edit_two_pages_together_and_reject_a_conflict_on_either_one() {
     assert_eq!(second, read("art/zero.svg"));
     assert_eq!(preview.font, read("Flare.ttf"));
 }
+
+#[test]
+fn fixed_line_metrics_reserve_descenders_and_cover_off_curve_controls() {
+    let (_temp, dir) = draft();
+    let path = dir.join("outline.json");
+    let mut config: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+    config["ascent"] = json!(940);
+    config["page"] = json!({"top":-260,"height":1120,"baseline":700});
+    config["drawings"] = json!({"Д":"A.svg"});
+    let drawing = r#"<svg xmlns="http://www.w3.org/2000/svg" width="600" height="1120" viewBox="0 -260 600 1120"><path d="M100 500 Q300 1208 500 500 L500 100 L100 100Z"/></svg>"#;
+    fs::write(dir.join("art/A.svg"), drawing).unwrap();
+    let test = |config: &Value| -> Result<(i16, i16, i16), String> {
+        fs::write(&path, serde_json::to_vec(config).unwrap()).unwrap();
+        crate::build(&dir)?;
+        let font = crate::read(&dir, "Flare.ttf").unwrap();
+        let face = ttf_parser::Face::parse(&font, 0).unwrap();
+        Ok((
+            face.ascender(),
+            face.descender(),
+            face.tables().os2.unwrap().windows_descender(),
+        ))
+    };
+    // Page extends 160 units below the baseline. Actual ink reaches -154.
+    // The quadratic control reaches -508 and must fit in the Windows bounds.
+    assert_eq!(test(&config).unwrap(), (940, -160, -508));
+    config["descent"] = json!(-180);
+    assert_eq!(test(&config).unwrap(), (940, -180, -508));
+    let accepted = crate::read(&dir, "Flare.ttf").unwrap();
+    config["descent"] = json!(-60);
+    assert!(test(&config).unwrap_err().contains("-154"));
+    config["descent"] = json!(60);
+    assert!(test(&config).unwrap_err().contains("descent"));
+    assert_eq!(accepted, crate::read(&dir, "Flare.ttf").unwrap());
+}

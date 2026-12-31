@@ -7,8 +7,7 @@ from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-family, copyright, ascent, cap, drawings, pairs = json.load(sys.stdin.buffer)
-descent = ascent - 1000
+family, copyright, ascent, descent, cap, drawings, pairs = json.load(sys.stdin.buffer)
 builder = FontBuilder(1000, isTTF=True)
 cmap = {ord(c): f"u{ord(c):05X}" for c in drawings}
 builder.setupGlyphOrder([".notdef", *cmap.values()])
@@ -54,8 +53,9 @@ builder.setupOS2(
     fsSelection=0xC0,
     sTypoAscender=ascent,
     sTypoDescender=descent,
-    usWinAscent=ascent,
-    usWinDescent=-descent,
+    # Off-curve controls can extend beyond the requested typographic line.
+    usWinAscent=max(ascent, *(g.yMax for g in glyphs.values() if g.numberOfContours)),
+    usWinDescent=max(-descent, *(-g.yMin for g in glyphs.values() if g.numberOfContours)),
     sCapHeight=cap,
 )
 builder.setupPost()

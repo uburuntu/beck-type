@@ -42,7 +42,13 @@ To keep the old drawing, leave the proposal unapplied.
    from the saved artwork after an interruption.
 
 [Foamline's manifest](foamline/fonts/outline.json) shows where to set the
-ascent, cap height, space and kerning. The descent is ascent minus 1,000.
+ascent, cap height, space and kerning. By default the descent is ascent minus
+1,000 or the bottom edge of the page in font coordinates, whichever sits
+lower. Set `"descent": -180` to reserve a specific depth below the baseline.
+Use a positive `ascent` with room for marks above the capitals. The compiler
+rejects ink outside those bounds and keeps Windows clipping metrics large
+enough for all control points. A fixed CSS line height can still clip a
+deep letter. Test `line-height: normal` or `1.2` at the intended size.
 A pair `"TI": -10` brings those letters ten units closer. Keep tabular
 figures out of kerning pairs. To share artwork across characters, use one
 key like `"OО"` for that drawing. Both characters get individual mappings.

@@ -55,6 +55,7 @@ fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
         &p.family,
         &p.copyright,
         d.ascent,
+        d.descent(),
         d.cap_height,
         &art,
         d.kern.as_ref().map(|k| &k.0),
