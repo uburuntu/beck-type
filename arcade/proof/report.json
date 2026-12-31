@@ -1,0 +1,227 @@
+{
+  "pip": {
+    "control": [
+      {
+        "familyName": "Pip Orchard",
+        "postScriptName": "PipOrchard-Regular",
+        "isCustomFont": true,
+        "glyphCount": 11
+      }
+    ],
+    "outside": [
+      {
+        "familyName": "Liberation Sans",
+        "postScriptName": "LiberationSans",
+        "isCustomFont": false,
+        "glyphCount": 1
+      },
+      {
+        "familyName": "Pip Orchard",
+        "postScriptName": "PipOrchard-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ],
+    "16": {
+      "111111": [
+        14,
+        15
+      ],
+      "000000": [
+        14,
+        15
+      ],
+      "888888": [
+        14,
+        15
+      ],
+      "105080": [
+        14,
+        15
+      ]
+    },
+    "32": {
+      "111111": [
+        15,
+        18
+      ],
+      "000000": [
+        15,
+        18
+      ],
+      "888888": [
+        15,
+        18
+      ],
+      "105080": [
+        15,
+        18
+      ]
+    }
+  },
+  "revised": {
+    "control": [
+      {
+        "familyName": "Pip Orchard",
+        "postScriptName": "PipOrchard-Regular",
+        "isCustomFont": true,
+        "glyphCount": 11
+      }
+    ],
+    "outside": [
+      {
+        "familyName": "Liberation Sans",
+        "postScriptName": "LiberationSans",
+        "isCustomFont": false,
+        "glyphCount": 1
+      },
+      {
+        "familyName": "Pip Orchard",
+        "postScriptName": "PipOrchard-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ],
+    "16": {
+      "111111": [
+        14,
+        15
+      ],
+      "000000": [
+        14,
+        15
+      ],
+      "888888": [
+        14,
+        15
+      ],
+      "105080": [
+        14,
+        15
+      ]
+    },
+    "32": {
+      "111111": [
+        15,
+        18
+      ],
+      "000000": [
+        15,
+        18
+      ],
+      "888888": [
+        15,
+        18
+      ],
+      "105080": [
+        15,
+        18
+      ]
+    }
+  },
+  "port": {
+    "control": [
+      {
+        "familyName": "Port Picnic",
+        "postScriptName": "PortPicnic-Regular",
+        "isCustomFont": true,
+        "glyphCount": 11
+      }
+    ],
+    "outside": [
+      {
+        "familyName": "Liberation Sans",
+        "postScriptName": "LiberationSans",
+        "isCustomFont": false,
+        "glyphCount": 1
+      },
+      {
+        "familyName": "Port Picnic",
+        "postScriptName": "PortPicnic-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ],
+    "16": {
+      "111111": [
+        16,
+        16
+      ],
+      "000000": [
+        14,
+        15
+      ],
+      "888888": [
+        14,
+        15
+      ],
+      "105080": [
+        16,
+        15
+      ]
+    },
+    "32": {
+      "111111": [
+        20,
+        20
+      ],
+      "000000": [
+        17,
+        17
+      ],
+      "888888": [
+        17,
+        17
+      ],
+      "105080": [
+        20,
+        17
+      ]
+    }
+  },
+  "base": {
+    "control": [
+      {
+        "familyName": "Liberation Sans",
+        "postScriptName": "LiberationSans",
+        "isCustomFont": false,
+        "glyphCount": 2
+      },
+      {
+        "familyName": "Pixelify Sans",
+        "postScriptName": "PixelifySans-Regular",
+        "isCustomFont": true,
+        "glyphCount": 9
+      }
+    ],
+    "outside": [
+      {
+        "familyName": "Liberation Sans",
+        "postScriptName": "LiberationSans",
+        "isCustomFont": false,
+        "glyphCount": 1
+      },
+      {
+        "familyName": "Pixelify Sans",
+        "postScriptName": "PixelifySans-Regular",
+        "isCustomFont": true,
+        "glyphCount": 3
+      }
+    ]
+  },
+  "missing П in export": [
+    {
+      "familyName": "Liberation Sans",
+      "postScriptName": "LiberationSans",
+      "isCustomFont": false,
+      "glyphCount": 1
+    },
+    {
+      "familyName": "Port Picnic",
+      "postScriptName": "PortPicnic-Regular",
+      "isCustomFont": true,
+      "glyphCount": 10
+    }
+  ],
+  "Chromium": "156.0.8078.79"
+}

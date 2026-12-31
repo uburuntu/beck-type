@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Apple Run · Glyphry Arcade</title>
+  <link rel="stylesheet" href="game.css" />
+  <main>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 12 12" width="36" aria-hidden="true">
+          <path
+            fill="#227554"
+            d="M5 5V1H2V0H0V3H1V4H4V6H6V4H9V3H10V1H7V2H6V5"
+          />
+          <path
+            fill="#e24836"
+            d="M1 5H4V6H6V5H10V6H11V10H10V11H9V12H6V11H5V12H2V11H1V10H0V6H1"
+          />
+          <path fill="#fff" d="M2 6H4V7H3V8H2Z" />
+        </svg>
+        Glyphry Arcade
+      </div>
+      <div class="options">
+        <select id="face" aria-label="Typeface">
+          <option value="pip">Pip Orchard</option>
+          <option value="revised">Pip Orchard · revised</option>
+          <option value="port">Port Picnic</option>
+          <option value="base">Pixelify Sans · source</option>
+        </select>
+        <div class="scale" role="group" aria-label="Type scale">
+          <button aria-pressed="false" data-size="16">1×</button
+          ><button aria-pressed="true" data-size="32">2×</button>
+        </div>
+      </div>
+    </header>
+    <section class="console">
+      <div id="screen">
+        <canvas
+          width="320"
+          height="144"
+          aria-label="A fox in an apple orchard"
+        ></canvas>
+        <div class="hud pixel">
+          <span class="tag" id="player"></span>
+          <output id="score" class="tag" aria-label="Score"></output>
+        </div>
+        <div class="title pixel">
+          <h1>Apple Run</h1>
+          <div id="prompt" aria-live="polite">Собери яблоки!</div>
+        </div>
+      </div>
+      <div class="pad">
+        <span>Move to catch the falling apples</span>
+        <button id="left" aria-label="Left">←</button>
+        <button id="right" aria-label="Right">→</button>
+        <button id="start">Play</button>
+      </div>
+    </section>
+    <div class="inputs">
+      <label
+        >Player name
+        <input
+          id="name"
+          value="Олег и Паша"
+          autocomplete="off"
+          spellcheck="false"
+      /></label>
+      <label
+        >Score
+        <input
+          id="digits"
+          value="105080"
+          maxlength="6"
+          inputmode="numeric"
+          autocomplete="off"
+      /></label>
+      <div class="presets" role="group" aria-label="Try a score">
+        <button>111111</button><button>000000</button><button>888888</button
+        ><button>105080</button>
+      </div>
+    </div>
+    <p id="notice" role="status"></p>
+    <section class="proof">
+      <h2 id="caption"></h2>
+      <div class="pixel" id="sample">
+        <div lang="ru">Жёлтый ёжик! Щука и чайка</div>
+        <div>O0О 1Il 0123456789 !:-</div>
+        <div lang="ru">Алёна Алёна Олег и Паша</div>
+        <div>High score - Лучший результат</div>
+      </div>
+    </section>
+  </main>
+  <script src="game.js"></script>
+</html>
