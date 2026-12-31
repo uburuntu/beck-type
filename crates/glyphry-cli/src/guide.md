@@ -173,7 +173,10 @@ Check placement separately with inspect or proof.
 
 # Web kit
 
-Use an OFL Regular TTF or single-axis weight font spanning 400–600.
+The default accepts an OFL Regular TTF or a single weight axis spanning
+400–600 and restricts variable weight to that range. Set "variations" to
+"preserve" for other static weights, multiple axes or the original range.
+Variable ital and slnt axes are unsupported.
 Verify attribution and naming permissions. Put base.ttf, OFL.txt and
 recipe.json together. The two SHA-256 values pin the original bytes.
 
@@ -190,9 +193,16 @@ and features in profiles. Check ready for the chosen layout before export.
 
 Optional "layout" values are "all" (default), "code" (standard features
 and zero), "text" (also removes calt, often used for code ligatures).
-Check the resulting features and test real labels. Enable a supported
-slashed zero via CSS font-feature-settings: "zero" 1. Set "max_bytes"
-to a WOFF2 byte limit. The compiler refuses to exceed it.
+Use "keep_features": ["tnum", "zero", "cv11"] to retain particular tags
+in addition to the profile. Each must survive in the decoded WOFF2.
+Request them on the page, e.g. font-feature-settings: "zero" 1. Check
+which forms they change in your source. Set "max_bytes" to a WOFF2 byte
+limit. The compiler refuses to exceed it.
+
+For example, test an Inter kit with both weight and optical size.
+
+    glyphry inspect base.ttf "Flapjack 01"
+    glyphry proof new-kit/font.woff2 Flapjack sign.svg --axis wght=900 --axis opsz=32 --feature cv11=1
 
 To carry custom edits through builds, list files next to the recipe in
 "preview_files": ["index.html", "theme.css"]. Use ordinary relative files

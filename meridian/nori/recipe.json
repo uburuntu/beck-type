@@ -1,0 +1,13 @@
+{
+  "family": "Nori",
+  "source_sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+  "notice_sha256": "5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57",
+  "required": "Flapjack octopus Moon jelly Golden puffer Морской блинчик Лунная медуза Золотой аротрон 11:00 – 20:00 700 ₽ jelly’s",
+  "ranges": [[32, 126], [1025, 1025], [1040, 1103], [1105, 1105]],
+  "include": "₽–’",
+  "layout": "code",
+  "variations": "preserve",
+  "keep_features": ["tnum", "zero", "cv11"],
+  "max_bytes": 60000,
+  "preview_files": ["index.html", "theme.css", "wildlife.js", "guide.js"]
+}

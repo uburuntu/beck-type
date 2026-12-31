@@ -1,7 +1,10 @@
 //! A single browser face from pinned OFL inputs.
 mod assets;
+#[cfg(test)]
+mod tests;
+mod variation;
 use super::{digest, parse, python, read, write};
-use crate::label::settings::feature_tags;
+use crate::label::settings::{feature_tags, tag};
 use assets::Assets;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -18,6 +21,10 @@ struct Recipe {
     required: String,
     #[serde(default, deserialize_with = "explicit")]
     layout: Option<String>,
+    #[serde(default, deserialize_with = "explicit")]
+    variations: Option<String>,
+    #[serde(default)]
+    keep_features: Vec<String>,
     #[serde(default)]
     include: String,
     #[serde(default, deserialize_with = "explicit")]
@@ -35,14 +42,16 @@ fn explicit<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
 
 // Compact profiles adjust the locked FontTools defaults. Include any feature
 // explicitly required by a script's default or named language system.
-fn layout_filter(face: &Face<'_>, profile: Option<&str>) -> Result<Value, String> {
+fn layout_filter(face: &Face<'_>, profile: Option<&str>, keep: &[String]) -> Result<Value, String> {
     let exclude = match profile {
         None | Some("all") => return Ok(Value::Null),
         Some("code") => &[][..],
+        Some("text") if keep.iter().any(|t| t == "calt") => &[][..],
         Some("text") => &["calt"][..],
         _ => return Err("expected layout all, text or code".into()),
     };
     let mut include = BTreeSet::from(["zero".to_owned()]);
+    include.extend(keep.iter().cloned());
     for table in [face.tables().gsub, face.tables().gpos]
         .into_iter()
         .flatten()
@@ -202,7 +211,21 @@ impl Job {
         }
         let face = Face::parse(&source, 0).map_err(|_| "invalid base.ttf")?;
 
-        layout_filter(&face, r.layout.as_deref())?;
+        variation::validate(&face, r.variations.as_deref())?;
+        let available = feature_tags(&face);
+        let mut seen = BTreeSet::new();
+        for name in &r.keep_features {
+            tag(name)?;
+            if !seen.insert(name) {
+                return Err(format!("duplicate keep_features tag {name}"));
+            }
+            if !available.contains(name) {
+                return Err(format!(
+                    "source lacks feature {name}. Inspect base.ttf to see available_features"
+                ));
+            }
+        }
+        layout_filter(&face, r.layout.as_deref(), &r.keep_features)?;
         let coverage = Coverage::select(&r, codes(&face)?);
         let assets = Assets::read(dir, &r.preview_files)?;
         Ok(Self {
@@ -218,9 +241,10 @@ impl Job {
     fn produce(&self, layout: Option<&str>) -> Result<Product, String> {
         let source = &self.source;
         let face = Face::parse(source, 0).map_err(|_| "invalid base.ttf")?;
-        let filter = layout_filter(&face, layout)?;
+        let filter = layout_filter(&face, layout, &self.r.keep_features)?;
+        let preserve = self.r.variations.is_some();
         let selected = &self.coverage.selected;
-        let mut input = serde_json::to_vec(&(selected, filter)).unwrap();
+        let mut input = serde_json::to_vec(&(selected, filter, preserve)).unwrap();
         input.push(b'\n');
         input.extend_from_slice(source);
         let font = python(include_str!("web.py"), &input)?;
@@ -229,21 +253,31 @@ impl Job {
         if codes(&reopened)? != *selected {
             return Err("web font coverage changed".into());
         }
-        let weight = if reopened.is_variable() {
-            "400 600"
-        } else {
-            "400"
-        };
-
+        let delivery = variation::verify(&face, &reopened, preserve)?;
+        let descriptors = delivery.css;
         let family = &self.r.family;
         let css = format!(
-            "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n  font-weight: {weight};\n  font-display: swap;\n  unicode-range: {};\n}}\n",
+            "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n{descriptors}  font-display: swap;\n  unicode-range: {};\n}}\n",
             ranges(selected)
         );
         let mut report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(source),"recipe_sha256":digest(&self.data),"notice_sha256":digest(&self.notice)});
-        if let Some(layout) = layout {
+        if preserve {
+            report["variations"] = json!("preserve");
+            report["axes"] = json!(delivery.axes);
+        }
+        if layout.is_some() || preserve || !self.r.keep_features.is_empty() {
             let delivered = feature_tags(&reopened);
-            report["layout"] = json!(layout);
+            for name in &self.r.keep_features {
+                if !delivered.contains(name) {
+                    return Err(format!(
+                        "web font lost feature {name}. Include characters it covers or remove it from keep_features"
+                    ));
+                }
+            }
+            if !self.r.keep_features.is_empty() {
+                report["keep_features"] = json!(self.r.keep_features);
+            }
+            report["layout"] = json!(layout.unwrap_or("all"));
             report["features"] = json!(delivered);
             report["omitted_features"] = json!(
                 feature_tags(&face)
@@ -312,7 +346,9 @@ pub fn plan(recipe: &Path) -> Result<Value, String> {
 /// Export a browser-ready web kit into a new directory. Existing directories
 /// are left alone. An optional max_bytes limit applies to font.woff2 alone.
 /// The default layout keeps all features. Code keeps the FontTools defaults
-/// plus zero, and text also omits contextual alternates.
+/// plus zero, and text omits contextual alternates unless explicitly kept.
+/// Use variations "preserve" to retain source axes and static weights.
+/// A requested keep_features tag must survive subsetting.
 pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
     let job = Job::load(recipe)?;
     job.coverage.validate()?;

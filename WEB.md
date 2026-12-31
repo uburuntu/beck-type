@@ -12,10 +12,12 @@ glyphry web my-kit/recipe.json another-kit
 ```
 
 Start with an OFL face whose terms permit redistribution and subsetting.
-Check attribution and reserved names yourself. Use a static Regular 400
-TTF or a single variable weight axis spanning 400–600. The operation keeps
-internal names, all layout features by default and license metadata and restricts variable
-weight to 400–600. Place base.ttf and its OFL.txt next to your JSON recipe.
+Check attribution and reserved names yourself. By default use a static
+Regular 400 TTF or a single variable weight axis spanning 400–600.
+The default restricts weight to that range. To use the full source
+design, [preserve the axes](#keep-a-variable-face-intact).
+The compiler keeps internal names, license metadata and, by default,
+all layout features. Place base.ttf and its OFL.txt next to your JSON recipe.
 Copy [the example](meridian/full.json), setting both digests with
 `sha256sum base.ttf OFL.txt`. Family sets the CSS alias. Required is a
 string of mandatory **direct** mappings. Use synthetic examples because
@@ -41,6 +43,73 @@ kit privately for future edits. Build each change into a new directory.
 See the [Sprout Log handoff](sprout/) for a second creator's static
 Regular kit with customized preview, installation steps and font checks.
 The generator never overwrites an existing destination.
+
+## Keep a variable face intact
+
+Set `"variations": "preserve"` for a full variable design or a static
+weight such as 700. This skips weight instancing. The compiler checks the
+reopened axis records, named instances and mapping curves byte for byte.
+The profile's `axes` map lists each minimum, default, maximum and hidden
+flag. The CSS advertises the source weight and width ranges. Static
+weights, widths and italic or oblique styles use the face metadata.
+Variable `ital` and `slnt` axes are currently unsupported.
+
+The [aquarium recipe](meridian/nori/recipe.json) uses these fields together.
+
+```json
+{
+  "variations": "preserve",
+  "layout": "code",
+  "keep_features": ["tnum", "zero", "cv11"],
+  "max_bytes": 60000
+}
+```
+
+Run `glyphry inspect base.ttf 'a 01'` for the available axes and features.
+`keep_features` adds four-character tags to any profile. Each must exist
+in the source and in the final selection. The compiler rejects duplicates
+and dropped tags, even if the size target was met. A tag can remain after
+some of its substitutions are removed. Check the text you intend to use.
+
+Apply the choices on your page. This example pairs a single-storey **a**
+at the heavy end of Inter with a clock in tabular figures.
+
+```css
+h1 {
+  font-family: 'Nori', sans-serif;
+  font-weight: 900;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 32;
+  font-feature-settings: "cv11" 1;
+}
+time {
+  font-family: 'Nori', sans-serif;
+  font-weight: 500;
+  font-optical-sizing: none;
+  font-variation-settings: "opsz" 14;
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+```
+
+Match those settings in a [proof](LABELS.md). For a browser using
+`font-optical-sizing: auto`, verify the effective optical size separately.
+
+```sh
+glyphry proof kit/font.woff2 'Flapjack octopus' display.svg \
+  --axis wght=900 --axis opsz=32 --feature cv11=1
+glyphry proof kit/font.woff2 '11:00 – 20:00' clock.svg \
+  --axis wght=500 --axis opsz=14 --feature tnum=1 --feature zero=1
+```
+
+[Check actual delivery](tools/check_delivery.py) with
+`python3 tools/check_delivery.py target/debug/glyphry`. It compares the
+outlines, advances, offsets and clusters with the source at default,
+intermediate and extreme coordinates. A control drops two alternates to
+verify their effect. Add `--full` to include broader character ranges.
+Add `--browser /path/to/python` with Playwright and Chromium installed
+for the optional [CSS replay](tools/check_delivery_browser.py). It checks
+the actual rendered fonts, stretch, automatic optical size, alternate
+digits and weights in a network-disabled browser context.
 
 ## Fit a byte budget and retain the page
 
@@ -101,7 +170,7 @@ The compact profiles can omit stylistic sets, character variants and
 other optional features. For JetBrains Mono, `text` keeps the slashed
 zero and accent placement in the tested labels. It changes how code
 such as `->` and `!=` looks. If the source requires `calt`, the compiler
-rejects `text`. To show the alternate zero, request
+rejects `text` unless you explicitly keep `calt`. To show the alternate zero, request
 `font-feature-settings: "zero" 1` in CSS on the relevant labels. Check
 that the selected font provides it.
 

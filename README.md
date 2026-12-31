@@ -81,6 +81,17 @@ and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
 Keep games using the original draft faces private until the owners
 confirm attribution and distribution terms. Port Picnic is an OFL derivative.
 
+## Interactive type specimen
+
+[![A pixel octopus beside an English field guide with weight, size and OpenType controls](meridian/nori/desktop.png)](meridian/nori/)
+
+[Meet the three residents of Nori Aquarium](meridian/nori/).
+Switch from **Thin 100** to **Black 900**, then try the same heading
+at two optical sizes. Tap the animals to say hello. The
+[Russian phone view](meridian/nori/phone.png) uses the same 58,096-byte
+Inter web font. Build the offline field guide with
+`python3 meridian/nori/replay.py --standalone Nori-Aquarium.html`.
+
 ## Develop Glyphry
 
 Install [rustup](https://rustup.rs/) and [uv](https://docs.astral.sh/uv/).

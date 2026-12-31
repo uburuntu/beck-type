@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Nori Aquarium / Pacific field guide</title>
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="theme.css">
+  <script defer src="wildlife.js"></script>
+  <script defer src="guide.js"></script>
+</head>
+<body>
+<div id="museum">
+  <canvas id="ocean" aria-hidden="true"></canvas>
+  <div id="frame">
+    <header>
+      <div class="logo" lang="en">
+        <svg viewBox="0 0 40 32" width="40" aria-hidden="true">
+          <path fill="currentColor" d="M0 5h5v3h5v4h3V8h5V5h12v3h5v4h5v8h-5v4h-5v3H18v-3h-5v-4h-3v4H5v3H0v-8h3v-6H0zM18 0h8v3h-8zm0 29h8v3h-8z"/>
+          <path fill="#07122c" d="M29 12h5v5h-5zm-12-4h4v5h-4zm0 11h4v5h-4z"/>
+        </svg>
+        Nori Aquarium
+      </div>
+      <div class="tools">
+        <div class="hours numbers">
+          <svg width="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+            <circle cx="10" cy="10" r="8"/><path d="M10 5v5l4 2"/>
+          </svg>
+          <span id="clock">11:00 – 20:00</span>
+          <span id="price">700 ₽</span>
+        </div>
+        <div class="language">
+          <button id="en" lang="en" aria-label="English">EN</button>
+          <button id="ru" lang="ru" aria-label="Русский">RU</button>
+        </div>
+        <button id="pause" aria-label="Pause motion">
+          <svg width="16" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path/></svg>
+        </button>
+      </div>
+    </header>
+    <main class="hero">
+      <div class="copy" aria-live="polite" aria-atomic="true">
+        <div class="index">
+          <span id="kicker"></span>
+          <span id="mobile-clock" class="numbers"></span>
+        </div>
+        <h1><span></span> <span></span></h1>
+        <div id="latin" lang="la"></div>
+        <p id="story"></p>
+      </div>
+      <div class="art">
+        <div id="rings"></div>
+        <button id="greet" aria-label="Wave hello">
+          <canvas id="animal" width="144" height="112"></canvas>
+        </button>
+        <div class="ruler numbers" aria-hidden="true"><span></span><span></span><span></span></div>
+      </div>
+    </main>
+    <nav aria-label="Field guide">
+      <div class="arrows">
+        <button class="round" id="prev" aria-label="Previous" aria-keyshortcuts="ArrowLeft">
+          <svg width="21" viewBox="0 0 22 22" aria-hidden="true"><path d="M20 11H3m8-8-8 8 8 8"/></svg>
+        </button>
+        <button class="round" id="next" aria-label="Next" aria-keyshortcuts="ArrowRight">
+          <svg width="21" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 11h17m-8-8 8 8-8 8"/></svg>
+        </button>
+      </div>
+      <div id="count" class="numbers" aria-hidden="true">
+        <span></span><span class="progress"><i></i></span><span></span>
+      </div>
+      <div id="choices"></div>
+    </nav>
+  </div>
+</div>
+<footer>
+  <div class="controls">
+    <div class="control">
+      <span class="caption" id="faceLabel"></span>
+      <a id="fontname" lang="en" href="OFL.txt" download="OFL.txt" title="Download Inter’s Open Font License">Inter <small>Variable</small></a>
+    </div>
+    <div class="control">
+      <label class="caption" id="weightLabel" for="weight"></label>
+      <select id="weight" lang="en"></select>
+    </div>
+    <div class="control">
+      <label class="caption" id="sizeLabel" for="size"></label>
+      <select id="size">
+        <option value=".73">S</option>
+        <option value=".87">M</option>
+        <option value="1" selected>L</option>
+      </select>
+    </div>
+    <div class="control" role="group" aria-labelledby="opticLabel">
+      <span class="caption" id="opticLabel"></span>
+      <div class="switch">
+        <button id="text">14</button>
+        <button id="display">32</button>
+      </div>
+    </div>
+    <div class="control" id="features" role="group" aria-labelledby="featuresLabel">
+      <span id="featuresLabel" class="caption" lang="en">OpenType</span>
+      <div class="feature-line">
+        <button class="feature" id="cv11" aria-pressed="true"><b>a</b><span></span></button>
+        <button class="feature" id="zero" aria-pressed="true"><b>0</b><span></span></button>
+        <button class="feature" id="tnum" aria-pressed="true"><b>11</b><span></span></button>
+      </div>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
