@@ -7,6 +7,7 @@ const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
   build DIR                        Validate project and export Regular TTF
+  web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   apply DIR PATCH.json             Update art.json and export TTF
@@ -19,9 +20,10 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(
-            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","build","inspect","propose","apply"]}),
+            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","build","inspect","propose","apply","web"]}),
         ),
         ["build", dir] => glyphry::build(Path::new(dir)),
+        ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
         ["inspect", font, text] => glyphry::inspect(&read(font)?, text),
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),

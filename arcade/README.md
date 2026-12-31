@@ -66,3 +66,13 @@ A fresh agent drew a leaf on ♦, moved the ! dot, switched to the seeded
 zero and confirmed the six digits still advance 54 px at 16 px. The first
 version required editing JSON to add a tile and a separate rebuild after
 apply. The CLI now accepts new tiles and refreshes the TTF on apply.
+
+A second fresh agent drew a lantern on ◆ (U+25C6), widened the dot on !,
+then applied a pending zero edit. All 169 entries matched the intended
+source and the next build matched the digest from apply. Visual review
+found the lantern could be mistaken for a padlock at small sizes. These
+are agent trials. Human preference and reuse remain unmeasured.
+
+[Play and check Apple Run](proof/) to compare the revised face with the
+initial one. New tiles can trigger an advisory about the tested alphabet.
+Use inspect to distinguish new artwork from genuinely missing glyphs.

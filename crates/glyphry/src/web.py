@@ -1,0 +1,33 @@
+"""Restrict the weight axis and encode an explicit selection with FontTools."""
+import json
+import sys
+from io import BytesIO
+
+from fontTools import subset
+from fontTools.ttLib import TTFont
+from fontTools.varLib.instancer import instantiateVariableFont
+
+selection = json.loads(sys.stdin.buffer.readline())
+font = TTFont(BytesIO(sys.stdin.buffer.read()), recalcTimestamp=False)
+if "fvar" in font:
+    axis, = font["fvar"].axes
+    assert axis.axisTag == "wght" and axis.minValue <= 400 <= 600 <= axis.maxValue
+    instantiateVariableFont(font, {"wght": (400, 600)}, inplace=True)
+    # Reload to restore empty gvar entries discarded by instancing.
+    static = BytesIO()
+    font.save(static)
+    font = TTFont(static, recalcTimestamp=False)
+else:
+    assert font["OS/2"].usWeightClass == 400
+options = subset.Options()
+options.name_IDs = ["*"]
+options.name_languages = ["*"]
+options.layout_features = ["*"]
+options.notdef_outline = True
+subsetter = subset.Subsetter(options=options)
+subsetter.populate(unicodes=selection)
+subsetter.subset(font)
+font.flavor = "woff2"
+out = BytesIO()
+font.save(out)
+sys.stdout.buffer.write(out.getvalue())

@@ -52,7 +52,7 @@ glyphry apply . seed.patch
 glyphry inspect PipOrchard.ttf 'O0О 105080'
 ```
 
-For a new token, draw sixteen rows in a JSON array like alt.json.
+For a new token such as ♦ (U+2666), draw sixteen rows in a JSON array like alt.json.
 Use `glyphry propose . ♦ leaf.json > leaf.patch` followed by
 `glyphry apply . leaf.patch`. This updates art.json and the font.
 Use a fresh patch file outside your original sources. For visual review,

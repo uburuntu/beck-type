@@ -8,6 +8,10 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 
+[![Apple Run in Pip Orchard](arcade/proof/revised-32.png)](arcade/proof/)
+
+[Play locally](arcade/proof/) · [Redraw a tile](arcade/) · [Deliver a web font](WEB.md)
+
 ## Develop Glyphry
 
 The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Build and revise two [editable game fonts](arcade/) with the same binary.
@@ -341,6 +345,8 @@ The Python pilot subsets a Roman variable font, pins its axes, retains the layou
 Pairwise reading profiles include basic Latin text and selected accents and symbols. Missing characters can trigger fallback. Settings can change the width of text. Browser tests do not establish rendering equivalence in every application. The reading pilot builds at weight 400 and pins Inter's optical size to 14.
 
 ## Sources and licensing
+
+See the [Meridian trial](meridian/) for the pinned JetBrains Mono and subset sources with OFL notices.
 
 See [Port Picnic](arcade/port/README.md) for the Pixelify Sans source, OFL and repair details, and [Pip Orchard](arcade/pip/README.md) for original artwork and pending rights confirmation.
 

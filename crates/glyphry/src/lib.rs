@@ -1,6 +1,7 @@
 //! Build and revise editable pixel fonts. See the arcade projects for examples.
 pub mod grid;
 pub mod repair;
+pub mod web;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
@@ -87,6 +88,14 @@ fn project(dir: &Path) -> Result<Project, String> {
 
 /// Return direct mapping gaps and the actual shaped run (including .notdef).
 pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
+    let fingerprint = digest(bytes);
+    let decoded;
+    let bytes = if bytes.starts_with(b"wOF2") {
+        decoded = web::decode(bytes)?;
+        decoded.as_slice()
+    } else {
+        bytes
+    };
     let face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid sfnt font")?;
     let mut buf = rustybuzz::UnicodeBuffer::new();
     buf.push_str(text);
@@ -104,7 +113,7 @@ pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
         .map(|(g, p)| json!({"id":g.glyph_id,"byte":g.cluster,"advance":p.x_advance}))
         .collect();
     Ok(
-        json!({"sha256":digest(bytes),"missing_direct":missing,"glyphs":glyphs,"shaped_missing":run.glyph_infos().iter().any(|g|g.glyph_id==0),"upem":face.units_per_em()}),
+        json!({"sha256":fingerprint,"missing_direct":missing,"glyphs":glyphs,"shaped_missing":run.glyph_infos().iter().any(|g|g.glyph_id==0),"upem":face.units_per_em()}),
     )
 }
 impl Project {
