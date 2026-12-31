@@ -14,6 +14,13 @@ A bright, monochrome wayfinding face for a night tram climbing to an observatory
 
 For a searchable catalog, open `delivery/first/proof.html` or `delivery/current/proof.html`. Choose an icon by label, name, character or code. Check the same outline on light and dark backgrounds. Copy its character for a game or its code for a drawing list.
 
+## Pass the artwork to another illustrator
+
+Run `glyphry pack delivery/project Nightline.html` after the build.
+Open the file to see the named drawings and save the editable project.
+[The Last Ferry](../ferry/) starts from this file, redraws the planet
+and adds a lighthouse at the next stop.
+
 ## Use in a private game build
 
 Use the files in `delivery/`. The standalone demo embeds both font editions. For a separate web app, keep `nightline.css`, `nightline.js`, `Nightline.ttf` and `RIGHTS.txt` together. The CSS looks for the current font relative to itself.

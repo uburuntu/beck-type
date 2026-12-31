@@ -1,0 +1,9 @@
+[
+  "Miri!", "Мири!", "Miri the hedgehog", "Ёжик Мири",
+  "One more ride?", "Ещё раз?", "jump!", "ёжик", "Ёё", "i j", "i.j",
+  "i! .:;? • …", "Ski jump", "Прыжок", "Up the hill…", "В гору…",
+  {"text":"000000","guard":true}, {"text":"123456","guard":true},
+  {"text":"080214","guard":true}, {"text":"099999","guard":true},
+  {"text":"0123456789","guard":true}, {"text":"999999","guard":true},
+  {"text":"111111","guard":true}, {"text":"07:49","guard":true}
+]

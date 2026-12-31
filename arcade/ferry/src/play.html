@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:">
+<title>The Last Ferry</title>
+<style>
+@font-face{font-family:Nightline;src:url(data:font/ttf;base64,{{FONT}}) format("truetype")}
+{{STYLE}}
+</style>
+</head>
+<body>
+<main id="frame">
+ <section id="scene">
+  {{ART}}
+  <canvas id="grain" width="1280" height="820" aria-hidden="true"></canvas>
+  <header>
+   <div class="brand">
+    <h1 id="title">The Last Ferry</h1>
+    <p id="guide"></p>
+   </div>
+   <nav>
+    <div class="locale">
+      <button id="en" aria-label="English" lang="en">EN</button><button id="fr" aria-label="Français" lang="fr">FR</button>
+    </div>
+    <button id="reset" class="round">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v6h6M5 12a7.5 7.5 0 1 1 2.4 5.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"/></svg>
+    </button>
+    <button id="help" class="round">?</button>
+   </nav>
+  </header>
+  <div id="playfield">
+   <svg id="tracks" viewBox="0 0 1280 820" aria-hidden="true" preserveAspectRatio="none"></svg>
+   <div id="stops" role="group"></div>
+   <div id="mouse" aria-hidden="true"><svg viewBox="-88 -126 154 132"><use href="#pipArt"/></svg></div>
+   <div id="toast" role="status" hidden></div>
+  </div>
+  <aside id="ticket">
+    <section id="trip"></section>
+    <ol id="goals"></ol>
+    <div id="actions">
+      <button id="undo"></button>
+      <button id="hint"></button>
+    </div>
+  </aside>
+  <div id="status" aria-live="polite" class="readers"></div>
+ </section>
+</main>
+<dialog id="dialog" aria-labelledby="dlgtitle">
+  <div id="medal"></div>
+  <h2 id="dlgtitle"></h2>
+  <div id="body"></div>
+  <button id="proceed"></button>
+  <small id="rights">{{NOTICE}}</small>
+</dialog>
+<script>
+const ICONS={{ICONS}};
+const TRIPS={{TRIPS}};
+{{SCENERY}}
+{{GAME}}
+</script>
+</body>
+</html>

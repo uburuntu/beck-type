@@ -44,6 +44,52 @@ metrics and an overlay of the compiled versions.
 
 [![A shared detail changed in twelve drawings while the heart in О stayed in place](bobbin/review.png)](bobbin/)
 
+## Hand off an outline
+
+[![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)
+
+Make an offline type tester that doubles as the editable project. Try it
+with the toy shop or the tram. Give each command a new destination.
+
+```sh
+glyphry pack toy-shop/font Puffin.html
+glyphry unpack Puffin.html Winter
+glyphry sheet Winter --proof accepted.html
+```
+
+Open your own **Puffin.html** to try a name. Find the **j** under hand
+edits and search for **#button**. Save the source JSON if you only need
+the editable files. It also works with `unpack`. To skip the type tester
+use `glyphry pack toy-shop/font --source Puffin.json`.
+
+[The SDK](../crates/glyphry/src/outline/handoff.rs) compiles from the
+accepted artwork even if an older TTF is sitting alongside it. It stores
+the master and any page that cannot be generated exactly, including
+independent hand edits and named icons. Project settings, spacing, page
+coordinates and the original notice travel with it. Handwritten notes,
+work in progress, sample text, games and existing exports stay behind.
+Keep those separately. The README in the restored folder uses the actual
+measurements at handoff time.
+
+Use the same version of Glyphry and the pinned compiler at both ends.
+Unpack checks all inputs and recompiles in a staging folder. Compare
+`source_sha256` between pack and unpack to check the entire project.
+The same field on a proposal report from `apply` refers to the replacement
+artwork. For the exported TTF, compare `sha256` on all three commands.
+[Tests](../crates/glyphry/src/outline/handoff/tests.rs) reject missing
+artwork, altered notices, mismatched TTFs and occupied paths.
+
+Both representations contain original artwork and metadata. Keep
+drafts private. Check provenance before opening HTML. Unpack reads the
+embedded data without running the page. The hashes verify consistency
+and cannot authenticate the sender. Limits are 16 MiB for the editable
+JSON and 64 MiB for the whole page.
+
+See [Miri’s winter lettering](../arcade/miri/) and
+[The Last Ferry](../arcade/ferry/) for two changes after handoff.
+[Browser checks](check_handoff.py) exercise the sample, downloads and
+controls at desktop and phone sizes.
+
 ## Fit player names
 
 To draw mixed-case names, choose the page edges when you start the

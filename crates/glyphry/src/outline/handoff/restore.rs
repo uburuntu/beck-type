@@ -1,0 +1,148 @@
+use super::{Archive, Check, FORMAT, LIMIT, capture, prepare, sheet};
+use crate::{
+    Project, digest, document::Unique, outline::source::Design, parse, start_project, write,
+};
+use serde_json::{Value, json};
+use std::{collections::BTreeMap, fs, path::Path};
+
+const MARKER: &str = r#"<script type="application/json" id="data">"#;
+
+// Only read the one inert JSON object. Do not open the page, interpret
+// scripts, load external assets, extract paths or execute a recipe.
+fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
+    if bytes.len() > 4 * LIMIT {
+        return Err("expected a handoff up to 64 MiB".into());
+    }
+    let text = std::str::from_utf8(bytes)
+        .map_err(|_| "expected a UTF-8 handoff")?
+        .trim();
+    let data = if text.starts_with('<') {
+        let (_, tail) = text
+            .split_once(MARKER)
+            .ok_or("expected a Glyphry handoff made with pack")?;
+        let (payload, rest) = tail
+            .split_once("</script>")
+            .ok_or("incomplete handoff data")?;
+        if rest.contains(MARKER) {
+            return Err("expected one handoff".into());
+        }
+        let fields: Unique<String, Value> = parse(payload.as_bytes(), "handoff specimen")?;
+        Some(json!(fields.0))
+    } else {
+        None
+    };
+    let body = match &data {
+        None => text,
+        Some(obj) => obj["archive"]
+            .as_str()
+            .ok_or("expected editable sources in the handoff")?,
+    };
+    if body.len() > LIMIT {
+        return Err("expected at most 16 MiB of editable sources".into());
+    }
+    let archive: Archive = parse(body.as_bytes(), "editable handoff")?;
+    if archive.format != FORMAT {
+        return Err("unsupported handoff format".into());
+    }
+    Ok((archive, data))
+}
+
+fn instructions(p: &Project, d: &Design, files: &[String]) -> String {
+    let bottom = i32::from(d.page.top) + i32::from(d.page.height);
+    let mut s = format!(
+        "# {}\n\nKeep `{}` with the artwork and exports. ",
+        p.family,
+        p.notice_name()
+    );
+    if p.draft {
+        s.push_str("Private draft. Confirm rights before distribution. ");
+    }
+    s.push_str(&format!("This folder was restored from a Glyphry handoff. Its README describes the settings at that time. Check `outline.json` for later changes.\n\nThe SVG page runs from y = {} to {bottom}, with the baseline at {} and cap top at {}. Space advances {} units per 1,000.\n\n",d.page.top,d.page.baseline,i32::from(d.page.baseline)-i32::from(d.cap_height),d.space));
+    if d.sheet.is_some() {
+        s.push_str("Use `glyphry redraw . --sheet before.svg`. Edit a copy, keep the original, then run `glyphry propose . --sheet work.svg --from before.svg > edit.patch`. ");
+        if !files.is_empty() {
+            s.push_str("These accepted pages are stored separately. Keep their edits when changing shared parts.\n\n");
+            for path in files {
+                s.push_str(&format!("- `art/{path}`\n"));
+            }
+        }
+        s.push_str("\n\n");
+    }
+    if d.icons.is_some() {
+        s.push_str("Run `glyphry icons . --proof icons.html` to find each named drawing. Use `@name` for the group when redrawing an icon.\n\n");
+    }
+    s.push_str("To edit one page, pass a single character or code to `glyphry redraw . CHAR work.svg`. Use the returned group in full. Edit the copy, then run `glyphry propose . GROUP work.svg > edit.patch`.\n\nReview with `glyphry sheet . edit.patch --proof review.html`. Accept with `glyphry apply . edit.patch`, then make the next handoff with `glyphry pack . next.html`. Keep notes and work in progress separately.\n");
+    s
+}
+
+/// Rebuild a package in a fresh directory. Regenerate omitted pages only
+/// for exact group matches. Check both fingerprints and, for an HTML
+/// package, its embedded specimen data before publishing the directory.
+pub fn unpack(bytes: &[u8], dir: &Path) -> Check<Value> {
+    let (mut a, embedded) = decode(bytes)?;
+    let p: Project = parse(a.project.as_bytes(), "project.json")?;
+    if p.kind != "outline" || p.notice_sha256 != digest(a.notice.as_bytes()) {
+        return Err("expected an outline project and its original notice".into());
+    }
+    let d = Design::load(a.outline.as_bytes(), &p)?;
+    let mut report = Value::Null;
+    start_project(dir, &p.family, |stage| {
+        let mut cache = prepare::PageCache::default();
+        let art = stage.join("art");
+        fs::create_dir(&art).map_err(|_| "cannot create art directory")?;
+        write(stage, "project.json", a.project.as_bytes())?;
+        write(stage, "outline.json", a.outline.as_bytes())?;
+        write(stage, p.notice_name(), a.notice.as_bytes())?;
+        let panels = match (&d.sheet, &a.sheet) {
+            (None, None) => BTreeMap::new(),
+            (Some(m), Some(svg))
+                if digest(svg.as_bytes()) == m.sha256 && svg.len() <= 256 * 1024 =>
+            {
+                write(&art, sheet::FILE, svg.as_bytes())?;
+                cache.sheet(d.page, svg, m.cutout.as_deref())?
+            }
+            _ => return Err("expected the original sheet from this project".into()),
+        };
+        // Design::load has validated all names and case-insensitive
+        // uniqueness. Only the manifest may choose output filenames.
+        let mut separate = vec![];
+        for (group, file) in &d.drawings.0 {
+            let svg = if let Some(page) = a.drawings.remove(file) {
+                separate.push(file.clone());
+                page
+            } else {
+                panels
+                    .get(group)
+                    .ok_or_else(|| format!("missing drawing for art/{file}"))?
+                    .page
+                    .svg
+                    .clone()
+            };
+            write(&art, file, svg.as_bytes())?;
+        }
+        if !a.drawings.is_empty() {
+            return Err("unexpected drawing outside the project".into());
+        }
+        let restored = capture(stage, &mut cache)?;
+        if restored.report["source_sha256"] != a.source_sha256 {
+            return Err("restored sources differ from the handoff fingerprint".into());
+        }
+        if restored.report["sha256"] != a.sha256 {
+            return Err("the rebuilt TTF differs from the handoff. Check glyphry doctor and the original tool versions".into());
+        }
+        if embedded.is_some_and(|data| data != restored.data) {
+            return Err("embedded specimen differs from the rebuilt handoff".into());
+        }
+        let file = format!("{}.ttf", p.family.replace(' ', ""));
+        write(stage, &file, &restored.font)?;
+        write(
+            stage,
+            "README.md",
+            instructions(&p, &d, &separate).as_bytes(),
+        )?;
+        report = restored.report;
+        report["file"] = json!(file);
+        Ok("Open README.md to edit the rebuilt project")
+    })?;
+    Ok(report)
+}

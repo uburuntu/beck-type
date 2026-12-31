@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Glyphry · Typeface handoff</title>
+<style>
+  :root {
+    --paper: #fbf7eb;
+    --sand: #efe9d9;
+    --ink: #28201d;
+    --grey: #645e56;
+    --rule: #ccc5b4;
+    --red: #b6331c;
+    --mono: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --serif: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; min-width: 0 }
+  [hidden] { display: none !important }
+  body {
+    margin: 0 auto;
+    width: min(92%, 1300px);
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.45 "Helvetica Neue", Arial, sans-serif;
+    overflow-wrap: anywhere;
+  }
+  main { margin-bottom: 48px }
+  h1, h2, h3, p { margin: 0 }
+  h1, h2, h3 { font: 500 1.65rem/1.1 var(--serif); letter-spacing: -.035em }
+  h2 { font-size: clamp(2rem, 3vw, 2.65rem) }
+  :focus-visible { outline: 3px solid #2f75bc; outline-offset: 3px; z-index: 1 }
+  button, input, select {
+    color: inherit;
+    background: transparent;
+    font: inherit;
+    min-height: 42px;
+    border-radius: 0;
+    border: 0;
+    padding: 0;
+  }
+  a { color: var(--red); text-underline-offset: 4px }
+  button, select, summary { cursor: pointer; touch-action: manipulation }
+  button, select { font-size: .9rem; font-weight: 500 }
+  button:disabled { opacity: .4; cursor: default }
+  summary { padding: 11px 0; font-size: .92rem }
+  button:hover:enabled, summary:hover, select:hover { color: var(--red) }
+  button, .row { display: flex; gap: 10px; align-items: center }
+  .between { justify-content: space-between; flex-wrap: wrap }
+  svg { flex: none; width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.6 }
+  .mono, code, .label { font: .8rem/1.45 var(--mono) }
+  .label { font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 600 }
+  .muted { color: var(--grey) }
+  header { border-bottom: 2px solid; padding: 20px 0 16px }
+  .brand svg { color: var(--red); stroke-width: 4.5; width: 26px; height: 26px }
+  .brand b { font: 700 1.75rem/1 var(--serif); letter-spacing: -.06em }
+  .brand .label { margin-left: 7px; padding-left: 16px; border-left: 1px solid var(--rule) }
+  #rights-link { gap: 6px; text-decoration: none }
+  #rights-link:hover { text-decoration: underline }
+  #rights-link svg { width: 15px; height: 15px }
+  @media (min-width: 621px) {
+    header.row { display: grid; grid-template-columns: 1fr minmax(0, 34%) 1fr }
+    h1 { text-align: center }
+    #rights-link { justify-self: end }
+  }
+  #error { margin: 20px 0; color: var(--red) }
+
+  /* Type specimen */
+  .press { padding: 20px 0 15px }
+  .print {
+    position: relative;
+    padding: 12px clamp(16px, 3vw, 36px);
+    background: var(--paper);
+    color: var(--red);
+  }
+  .print.dark { background: var(--ink); color: var(--paper) }
+  .register { position: absolute; inset: 0; pointer-events: none }
+  .register::before, .register::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    position: absolute;
+    top: 0;
+    background: linear-gradient(currentColor,currentColor) center / 100% 1px no-repeat,
+                linear-gradient(currentColor,currentColor) center / 1px 100% no-repeat;
+  }
+  .register::after { right: 0 }
+  .register.bottom { transform: rotate(180deg) }
+  .dark .register { inset: 8px }
+  .face { font-family: Handoff; font-synthesis: none; font-kerning: normal }
+  #sample {
+    text-align: center;
+    line-height: 1.2;
+    white-space: pre-wrap;
+    min-height: clamp(100px, 16vw, 237px);
+    max-height: max(320px, 54vh);
+    align-content: center;
+    overflow: auto;
+  }
+  .missing {
+    display: inline-block;
+    width: .55em;
+    height: .69em;
+    border: 1px solid;
+    margin-inline: .025em;
+    background: repeating-linear-gradient(-45deg, transparent 0 4px, currentColor 4px 5px);
+  }
+  #warning { margin-top: 6px; text-align: center; max-height: 8em; overflow: auto }
+  .tools { gap: 22px; padding: 13px 0; border-block: 1px solid }
+  .tools label { color: var(--grey) }
+  .entry { flex: 1 }
+  .entry label { white-space: nowrap }
+  #title { flex: 1; padding: 0 10px; font-size: 1.125rem; border-bottom: 1px solid var(--rule) }
+  #title.face { font-size: 1.45rem }
+  #title::placeholder, input::placeholder { font: 1rem Arial, sans-serif; color: var(--grey) }
+  .square { flex: none; justify-content: center; width: 42px }
+  .square:hover:enabled { background: var(--sand) }
+  .adjust { gap: 22px }
+  #size { min-width: 7.3rem }
+  #invert { border-left: 1px solid var(--rule); padding-left: 20px }
+  #invert[aria-pressed=true] svg { transform: rotate(180deg) }
+  #summary { gap: 4px 24px; flex-wrap: wrap; margin: 15px 0 clamp(24px, 3vw, 42px) }
+  #summary span { display: inline-block }
+  #summary b { font-weight: 600; color: var(--ink) }
+
+  /* Drawing index */
+  .columns { display: grid; grid-template-columns: 1.6fr 1fr; gap: clamp(32px, 5vw, 80px); align-items: start }
+  .section-title { min-height: 48px }
+  .filters { gap: 16px; margin: 13px 0 15px }
+  .search { flex: 1; gap: 9px; border-bottom: 1px solid var(--rule); color: var(--grey) }
+  .search input { width: 100%; color: var(--ink) }
+  #filter { max-width: 44%; border-bottom: 1px solid var(--rule) }
+  #detail { display: grid; grid-template-columns: 28% 1fr; gap: 18px; margin-bottom: 20px }
+  .plate {
+    display: grid;
+    place-items: center;
+    background: var(--red);
+    color: var(--paper);
+    min-height: 170px;
+  }
+  #letter { display: block; width: 90%; height: 150px; fill: currentColor; stroke: none }
+  .nav { gap: 2px }
+  .nav button { font-size: 1.3rem }
+  #origin { color: var(--red) }
+  #metrics, #parts { margin-top: 5px }
+  #append { margin-top: 10px; flex-wrap: wrap; gap: 6px; max-height: 10rem; overflow: auto }
+  #append button { min-height: 38px; font-size: .825rem; padding-inline: 10px; border: 1px solid var(--rule) }
+  #append button:focus-visible { outline-offset: -3px }
+  #append button:hover { border-color: currentColor }
+  #index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+    gap: 1px;
+    padding: 1px;
+    max-height: min(65vh, 523px);
+    overflow: auto;
+    border-block: 1px solid var(--rule);
+  }
+  #index.icons { grid-template-columns: repeat(auto-fill, minmax(115px, 1fr)); max-height: 70vh }
+  .tile {
+    position: relative;
+    display: block;
+    padding: 9px 4px;
+    box-shadow: 0 0 0 1px var(--rule);
+    text-align: center;
+  }
+  .tile:focus-visible { outline-offset: -3px }
+  .tile .face { display: block; line-height: 52px; white-space: pre }
+  .tile code { display: block; font-size: .68rem; opacity: .84 }
+  .tile .icon-label { display: block; font-size: .8rem; margin: 4px 0; font-weight: 600 }
+  .tile:hover:enabled { background: var(--sand) }
+  .tile[aria-pressed=true], .tile[aria-pressed=true]:hover { color: var(--paper); background: var(--ink) }
+  .tile.hand::after {
+    content: "";
+    position: absolute;
+    top: 7px;
+    right: 7px;
+    background: var(--red);
+    width: 8px;
+    height: 8px;
+    transform: rotate(45deg);
+  }
+  .tile.hand[aria-pressed=true]::after { background: #ff9375 }
+  #empty { margin: 12px 0 }
+  #clear { text-decoration: underline }
+
+  /* Recovery and downloads */
+  .restore p { margin-top: 14px }
+  .command { margin: 11px 0; background: var(--ink); color: var(--paper); padding: 7px 8px 7px 15px }
+  .command code { flex: 1; user-select: all; font-size: .84rem }
+  .command button:hover:enabled { color: var(--paper); background: #ffffff20 }
+  .command :focus-visible { outline-color: var(--paper) }
+  #copy-status { font-size: .85rem }
+  .help { font-size: .9rem }
+  .restore details { border-bottom: 1px solid var(--rule) }
+  .restore details p { margin-top: 0; margin-bottom: 12px }
+  .restore details p code:last-child { display: block; margin-top: 5px; user-select: all }
+  .save { padding: 10px 0; gap: 9px; margin: 13px 0; color: var(--red); font-weight: 600 }
+  #rights { border-top: 1px solid; padding-top: 18px; scroll-margin-top: 16px }
+  #rights h3 { font-size: 1.5rem }
+  #notice { font-size: .9rem; margin: 10px 0; white-space: pre-wrap; max-height: 14rem; overflow: auto }
+  #rights .row { flex-wrap: wrap; gap: 0 24px; margin-bottom: 10px }
+  #rights .save { margin: 0 }
+
+  @media (max-width: 1000px) {
+    .columns { grid-template-columns: 1.38fr 1fr; gap: 28px }
+    #summary { gap: 4px 18px }
+    .filters { gap: 10px }
+  }
+  @media (max-width: 820px) {
+    .columns { grid-template-columns: 1fr; gap: 32px }
+    .restore { grid-row: 1 }
+    .adjust, .tools { gap: 10px }
+    #invert { padding-left: 12px }
+    #summary { margin: 14px 0 20px }
+    #rights { padding-top: 13px }
+    .restore p, #notice { margin-top: 8px }
+    .save { margin: 6px 0 }
+    .section-title { min-height: 0 }
+    .brand .label { display: none }
+    #detail { grid-template-columns: 32% 1fr }
+  }
+  @media (max-width: 620px) {
+    header { padding: 14px 0 12px }
+    h1 { order: 1; width: 100% }
+    .brand b { font-size: 1.4rem }
+    .brand svg { width: 21px; height: 21px }
+    .brand .label { display: inline; padding-left: 8px; margin: 0; font-size: .64rem }
+    .tools { flex-wrap: wrap; gap: 2px; padding: 7px 0 }
+    .entry, .adjust { width: 100%; gap: 8px }
+    .adjust { justify-content: space-between }
+    #invert { padding-left: 0; border: 0 }
+    .press { padding: 12px 0 }
+    #summary { font-size: .75rem }
+    #detail { gap: 12px }
+    #metrics, #parts { font-size: .75rem }
+    .plate { min-height: 130px }
+    #letter { height: 130px }
+    .filters { flex-wrap: wrap }
+    .search { flex-basis: 100% }
+    #filter { width: 100%; max-width: none }
+    #index { grid-template-columns: repeat(auto-fill, minmax(65px, 1fr)) }
+    .nav { gap: 0 }
+    #origin { letter-spacing: .03em; font-size: .68rem }
+    #parts { max-height: 7em; overflow: auto }
+    h3 { font-size: 1.375rem }
+    .command code { font-size: .78rem }
+  }
+  @media (max-width: 420px) {
+    .brand .label { display: none }
+    #detail { grid-template-columns: 27% 1fr }
+    .nav button { width: 36px }
+  }
+  @media print {
+    * { print-color-adjust: exact }
+    .filters, .nav, .tools, button.save, .command button, #append { display: none }
+    #index, #notice, #sample { overflow: visible; max-height: none }
+    .columns { display: block }
+    #detail, .tile, .press, #rights, .command { break-inside: avoid }
+    .restore { margin-top: 24px }
+  }
+</style>
+<header class="row between">
+  <div class="row brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0v24M0 12h24M3.5 3.5l17 17M3.5 20.5l17-17"/></svg>
+    <b>Glyphry</b><span class="label">Typeface handoff</span>
+  </div>
+  <h1 id="family" dir="auto"></h1>
+  <a id="rights-link" href="#rights" class="row label">
+    <span id="status">Rights notice</span>
+    <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v15M4 11l6 6 6-6"/></svg>
+  </a>
+</header>
+<noscript>Enable JavaScript to preview the typeface. To recover the project, name this file Handoff.html and run <code>glyphry unpack Handoff.html NewProject</code> in its folder.</noscript>
+<p id="error" role="alert" hidden></p>
+<main hidden id="board">
+  <section aria-label="Try the typeface">
+    <div class="press">
+      <div class="print" id="paper">
+        <div class="register"></div>
+        <div id="sample" class="face" dir="auto"></div>
+        <div class="register bottom"></div>
+        <p id="warning" role="status" hidden></p>
+      </div>
+    </div>
+    <div class="row tools">
+      <div class="row entry">
+        <label for="title" class="label">Sample</label>
+        <input id="title" dir="auto" placeholder="Enter sample text" spellcheck="false" autocomplete="off">
+        <button id="reset" class="square" title="Reset sample" aria-label="Reset sample">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v7h7M4 11a8 8 0 1 1 1.8 7"/></svg>
+        </button>
+      </div>
+      <div class="row adjust">
+        <label class="row"><span class="label">Size</span>
+          <select id="size"><option value="0">Fit</option></select>
+        </label>
+        <button id="invert" aria-pressed="false">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <circle cx="10" cy="10" r="8"/><path d="M10 2v16a8 8 0 0 1 0-16" fill="currentColor"/>
+          </svg>
+          Dark paper
+        </button>
+      </div>
+    </div>
+    <div class="row mono muted" id="summary"></div>
+  </section>
+  <div class="columns">
+    <section id="drawings" aria-labelledby="drawing-title">
+      <div class="row between section-title">
+        <h2 id="drawing-title">Drawings</h2>
+        <span id="count" class="mono muted" role="status"></span>
+      </div>
+      <div class="row filters">
+        <label class="row search">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg>
+          <input aria-label="Find a drawing by character, code, name, file or part" id="search" type="search" spellcheck="false" placeholder="Character, code, name or part">
+        </label>
+        <select id="filter" aria-label="Drawing source"></select>
+      </div>
+      <div id="detail">
+        <div class="plate">
+          <svg id="letter" aria-hidden="true"><text class="face" font-size="1000" id="glyph"></text></svg>
+        </div>
+        <div>
+          <div class="row between">
+            <span class="label" id="origin"></span>
+            <div class="row nav">
+              <button id="prev" class="square" aria-label="Previous drawing">←</button>
+              <button id="next" class="square" aria-label="Next drawing">→</button>
+            </div>
+          </div>
+          <div class="row between" aria-live="polite">
+            <h3 id="name"></h3>
+            <code id="file" class="muted"></code>
+          </div>
+          <p class="muted mono" id="metrics"></p>
+          <p class="muted mono" id="parts"></p>
+          <div class="row" id="append"></div>
+        </div>
+      </div>
+      <div id="index" role="group" aria-label="Drawing index. Use arrow keys to browse."></div>
+      <p id="empty" hidden>No matching drawings. <button id="clear">Clear filters</button></p>
+    </section>
+    <section class="restore" aria-labelledby="unpack-title">
+      <div class="row section-title"><h2 id="unpack-title">Reopen the project</h2></div>
+      <p id="keep"></p>
+      <p class="help muted">Name this file <code>Handoff.html</code>. With Glyphry installed, run this in the same folder. Choose an unused name for <code>NewProject</code>.</p>
+      <div class="row command">
+        <code id="unpack">glyphry unpack Handoff.html NewProject</code>
+        <button class="square" id="copy" title="Copy command" aria-label="Copy unpack command">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h13v14H7zM4 17H3V3h13v1"/></svg>
+        </button>
+      </div>
+      <div id="copy-status" role="status"></div>
+      <details id="editing">
+        <summary>Edit a copy of <span id="selected"></span></summary>
+        <p class="help">After unpacking, choose a drawing and run this beside <code>NewProject</code>. Open <code>edit.svg</code> in your editor.
+          <code id="redraw"></code>
+        </p>
+        <p class="help" id="shared">This drawing is shared. Editing it affects every character in its group.</p>
+        <p class="help" id="sheet">To edit the shared sheet, keep this copy for comparison and edit a duplicate.
+          <code>glyphry redraw NewProject --sheet before.svg</code>
+        </p>
+      </details>
+      <details id="checks">
+        <summary>Font details and file hashes</summary>
+        <p class="help" id="fixed"></p>
+        <p class="help">Font SHA-256<code id="sha"></code></p>
+        <p class="help">Source SHA-256<code id="source"></code></p>
+      </details>
+      <button class="save" id="json">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M6 10l6 6 6-6M3 16v5h18v-5"/></svg>
+        Save project JSON
+      </button>
+      <p class="help muted" id="json-help" hidden>Use <code>Handoff.json</code> in place of <code>Handoff.html</code> in the unpack command.</p>
+      <section id="rights" aria-labelledby="notice-title">
+        <h3 id="notice-title">Rights notice</h3>
+        <p id="notice" dir="auto"></p>
+        <p class="help muted">Keep <code id="notice-file"></code> with the font.</p>
+        <div class="row">
+          <button class="save" id="notice-save">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M6 10l6 6 6-6M3 16v5h18v-5"/></svg>
+            Save notice
+          </button>
+          <button class="save" id="ttf">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v13M6 10l6 6 6-6M3 16v5h18v-5"/></svg>
+            Save TTF
+          </button>
+        </div>
+      </section>
+    </section>
+  </div>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const code = c => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+const plural = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+const first = g => String.fromCodePoint(g.group.codePointAt(0));
+function element(tag, text, cls) {
+  const node = document.createElement(tag);
+  node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function nameOf(c) {
+  if (/\p{Script=Latin}/u.test(c)) return "Latin " + c;
+  if (/\p{Script=Cyrillic}/u.test(c)) return "Cyrillic " + c;
+  if (/\p{Script=Greek}/u.test(c)) return "Greek " + c;
+  return /\p{Co}/u.test(c) ? code(c) : c;
+}
+function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content], {type}));
+  const link = element("a", "");
+  link.download = name;
+  link.href = url;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function init() {
+  const data = JSON.parse($("data").textContent);
+  const {family, notice, groups, forms, coverage, pair_count, tabular} = data;
+  const bytes = Uint8Array.from(atob(data.font), c => c.charCodeAt(0));
+  document.fonts.add(await new FontFace("Handoff", bytes).load());
+  document.title = family + " · Glyphry handoff";
+  $("family").textContent = family;
+  $("notice").textContent = notice;
+  if (data.draft) $("status").textContent = "Private draft";
+  const noticeFile = data.draft ? "RIGHTS.txt" : "OFL.txt";
+  $("notice-file").textContent = noticeFile;
+  const title = family.replace(/[^a-zA-Z0-9]/g, "") || "Typeface";
+  $("sha").textContent = data.sha256;
+  $("source").textContent = data.source_sha256;
+  $("fixed").hidden = !tabular;
+  const names = new Map(groups.filter(g => g.name).map(g => [first(g), "@" + g.name]));
+  $("fixed").textContent = "Equal advances · " +
+    [...tabular].map(c => names.get(c) || nameOf(c)).join(", ");
+
+  const count = origin => groups.filter(g => g.origin === origin).length;
+  const edits = count("independent");
+  const sheet = edits + count("sheet");
+  const icons = count("icon");
+  const pairs = plural(pair_count, "kerning pair");
+  $("sheet").hidden = !sheet;
+  const changed = edits === 1 ? "the hand edit to " + nameOf(first(groups.find(g => g.origin === "independent")))
+    : plural(edits, "hand edit");
+  $("keep").textContent = edits
+    ? "Keep this file. The sheet alone leaves out " + changed +
+      (pair_count ? " and " + pairs : "") + "."
+    : "Keep this file to restore the " + (sheet ? "sheet, " : "") +
+      (icons && icons === groups.length ? "named icons" : "editable drawings") + ", spacing and rights notice.";
+  function stat(n, label) {
+    const part = element("span", "");
+    part.append(element("b", n), " " + label);
+    $("summary").append(part);
+  }
+  const available = new Set(coverage);
+  stat(available.size, available.size === 1 ? "character" : "characters");
+  stat(groups.length, groups.length === 1 ? "drawing" : "drawings");
+  stat(pair_count, pair_count === 1 ? "kerning pair" : "kerning pairs");
+  if (tabular) stat([...tabular].length, "fixed-width");
+  stat(data.space, "units per space");
+  $("board").hidden = false;
+
+  $("json").onclick = () => {
+    $("json-help").hidden = false;
+    download("Handoff.json", data.archive, "application/json");
+  };
+  $("ttf").onclick = () => download(title + ".ttf", bytes, "font/ttf");
+  $("notice-save").onclick = () => download(noticeFile, notice, "text/plain");
+  $("copy").onclick = async () => {
+    const node = $("unpack");
+    try {
+      await navigator.clipboard.writeText(node.textContent);
+      $("copy-status").textContent = "Command copied.";
+    } catch {
+      getSelection().selectAllChildren(node);
+      $("copy-status").textContent = "Copy the selected command.";
+    }
+  };
+
+  const ctx = document.createElement("canvas").getContext("2d");
+  ctx.font = "1000px Handoff";
+  ctx.fontKerning = "normal";
+  const measure = text => ctx.measureText(text);
+  const segmenter = new Intl.Segmenter();
+  // Admit combined spellings only where this exact font shaped them.
+  // Preserve the user's spelling and kerning runs, excluding missing clusters.
+  function preview() {
+    const sample = $("sample");
+    const text = $("title").value;
+    const absent = new Set();
+    const content = document.createDocumentFragment();
+    let width = 0, run = "";
+    function flush() {
+      if (!run) return;
+      const m = measure(run);
+      width += Math.max(m.width, m.actualBoundingBoxRight) + Math.max(0, m.actualBoundingBoxLeft);
+      content.append(run);
+      run = "";
+    }
+    for (const {segment: cluster} of segmenter.segment(text)) {
+      if (Object.hasOwn(forms, cluster) || available.has(cluster)) {
+        run += cluster;
+      } else {
+        flush();
+        const points = [...cluster].map(code).join(" ");
+        const box = element("span", "", "missing");
+        box.title = "Missing " + points;
+        absent.add(points);
+        content.append(box);
+        width += 600;
+      }
+    }
+    flush();
+    sample.replaceChildren(content);
+    if (innerWidth < 520 && !absent.size && /^\S+ \S+$/u.test(text)) {
+      width = Math.max(...text.split(" ").map(word => measure(word).width));
+    }
+    const fit = Math.min(210, Math.max(16, Math.floor(sample.clientWidth * 955 / Math.max(1, width))));
+    $("size").options[0].text = "Fit · " + fit + " px";
+    sample.style.fontSize = (Number($("size").value) || fit) + "px";
+    if (!text) {
+      sample.style.fontSize = "1rem";
+      sample.append(element("span", "Type below or add a drawing", "mono"));
+    }
+    $("warning").hidden = !absent.size;
+    $("warning").textContent = absent.size ? "Missing in this font · " + [...absent].join(" / ") : "";
+    $("title").classList.toggle("face", !absent.size && /\p{Co}/u.test(text));
+  }
+  const letters = groups.map(first).filter(c => /\p{L}/u.test(c));
+  const initial = [family, family.toUpperCase(), family.toLowerCase()].find(s =>
+    s.trim() && [...s].every(c => available.has(c))
+  ) || (letters.length ? letters : groups.map(first)).slice(0, 7).join("");
+  $("title").value = initial;
+  $("reset").onclick = () => {
+    $("title").value = initial;
+    $("size").value = "0";
+    preview();
+  };
+  $("invert").onclick = () => {
+    $("invert").setAttribute("aria-pressed", String($("paper").classList.toggle("dark")));
+  };
+  for (const px of [16, 24, 32, 48, 64, 96, 128, 160, 192, 256]) {
+    $("size").add(new Option(px + " px", String(px)));
+  }
+  $("title").oninput = $("size").onchange = preview;
+  window.addEventListener("resize", preview);
+  preview();
+
+  const sources = {
+    independent: ["Hand edit", "Hand edits"],
+    sheet: ["From sheet", "From sheet"],
+    drawing: ["Single page", "Single pages"],
+    icon: ["Named icon", "Named icons"]
+  };
+  const rows = {all: "All drawings"};
+  for (const [key, labels] of Object.entries(sources)) {
+    if (count(key)) rows[key] = labels[1];
+  }
+  for (const [key, label] of Object.entries(rows)) {
+    const n = key === "all" ? groups.length : count(key);
+    $("filter").add(new Option(label + " (" + n + ")", key));
+  }
+  $("filter").hidden = Object.keys(rows).length < 3;
+  const index = $("index");
+  index.classList.toggle("icons", icons > 0 && icons === groups.length);
+  const rank = g => g.origin === "independent" ? 0 : /\p{L}/u.test(first(g)) ? 1 : 2;
+  const ordered = groups.slice().sort((a, b) => rank(a) - rank(b));
+  let visible, active;
+  function inspect(g) {
+    const at = visible.indexOf(g);
+    active = g;
+    $("count").textContent = (at + 1) + " / " + visible.length;
+    $("next").disabled = $("prev").disabled = visible.length < 2;
+    const c = first(g);
+    $("origin").textContent = sources[g.origin][0];
+    $("name").textContent = $("selected").textContent = g.label || nameOf(c);
+    $("file").textContent = "art/" + g.file;
+    $("metrics").textContent = "Advance " + g.advance + " · Left bearing " + g.left;
+    const parts = g.parts.map(p => "#" + p).join(", ");
+    $("parts").textContent = g.name ? "@" + g.name :
+      (g.origin === "independent" ? "Differs from sheet" + (parts ? " · " + parts : "") : parts);
+    $("parts").hidden = !$("parts").textContent;
+    // Only derive commands from code points, never from filenames or labels.
+    $("redraw").textContent = "glyphry redraw NewProject " + code(c) + " edit.svg";
+    $("glyph").textContent = c;
+    const m = measure(c);
+    const left = -m.actualBoundingBoxLeft;
+    const width = Math.max(1, m.actualBoundingBoxRight - left);
+    const height = Math.max(1, m.actualBoundingBoxAscent + m.actualBoundingBoxDescent);
+    const pad = Math.max(95, (850 - height) / 2);
+    $("letter").setAttribute("viewBox", [
+      left - 70, -m.actualBoundingBoxAscent - pad, width + 140, height + 2 * pad
+    ].join(" "));
+    $("append").replaceChildren();
+    $("shared").hidden = g.group === c;
+    for (const ch of g.group) {
+      const label = g.group !== c ? nameOf(ch) + " " : "";
+      const add = element("button", "+ Add " + label + code(ch) + " to sample");
+      add.onclick = () => {
+        $("title").value += ch;
+        preview();
+        $("title").focus({preventScroll: true});
+        $("paper").scrollIntoView({block: "start"});
+      };
+      $("append").append(add);
+    }
+    const previous = index.querySelector("[aria-pressed=true]");
+    if (previous) {
+      previous.setAttribute("aria-pressed", "false");
+      previous.tabIndex = -1;
+    }
+    const tile = index.children[at];
+    tile.setAttribute("aria-pressed", "true");
+    tile.tabIndex = 0;
+    const y = tile.getBoundingClientRect().top - index.getBoundingClientRect().top;
+    if (y < 0) index.scrollTop += y - 1;
+    else if (y + tile.offsetHeight > index.clientHeight)
+      index.scrollTop += y + tile.offsetHeight - index.clientHeight + 1;
+  }
+  function filter() {
+    const source = $("filter").value;
+    const raw = $("search").value.trim();
+    const query = Object.hasOwn(forms, raw) ? forms[raw] : raw;
+    const lower = query.toLowerCase();
+    const isCode = /^u\+[\da-f]{4,6}$/i.test(query);
+    visible = ordered.filter(g => {
+      if (source !== "all" && g.origin !== source) return false;
+      if (isCode) return [...g.group].some(c => code(c) === query.toUpperCase());
+      if (!query || g.group.includes(query)) return true;
+      if (available.has(query)) return false;
+      return [g.file, g.label, g.name && "@" + g.name, ...g.parts.map(p => "#" + p),
+        ...[...g.group].flatMap(c => [code(c), nameOf(c)])].some(s => s?.toLowerCase().includes(lower));
+    });
+    $("empty").hidden = !!visible.length;
+    $("editing").hidden = $("detail").hidden = index.hidden = !visible.length;
+    const tiles = document.createDocumentFragment();
+    for (const g of visible) {
+      const c = first(g);
+      const tile = element("button", "", g.origin === "independent" ? "tile hand" : "tile");
+      const desc = (g.label || [...g.group].map(nameOf).join(", ")) + " · " +
+        [...g.group].map(code).join(", ") + " · " + sources[g.origin][0];
+      tile.title = desc;
+      tile.setAttribute("aria-label", desc);
+      tile.setAttribute("aria-pressed", "false");
+      tile.tabIndex = -1;
+      const glyph = element("span", c, "face");
+      const m = measure(c);
+      const extent = Math.max(m.width, m.actualBoundingBoxRight + m.actualBoundingBoxLeft, 1);
+      glyph.style.fontSize = Math.min(44, 54000 / extent) + "px";
+      tile.append(glyph);
+      if (g.label) tile.append(element("span", g.label, "icon-label"));
+      const extra = [...g.group].length - 1;
+      tile.append(element("code", code(c) + (extra ? " +" + extra : "")));
+      tile.onclick = () => {
+        inspect(g);
+        $("detail").scrollIntoView({block: "nearest"});
+      };
+      tiles.append(tile);
+    }
+    index.replaceChildren(tiles);
+    if (visible.length) inspect(visible.includes(active) ? active : visible[0]);
+    else $("count").textContent = "0 / " + groups.length;
+  }
+  function move(step, focus) {
+    if (!visible.length) return;
+    const n = visible.length;
+    const at = (visible.indexOf(active) + step + n) % n;
+    inspect(visible[at]);
+    if (focus) index.children[at].focus({preventScroll: true});
+  }
+  $("prev").onclick = () => move(-1);
+  $("next").onclick = () => move(1);
+  index.onkeydown = event => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    const columns = getComputedStyle(index).gridTemplateColumns.split(" ").length;
+    const at = visible.indexOf(active), last = visible.length - at - 1;
+    const step = {
+      ArrowLeft: -1, ArrowRight: 1, ArrowUp: -Math.min(at, columns), ArrowDown: Math.min(last, columns),
+      Home: -at, End: last
+    }[event.key];
+    if (typeof step !== "number") return;
+    event.preventDefault();
+    move(step, true);
+  };
+  $("search").oninput = $("filter").onchange = filter;
+  $("clear").onclick = () => {
+    $("search").value = "";
+    $("filter").value = "all";
+    filter();
+    $("search").focus();
+  };
+  filter();
+}
+init().catch(() => {
+  $("board").hidden = true;
+  $("error").hidden = false;
+  $("error").textContent = "The preview could not load. Name this file Handoff.html and try glyphry unpack Handoff.html NewProject in its folder.";
+});
+</script>
+</html>

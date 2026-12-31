@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/) · [Puffin Pocket](arcade/puffin/) · [Mothlight Fair](arcade/fair/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/) · [Puffin Pocket](arcade/puffin/) · [Mothlight Fair](arcade/fair/) · [The Last Ferry](arcade/ferry/) · [Miri! Moonlight Run](arcade/miri/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest and Beacon Bay run in Godot.
@@ -253,7 +253,31 @@ in Jojo. [See the phone layout](arcade/puffin/proof/phone.png) ·
 **NFC** and **NFD**. The character count changes while the printed name
 stays the same. [Compare the round dots and stars](arcade/fair/proof/marks.png).
 
+### The Last Ferry · Nightline
+
+[![Pip the mouse waits beside a moonlit harbor with a ticket for the teahouse, planetarium, lighthouse and ferry](arcade/ferry/proof/trip-1-en.png)](arcade/ferry/)
+
+[Catch the last boat](arcade/ferry/). Stamp each ticket in order and
+visit every stop at most once. The third ticket has a single solution.
+[Play in French on a phone](arcade/ferry/proof/phone-1-fr.png) ·
+[Compare the planets at 16 px](arcade/ferry/proof/optical.png)
+
+### Miri! Moonlight Run · Puffin Pocket
+
+[![Miri the hedgehog in a knitted cap rides a sled under snowflake lettering and a full moon](arcade/miri/proof/miri-en.png)](arcade/miri/)
+
+[Ride the moonlit trail](arcade/miri/). Hold the jump to catch a string
+of golden flakes. The same snowflake crowns both **i** letters in Miri.
+[Jump the first log](arcade/miri/proof/jump-en.png) ·
+[Watch the sunrise in Russian](arcade/miri/proof/dawn-ru.png) ·
+[Compare the two posters](arcade/miri/proof/poster.png)
+
 ### Make your own
+
+[Pass your artwork to the next illustrator](outlines/#hand-off-an-outline)
+with `glyphry pack DIR Handoff.html`. This offline type tester carries
+the accepted outline project, including spacing, hand edits and notice.
+Run `glyphry unpack Handoff.html NewProject` to reopen it.
 
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
 

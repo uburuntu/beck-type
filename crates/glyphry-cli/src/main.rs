@@ -21,6 +21,9 @@ const HELP: &str = "Usage: glyphry COMMAND
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   paths FONT TEXT                  Get reusable SVG paths at shaped positions
   build DIR                        Validate and export TTFs
+  pack DIR NEW.html                Keep editable outline sources with an offline type tester
+  pack DIR --source NEW.json       Save just the editable outline handoff
+  unpack HANDOFF NEW_DIR           Restore from pack HTML or JSON and verify the rebuilt TTF
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
@@ -311,7 +314,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","sheet","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -489,6 +492,30 @@ fn run(args: &[&str]) -> Result<Value, String> {
             let options = label_options(flags)?;
             proof(&read(font)?, text, dest, options)
         }
+        ["pack", dir, flags @ .., dest]
+            if !dest.starts_with("--") && matches!(flags, [] | ["--source"]) =>
+        {
+            use std::io::Write;
+            let package = glyphry::outline::handoff::pack(Path::new(dir))?;
+            let contents = if flags.is_empty() {
+                &package.html
+            } else {
+                &package.json
+            };
+            fs::File::create_new(dest)
+                .map_err(|_| "choose a new handoff path")?
+                .write_all(contents.as_bytes())
+                .map_err(|_| "cannot write handoff")?;
+            let mut report = package.report;
+            report["bytes"] = json!(contents.len());
+            Ok(report)
+        }
+        ["unpack", file, dir] => {
+            if !fs::metadata(file).is_ok_and(|m| m.is_file() && m.len() <= 64 * 1024 * 1024) {
+                return Err("expected a handoff file up to 64 MiB".into());
+            }
+            glyphry::outline::handoff::unpack(&read(file)?, Path::new(dir))
+        }
         ["build", dir] => glyphry::build(Path::new(dir)),
         ["web-update", recipe, project, chars, dest] => glyphry::web::update(
             Path::new(recipe),
@@ -639,6 +666,7 @@ fn command_help(name: &str) -> Option<String> {
         "clearance" => "# Measure the gap",
         "paths" => "# Set a label in your own illustration",
         "icons" => "# Name an icon",
+        "pack" | "unpack" => "# Hand off an outline",
         "board" | "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
@@ -693,7 +721,8 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         [name, "--help" | "-h"]
         | ["help", name]
         | [
-            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet" | "board"),
+            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet" | "board"
+            | "pack" | "unpack"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,

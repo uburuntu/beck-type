@@ -1,0 +1,28 @@
+[
+  {
+    "stops": {
+      "A":["teahouse",332,396], "B":["cable-car",513,380], "C":["greenhouse",690,396], "D":["harbor-light",872,380],
+      "E":["observatory",332,584], "F":["planetarium",513,562], "G":["night-tram",690,584], "H":["stargazing",872,562]
+    },
+    "links":"SA SE AB AE BF BC CD CG DH EF FG GH DT HT",
+    "stamps":"AFD"
+  },
+  {
+    "stops": {
+      "A":["observatory",345,351], "B":["cable-car",595,359], "C":["harbor-light",842,352],
+      "D":["planetarium",383,483], "E":["teahouse",595,482], "F":["stargazing",800,485],
+      "G":["greenhouse",345,613], "H":["night-tram",595,608], "I":["north-star",842,613]
+    },
+    "links":"SA SD SG AB AD BC BE CF DE DG EH EF FI GH HI CT FT IT",
+    "stamps":"GFB"
+  },
+  {
+    "stops": {
+      "A":["harbor-light",365,353], "B":["observatory",571,366], "C":["planetarium",817,351],
+      "D":["night-tram",323,485], "E":["greenhouse",592,483], "F":["north-star",855,485],
+      "G":["cable-car",365,617], "H":["stargazing",571,603], "I":["teahouse",817,619]
+    },
+    "links":"SA SG AB AD BC CE CF DE DG EH EF FI GH HI CT IT",
+    "stamps":"FDB"
+  }
+]

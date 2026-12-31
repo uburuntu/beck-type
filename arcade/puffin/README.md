@@ -39,7 +39,9 @@ and look for the parts named **button** and **j-button**.
 4. The last pass adjusts two pairs and redraws both guillemets.
    **four.svg** zooms in on the result. No advance changes.
 
-The editable project is **toy-shop/font**. Keep the whole directory.
+The editable project is **toy-shop/font**. Keep the whole directory,
+or run `glyphry pack toy-shop/font Puffin.html` for a
+[one-file handoff](../../outlines/#hand-off-an-outline).
 The master on its own still has a round dot over **j**. To start another
 revision, copy the master, edit the second copy and inspect the proposal.
 

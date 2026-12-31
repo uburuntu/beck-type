@@ -22,6 +22,40 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
         .unwrap_or_default();
     let mut cache = prepare::PageCache::default();
     let proof = Snapshot::load(dir, patch, &mut cache)?;
+    let groups = groups(&proof, &mut cache)?;
+    let master = proof.source.design.sheet.as_ref();
+    let original = proof.original()?;
+    let forms = composition::forms(&proof.font, proof.glyphs.keys().copied())?;
+    let previous_forms = match (&proof.previous, &original) {
+        (Some(drawings), Some(bytes)) => composition::forms(bytes, drawings.keys().copied())?,
+        _ => composition::Forms::new(),
+    };
+    proof.confirm(dir)?;
+    let report = json!({
+        "family":proof.family(), "sha256":digest(&proof.font),
+        "original_sha256":original.as_deref().map(digest),
+        "sheet_sha256":master.map(|s| &s.sha256), "groups":groups, "forms":forms
+    });
+    let data = json!({
+        "family":proof.family(), "font": STANDARD.encode(&proof.font),
+        "original":original.as_ref().map(|font| STANDARD.encode(font)),
+        "forms":forms,"previousForms":previous_forms,
+        "coverage":proof.glyphs.keys().collect::<String>(),
+        "previousCoverage":proof.previous.as_ref().map(|o| o.keys().collect::<String>()),
+        "groups":report["groups"], "notice":proof.notice.trim(), "samples":samples
+    });
+    Ok(Specimen {
+        report,
+        html: html(include_str!("page.html"), &data),
+    })
+}
+
+/// Identify independent artwork by exact source bytes, even when a hand
+/// edit happens to produce the same contours or metrics as the master.
+pub(crate) fn groups(
+    proof: &Snapshot,
+    cache: &mut prepare::PageCache,
+) -> Check<Vec<serde_json::Value>> {
     let art = &proof.source;
     let mut panels = BTreeMap::new();
     let prepared;
@@ -53,38 +87,30 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
             "kept"
         };
         let parts = panel.map_or(&[][..], |(_, p)| p.parts.as_slice());
+        let icon = art.design.icon_names.get(&c);
+        let origin = if separate {
+            "independent"
+        } else if panel.is_some() {
+            "sheet"
+        } else if icon.is_some() {
+            "icon"
+        } else {
+            "drawing"
+        };
         let mut row = json!({
+            "origin":origin,
             "group":group, "file":file, "source_sha256":digest(art.files[file].as_bytes()),
             "change":change, "advance":tile.width, "left":tile.left, "parts":parts,
             "independent":separate
         });
+        if let Some(name) = icon {
+            row["name"] = json!(name);
+            row["label"] = json!(art.design.icons.as_ref().unwrap().0[name].label);
+        }
         if let Some(old) = before {
             row["before"] = json!({"advance":old.width, "left":old.left});
         }
         groups.push(row);
     }
-    let original = proof.original()?;
-    let forms = composition::forms(&proof.font, proof.glyphs.keys().copied())?;
-    let previous_forms = match (&proof.previous, &original) {
-        (Some(drawings), Some(bytes)) => composition::forms(bytes, drawings.keys().copied())?,
-        _ => composition::Forms::new(),
-    };
-    proof.confirm(dir)?;
-    let report = json!({
-        "family":proof.family(), "sha256":digest(&proof.font),
-        "original_sha256":original.as_deref().map(digest),
-        "sheet_sha256":master.map(|s| &s.sha256), "groups":groups, "forms":forms
-    });
-    let data = json!({
-        "family":proof.family(), "font": STANDARD.encode(&proof.font),
-        "original":original.as_ref().map(|font| STANDARD.encode(font)),
-        "forms":forms,"previousForms":previous_forms,
-        "coverage":proof.glyphs.keys().collect::<String>(),
-        "previousCoverage":proof.previous.as_ref().map(|o| o.keys().collect::<String>()),
-        "groups":report["groups"], "notice":proof.notice.trim(), "samples":samples
-    });
-    Ok(Specimen {
-        report,
-        html: html(include_str!("page.html"), &data),
-    })
+    Ok(groups)
 }

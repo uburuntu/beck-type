@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'">
+<title>Miri and the snowflake dots • Puffin Pocket</title>
+<style>
+@font-face{font-family:Winter;src:url(data:font/ttf;base64,@WINTER@) format('truetype')}
+@font-face{font-family:Plain;src:url(data:font/ttf;base64,@PLAIN@) format('truetype')}
+:root{font-family:system-ui,sans-serif;color:#183d4d;background:#f8f4e5;--ink:#183d4d;--red:#a84033;--edge:#c4d3c8}
+*{box-sizing:border-box}
+body{margin:auto;max-width:1190px;padding:25px 32px 18px;--face:Winter}
+body[data-cut="plain"]{--face:Plain}
+h1,h2,p,figure{margin:0}
+h1,h2,.letters{font-family:var(--face),sans-serif;font-weight:400;font-synthesis:none}
+h1{font-size:clamp(34px,4.35vw,54px);line-height:1.04}
+h2{font-size:30px;line-height:1.06}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:20px}
+.small{font-size:11px;letter-spacing:.13em;font-weight:750;text-transform:uppercase;line-height:1.45}
+.kicker{color:var(--red);margin:0 0 4px}
+.switch{display:flex;align-items:center;gap:2px;padding:4px;border:1px solid var(--edge);border-radius:32px;background:#fffdf4}
+button{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;padding:10px 16px;border:none;font:650 14px system-ui;color:var(--ink);border-radius:26px;background:transparent}
+button[aria-pressed=true]{color:#fff8df;background:var(--ink)}
+button:hover{box-shadow:inset 0 0 0 1px #c4d3c8}
+button:focus-visible{outline:3px solid #d5663d;outline-offset:3px}
+button svg{width:20px;height:18px;fill:currentColor}
+main{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(282px,1fr);gap:26px}
+img{display:block;width:100%;height:auto;border-radius:20px}
+[data-cut="winter"] .original,[data-cut="plain"] .snow{display:none}
+.swatches{display:grid;grid-template-columns:2.3fr 1.05fr 1.3fr;margin:24px 0 0;align-items:start}
+.swatches>div{padding:0 18px;border-left:1px dashed #9bb6ae}
+.swatches>div:first-child{padding-left:0;border:none}
+.swatches>div:last-child{padding-right:0}
+.swatches .small{color:#38616c;margin-bottom:5px}
+.detail{font-size:clamp(41px,5.15vw,63px);color:#a84033;white-space:nowrap;line-height:1.22}
+.pair{font-size:clamp(56px,6.4vw,76px);line-height:1.05;white-space:nowrap}
+.score{font-size:clamp(26px,3vw,38px);line-height:1.02}
+#score{font:inherit;color:var(--red);width:3.72em;max-width:100%;border:0;border-bottom:1px dashed #a84033;padding:0;margin:0;background:none;line-height:1.04;border-radius:0}
+#score:focus-visible{outline:2px solid #b16733;outline-offset:2px}
+.caption{font-size:13px;line-height:1.36;margin-top:5px;color:#355466}
+aside{background:#e6efe8;border-radius:20px;padding:24px;align-self:start}
+ul{list-style:none;margin:15px 0 0;padding:0}
+li{display:grid;grid-template-columns:39px 1fr;font-size:14px;gap:9px;line-height:1.43;padding:12px 0;border-top:1px solid #b7ccc0}
+li:last-child{padding-bottom:0}
+li strong{font-size:12px;line-height:1.5;padding:2px 0;text-align:center;border-radius:20px;align-self:start;color:#fff;background:#256959}
+li strong.no{background:#a84033}
+code{font-size:.94em;color:#54323c;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--edge);margin-top:22px;padding-top:14px;font-size:12px;line-height:1.45;color:#455d61}
+footer b{color:#90382e}
+@media(max-width:980px){
+ body{padding:20px}
+ main{grid-template-columns:1fr}
+ .swatches{grid-template-columns:1.9fr .85fr 1fr}
+ .detail{font-size:clamp(42px,7vw,66px)}
+ .score{font-size:clamp(26px,4.3vw,36px)}
+ aside{padding:22px}
+ ul{display:grid;grid-template-columns:1fr 1fr;column-gap:25px}
+}
+@media(max-width:650px){
+ body{padding:16px}
+ header,footer{align-items:flex-start;flex-direction:column}
+ header{margin-bottom:14px}
+ main{gap:19px}
+ .switch{width:100%}
+ button{flex:1;white-space:nowrap;font-size:13px;padding:7px}
+ img{border-radius:12px}
+ .swatches{grid-template-columns:1fr 1.1fr;gap:16px 0;margin-top:16px}
+ .swatches>div:first-child{grid-column:1/-1;border-bottom:1px dashed #9bb6ae;padding-bottom:13px}
+ .swatches>div:nth-child(2){padding-left:0;border-left:0}
+ .swatches>div:last-child{padding-left:15px}
+ .detail{font-size:clamp(40px,11.5vw,57px)}
+ .score{font-size:clamp(26px,7.2vw,34px)}
+ aside{padding:18px}
+ ul{display:block}
+ footer{margin-top:17px}
+}
+@media print{body{padding:0}.switch{display:none}*{print-color-adjust:exact}}
+</style>
+<body data-cut="winter">
+<header>
+ <div><p class="small kicker">Private proof &nbsp; / &nbsp; Puffin Pocket</p><h1>Miri and the snow</h1></div>
+ <div class="switch" role="group" aria-label="Compare the shared dots">
+  <button id="orig" aria-pressed="false"><svg viewBox="0 0 180 157" aria-hidden="true"><path d="@BUTTON@"/></svg>Original</button>
+  <button id="flake" aria-pressed="true"><svg viewBox="0 0 180 157" aria-hidden="true"><path d="@FLAKE@"/></svg>Snowflake</button>
+ </div>
+</header>
+<main>
+ <section aria-label="Bilingual toy artwork and test characters">
+  <figure>
+    <img width="1100" height="620" class="snow" src="data:image/svg+xml;base64,@ART2@" alt="Snowflake dots. Miri! Ёжик Мири. One more ride? Ещё раз? A plush hedgehog in a red hat goes sledding.">
+    <img width="1100" height="620" class="original" src="data:image/svg+xml;base64,@ART1@" alt="Original dots. Miri! Ёжик Мири. One more ride? Ещё раз? A plush hedgehog in a red hat goes sledding.">
+  </figure>
+  <div class="swatches">
+    <div><p class="small">Shared button</p><p class="letters detail">i Ёё !? .:; • …</p><p class="caption">15 dots across 10 drawings</p></div>
+    <div><p class="small">Hand edit</p><p class="letters pair">i j</p><p class="caption">Watch the star on j</p></div>
+    <div><p class="small">Score check</p><p class="letters score">111111<br><input id="score" type="text" inputmode="numeric" maxlength="6" aria-label="Try another six-digit score" value="080214" autocomplete="off" spellcheck="false"></p><p class="caption">600 units per digit</p></div>
+  </div>
+ </section>
+ <aside aria-label="Artist checklist">
+  <p class="small kicker">Next illustrator</p>
+  <h2>Can I…</h2>
+  <ul>
+   <li><strong>Yes</strong><span><b>Change the shared dots?</b> Edit <code>id="button"</code> on a copy. Keep the previous sheet intact for <code>--from</code>.</span></li>
+   <li><strong class="no">No</strong><span><b>Replace every button?</b> Keep <code>j-button</code> intact. The star on j lives in <code>art/u006A.svg</code>.</span></li>
+   <li><strong>Yes</strong><span><b>Try another six-digit score?</b> Edit the underlined number. Keep all ten digits tabular.</span></li>
+   <li><strong class="no">No</strong><span><b>Pass on just the sheet?</b> It omits the star, 304 kerning pairs, page settings, score rules and rights notice.</span></li>
+   <li><strong>Yes</strong><span><b>Rebuild this private draft?</b> Keep <code>Winter.html</code>. Run <code>glyphry unpack Winter.html NewProject</code> to reopen it.</span></li>
+   <li><strong class="no">No</strong><span><b>Publish it?</b> Distribution rights are unverified. Keep the fonts and proofs private.</span></li>
+  </ul>
+ </aside>
+</main>
+<footer>
+ <p><b>Private draft. Rights unverified.</b> @NOTICE@</p>
+ <p>431 spacing checks passed</p>
+</footer>
+<script>
+const score = document.getElementById('score');
+score.addEventListener('input',()=>{score.value=score.value.replace(/[^0-9]/g,'').slice(0,6)});
+score.addEventListener('blur',()=>{score.value=score.value.padStart(6,'0')});
+score.addEventListener('focus',()=>score.select());
+for(const [id,cut] of [['orig','plain'],['flake','winter']]){
+ document.getElementById(id).addEventListener('click',()=>{
+  document.body.dataset.cut=cut;
+  for(const button of document.querySelectorAll("button"))button.setAttribute("aria-pressed",button.id===id?'true':'false');
+ });
+}
+</script>
+</body>
+</html>

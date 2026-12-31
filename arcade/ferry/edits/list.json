@@ -1,0 +1,8 @@
+{
+  "icons": {
+    "planetarium": {"code":"U+E709","label":"Planetarium","before":"c35477a76a283cdd4817c209fa60464f056d0c20b10fbca987f1d21fad82fbeb"},
+    "harbor-light": {"code":"U+E70C","label":"Harbor light"}
+  },
+  "cutout": "white",
+  "tabular": true
+}

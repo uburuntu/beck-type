@@ -225,6 +225,34 @@ give each departing character its own group. For an independent edit to
 a page, use the usual redraw and propose commands. An unchanged panel
 preserves a hand edit. If both changed, reconcile them before continuing.
 
+# Hand off an outline
+
+    glyphry pack lantern Handoff.html
+    glyphry unpack Handoff.html NewProject
+    glyphry sheet NewProject --proof check.html
+
+Open your own HTML offline to try the typeface, find shared parts, see
+hand edits and read the rights notice. Reopen the entire file with unpack
+to keep the master, independent pages, icon names, spacing, required
+characters and notice. The downloaded project JSON works too. To make
+that smaller file directly, run
+
+    glyphry pack lantern --source Handoff.json
+    glyphry unpack Handoff.json AnotherCopy
+
+Only accepted outline sources travel. Keep sketches, samples, project
+notes, patches, games and exports separately. Both files contain original
+artwork and metadata. Share only with permission. A draft stays private.
+For files from others, unpack first without running the HTML. Matching
+hashes check consistency. They do not prove provenance.
+
+Use a new path. The project parent must exist. Unpack reconstructs exact
+pages from the master where possible, keeps independent originals and
+recompiles with the local tools. Use the same Glyphry and FontTools
+versions for both ends. Source or font mismatches leave no new directory.
+Use glyphry doctor to check the environment. Keep editable JSON under
+16 MiB and the HTML under 64 MiB.
+
 # Name an icon
 
 Keep the name, character, label and original SVG together. Start with

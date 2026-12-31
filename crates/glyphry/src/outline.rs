@@ -5,6 +5,7 @@ pub use canvas::Canvas;
 mod composition;
 mod contours;
 mod geometry;
+pub mod handoff;
 pub mod icons;
 pub mod prepare;
 mod proof;

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:">
+<title>Nightline · Optical proof</title>
+<style>
+@font-face {font-family:First;src:url(data:font/ttf;base64,{{BEFORE}})}
+@font-face {font-family:Last;src:url(data:font/ttf;base64,{{FONT}})}
+*{box-sizing:border-box}
+body{background:#fff2d2;color:#112841;margin:0 auto;padding:26px 24px;max-width:930px;font-family:sans-serif}
+h1{font:italic bold 36px Georgia,serif;margin:0 0 8px;color:#a83b35}
+h2{margin:21px 0 8px;font-size:15px}
+p{margin:8px 0 16px;line-height:1.5;font-size:14px}
+main{overflow-x:auto}
+div{display:grid;grid-template-columns:136px repeat(6,1fr);align-items:center;text-align:center;padding:4px 18px;border-bottom:1px solid #9996;font-size:14px;min-width:680px}
+strong{text-align:left} small{font-size:10px;letter-spacing:1px}
+div:first-child,section{background:#112841;color:#fff2d2}
+article,aside{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;flex-wrap:wrap}
+aside{justify-content:space-around;padding:0 4px}
+section{padding:10px;display:flex;align-items:center;justify-content:space-around}
+footer{font-size:12px;line-height:1.4;margin-top:16px}
+canvas{width:104px;height:104px;image-rendering:pixelated}
+figure{margin:0;text-align:center;font-size:13px}
+figcaption{color:#6f4032;font-weight:700}
+</style>
+<h1>Nightline · 16 px at the pier</h1>
+<p>Planetarium at U+E709 loses two small stars and gains a wider gap above the ring. Its left bearing shifts from 25 to 18 units. Harbor light at U+E70C is new. All 13 symbols share an 880-unit advance.</p>
+<main>{{GRID}}</main>
+<h2>16 px canvas samples enlarged four times</h2>
+<aside>
+<figure><canvas width="26" height="26" data-face="First" data-code="planetarium"></canvas><figcaption>Planetarium · Before</figcaption></figure>
+<figure><canvas width="26" height="26" data-face="Last" data-code="planetarium"></canvas><figcaption>Planetarium · After</figcaption></figure>
+<figure><canvas width="26" height="26" data-face="Last" data-code="harbor-light"></canvas><figcaption>Harbor light · New</figcaption></figure>
+</aside>
+<h2>First ticket at 16 px</h2>
+<section>{{TICKET}}</section>
+<h2>Full set at 36 px</h2>
+<article>{{SET}}</article>
+<footer>{{NOTICE}}</footer>
+<script>
+const icons={{ICONS}};
+document.fonts.ready.then(async()=>{
+  for (const box of document.querySelectorAll('canvas')) {
+    const ctx=box.getContext('2d'), symbol=icons[box.dataset.code], spec='16px '+box.dataset.face;
+    await document.fonts.load(spec,symbol);
+    ctx.fillStyle='#112841';
+    ctx.fillRect(0,0,26,26);
+    ctx.font=spec;
+    ctx.fillStyle='#fff2d2';
+    ctx.fillText(symbol,6,19);
+  }
+  document.body.dataset.ready='true';
+});
+</script>
+</html>

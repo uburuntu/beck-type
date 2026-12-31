@@ -9,6 +9,7 @@ use std::{
     path::Path,
 };
 mod proof;
+pub(super) use proof::groups;
 pub use proof::{Specimen, review};
 
 type Check<T> = Result<T, String>;

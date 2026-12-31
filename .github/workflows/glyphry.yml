@@ -110,6 +110,17 @@ jobs:
           python3 -B arcade/fair/replay.py "$fair"
           python3 -B arcade/fair/verify.py "$fair"
           python3 -B outlines/check_board.py "$shop/board.html" "$fair/review/board.html"
+      - name: Carry Puffin Pocket into a winter game with one editable file
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          slope="$RUNNER_TEMP/slope"
+          ride="$RUNNER_TEMP/ride"
+          glyphry pack "$RUNNER_TEMP/puffin/font" "$RUNNER_TEMP/Puffin.html"
+          glyphry pack "$RUNNER_TEMP/fair/type" "$RUNNER_TEMP/Thistlewax.html"
+          bash arcade/miri/winter.sh "$RUNNER_TEMP/Puffin.html" "$slope"
+          python3 -B arcade/miri/poster.py "$slope"
+          python3 -B arcade/miri/src/build.py "$slope/returned/PuffinPocket.ttf" "$slope/RIGHTS.txt" "$ride"
+          python3 -B arcade/miri/verify.py "$ride/index.html" "$ride/proof"
       - name: Reopen the illustrator sheets and play both games offline
         run: |
           export PATH="$PWD/target/debug:$PATH"
@@ -178,6 +189,13 @@ jobs:
           python3 -B arcade/nightline/build.py "$RUNNER_TEMP/tram"
           python3 -B arcade/nightline/check_registry.py "$RUNNER_TEMP/tram"
           python3 -B arcade/nightline/check_browser.py "$RUNNER_TEMP/tram/index.html" "$RUNNER_TEMP/tram-screens"
+      - name: Review three private handoffs and stamp the ferry tickets
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          glyphry pack "$RUNNER_TEMP/tram/project" "$RUNNER_TEMP/Nightline.html"
+          python3 -B outlines/check_handoff.py "$RUNNER_TEMP/Puffin.html" "$RUNNER_TEMP/Thistlewax.html" "$RUNNER_TEMP/Nightline.html"
+          python3 -B arcade/ferry/build.py "$RUNNER_TEMP/Nightline.html" "$RUNNER_TEMP/harbor"
+          python3 -B arcade/ferry/verify.py "$RUNNER_TEMP/harbor"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

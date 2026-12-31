@@ -122,6 +122,31 @@ def check_additions(prefix, tmp):
     return json.loads(patch.read_bytes()), trial, result, report, snapshot(project)
 
 
+def check_handoff(prefix, project, *, source=False):
+    before = snapshot(project)
+    reopened = project.with_suffix(".restored")
+    flags = ["--source"] if source else []
+    dest = project.with_suffix(".json" if source else ".html")
+    package = json.loads(run(*prefix, "pack", project, *flags, dest, capture=True))
+    assert snapshot(project) == before
+    assert package.pop("bytes") == dest.stat().st_size
+    result = json.loads(run(*prefix, "unpack", dest, reopened, capture=True))
+    font = result.pop("file")
+    assert package == result and package["draft"]
+    assert (reopened / font).read_bytes() == (project / font).read_bytes()
+    for name in ("outline.json", "project.json", package["notice"]):
+        assert (reopened / name).read_bytes() == (project / name).read_bytes()
+    for page in (project / "art").glob("*.svg"):
+        assert (reopened / "art" / page.name).read_bytes() == page.read_bytes()
+    if source:
+        assert result["icons"] and not result["sheet"]
+        assert json.loads(run(*prefix, "icons", reopened, capture=True))["map"]["cable-car"] == chr(0xE704)
+    else:
+        assert result["regenerated"] == 2
+        assert "y = -120 to 870" in (reopened / "README.md").read_text()
+    return package, dest.read_bytes(), snapshot(reopened)
+
+
 def check_sheet(prefix, tmp):
     # Exercise the documented example through each client.
     project = tmp / "lamps"
@@ -160,7 +185,7 @@ def check_sheet(prefix, tmp):
                           "--proof", gaps, capture=True))
     assert scan["coverage"]["checked"] == 5
     return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
-            scan, gaps.read_bytes(), snapshot(project))
+            scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
 
 
 def check_icons(prefix, tmp):
@@ -180,7 +205,8 @@ def check_icons(prefix, tmp):
     assert copy.read_bytes() == (source / "cable-car.svg").read_bytes()
     scan = json.loads(run(*prefix, "clearance", project, "--all-pairs", capture=True))
     assert scan["coverage"]["checked"] == len(report["map"]) ** 2
-    return json.loads(patch.read_bytes()), report, proof.read_bytes(), scan, snapshot(project)
+    return (json.loads(patch.read_bytes()), report, proof.read_bytes(), scan, snapshot(project),
+            check_handoff(prefix, project, source=True))
 
 
 def check_edits(binary):
