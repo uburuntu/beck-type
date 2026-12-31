@@ -67,3 +67,11 @@ Port Picnic has a different design grid and is outside this comparison.
 Run `python3 arcade/raster.py` with Pillow and Playwright installed.
 Each glyph is drawn separately, so this catches outline and bearing
 errors independently from the game shaping and fallback checks.
+
+## Take the game offline
+
+Run `python3 arcade/standalone.py Apple-Run.html` to embed the four
+font files, notices, game and stylesheet into one private proof. Keep
+it local while the original font's terms are pending. The [offline
+check](../offline_test.py) decodes every font and checks both notices,
+phone layout and real font selection with networking disabled.
