@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="copyright" content="{{NOTICE}}">
+<title>Spin Star • Midnight Sprint</title>
+<style>
+{{FONTFACES}}
+*{box-sizing:border-box}
+html{background:#0d0d24;color:#f6f2ff;font-family:"DejaVu Sans",sans-serif}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:30px 18px;background-image:radial-gradient(#272242 1px,transparent 1px);background-size:17px 17px}
+main{width:min(100%,840px);min-width:0;--face:spin4;container-type:inline-size}
+header,footer,.heading,.samples,.choices,.mini,.heading span{display:flex;align-items:center;justify-content:space-between}
+header,.heading,footer,.tag,.small{font:700 12px "DejaVu Sans Mono",monospace;letter-spacing:.12em;text-transform:uppercase}
+header{margin-bottom:16px;color:#a89ace}
+header b{color:#71f4db;display:flex;align-items:center;gap:10px;font-size:16px}
+header svg{width:19px;height:21px;fill:currentColor}
+.board{isolation:isolate;position:relative;aspect-ratio:320/150;border:4px solid #9076ec;box-shadow:0 5px 0 #443777,0 12px 40px #05051999;background:#211944;overflow:hidden}
+.board>svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1}
+.cat{position:absolute;width:30%;height:68%;right:3.6%;top:15%;filter:drop-shadow(0 .7cqw 0 #25134944)}
+.cat svg{width:100%;height:100%}
+.spin{font-family:var(--face);font-weight:400;font-style:normal;font-kerning:normal;line-height:1;white-space:pre}
+.copy{width:67.8%;position:absolute;top:13.3%;left:1%;text-align:center;}
+h1{margin:0;font-size:8.2cqw;color:#fff8d3;text-shadow:0 .53cqw #b966b0,0 .94cqw #321e65}
+.tag{font-size:1.95cqw;color:#81ffe0;display:flex;align-items:center;justify-content:center;gap:1.8cqw;letter-spacing:.29em;margin:4.2cqw 0 .9cqw;text-shadow:0 .2cqw #221748}
+.tag:before,.tag:after{content:'';display:block;width:12.9cqw;border-top:.27cqw solid #7fecd5;border-bottom:.27cqw solid #7fecd5;height:.35cqw}
+.score{font-size:13.9cqw;color:#ffea79;text-shadow:0 .55cqw #ef8f49,0 1.12cqw #af456c,0 1.6cqw #38195a}
+.console{background:#191731;border:1px solid #423962;margin:25px 0 0;padding:20px 24px}
+.heading{color:#ded2fc;margin-bottom:15px}
+.heading span{letter-spacing:0;text-transform:none;color:#b7a9d7;font-weight:400;font-size:12px}
+kbd{margin:0 5px;border:1px solid #655a83;padding:0 4px;line-height:1.4;border-radius:4px}
+.choices{gap:9px}
+button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid #4a436a;background:#282342;color:#dfd9ef;border-radius:5px;padding:10px 0;font:700 13px "DejaVu Sans",sans-serif;cursor:pointer}
+button span{font-size:33px;line-height:1}
+button:hover{border-color:#baabed}
+button[aria-pressed=true]{background:#75efd6;border-color:#75efd6;color:#17172e}
+button:focus-visible{outline:3px solid #ffdf7e;outline-offset:3px}
+.samples{margin-top:20px;gap:18px;border-top:1px solid #3c3556;padding-top:18px}
+.mini{gap:15px;color:#f9f4ff}
+.small{font-size:11px;color:#b8add2}
+.trio{font-size:35px}
+.sample{font-size:20px}
+.tiny{font-size:16px}
+footer{margin:15px 2px 0;color:#a99bc4;font-size:11px;text-transform:none;font-weight:400;letter-spacing:0}
+@container(max-width:620px){
+  .board{border-width:2px}
+  header{font-size:9px}
+  header b{font-size:13px}
+  .console{padding:13px}
+  .heading{font-size:10px}
+  .heading span{display:none}
+  .choices{gap:4px}
+  button{flex-direction:column;font-size:clamp(8px,2.4cqw,12px);gap:5px}
+  button span{font-size:28px}
+  .samples{flex-wrap:wrap;justify-content:space-around;gap:10px;margin-top:12px;padding-top:12px}
+  .mini{gap:7px}
+  .mini:first-child{width:100%;justify-content:center;gap:15px}
+  footer{flex-direction:column;gap:5px}
+}
+@media(max-width:420px){
+  body{padding:20px 10px}
+  .tag{font-size:8px}
+  .console{padding:12px 9px}
+  button{font-size:clamp(9px,2.6cqw,11px)}
+  button:last-child{flex:1.18}
+  footer{font-size:10px;text-align:center}
+}
+</style></head>
+<body><main>
+<header><b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 18" aria-hidden="true"><path d="M7 0H15L9 6H16L4 18L6 10H0Z"/></svg>Spin Star</b><span>Midnight Sprint</span></header>
+<section class="board" aria-label="High-score card">
+{{CITY}}
+<div class="cat">{{CATSPRITE}}</div>
+<div class="copy"><h1 class="spin">VOLT! <span lang="ru">ВОЛЬТ!</span></h1>
+<div class="tag">High score</div>
+<div class="spin score">980790</div></div>
+</section>
+<section class="console" aria-label="Compare zero designs">
+<div class="heading">Choose a zero<span>Switch with <kbd>←</kbd><kbd>→</kbd></span></div>
+<div class="choices">{{BUTTONS}}</div>
+<div class="samples">
+<div class="mini"><span class="small">Latin</span><span class="trio spin" aria-label="Latin O, zero, Cyrillic O">O0О</span><span class="small">Cyrillic</span></div>
+<div class="mini"><span class="small">20 px</span><span class="sample spin">980790</span></div>
+<div class="mini"><span class="small">16 px</span><span class="tiny spin">980790</span></div>
+</div>
+</section>
+<footer><span>Spin Star · Private design draft</span><span>Rights unverified · Keep this proof private</span></footer>
+</main>
+<script>
+const choices = [...document.querySelectorAll('button')];
+let current = choices.length-1;
+function choose(i){
+  current = (i+choices.length)%choices.length;
+  document.querySelector('main').style.setProperty('--face','spin'+current);
+  choices.forEach((c,j)=>c.setAttribute('aria-pressed',String(current===j)));
+}
+choices.forEach((item,i)=>item.addEventListener('click',()=>choose(i)));
+document.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowRight','ArrowLeft'].includes(e.key))return;
+  e.preventDefault();
+  choose(current+(e.key==='ArrowLeft'?-1:1)); choices[current].focus();
+});
+</script></body></html>

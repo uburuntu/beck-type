@@ -51,6 +51,30 @@ The width sets the advance. In outline.json a key like "OО" means the same
 drawing serves both Latin O and Cyrillic О. Propose with the entire key.
 Repeat the key and file to revise several pages together, for example
 glyphry propose flare A arch.svg 0 flare/diamond.svg > pair.json.
+
+To give just one character its own page, open the original with redraw.
+It reports the full group and copies the exact SVG. In a project that
+shares Latin O and Greek Ο, change only Greek omicron (U+039F) like this.
+
+    glyphry redraw sticker Ο star.svg
+    # Edit star.svg in your drawing program. Keep its page width.
+    glyphry propose sticker --detach Ο star.svg > first.json
+    glyphry spacing sticker first.json --samples labels.json fit.html
+
+Fit the new drawing by eye. Save the patch in Review edits. It carries
+the new drawing and all changed pair values together. Or use absolute
+values from a file such as {"ΞΟ":-16,"ΟΣ":-20} saved as pairs.json.
+
+    glyphry propose sticker --detach Ο star.svg --kern pairs.json > fitted.json
+    glyphry clearance sticker fitted.json --samples labels.json --proof check.svg
+    glyphry preview sticker fitted.json --fonts trial
+    glyphry apply sticker fitted.json
+
+Repeat --detach for other members, leaving at least one character on the
+original page. After approval the independent character has its own file.
+Use an ordinary propose for the next revision. Omit --kern if you only
+want to change the artwork. Use --kern last, after all SVG pages.
+
 For grouped artwork with transforms, make a review copy first.
 
     glyphry prepare flare ready arch.svg
@@ -81,7 +105,8 @@ Open the page, choose adjacent letters and move the slider. Pin a pair
 to keep it fixed in this session. B shows the original spacing. Guarded
 labels protect digit and tabular character positions. The page blocks
 a download while any protected position moves. Save a patch with Review
-edits. Only the changed pairs and the original fingerprint enter the patch.
+edits. The patch keeps proposed SVGs, changed pairs and the original
+fingerprint. Your labels and pins stay in the editor.
 
 You can also specify absolute values in font units. For the first line
 of this example, save {"TA":-125,"ТА":-115} as values.json. To remove
@@ -92,8 +117,9 @@ an existing adjustment, set its value to null. Omit unchanged pairs.
     glyphry preview puzzle pairs.patch --fonts candidate
     glyphry apply puzzle pairs.patch
 
-Use the downloaded patch or the one from kern. To continue adjusting an
-unapplied patch, use
+Use a downloaded patch, a kern proposal, or a pending SVG proposal. You
+can include drawing and pair edits in one review. To continue adjusting
+an unapplied patch, use
 
     glyphry spacing puzzle pairs.patch --samples labels.json again.html
 

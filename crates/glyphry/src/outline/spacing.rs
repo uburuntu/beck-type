@@ -1,7 +1,7 @@
 //! Make a conditional edit to spacing in a static outline face. The same
 //! source fingerprint protects the artwork and the previous pair choices.
 use super::{Source, compile, source::Design};
-use crate::{Project, document::Unique, label, project, revision::Preview};
+use crate::{Project, document::Unique, label, project};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, path::Path};
 
@@ -57,8 +57,15 @@ fn current(source: &Source) -> BTreeMap<String, i16> {
 pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
     let p = project(dir)?;
     let mut source = Source::load(dir, &p)?;
+    let proposal = capture(&source, data)?;
+    revise(&mut source, &p, &proposal)?;
+    source.drawings()?;
+    Ok(proposal)
+}
+
+pub(super) fn capture(source: &Source, data: &[u8]) -> Result<Proposal, String> {
     let Unique(input): Unique<String, Option<i16>> = crate::parse(data, "pair adjustments")?;
-    let previous = current(&source);
+    let previous = current(source);
     let edits = input
         .into_iter()
         .map(|(pair, after)| {
@@ -66,16 +73,17 @@ pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
             (pair, Change { before, after })
         })
         .collect();
-    let proposal = Proposal {
+    Ok(Proposal {
         source_sha256: source.fingerprint.clone(),
         edits,
-    };
-    revise(&mut source, &p, &proposal)?;
-    source.drawings()?;
-    Ok(proposal)
+    })
 }
 
-fn revise(source: &mut Source, p: &Project, patch: &Proposal) -> Result<Vec<u8>, String> {
+pub(super) fn revise(
+    source: &mut Source,
+    p: &Project,
+    patch: &Proposal,
+) -> Result<Vec<u8>, String> {
     if patch.source_sha256 != source.fingerprint {
         return Err("conflict: outline inputs changed. Reopen the spacing review or recreate the proposal and preview it again".into());
     }
@@ -109,7 +117,7 @@ fn revise(source: &mut Source, p: &Project, patch: &Proposal) -> Result<Vec<u8>,
 // A raw HarfBuzz buffer can kern across a script boundary that splits
 // an actual label into two runs. Verify both absolute glyph origins using
 // the same segmentation as inspect, including for a deleted pair.
-fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(), String> {
+pub(super) fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(), String> {
     let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid spacing candidate")?;
     let base = ttf_parser::Face::parse(bytes, 0).map_err(|_| "invalid spacing candidate")?;
     let instance = label::Instance::new(&mut face, bytes, label::Options::default())?;
@@ -141,24 +149,6 @@ fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(), String> 
         }
     }
     Ok(())
-}
-
-pub(super) fn prepare(
-    source: &mut Source,
-    p: &Project,
-    patch: Proposal,
-) -> Result<Preview, String> {
-    let revised = revise(source, p, &patch)?;
-    let font = compile(p, source)?;
-    verify(&font, &patch.edits)?;
-    Ok(Preview {
-        source: revised,
-        file: format!("{}.ttf", p.family.replace(' ', "")),
-        font,
-        edited: Default::default(),
-        protected: source.count(),
-        pairs: patch.edits,
-    })
 }
 
 #[cfg(test)]

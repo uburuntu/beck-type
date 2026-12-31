@@ -55,17 +55,17 @@
 <use href="#b86" x="2011" fill="#26253c"/>
 <use href="#b79" x="2731" fill="#26253c"/>
 </g>
-<circle cx="91.9661285947055" cy="58.30020515045749" r="8" fill="none" stroke="white" stroke-width="4"/>
-<circle cx="91.9661285947055" cy="58.30020515045749" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
+<circle cx="91.95449622997508" cy="58.317641732896526" r="8" fill="none" stroke="white" stroke-width="4"/>
+<circle cx="91.95449622997508" cy="58.317641732896526" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
 <g transform="translate(443 83)" clip-path="url(#lens)">
 <rect x="-57" y="-57" width="114" height="114" fill="#f2effc"/>
-<g transform="scale(0.6 -0.6) translate(-688.9473558422618 -571.4627460475429)" opacity=".87">
+<g transform="scale(0.6 -0.6) translate(-688.8294428893113 -571.285997899389)" opacity=".87">
 <use href="#b84" x="0" fill="#623fc5"/>
 <use href="#b79" x="627" fill="#087b91"/>
 </g>
-<path d="M-11.49504924754458 -7.681947098036789L11.49504924754458 7.681947098036789" stroke="#0d6a5a" stroke-width="2.5"/>
-<circle cx="-11.49504924754458" cy="-7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
-<circle cx="11.49504924754458" cy="7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<path d="M-11.499082392941931 -7.675786309232853L11.499082392941931 7.675786309232785" stroke="#0d6a5a" stroke-width="2.5"/>
+<circle cx="-11.499082392941931" cy="-7.675786309232853" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<circle cx="11.499082392941931" cy="7.675786309232785" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
 </g>
 <rect x="17" y="134" rx="8" width="351" height="32" fill="#e5f7ef"/>
 <text x="30" y="156" font-size="15" font-weight="bold" fill="#0d6a5a">TO  ·  46.09 units apart</text>
@@ -81,17 +81,17 @@
 <use href="#a1042" x="2065" fill="#26253c"/>
 <use href="#a1054" x="2746" fill="#26253c"/>
 </g>
-<circle cx="91.6750115390457" cy="58.294921576140844" r="8" fill="none" stroke="white" stroke-width="4"/>
-<circle cx="91.6750115390457" cy="58.294921576140844" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
+<circle cx="91.66342899883583" cy="58.312283473046875" r="8" fill="none" stroke="white" stroke-width="4"/>
+<circle cx="91.66342899883583" cy="58.312283473046875" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
 <g transform="translate(443 83)" clip-path="url(#lens)">
 <rect x="-57" y="-57" width="114" height="114" fill="#f2effc"/>
-<g transform="scale(0.6 -0.6) translate(-688.9473558422618 -571.4627460475429)" opacity=".87">
+<g transform="scale(0.6 -0.6) translate(-688.8294428893113 -571.285997899389)" opacity=".87">
 <use href="#a1058" x="0" fill="#623fc5"/>
 <use href="#a1054" x="627" fill="#087b91"/>
 </g>
-<path d="M-11.49504924754458 -7.681947098036789L11.49504924754458 7.681947098036789" stroke="#0d6a5a" stroke-width="2.5"/>
-<circle cx="-11.49504924754458" cy="-7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
-<circle cx="11.49504924754458" cy="7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<path d="M-11.499082392941931 -7.675786309232853L11.499082392941931 7.675786309232785" stroke="#0d6a5a" stroke-width="2.5"/>
+<circle cx="-11.499082392941931" cy="-7.675786309232853" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<circle cx="11.499082392941931" cy="7.675786309232785" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
 </g>
 <rect x="17" y="134" rx="8" width="351" height="32" fill="#e5f7ef"/>
 <text x="30" y="156" font-size="15" font-weight="bold" fill="#0d6a5a">ТО  ·  46.09 units apart</text>
@@ -105,17 +105,17 @@
 <use href="#b1042" x="2065" fill="#26253c"/>
 <use href="#b1054" x="2746" fill="#26253c"/>
 </g>
-<circle cx="91.6750115390457" cy="58.294921576140844" r="8" fill="none" stroke="white" stroke-width="4"/>
-<circle cx="91.6750115390457" cy="58.294921576140844" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
+<circle cx="91.66342899883583" cy="58.312283473046875" r="8" fill="none" stroke="white" stroke-width="4"/>
+<circle cx="91.66342899883583" cy="58.312283473046875" r="8" fill="none" stroke="#0d6a5a" stroke-width="2"/>
 <g transform="translate(443 83)" clip-path="url(#lens)">
 <rect x="-57" y="-57" width="114" height="114" fill="#f2effc"/>
-<g transform="scale(0.6 -0.6) translate(-688.9473558422618 -571.4627460475429)" opacity=".87">
+<g transform="scale(0.6 -0.6) translate(-688.8294428893113 -571.285997899389)" opacity=".87">
 <use href="#b1058" x="0" fill="#623fc5"/>
 <use href="#b1054" x="627" fill="#087b91"/>
 </g>
-<path d="M-11.49504924754458 -7.681947098036789L11.49504924754458 7.681947098036789" stroke="#0d6a5a" stroke-width="2.5"/>
-<circle cx="-11.49504924754458" cy="-7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
-<circle cx="11.49504924754458" cy="7.681947098036789" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<path d="M-11.499082392941931 -7.675786309232853L11.499082392941931 7.675786309232785" stroke="#0d6a5a" stroke-width="2.5"/>
+<circle cx="-11.499082392941931" cy="-7.675786309232853" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
+<circle cx="11.499082392941931" cy="7.675786309232785" r="4.5" fill="#0d6a5a" stroke="white" stroke-width="2"/>
 </g>
 <rect x="17" y="134" rx="8" width="351" height="32" fill="#e5f7ef"/>
 <text x="30" y="156" font-size="15" font-weight="bold" fill="#0d6a5a">ТО  ·  46.09 units apart</text>

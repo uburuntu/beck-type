@@ -94,7 +94,8 @@ fn labels(
             .keys()
             .copied()
             .find(|&c| c != ' ' && !tabular.contains(c))
-            .ok_or("no editable characters for the spacing page")?;
+            .or_else(|| scores.chars().next())
+            .ok_or("no supported characters for the spacing page")?;
         result.push(Label {
             text: c.to_string().repeat(3),
             ..Default::default()
@@ -241,6 +242,60 @@ impl Layout {
             labels,
             origins,
         })
+    }
+
+    // A proposal deserves a relevant example even when the project
+    // has no matching words. Keep supplied labels and score guards intact.
+    pub fn include_edits(
+        &mut self,
+        font: &[u8],
+        edits: &BTreeSet<char>,
+        proposed: &BTreeMap<String, super::Change>,
+    ) -> Result<(), String> {
+        let keys = proposed
+            .keys()
+            .cloned()
+            .chain(edits.iter().map(char::to_string));
+        for key in keys {
+            if self.labels.len() >= 64 {
+                break;
+            }
+            if self.labels.iter().any(|l| l.text.contains(&key)) {
+                continue;
+            }
+            let text = if key.chars().count() == 1 {
+                self.pairs
+                    .keys()
+                    .find(|s| {
+                        s.contains(&key)
+                            && s.chars().all(|c| self.advance.contains_key(&c))
+                            && s.chars()
+                                .filter_map(script)
+                                .filter(|s| *s != "Symbols")
+                                .collect::<BTreeSet<_>>()
+                                .len()
+                                < 2
+                    })
+                    .cloned()
+                    .unwrap_or_else(|| key.repeat(2))
+            } else {
+                key
+            };
+            self.labels.push(Label {
+                text,
+                ..Default::default()
+            });
+        }
+        let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid spacing font")?;
+        self.origins = positions(
+            &mut face,
+            font,
+            &self.labels,
+            &self.advance,
+            &self.scores,
+            &self.pairs,
+        )?;
+        Ok(())
     }
 
     pub fn revised(&self, candidate: &crate::revision::Preview) -> Result<Vec<Vec<i64>>, String> {

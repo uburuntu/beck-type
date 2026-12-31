@@ -31,3 +31,7 @@ A drawing can touch its neighbor even if both advances stay fixed. Run `glyphry 
 To try a proposed edit in your own app before applying, run `glyphry preview . pairs.patch --fonts candidate`. Keep the notice with the font.
 
 This is a private draft. Verify the rights to every source before distribution.
+
+## Give a shared character its own page
+
+Use `glyphry redraw . 0 work.svg` to copy the exact drawing of zero and see its group. If it shares a page with other characters, try `glyphry propose . --detach 0 work.svg > zero.json` after editing the copy. Keep the page width. Use `glyphry spacing . zero.json --samples labels.json fit.html` to review and refit the letters together. Saving the patch keeps your proposed drawing. After applying a split, propose the next redraw without `--detach`.

@@ -1,7 +1,10 @@
 //! Make a standalone review of a freshly compiled outline project. The
 //! browser moves direct glyphs by eye. Only the SDK installs spacing.
-use super::{Source, compile, labels::Layout, prepare};
-use crate::{outline, project};
+use super::{Source, compile, labels::Layout, verify};
+use crate::{
+    outline::{self, Item, edit},
+    project,
+};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use kurbo::PathEl;
 use serde_json::json;
@@ -16,17 +19,60 @@ pub fn page(dir: &Path, samples: Option<&[u8]>) -> Result<String, String> {
     snapshot(dir, samples, None)
 }
 
-/// Reopen the changed pairs from a saved proposal. The page compares
-/// them with the unchanged source. Supply the labels separately.
+/// Reopen a proposal including new drawings, pair edits or both. The
+/// original outlines and positions remain available for comparison.
+/// A downloaded revision carries the drawings forward with any edits.
 pub fn review(dir: &Path, samples: Option<&[u8]>, patch: &[u8]) -> Result<String, String> {
     snapshot(dir, samples, Some(patch))
 }
 
 fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<String, String> {
     let p = project(dir)?;
-    let mut source = Source::load(dir, &p)?;
-    let bytes = compile(&p, &source)?;
+    let source = Source::load(dir, &p)?;
+    let fingerprint = source.fingerprint.clone();
+    let mut bytes = compile(&p, &source)?;
     source.confirm(dir, &p)?;
+    let mut layout = Layout::load(&source, &p, &bytes, samples)?;
+    // The baseline positions remain valid for a redraw. The SDK rejects
+    // any SVG that changes the advance. Embed the actual earlier shapes
+    // separately so the artist can toggle both spacing and artwork.
+    let mut drawings = Vec::new();
+    let mut pending = BTreeMap::new();
+    let mut original_ink = None;
+    let mut baseline = String::new();
+    if let Some(patch) = patch {
+        drawings = edit::items(patch)?;
+        let plan = edit::Plan::new(dir, &p, source, &drawings)?;
+        pending = plan.pairs;
+        let targets = plan
+            .edited
+            .iter()
+            .copied()
+            .chain(pending.keys().flat_map(|key| key.chars()));
+        for c in targets {
+            if !layout.advance.contains_key(&c) {
+                return Err(format!(
+                    "the spacing page cannot show U+{:04X}. Review the proposed export with preview",
+                    c as u32
+                ));
+            }
+        }
+        if samples.is_none() {
+            layout.include_edits(&bytes, &plan.edited, &pending)?;
+        }
+        let candidate = compile(&p, &plan.source)?;
+        verify(&candidate, &pending)?;
+        plan.source.confirm(dir, &p)?;
+        drawings.retain(|item| !matches!(item, Item::Spacing(_)));
+        if !drawings.is_empty() {
+            original_ink = Some(ink(&bytes, layout.advance.keys().copied())?);
+            baseline = format!(
+                "@font-face{{font-family:Baseline;src:url(data:font/ttf;base64,{}) format('truetype')}}",
+                STANDARD.encode(bytes)
+            );
+            bytes = candidate;
+        }
+    }
     let Layout {
         advance,
         scripts,
@@ -34,25 +80,12 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         pairs,
         labels,
         ..
-    } = Layout::load(&source, &p, &bytes, samples)?;
-    let pending = if let Some(patch) = patch {
-        let proposal = crate::parse(patch, "spacing proposal")?;
-        let changes = prepare(&mut source, &p, proposal)?.pairs;
-        if changes
-            .keys()
-            .any(|key| !key.chars().all(|c| advance.contains_key(&c)))
-        {
-            return Err("the spacing page cannot show every proposed character".into());
-        }
-        source.confirm(dir, &p)?;
-        changes
-    } else {
-        BTreeMap::new()
-    };
+    } = layout;
     let ink = ink(&bytes, advance.keys().copied())?;
-    let data = json!({"ink":ink,"pending":pending,"name":p.family,"tabular":p.tabular,"scripts":scripts,"scores":scores,
-        "advance":advance,"kern":pairs,"labels":labels,"upem":1000,"source_sha256":source.fingerprint});
+    let data = json!({"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":p.tabular,"scripts":scripts,"scores":scores,
+        "advance":advance,"kern":pairs,"labels":labels,"upem":1000,"source_sha256":fingerprint});
     Ok(include_str!("page.html")
+        .replacen("{{BASELINE}}", &baseline, 1)
         .replacen("{{FONT}}", &STANDARD.encode(bytes), 1)
         .replacen(
             "{{SCRIPT}}",

@@ -131,6 +131,8 @@ pub struct Preview {
     /// Replacement artwork. For a multi-page outline edit, a JSON object
     /// mapping filenames in art/ to the complete replacement SVG strings.
     /// For a spacing edit this is the revised outline.json manifest.
+    /// For new files or combined edits it maps project-relative paths
+    /// to replacement text, including the revised manifest.
     pub source: Vec<u8>,
     pub file: String,
     pub edited: BTreeSet<char>,
@@ -296,10 +298,10 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let preview = prepare(dir, &p, &snapshot, data)?;
     let changed = Replacement {
         name,
-        before: &snapshot,
+        before: Some(&snapshot),
         after: &preview.source,
     };
-    install(dir, dir, &[changed], &preview, || {
+    install(dir, &[changed], &preview, || {
         if p.kind == "repair" {
             crate::repair::confirm(dir, &p, &snapshot)?;
         }
@@ -309,7 +311,8 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
 
 pub(crate) struct Replacement<'a> {
     pub name: &'a str,
-    pub before: &'a [u8],
+    /// None creates a new file and must never replace an existing one.
+    pub before: Option<&'a [u8]>,
     pub after: &'a [u8],
 }
 
@@ -319,7 +322,6 @@ pub(crate) struct Replacement<'a> {
 // each page, and never roll a manual correction back on failure.
 pub(crate) fn install(
     dir: &Path,
-    art: &Path,
     changes: &[Replacement<'_>],
     preview: &Preview,
     confirm: impl FnOnce() -> Result<(), String>,
@@ -332,26 +334,34 @@ pub(crate) fn install(
     }
     let mut staged = Vec::new();
     for change in changes {
+        let path = dir.join(change.name);
+        let parent = path.parent().ok_or("invalid revision path")?;
         staged.push((
             change,
-            stage(art, change.before)?,
-            stage(art, change.after)?,
+            change.before.map(|b| stage(parent, b)).transpose()?,
+            stage(parent, change.after)?,
         ));
     }
     let font = stage(dir, &preview.font)?;
     confirm()?;
     let mut installed = Vec::new();
     let current = |name: &str, bytes: &[u8]| {
-        art.join(name).symlink_metadata().is_ok_and(|m| m.is_file())
-            && read(art, name).is_ok_and(|v| v == bytes)
+        dir.join(name).symlink_metadata().is_ok_and(|m| m.is_file())
+            && read(dir, name).is_ok_and(|v| v == bytes)
     };
     let result = (|| {
         for (change, old, next) in staged {
-            if !current(change.name, change.before) {
-                return Err("conflict: project changed during build".to_string());
+            let path = dir.join(change.name);
+            if let Some(before) = change.before {
+                if !current(change.name, before) {
+                    return Err("conflict: project changed during build".to_string());
+                }
+                next.persist(path)
+                    .map_err(|_| format!("cannot replace {}", change.name))?;
+            } else {
+                next.persist_noclobber(path)
+                    .map_err(|_| format!("conflict: cannot create {}", change.name))?;
             }
-            next.persist(art.join(change.name))
-                .map_err(|_| format!("cannot replace {}", change.name))?;
             installed.push((change, old));
         }
         if !changes.iter().all(|c| current(c.name, c.after)) {
@@ -363,7 +373,13 @@ pub(crate) fn install(
     })();
     if let Err(mut error) = result {
         for (change, old) in installed.into_iter().rev() {
-            if !current(change.name, change.after) || old.persist(art.join(change.name)).is_err() {
+            let path = dir.join(change.name);
+            if !current(change.name, change.after)
+                || match old {
+                    Some(saved) => saved.persist(path).is_err(),
+                    None => std::fs::remove_file(path).is_err(),
+                }
+            {
                 error.push_str(&format!(". Check {} before rebuilding", change.name));
             }
         }

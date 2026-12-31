@@ -11,7 +11,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   init NEW_DIR FAMILY              Start a private grid project
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
   init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
-  redraw DIR CHAR NEW.svg [--inkscape]  Open an existing drawing for revision
+  redraw DIR CHAR NEW.svg [--inkscape]  Open an outline or licensed drawing for revision
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
   studio DIR [PATCH.json] NEW.html Draw grid or family tiles offline
@@ -31,7 +31,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
-  propose DIR GROUP NEW.svg [GROUP NEW.svg ...]  Review one or more SVG edits
+  propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
+  propose DIR --detach CHAR NEW.svg [--kern FILE]  Give one shared character its own page
   propose DIR CHANGES.json         Propose a set of drawings together
   derive DIR CUTS.json CHANGES.json  Update related family styles and their links
   anchors DIR TEXT                 Place detached marks in a repair project
@@ -140,6 +141,43 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
         .map_err(|_| "cannot write SVG".into())
 }
 
+fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
+    use glyphry::outline::{self, Request};
+    let (mut args, values) = match args {
+        [rest @ .., "--kern", file] => (rest, Some(read(file)?)),
+        other => (other, None),
+    };
+    let mut inputs = Vec::new();
+    while !args.is_empty() {
+        let (detach,key,file,rest)=match args {
+            ["--detach",key,file,rest @ ..] => (true,*key,*file,rest),
+            [key,file,rest @ ..] if !matches!(*key,"--detach"|"--kern") => (false,*key,*file,rest),
+            _=>return Err("expected GROUP NEW.svg or --detach CHAR NEW.svg, with optional --kern FILE at the end".into())
+        };
+        inputs.push((detach, key, read(file)?));
+        args = rest;
+    }
+    let requests = inputs
+        .iter()
+        .map(|(detach, key, svg)| {
+            Ok(if *detach {
+                Request::Detach(
+                    key.parse().map_err(|_| "detach one character at a time")?,
+                    svg,
+                )
+            } else {
+                Request::Redraw(key, svg)
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    let items = outline::propose_set(dir, &requests, values.as_deref())?;
+    if let [single] = items.as_slice() {
+        Ok(json!(single))
+    } else {
+        Ok(json!(items))
+    }
+}
+
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
@@ -159,6 +197,18 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {
             let character = c.parse().map_err(|_| "expected a single character")?;
             let guided = !flags.is_empty();
+            if glyphry::outline::is_outline(Path::new(dir))? {
+                if guided {
+                    return Err(
+                        "outline projects already contain the original SVG. Omit --inkscape".into(),
+                    );
+                }
+                let page = glyphry::outline::redraw(Path::new(dir), character)?;
+                save_svg(dest, &page.svg)?;
+                return Ok(
+                    json!({"file":dest,"character":character,"group":page.group,"source":format!("art/{}",page.file),"width":page.width,"height":page.height,"baseline":page.baseline}),
+                );
+            }
             let page = glyphry::repair::redraw::export(Path::new(dir), character, guided)?;
             save_svg(dest, &page.svg)?;
             Ok(
@@ -282,41 +332,32 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Path::new(dir),
             &read(file)?
         )?)),
+        ["propose", dir, args @ ..]
+            if args.len() >= 2 && glyphry::outline::is_outline(Path::new(dir))? =>
+        {
+            outline_proposal(Path::new(dir), args)
+        }
         ["propose", dir, pairs @ ..]
-            if pairs.len() >= 2
-                && (glyphry::outline::is_outline(Path::new(dir))?
-                    || glyphry::repair::is_repair(Path::new(dir))?) =>
+            if pairs.len() >= 2 && glyphry::repair::is_repair(Path::new(dir))? =>
         {
             let (changes, left) = pairs.as_chunks::<2>();
             if !left.is_empty() {
-                return Err("expected a group and an SVG filename for each revision".into());
+                return Err("expected a character and an SVG filename for each revision".into());
             }
-            let changes = changes
+            let edits = changes
                 .iter()
-                .map(|&[group, file]| Ok((group, read(file)?)))
+                .map(|&[key, file]| {
+                    Ok((
+                        key.parse::<char>()
+                            .map_err(|_| "expected one existing character per SVG")?,
+                        read(file)?,
+                    ))
+                })
                 .collect::<Result<Vec<_>, String>>()?;
-            if glyphry::repair::is_repair(Path::new(dir))? {
-                let edits = changes
-                    .into_iter()
-                    .map(|(key, data)| {
-                        Ok((
-                            key.parse::<char>()
-                                .map_err(|_| "expected one existing character per SVG")?,
-                            data,
-                        ))
-                    })
-                    .collect::<Result<Vec<_>, String>>()?;
-                return Ok(json!(glyphry::repair::redraw::propose(
-                    Path::new(dir),
-                    &edits
-                )?));
-            }
-            let patches = glyphry::outline::propose_many(Path::new(dir), &changes)?;
-            if let [single] = patches.as_slice() {
-                Ok(json!(single))
-            } else {
-                Ok(json!(patches))
-            }
+            Ok(json!(glyphry::repair::redraw::propose(
+                Path::new(dir),
+                &edits
+            )?))
         }
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
@@ -401,10 +442,12 @@ fn command_help(name: &str) -> Option<String> {
     {
         message.push_str(&format!("\n\n{family}"));
     }
-    if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
-        && let Some(outline) = guide
-            .split("\n\n# ")
-            .find(|s| s.starts_with("Draw smooth letters"))
+    if matches!(
+        name,
+        "init" | "build" | "propose" | "preview" | "apply" | "redraw"
+    ) && let Some(outline) = guide
+        .split("\n\n# ")
+        .find(|s| s.starts_with("Draw smooth letters"))
     {
         message.push_str(&format!("\n\n{outline}"));
     }

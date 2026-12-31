@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1040" height="1000" viewBox="-20 -10 1040 1000" role="img" aria-labelledby="name note">
+<title id="name">NAXOS · ΝΑΞΟΣ</title>
+<desc id="note">A crimson sailing boat glides past the marble gate of the Temple of Apollo. A gold sun rises through the arch. Two layers of Aegean Float lettering form the base of a blue enamel travel badge.</desc>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#43c6d4"/><stop offset="1" stop-color="#fff0bd"/>
+  </linearGradient>
+  <linearGradient id="sun" x2="0" y2="1">
+    <stop stop-color="#ffea71"/><stop offset=".52" stop-color="#ffc744"/><stop offset="1" stop-color="#ff8134"/>
+  </linearGradient>
+  <linearGradient id="gold" x2="0" y1="1" y2="0">
+    <stop stop-color="#fff798"/><stop offset=".45" stop-color="#ffe56c"/><stop offset="1" stop-color="#ffbf3a"/>
+  </linearGradient>
+  <clipPath id="scene"><circle cx="500" cy="456" r="407"/></clipPath>
+  <path id="badge" d="M76 510 A427 427 0 1 1 925 485 Q964 495 967 549L981 672 Q986 760 886 769 Q789 918 594 936L422 945 Q218 949 118 818Q35 825 31 741L23 600 Q19 542 76 510Z"/>
+  <path id="spark" d="M0-30 Q3-3 24 0 Q3 3 0 30 Q-3 3-24 0 Q-3-3 0-30Z"/>
+  <g id="twig" fill="#29cac2">
+    <path d="M10-44Q85 20 192-9" stroke="#45ded4" fill="none" stroke-width="6"/>
+    <path d="M54-27 Q37-74-15-64 Q7-29 54-27M79-13Q39-21 12 2Q39 18 79-13M104-4Q105-54 62-68Q64-32 104-4M133 0Q125-40 149-57Q166-17 133 0M162-5Q190-48 217-40Q204-12 162-5M155-2Q176 37 207 23Q188 3 155-2M122-1Q89 29 58 19Q75-2 122-1"/>
+  </g>
+  {{LATIN}}
+  {{GREEK}}
+</defs>
+<g stroke-linejoin="round" stroke-linecap="round">
+  <use xlink:href="#badge" fill="#082f51" stroke="#fff8de" stroke-width="48"/>
+  <use xlink:href="#badge" fill="#082f51" stroke="#082f51" stroke-width="15"/>
+  <g clip-path="url(#scene)">
+    <rect x="78" y="35" width="870" height="390" fill="url(#sky)"/>
+    <g fill="none" stroke="#fff4c8" stroke-width="10">
+      <path d="M563 109L572 78M643 137L662 107M706 183L733 163M448 124L432 83M498 102L495 73M391 158L361 131"/>
+    </g>
+    <circle cx="519" cy="289" r="158" fill="url(#sun)"/>
+    <path fill="#ff9961" d="M364 318H674L673 326H367Z M368 336H672L667 350H373Z"/>
+    <g fill="#fff8de">
+      <path d="M103 298 Q116 250 162 258 Q178 201 229 218 Q267 225 270 274 Q300 274 319 298Z"/>
+      <path d="M686 262 Q693 233 737 237 Q746 190 798 191Q850 195 852 245L891 262Z"/>
+      <path d="M458 270 Q471 259 492 266 Q524 225 565 269 L591 273Z"/>
+    </g>
+    <path d="M93 379L163 335L217 344L304 298L355 301L440 354L469 350L520 373L620 351L705 347L774 305L815 316L863 293L928 338V405H70Z" fill="#8e98bc"/>
+    <path d="M97 382L229 343L280 348L407 321L479 363L512 369L572 387L737 350L781 360L838 336L906 367V400H97Z" fill="#3c83a1"/>
+    <path fill="#0676a1" d="M84 381H925V639H84Z"/>
+    <path fill="#23c7c3" d="M140 394H910L910 422L805 431L860 440L724 449L618 430L493 443L328 421L140 439ZM331 483L442 471L576 486L741 477L909 449L914 537L502 594Z"/>
+    <g fill="none" stroke="#fff3ba" stroke-width="6">
+      <path d="M441 385H572M518 399H558M452 410H532M506 423H549M487 436H515M763 407H829M802 459H850M571 495H705M654 509H757"/>
+    </g>
+    <path fill="#ffbd67" d="M87 391L211 351L351 361L457 400L479 422L510 448L493 467L548 518L100 573Z"/>
+    <path fill="#ee6450" d="M95 404L151 408L231 367L303 399L373 379L402 392L379 418L438 431L463 455L450 474L492 473L529 511L475 544L67 529Z"/>
+    <!-- Portara, with the sun showing between the uprights -->
+    <g transform="translate(58 11)"><g transform="rotate(-3 308 286)" stroke="#14395d" stroke-width="9">
+      <path fill="#fff5dc" d="M173 395L175 175L391 147L415 396L367 399L352 212L232 226L233 395Z"/>
+      <path fill="#cc886a" d="M219 222L249 231L247 384L223 395Z"/>
+      <path fill="#cb8275" d="M393 169L415 173L433 385L410 395Z"/>
+      <path fill="#fff4dc" d="M158 173L403 144L418 204L157 230Z"/>
+      <path fill="#ffb65a" d="M166 171L183 157L394 132L405 145Z"/>
+      <path fill="#cd8274" d="M403 144L424 159L432 204L417 204Z"/>
+    </g>
+    <path d="M198 269L190 365M381 248L399 371M260 190L309 182M321 181L342 178" fill="none" stroke="#ffc994" stroke-width="11"/></g>
+    <path fill="#113e60" d="M75 345Q135 336 156 373L234 367L250 382L275 363L317 370L348 352L443 399L316 395L295 422L212 411L181 439L93 446Z"/>
+    <path d="M387 400L417 414L378 429L356 417L326 428L342 403Z M156 468L245 421L286 443L263 459L318 449L364 473L399 466L467 508L522 505L557 569L94 584Z" fill="#8c4566"/>
+    <g fill="#ffa578"><path d="M151 456L202 452L187 478L125 482M238 483L267 464L297 487L270 494M339 456L364 436L390 456L366 458Z"/></g>
+    <g fill="#087e75"><path d="M99 373Q123 334 160 369Q177 316 225 348Q246 318 285 353Q305 307 334 349Q362 329 376 363Q324 383 299 362Q258 394 239 365Q207 383 174 373Q151 403 99 373"/></g>
+    <g fill="#09b4a2"><circle cx="204" cy="344" r="15"/><circle cx="294" cy="348" r="13"/><circle cx="145" cy="365" r="10"/></g>
+    <path fill="#fbb16a" d="M298 402L442 393L483 404L497 421L503 442L449 414L403 419Z"/>
+    <path fill="#096e6d" d="M371 407Q385 380 406 398Q409 379 427 384Q446 391 433 403Q448 390 466 403Q476 421 450 424Q430 414 390 427Z"/>
+    <path fill="#13ac96" d="M380 398Q371 381 388 383Q407 384 406 406Q390 397 380 398M419 404Q423 380 439 387Q458 398 419 404"/>
+    <path d="M479 446L501 460L475 458Z" fill="#fcbd85"/>
+    <!-- Lateen sailboat -->
+    <g transform="rotate(-5 688 453)" stroke="#14395d" stroke-width="9">
+      <path d="M695 229V460"/>
+      <path d="M699 226Q731 229 757 247L699 258Z" fill="#ff5848"/>
+      <path fill="#fffbea" d="M678 262L674 433Q608 408 556 436Q574 335 678 262Z"/>
+      <path stroke="none" fill="#ffd49b" d="M672 270Q594 335 573 423L562 429Q592 322 672 270Z"/>
+      <path fill="#ff5c45" d="M712 289L714 430L789 418Q780 347 712 289Z"/>
+      <path fill="#fff4c8" stroke="none" d="M718 346Q749 360 776 395L770 375Q750 351 718 337Z"/>
+      <path fill="#ff6248" d="M552 449Q670 455 805 439Q779 486 627 482Q577 479 552 449Z"/>
+    </g>
+    <path d="M568 463Q594 476 620 482M598 493Q639 478 680 485T808 464M725 485Q784 485 809 475" fill="none" stroke="#fff8e1" stroke-width="8"/>
+    <g fill="#102f52" transform="translate(25 -13)">
+      <path d="M484 211Q512 180 541 202Q551 164 596 164Q556 179 545 222Q518 201 484 211Z"/>
+      <path d="M593 223Q604 211 621 220Q636 204 661 213Q634 217 623 231Q612 223 593 223Z"/>
+    </g>
+    <path d="M103 535Q228 493 318 533T554 543Q721 536 846 482L928 480L987 679L147 826Z" fill="#082f51"/>
+  </g>
+  <path d="M105 485 A396 396 0 1 1 892 503" fill="none" stroke="#fff8de" stroke-width="9"/>
+  <g fill="#fff8de">
+    <use xlink:href="#spark" transform="translate(534 451) scale(.58)"/>
+    <use xlink:href="#spark" transform="translate(824 424) scale(.47)"/>
+    <use xlink:href="#spark" transform="translate(440 313) scale(.49)"/>
+  </g>
+  <g transform="rotate(-3 500 678)">
+    <g transform="translate(66 749) scale(.268 -.268)">
+      <use xlink:href="#latin" stroke="#082f51" stroke-width="228" fill="#082f51" transform="translate(14 -67)"/>
+      <use xlink:href="#latin" stroke="#ee5145" stroke-width="34" fill="#ee5145" transform="translate(9 -64)"/>
+      <use xlink:href="#latin" stroke="#082f51" stroke-width="24" fill="#082f51" transform="translate(4 -21)"/>
+      <use xlink:href="#latin" fill="#fffdec" transform="translate(0 13)"/>
+      <use xlink:href="#latin" fill="url(#gold)"/>
+    </g>
+    <g transform="translate(304 898) scale(.122 -.122)">
+      <use xlink:href="#greek" fill="#fff5db"/>
+    </g>
+    <g fill="#fffcdf">
+      <use xlink:href="#spark" transform="translate(113 603) scale(.48)"/>
+      <use xlink:href="#spark" transform="translate(633 594) scale(.72)"/>
+      <circle cx="622" cy="613" r="4"/>
+    </g>
+    <use xlink:href="#twig" transform="translate(159 820) rotate(32) scale(.57)"/>
+    <use xlink:href="#twig" transform="translate(841 820) scale(-1 1) rotate(32) scale(.57)"/>
+    <g fill="#ffcd4d">
+      <use xlink:href="#spark" transform="translate(259 816) scale(.72)"/>
+      <use xlink:href="#spark" transform="translate(741 816) scale(.72)"/>
+    </g>
+  </g>
+</g>
+</svg>

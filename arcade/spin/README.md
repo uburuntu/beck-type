@@ -19,6 +19,12 @@ or turn down motion at the top of the screen. This game is silent.
 
 [Russian phone layout](phone-ru.png) · [Victory portrait](clear-ru.png)
 
+## The high score
+
+[Midnight Sprint](score/) compares five zeros. The first shares artwork
+with both O forms. The last keeps the original letters and cuts a fine
+staircase through the digit. Try the arrows to switch at actual size.
+
 ## Which T fits?
 
 The original artist drew a little shoe on the T. Extending it equally

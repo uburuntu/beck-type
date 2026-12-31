@@ -1,9 +1,11 @@
 //! Confirm one source snapshot for all edits before preparing the font.
-use super::{Source, compile, measure, spacing};
+mod detach;
+use super::{Source, compile, manifest, measure, source::Design, spacing};
 use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
 };
+pub use detach::{Detached, Page, redraw};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -25,28 +27,42 @@ impl Source {
     fn target(&self, group: &str, svg: &str) -> Result<String, String> {
         let groups = &self.design.drawings.0;
         let Some(name) = groups.get(group) else {
-            if let Some(shared) = groups.keys().find(|k| group.chars().any(|c| k.contains(c))) {
-                let codes = shared
-                    .chars()
-                    .map(|c| format!("U+{:04X}", c as u32))
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                return Err(format!(
-                    "name the whole group {shared} ({codes}) exactly as in outline.json"
-                ));
-            }
-            return Err("choose an existing drawing from outline.json".into());
+            let candidates: Vec<_> = groups
+                .keys()
+                .filter(|key| group.chars().any(|c| key.contains(c)))
+                .map(|shared| {
+                    let codes = shared
+                        .chars()
+                        .map(|c| format!("U+{:04X}", c as u32))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    format!("{shared} ({codes})")
+                })
+                .collect();
+            return Err(match candidates.as_slice() {
+                [] => "choose an existing drawing from outline.json".into(),
+                [shared] if group.chars().count() == 1 => format!(
+                    "name the whole group {shared} exactly as in outline.json, or use --detach CHAR NEW.svg to change one member"
+                ),
+                _ => format!(
+                    "no exact match for that group. Use redraw to check each character. Current mappings: {}",
+                    candidates.join(", ")
+                ),
+            });
         };
-        let before = &self.files[name];
-        if measure(self.design.page, before)?.0 != measure(self.design.page, svg)?.0 {
+        self.check_width(name, svg, group)?;
+        if self.files[name] == svg {
+            return Err("the proposed SVG matches the existing drawing".into());
+        }
+        Ok(name.clone())
+    }
+    fn check_width(&self, name: &str, svg: &str, group: &str) -> Result<(), String> {
+        if measure(self.design.page, &self.files[name])?.0 != measure(self.design.page, svg)?.0 {
             return Err(format!(
                 "edit would change the advance of {group}. Keep the original page width"
             ));
         }
-        if before == svg {
-            return Err("the proposed SVG matches the existing drawing".into());
-        }
-        Ok(name.clone())
+        Ok(())
     }
 }
 
@@ -85,80 +101,198 @@ pub fn propose_many(
         .collect()
 }
 
-struct Pending {
-    source: Source,
-    originals: BTreeMap<String, String>,
-    preview: Preview,
+/// Capture these edits together to keep one approved project snapshot.
+pub enum Request<'a> {
+    Redraw(&'a str, &'a [u8]),
+    Detach(char, &'a [u8]),
 }
 
-fn prepare(dir: &Path, p: &Project, data: &[u8]) -> Result<Pending, String> {
+/// A flat list also lets a caller combine independently saved proposals.
+/// Every item must reference the same snapshot.
+#[derive(Serialize, Deserialize)]
+#[serde(untagged)]
+pub enum Item {
+    Drawing(Proposal),
+    Detach(Detached),
+    Spacing(spacing::Proposal),
+}
+
+/// Prepare a batch of whole drawings, independent members and optional
+/// absolute kerning values. Serialize a single item or the complete array.
+pub fn propose_set(
+    dir: &Path,
+    requests: &[Request<'_>],
+    kerning: Option<&[u8]>,
+) -> Result<Vec<Item>, String> {
+    let p = project(dir)?;
+    let source = Source::load(dir, &p)?;
+    let mut items = Vec::new();
+    for request in requests {
+        let bytes = match request {
+            Request::Redraw(_, b) | Request::Detach(_, b) => b,
+        };
+        let svg = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 SVG data")?;
+        items.push(match request {
+            Request::Redraw(group, _) => Item::Drawing(Proposal {
+                family: p.family.clone(),
+                source_sha256: source.fingerprint.clone(),
+                group: group.to_string(),
+                svg: svg.into(),
+            }),
+            Request::Detach(c, _) => Item::Detach(Detached::new(dir, &p, &source, *c, svg)?),
+        });
+    }
+    if let Some(data) = kerning {
+        items.push(Item::Spacing(spacing::capture(&source, data)?));
+    }
+    let plan = Plan::new(dir, &p, source, &items)?;
+    plan.source.drawings()?;
+    plan.source.confirm(dir, &p)?;
+    Ok(items)
+}
+
+pub(super) fn items(data: &[u8]) -> Result<Vec<Item>, String> {
     #[derive(Deserialize)]
     #[serde(untagged)]
     enum Input {
-        Single(Proposal),
-        List(Vec<Proposal>),
-        Spacing(spacing::Proposal),
+        Single(Item),
+        List(Vec<Item>),
     }
-    let mut source = Source::load(dir, p)?;
-    let edits = match parse(data, "outline proposal")? {
-        Input::Spacing(patch) => {
-            let preview = spacing::prepare(&mut source, p, patch)?;
-            source.confirm(dir, p)?;
-            return Ok(Pending {
-                source,
-                originals: Default::default(),
-                preview,
-            });
-        }
-        Input::Single(edit) => vec![edit],
-        Input::List(edits) => edits,
-    };
-    if edits.is_empty() {
-        return Err("expected at least one SVG edit".into());
-    }
-    let mut originals = BTreeMap::new();
-    let mut edited = BTreeSet::new();
-    for patch in edits {
-        if patch.family != p.family || patch.source_sha256 != source.fingerprint {
-            return Err("conflict: outline inputs changed since proposal. Check your SVGs against the current project, then propose and preview again".into());
-        }
-        if !patch.group.chars().all(|c| edited.insert(c)) {
-            return Err("duplicate SVG edit".into());
-        }
-        let name = source.target(&patch.group, &patch.svg)?;
-        let old = std::mem::replace(source.files.get_mut(&name).unwrap(), patch.svg);
-        originals.insert(name, old);
-    }
-    let font = compile(p, &source)?;
-    source.confirm(dir, p)?;
-    let artwork = if originals.len() == 1 {
-        source.files[originals.keys().next().unwrap()]
-            .as_bytes()
-            .to_vec()
-    } else {
-        let files: BTreeMap<_, _> = originals
-            .keys()
-            .map(|name| (name, &source.files[name]))
-            .collect();
-        serde_json::to_vec(&files).unwrap()
-    };
-    let preview = Preview {
-        font,
-        source: artwork,
-        file: format!("{}.ttf", p.family.replace(' ', "")),
-        protected: source.count() - edited.len(),
-        pairs: Default::default(),
-        edited,
-    };
-    Ok(Pending {
-        source,
-        originals,
-        preview,
+    Ok(match parse(data, "outline proposal")? {
+        Input::Single(item) => vec![item],
+        Input::List(items) => items,
     })
 }
 
+pub(super) struct Plan {
+    pub source: Source,
+    originals: BTreeMap<String, Option<String>>,
+    manifest: Option<Vec<u8>>,
+    pub edited: BTreeSet<char>,
+    pub pairs: BTreeMap<String, spacing::Change>,
+}
+
+impl Plan {
+    pub(super) fn new(
+        dir: &Path,
+        p: &Project,
+        mut source: Source,
+        edits: &[Item],
+    ) -> Result<Self, String> {
+        if edits.is_empty() {
+            return Err("expected at least one outline edit".into());
+        }
+        let mut originals = BTreeMap::new();
+        let mut edited = BTreeSet::new();
+        let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
+        let mut spacing = None;
+        for item in edits {
+            match item {
+                Item::Spacing(patch) => {
+                    if spacing.replace(patch).is_some() {
+                        return Err("combine all pair adjustments in one spacing proposal".into());
+                    }
+                }
+                Item::Drawing(patch) => {
+                    if patch.family != p.family || patch.source_sha256 != source.fingerprint {
+                        return Err("conflict: outline inputs changed since proposal. Check your SVGs against the current project, then propose and preview again".into());
+                    }
+                    if !patch.group.chars().all(|c| edited.insert(c)) {
+                        return Err("duplicate SVG edit".into());
+                    }
+                    let name = source.target(&patch.group, &patch.svg)?;
+                    let old = source.files.insert(name.clone(), patch.svg.clone());
+                    originals.insert(name, old);
+                }
+                Item::Detach(change) => {
+                    if !edited.insert(change.detach) {
+                        return Err("duplicate SVG edit".into());
+                    }
+                    change.check(dir, p, &source)?;
+                    groups
+                        .entry(change.from.clone())
+                        .or_default()
+                        .push((change.detach.to_string(), change.file.clone()));
+                    source.files.insert(change.file.clone(), change.svg.clone());
+                    originals.insert(change.file.clone(), None);
+                }
+            }
+        }
+        let mut manifest = spacing
+            .map(|patch| spacing::revise(&mut source, p, patch))
+            .transpose()?;
+        if !groups.is_empty() {
+            for (group, parts) in &mut groups {
+                let remaining: String = group.chars().filter(|c| !edited.contains(c)).collect();
+                if remaining.is_empty() {
+                    return Err("leave at least one member on the original drawing".into());
+                }
+                let donor = source.design.drawings.0[group].clone();
+                parts.sort_by_key(|(c, _)| group.find(c.as_str()));
+                parts.insert(0, (remaining, donor));
+            }
+            let revised = manifest::split(manifest.as_ref().unwrap_or(&source.manifest), &groups)?;
+            source.design = Design::load(&revised, p)?;
+            manifest = Some(revised);
+        }
+        let pairs = spacing.map(|s| s.edits.clone()).unwrap_or_default();
+        Ok(Self {
+            source,
+            originals,
+            manifest,
+            edited,
+            pairs,
+        })
+    }
+
+    fn artwork(&self) -> Vec<u8> {
+        if let Some(manifest) = &self.manifest {
+            if self.originals.is_empty() {
+                return manifest.clone();
+            }
+            let mut entries: BTreeMap<_, _> = self
+                .originals
+                .keys()
+                .map(|name| (format!("art/{name}"), self.source.files[name].as_str()))
+                .collect();
+            entries.insert(
+                "outline.json".into(),
+                std::str::from_utf8(manifest).unwrap(),
+            );
+            serde_json::to_vec(&entries).unwrap()
+        } else if self.originals.len() == 1 {
+            self.source.files[self.originals.keys().next().unwrap()]
+                .as_bytes()
+                .to_vec()
+        } else {
+            let files: BTreeMap<_, _> = self
+                .originals
+                .keys()
+                .map(|name| (name, &self.source.files[name]))
+                .collect();
+            serde_json::to_vec(&files).unwrap()
+        }
+    }
+
+    fn preview(&self, dir: &Path, p: &Project) -> Result<Preview, String> {
+        let font = compile(p, &self.source)?;
+        if !self.pairs.is_empty() {
+            spacing::verify(&font, &self.pairs)?;
+        }
+        self.source.confirm(dir, p)?;
+        Ok(Preview {
+            font,
+            source: self.artwork(),
+            file: format!("{}.ttf", p.family.replace(' ', "")),
+            protected: self.source.count() - self.edited.len(),
+            edited: self.edited.clone(),
+            pairs: self.pairs.clone(),
+        })
+    }
+}
+
 pub(crate) fn preview(dir: &Path, p: &Project, data: &[u8]) -> Result<Preview, String> {
-    Ok(prepare(dir, p, data)?.preview)
+    Plan::new(dir, p, Source::load(dir, p)?, &items(data)?)?.preview(dir, p)
 }
 
 pub(crate) fn apply_locked(
@@ -166,30 +300,29 @@ pub(crate) fn apply_locked(
     p: &Project,
     data: &[u8],
 ) -> Result<serde_json::Value, String> {
-    let Pending {
-        source,
-        originals,
-        preview,
-    } = prepare(dir, p, data)?;
-    if !preview.pairs.is_empty() {
-        let manifest = Replacement {
-            name: "outline.json",
-            before: &source.manifest,
-            after: &preview.source,
-        };
-        return crate::revision::install(dir, dir, &[manifest], &preview, || {
-            source.confirm(dir, p)
-        });
-    }
-    let changes: Vec<_> = originals
+    let plan = Plan::new(dir, p, Source::load(dir, p)?, &items(data)?)?;
+    let preview = plan.preview(dir, p)?;
+    let names: Vec<_> = plan
+        .originals
+        .keys()
+        .map(|name| format!("art/{name}"))
+        .collect();
+    let mut changes: Vec<_> = plan
+        .originals
         .iter()
-        .map(|(name, original)| Replacement {
+        .zip(&names)
+        .map(|((file, original), name)| Replacement {
             name,
-            before: original.as_bytes(),
-            after: source.files[name].as_bytes(),
+            before: original.as_deref().map(str::as_bytes),
+            after: plan.source.files[file].as_bytes(),
         })
         .collect();
-    crate::revision::install(dir, &dir.join("art"), &changes, &preview, || {
-        source.confirm(dir, p)
-    })
+    if let Some(manifest) = &plan.manifest {
+        changes.push(Replacement {
+            name: "outline.json",
+            before: Some(&plan.source.manifest),
+            after: manifest,
+        });
+    }
+    crate::revision::install(dir, &changes, &preview, || plan.source.confirm(dir, p))
 }

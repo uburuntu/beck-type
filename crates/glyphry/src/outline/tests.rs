@@ -413,3 +413,5 @@ fn preserve_half_unit_joins_in_a_run_of_quadratics() {
         Point::new(112., 609.)
     )));
 }
+
+mod detach;

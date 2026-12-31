@@ -80,6 +80,27 @@ def try_fonts(prefix, project, patch):
     return report, dest
 
 
+def check_split(prefix, tmp):
+    assets = ROOT / "outlines/naxos"
+    project = shutil.copytree(assets / "project", tmp / "sticker")
+    old = tmp / "round.svg"
+    shared = json.loads(run(*prefix, "redraw", project, "Ο", old, capture=True))
+    assert shared.pop("file") == str(old) and shared["group"] == "OΟ"
+    assert old.read_bytes() == (project / "art/olive.svg").read_bytes()
+    patch = tmp / "star.json"
+    patch.write_text(run(*prefix, "propose", project, "--detach", "Ο", assets / "star.svg",
+                         "--kern", assets / "fit.json", capture=True))
+    page = tmp / "fit.html"
+    run(*prefix, "spacing", project, patch, "--samples", assets / "labels.json", page)
+    trial, fonts = try_fonts(prefix, project, patch)
+    after = json.loads(run(*prefix, "apply", project, patch, capture=True))
+    assert after["targets"] == ["Ο"] and len(after["pairs"]) == 2
+    assert trial["sha256"] == after["sha256"]
+    assert (fonts / after["file"]).read_bytes() == (project / after["file"]).read_bytes()
+    assert old.read_bytes() == (project / "art/olive.svg").read_bytes()
+    return shared, page.read_bytes(), json.loads(patch.read_bytes()), trial, after, snapshot(project)
+
+
 def check_edits(binary):
     results = []
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
@@ -149,7 +170,8 @@ def check_edits(binary):
             applied = run(*prefix, "apply", project, patch, capture=True)
             assert grid["sha256"] == json.loads(applied)["sha256"]
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
-            results.append((json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
+            split = check_split(prefix, Path(tmp))
+            results.append((split, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
                             drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),

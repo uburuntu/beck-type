@@ -1,23 +1,11 @@
 //! Edit only the kerning values. Artists often group and align pairs by
 //! eye, and may use JSON escapes to distinguish similar-looking letters.
 use super::Change;
-use crate::document::Unique;
-use serde_json::value::RawValue;
+use crate::outline::manifest::{object, start};
 use std::collections::BTreeMap;
-
-fn object(text: &str) -> Result<BTreeMap<String, &RawValue>, String> {
-    let Unique(fields) =
-        serde_json::from_str(text).map_err(|_| "expected unique keys in outline.json")?;
-    Ok(fields)
-}
 
 fn newline(text: &str) -> &'static str {
     if text.contains("\r\n") { "\r\n" } else { "\n" }
-}
-
-// Both values borrow from the same input through serde_json.
-fn start(text: &str, raw: &RawValue) -> usize {
-    raw.get().as_ptr() as usize - text.as_ptr() as usize
 }
 
 fn rewrite(raw: &str, edits: &BTreeMap<String, Change>, nl: &str) -> Result<String, String> {

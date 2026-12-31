@@ -102,6 +102,33 @@ revision that changes three letters on a lemonade cart.
 
 [![Paper Fizz lemonade cart](fizz/small.png)](fizz/)
 
+## Give one character its own page
+
+A source key such as `"OО0"` shares one drawing among Latin O, Cyrillic
+О and zero. To change only zero, copy the page with `redraw`. It reports
+the actual group, the path in the project and the page measurements.
+Keep the width and save the new artwork outside the project.
+
+```sh
+glyphry redraw spin/project 0 my-zero.svg
+# Edit my-zero.svg, then make a proposal.
+glyphry propose spin/project --detach 0 my-zero.svg > score.json
+glyphry spacing spin/project score.json --samples spin/labels.json review.html
+glyphry preview spin/project score.json --fonts trial
+```
+
+A detached drawing gets its own file on approval. Use ordinary
+`propose` for its next revision, as in [Midnight Sprint](../arcade/spin/score/).
+You can repeat `--detach CHAR FILE` for other characters. Leave at least
+one member on each shared original. A whole-group redraw and a change
+to one of its members conflict.
+
+[Naxos](naxos/) shows how to add pair adjustments to the same proposal
+with `--kern VALUES.json` or in the browser. Reopen the patch, check the
+actual font in your project, then use `apply` on a working copy.
+The destination for a new drawing is checked again at install time.
+Use one writer and keep your own project history for undo after approval.
+
 ## Foamline
 
 [![The lighthouse postcard with wave zeros](foamline/postcard.png)](foamline/shore.svg)

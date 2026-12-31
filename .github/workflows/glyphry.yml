@@ -119,6 +119,13 @@ jobs:
           python3 outlines/toovo/replay.py
           python3 arcade/spin/build.py "$RUNNER_TEMP/spin.html"
           python3 arcade/spin/check.py "$RUNNER_TEMP/spin.html"
+      - name: Keep shared originals while editing a score and a Greek stamp
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B arcade/spin/score/build.py "$RUNNER_TEMP/card.html"
+          python3 arcade/spin/score/check.py "$RUNNER_TEMP/card.html"
+          python3 outlines/naxos/replay.py "$RUNNER_TEMP/stamp" --browser
+          python3 outlines/naxos/editor.py "$RUNNER_TEMP/stamp"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

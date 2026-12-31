@@ -135,6 +135,13 @@ with a key or tap. Take your time or chain quick steps for a bonus.
 [See the victory pose](arcade/spin/clear-ru.png) ·
 [Spot the two letters that started touching](outlines/spin/)
 
+[![A crowned cat leaps above a city while five alternate zeros compete for the score card](arcade/spin/score/card.png)](arcade/spin/score/)
+
+[Choose a zero for the high score](arcade/spin/score/). Run
+`python3 arcade/spin/score/build.py Midnight-Sprint.html` and use
+**←** and **→** to compare five drawings. Check the 16 px score too.
+The lightning bolt nearly fills the opening.
+
 ### Make your own
 
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
@@ -162,6 +169,14 @@ or [redraw three letters on a lemonade cart](outlines/fizz/).
 [Zoom in on the sparkle](outlines/toovo/). The two O forms are meant to
 join. The T needs a little room. The [spacing editor](outlines/spacing/)
 measures the ink as you move it.
+
+### One letter, two scripts
+
+[<img src="outlines/naxos/after.svg" width="450" alt="A sailboat off Naxos, with a star inside the Greek omicron">](outlines/naxos/)
+
+[Give Greek Ο its own drawing](outlines/naxos/). The artist picked up
+a sparkle from the water and left the Latin O alone. [Adjust the fit](outlines/naxos/editor.png)
+and save the drawing and both spacing changes in one proposal.
 
 ## Redraw a licensed letter
 

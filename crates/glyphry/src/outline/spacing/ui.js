@@ -34,6 +34,24 @@ function tag(name, text = "", cls = "") {
   return el;
 }
 const code = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+const countChanges = () => edits.size + model.drawings.length;
+if (model.drawings.length) {
+  const names = model.drawings.map((d) => d.detach || d.group);
+  $("pendingArt").hidden = false;
+  $("artSummary").textContent = "Proposed artwork · " + names.join(" · ");
+  $("artReview").hidden = false;
+  $("artReview").textContent = model.drawings
+    .map((d) =>
+      d.detach
+        ? d.detach + " (" + code(d.detach) + ") gets its own page, separate from " + d.from + "."
+        : "Replace the drawing for " + d.group + ".",
+    )
+    .join(" ");
+  $("privacy").textContent =
+    "The patch includes the proposed SVG artwork, pair edits and source fingerprint. Labels and pins stay in this session.";
+  $("before").title = "Toggle original artwork and spacing (B)";
+  $("before").setAttribute("aria-label", $("before").title);
+}
 const source = (key) => model.kern[key] ?? 0;
 const value = (key) => edits.get(key) ?? source(key);
 const fmt = (n, suffix = "") => (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n) + suffix;
@@ -72,6 +90,7 @@ function measure(text) {
 function proof(text, size, isOriginal = false, highlight = "") {
   const span = tag("span", "", "proof");
   span.style.fontSize = size + "px";
+  if (isOriginal && model.originalInk) span.style.fontFamily = "Baseline";
   // Every origin is relative to the line to avoid accumulating per-glyph
   // subpixel rounding. The width is independently scaled from the same pen.
   span.style.display = "inline-grid";
@@ -99,12 +118,13 @@ const readings = new Map();
 function estimate(key, before = false) {
   const [left, right] = Array.from(key);
   const dx = model.advance[left] + (before ? source(key) : value(key));
-  const cacheKey = key + ":" + dx;
+  const contours = before && model.originalInk ? model.originalInk : model.ink;
+  const cacheKey = key + ":" + dx + ":" + before;
   if (!readings.has(cacheKey)) {
     if (readings.size >= 1024) readings.clear();
-    readings.set(cacheKey, gap(model.ink[left], model.ink[right], dx));
+    readings.set(cacheKey, gap(contours[left], contours[right], dx));
   }
-  return { left, right, dx, result: readings.get(cacheKey) };
+  return { left, right, dx, contours, result: readings.get(cacheKey) };
 }
 
 function assess(key, before = false) {
@@ -134,7 +154,7 @@ function assess(key, before = false) {
 
 // A close-up in font coordinates. Reuse the actual outlines for the lens.
 // A point in shared ink is shown as a ring, a gap as a segment with endpoints.
-function drawLens({ left, right, dx, result, state }) {
+function drawLens({ left, right, dx, contours, result, state }) {
   const lens = $("lens");
   lens.replaceChildren();
   lens.toggleAttribute("hidden", !result);
@@ -151,7 +171,7 @@ function drawLens({ left, right, dx, result, state }) {
   lens.setAttribute("viewBox", [x - size / 2, -y - size / 2, size, size].join(" "));
   lens.setAttribute("preserveAspectRatio", "xMidYMid slice");
   function glyph(c, offset, color) {
-    const d = model.ink[c]
+    const d = contours[c]
       .map(
         (ring) =>
           ring
@@ -197,7 +217,7 @@ function renderFit(key) {
     $("lens").setAttribute("hidden", "");
     return;
   }
-  const fit = assess(key);
+  const fit = assess(key, original);
   $("reading").dataset.check = fit.state;
   $("fit").textContent = fit.title;
   $("distance").textContent = fit.detail;
@@ -210,6 +230,9 @@ function ensureSelected() {
     selected =
       choices.find((key) => edits.has(key)) ||
       choices.find((key) => assess(key).state === "review") ||
+      choices.find((key) =>
+        model.drawings.some((d) => Array.from(d.group || d.detach).some((c) => key.includes(c))),
+      ) ||
       choices.find((key) => source(key)) ||
       choices[0] ||
       "";
@@ -320,7 +343,9 @@ function renderHero() {
   strip.scrollLeft = focusPortion(strip) * (strip.scrollWidth - strip.clientWidth);
   $("before").setAttribute("aria-pressed", original);
   $("heroNote").textContent = original
-    ? "Original spacing"
+    ? model.originalInk
+      ? "Original artwork and spacing"
+      : "Original spacing"
     : choices.length
       ? choices.filter((k) => pins.has(k)).length + " / " + choices.length + " pinned"
       : "No editable pairs";
@@ -329,23 +354,25 @@ function renderTools() {
   const key = selected,
     isPinned = pins.has(key),
     invalid = !$("err").hidden,
-    readOnly = !key || invalid || isPinned,
-    n = value(key),
+    readOnly = !key || invalid || isPinned || original,
+    n = original ? source(key) : value(key),
     delta = n - source(key);
   const smallest = key ? Math.max(-1000, 1 - model.advance[Array.from(key)[0]]) : -1000;
   $("scope").textContent = key ? scope(key) : "Read only";
-  $("pair").replaceChildren(key ? proof(key, window.innerWidth <= 740 ? 32 : 64) : "—");
+  $("pair").replaceChildren(key ? proof(key, window.innerWidth <= 740 ? 32 : 64, original) : "—");
   renderFit(key);
   $("codepoints").textContent = Array.from(key, code).join("  ·  ");
-  $("status").textContent = isPinned
-    ? "Pinned"
-    : delta < 0
-      ? "Tighter"
-      : delta > 0
-        ? "Wider"
-        : "Unchanged";
+  $("status").textContent = original
+    ? "Original"
+    : isPinned
+      ? "Pinned"
+      : delta < 0
+        ? "Tighter"
+        : delta > 0
+          ? "Wider"
+          : "Unchanged";
   for (const id of ["exact", "slide", "subtract", "add", "reset"]) $(id).disabled = readOnly;
-  $("pin").disabled = !key || invalid;
+  $("pin").disabled = !key || invalid || original;
   $("subtract").disabled = readOnly || n <= smallest;
   $("add").disabled = readOnly || n >= 1000;
   $("reset").disabled = readOnly || delta === 0;
@@ -494,17 +521,22 @@ function renderList() {
     : guarded
       ? "All protected digits keep their original positions."
       : "Review the changed pairs before saving.";
-  $("reviewNote").classList.toggle("warn", !!fail);
-  $("download").disabled = Boolean(fail) || !edits.size;
+  const missing = [...targets, ...edits.keys()].filter(
+    (key) => !labels.some((l) => l.text.includes(key)),
+  );
+  if (missing.length)
+    $("reviewNote").textContent += " Outside these labels: " + missing.join(", ") + ".";
+  $("reviewNote").classList.toggle("warn", !!fail || !!missing.length);
+  $("download").disabled = Boolean(fail) || !countChanges();
 }
 function render() {
   renderHero();
   renderTools();
   renderSizes();
   renderList();
-  $("changesCount").textContent = edits.size;
+  $("changesCount").textContent = countChanges();
   $("undo").disabled = history.length === 0;
-  $("review").disabled = edits.size === 0 || !$("err").hidden;
+  $("review").disabled = !countChanges() || !$("err").hidden;
 }
 function remember(key, kind) {
   if (kind === "slider" && lastAction === "slider" && history.at(-1)?.key === key) return;
@@ -513,7 +545,7 @@ function remember(key, kind) {
   lastAction = kind;
 }
 function adjust(amount, kind) {
-  if (!selected || pins.has(selected) || !$("err").hidden) return;
+  if (original || !selected || pins.has(selected) || !$("err").hidden) return;
   const n = Math.max(+$("exact").min, Math.min(1000, Math.round(amount)));
   if (!Number.isFinite(n) || n === value(selected)) {
     renderTools();
@@ -563,6 +595,7 @@ $("undo").onclick = () => {
 $("before").onclick = () => {
   original = !original;
   renderHero();
+  renderTools();
 };
 $("theme").onclick = () => {
   const dark = $("compare").classList.toggle("dark");
@@ -570,6 +603,7 @@ $("theme").onclick = () => {
   $("theme").querySelector("span").textContent = dark ? "Light proof" : "Dark proof";
 };
 function review() {
+  $("pairChanges").hidden = !edits.size;
   $("changes").replaceChildren();
   for (const [key, n] of edits) {
     const tr = tag("tr");
@@ -580,7 +614,7 @@ function review() {
       edits.delete(key);
       pins.delete(key);
       render();
-      if (edits.size) review();
+      if (countChanges()) review();
       else $("dialog").close();
     };
     cell.append(reset);
@@ -598,17 +632,20 @@ function review() {
 $("review").onclick = review;
 $("cancel").onclick = () => $("dialog").close();
 function patch() {
-  return {
-    source_sha256: model.source_sha256,
-    edits: Object.fromEntries(
-      [...edits]
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([key, n]) => [key, { before: source(key) || null, after: n || null }]),
-    ),
-  };
+  const output = [...model.drawings];
+  if (edits.size)
+    output.push({
+      source_sha256: model.source_sha256,
+      edits: Object.fromEntries(
+        [...edits]
+          .sort(([a], [b]) => (a < b ? -1 : 1))
+          .map(([key, n]) => [key, { before: source(key) || null, after: n || null }]),
+      ),
+    });
+  return output.length === 1 ? output[0] : output;
 }
 $("download").onclick = () => {
-  if (!edits.size || labels.some((l) => l.guard && measure(l.text).moved)) return;
+  if (!countChanges() || labels.some((l) => l.guard && measure(l.text).moved)) return;
   const a = tag("a");
   a.download =
     model.name.replaceAll(" ", "") + "." + model.source_sha256.slice(0, 8) + ".spacing.json";
@@ -638,11 +675,20 @@ window.addEventListener("resize", () => {
   renderSizes();
   renderList();
 });
-chooseLabel(0);
-document.fonts
-  .load("24px Proof")
+// Begin on the actual change while preserving the supplied list order.
+const targets = model.drawings.flatMap((d) => Array.from(d.group || d.detach));
+const first = labels.findIndex(
+  ({ text }) =>
+    targets.some((c) => text.includes(c)) || [...edits.keys()].some((pair) => text.includes(pair)),
+);
+chooseLabel(Math.max(0, first));
+Promise.all(
+  (model.originalInk ? ["Proof", "Baseline"] : ["Proof"]).map((f) =>
+    document.fonts.load("24px " + f),
+  ),
+)
   .then((fonts) => {
-    if (!fonts.length) throw Error("Missing font");
+    if (fonts.some((f) => !f.length)) throw Error("Missing font");
     render();
   })
   .catch(() => {

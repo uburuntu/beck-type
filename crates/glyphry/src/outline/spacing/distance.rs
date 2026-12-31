@@ -7,7 +7,7 @@ use kurbo::{
 use topology::Ink;
 
 // Ordinary gaps need sub-unit accuracy. Resolve potential contact more finely.
-const EPS: f64 = 0.001;
+const EPS: f64 = 1e-6;
 pub(super) const TOUCH: f64 = 1e-8;
 
 #[derive(Debug, Copy, Clone, PartialEq, Eq, serde::Serialize)]
@@ -172,7 +172,7 @@ fn search(a: QuadBez, b: QuadBez, best: &mut Gap, budget: &mut usize, depth: u8)
     // min_gap policies use whole font units. Near an integer, refine
     // the bound so rounding a witness up cannot hide a narrow miss.
     let tolerance = |gap: f64| {
-        if (gap - gap.round()).abs() <= EPS * 2. {
+        if (gap - gap.round()).abs() <= 0.002 {
             TOUCH
         } else {
             EPS

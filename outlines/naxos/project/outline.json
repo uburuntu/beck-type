@@ -1,0 +1,28 @@
+{
+  "page": {
+    "top": -50,
+    "height": 800,
+    "baseline": 700
+  },
+  "ascent": 825,
+  "cap_height": 700,
+  "space": 220,
+  "drawings": {
+    "NΝ": "north.svg",
+    "AΑ": "arch.svg",
+    "X": "cross.svg",
+    "OΟ": "olive.svg",
+    "S": "surf.svg",
+    "Ξ": "horizon.svg",
+    "Σ": "port.svg"
+  },
+  "kern": {
+    "NA": -82,
+    "ΝΑ": -82,
+    "AX": 14,
+    "ΟΣ": -36,
+    "XO": -30,
+    "ΑΞ": 13,
+    "ΞΟ": -29
+  }
+}
