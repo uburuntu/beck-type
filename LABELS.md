@@ -22,6 +22,49 @@ labels**. Change the direction and watch the position of the clock and
 fare. The live row uses a locally installed font. The outlines keep their
 original shapes even when the browser cannot find that font.
 
+## Compare two exports
+
+A drawing change and a spacing change are different questions. Use
+`glyphry compare` for direct mappings, outlines, widths and left bearings.
+Use `compare-text` on the actual labels to catch kerning, ligatures or
+mark placement. Both take TTF or WOFF2 input.
+
+```sh
+glyphry compare arcade/pip/PipOrchard.ttf arcade/pip/revised.ttf
+glyphry compare-text arcade/pip/PipOrchard.ttf arcade/pip/revised.ttf 'Алёна 00'
+printf '%s' '["O!","Алёна 01","00 11"]' | glyphry compare-text arcade/pip/PipOrchard.ttf arcade/pip/revised.ttf --samples -
+```
+
+Use `--samples labels.json` for a local JSON array of nonempty strings.
+For private samples, redirect a local file into `--samples -`. Keep the
+original labels in order. The report uses zero-based indices and UTF-8
+byte ranges. It does not repeat the strings, but the measurements may
+still identify a label. Keep the report private too.
+
+Each `advances` pair gives the old and new total in font units. The two
+`line_metrics` records include the selected ascent, signed descent, line
+gap and any OS/2 Windows clipping metrics. Both fonts use the same
+explicit flags and their own defaults elsewhere. A matching report
+checks line metrics and the visual sequence of cluster spans, advances
+and offsets, even when several glyphs share the same cluster.
+
+- An aligned entry in `changes` points to the glyphs whose own advances
+  or offsets moved. A single width change can push every later letter.
+- A `different_clusters` entry reports the first structural change,
+  such as a ligature splitting in two. Further positions may no longer
+  correspond.
+- A line-only change gives `matches: false` and an empty `changes` list.
+  In the direct drawing comparison, differing line metrics are reported
+  separately and do not alter the expected character sets.
+- A mismatch exits 1 with a JSON report on stdout. An incomplete label,
+  unsupported setting or different em size gives an error on stderr.
+  Pair this check with the artwork check and a visual proof. Glyph IDs
+  may change in a web export. An alternate with equal spacing can pass.
+
+[The spacing controls](tools/check_spacing.py) include disappearing
+kerning, compensating shifts, a changed offset, a ligature and a
+renumbered WOFF2. [Knotbit](outlines/knotbit/) compares 13,689 pairs.
+
 ## Pick an instance and a drawing
 
 Inspect the exact TTF or WOFF2 you plan to use. An empty sample is

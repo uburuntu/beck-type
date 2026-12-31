@@ -44,6 +44,7 @@ def check_clients():
                  ("accents", "arcade/pip", "Zoë Zoe\u0308 Rīga Živilė"),
                  ("derive", "arcade/rally/fonts", "arcade/rally/cuts.json", "arcade/rally/changes.json"),
                  ("compose", "arcade/pip", "arcade/grove/marks.json"),
+                 ("compare-text", "arcade/pip/PipOrchard.ttf", "arcade/pip/revised.ttf", "Алёна 00"),
                  ("compare", "arcade/port/base.ttf", "arcade/port/PortPicnic.ttf"),
                  ("inspect", "missing.ttf", "sample")]:
         python = run(sys.executable, "bindings/python/smoke.py", binary, *args, capture=True)

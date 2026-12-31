@@ -1,8 +1,10 @@
 //! Compare direct default-instance artwork and metrics by Unicode scalar.
 //! Does not compare shaping, instructions, names or unencoded alternates.
-use crate::{digest, proof::Path, sfnt, web::codes};
+mod text;
+use crate::{digest, label::LineMetrics, proof::Path, sfnt, web::codes};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
+pub use text::{Differences, Placement, PositionChange, Sample, placement};
 use ttf_parser::Face;
 
 #[derive(Debug, Default, Serialize, Deserialize, Eq, PartialEq)]
@@ -28,6 +30,10 @@ pub struct Report {
     pub after_sha256: String,
     pub unchanged: usize,
     pub changes: Changes,
+    /// Before and after line spacing if it changed. The character change
+    /// sets above remain scoped to direct mappings, drawings and metrics.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub line_metrics: Option<[LineMetrics; 2]>,
     /// Both measurements for each character in `changes.metrics`.
     #[serde(skip_serializing_if = "BTreeMap::is_empty")]
     pub metric_details: BTreeMap<char, MetricChange>,
@@ -87,7 +93,9 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
             _ => return Err("unresolved mapping".into()),
         }
     }
+    let lines = [LineMetrics::read(&a), LineMetrics::read(&b)];
     Ok(Report {
+        line_metrics: (lines[0] != lines[1]).then_some(lines),
         before_sha256: digest(before),
         after_sha256: digest(after),
         unchanged,

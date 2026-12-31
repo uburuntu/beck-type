@@ -46,3 +46,10 @@ patches. Write the entire array as JSON to a new file. Pass that file to
 CLI failures raise GlyphryError with status and report. An unexpected
 comparison carries the full change report. The input text and paths are
 process arguments, so avoid private data on shared machines.
+
+
+For placement checks, pass `compare-text` the two font paths, then
+`--samples` and the path to a JSON array of labels. This keeps the
+labels out of the argument list. A mismatch raises `GlyphryError`
+with the [full spacing report](../LABELS.md#compare-two-exports).
+Retain your sample order to interpret the indices.

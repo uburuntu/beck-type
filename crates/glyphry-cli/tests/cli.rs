@@ -225,3 +225,51 @@ fn propose_help_and_two_illustrated_drawings() {
     assert_eq!(patch[0].source_sha256, patch[1].source_sha256);
     assert!(!run(&args[..5]).status.success());
 }
+
+#[test]
+fn compare_samples_keeps_private_text_out_of_results_and_diagnostics() {
+    use std::io::Write;
+    use std::process::Stdio;
+    let font = concat!(env!("CARGO_MANIFEST_DIR"), "/../../arcade/pip/revised.ttf");
+    let check = |samples: &str| {
+        let mut child = Command::new(env!("CARGO_BIN_EXE_glyphry"))
+            .args(["compare-text", font, font, "--samples", "-"])
+            .stdin(Stdio::piped())
+            .stderr(Stdio::piped())
+            .stdout(Stdio::piped())
+            .spawn()
+            .unwrap();
+        child
+            .stdin
+            .take()
+            .unwrap()
+            .write_all(samples.as_bytes())
+            .unwrap();
+        let result = child.wait_with_output().unwrap();
+        for stream in [&result.stdout, &result.stderr] {
+            assert!(!String::from_utf8_lossy(stream).contains("Vera"));
+        }
+        result
+    };
+    let matched = check(r#"["Vera","00"]"#);
+    assert!(matched.status.success());
+    let report: serde_json::Value = serde_json::from_slice(&matched.stdout).unwrap();
+    assert_eq!(report["checked"], 2);
+    assert_eq!(report["matches"], true);
+    for samples in [
+        r#"["Vera", "Ж🪷"]"#,
+        r#"["Vera",""]"#,
+        r#"["Vera\n00"]"#,
+        r#"["Vera",1]"#,
+        "[]",
+        "Vera",
+    ] {
+        let error = check(samples);
+        assert!(!error.status.success());
+        assert!(error.stdout.is_empty());
+        assert!(
+            serde_json::from_slice::<serde_json::Value>(&error.stderr).unwrap()["error"]
+                .is_string()
+        );
+    }
+}

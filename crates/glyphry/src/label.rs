@@ -72,8 +72,32 @@ pub struct Glyph {
     pub ink: Option<[i64; 4]>,
 }
 
+/// Line spacing for the selected instance, in font units. Descents are
+/// signed. The Windows clipping bounds come from the OS/2 table if present.
+#[derive(Debug, Clone, Copy, Serialize, Eq, PartialEq)]
+pub struct LineMetrics {
+    pub ascent: i16,
+    pub descent: i16,
+    pub line_gap: i16,
+    pub windows_ascent: Option<i16>,
+    pub windows_descent: Option<i16>,
+}
+impl LineMetrics {
+    pub(crate) fn read(face: &ttf_parser::Face<'_>) -> Self {
+        let os = face.tables().os2;
+        Self {
+            ascent: face.ascender(),
+            descent: face.descender(),
+            line_gap: face.line_gap(),
+            windows_ascent: os.map(|t| t.windows_ascender()),
+            windows_descent: os.map(|t| t.windows_descender()),
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct Report {
+    pub line_metrics: LineMetrics,
     pub sha256: String,
     pub upem: i32,
     pub axes: BTreeMap<String, Axis>,
@@ -122,100 +146,129 @@ pub(crate) fn layout(
     text: &str,
     options: Options<'_>,
 ) -> Result<Report, String> {
-    if text.len() > u32::MAX as usize
-        || text
-            .chars()
-            .any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}'))
-    {
-        return Err("expected a single printable label without line breaks".into());
-    }
-    let language = options
-        .language
-        .map(|tag| {
-            let parsed = language_tags::LanguageTag::parse(tag)
-                .map_err(|_| "expected a BCP 47 language tag")?;
-            parsed
-                .validate()
-                .map_err(|_| "language tag failed BCP 47 validation")?;
-            Ok::<_, &str>(parsed.to_string())
+    Instance::new(face, bytes, options)?.shape(text)
+}
+
+/// One decoded face, variation choice and feature set for a whole list of
+/// independent labels. Script segmentation and direction still run per label.
+pub(crate) struct Instance<'f, 'b> {
+    face: &'f Face<'b>,
+    sha256: String,
+    forced: Option<Level>,
+    language: Option<String>,
+    settings: settings::Resolved,
+}
+
+impl<'f, 'b> Instance<'f, 'b> {
+    pub fn new(face: &'f mut Face<'b>, bytes: &[u8], options: Options<'_>) -> Result<Self, String> {
+        let language = options
+            .language
+            .map(|tag| {
+                let parsed = language_tags::LanguageTag::parse(tag)
+                    .map_err(|_| "expected a BCP 47 language tag")?;
+                parsed
+                    .validate()
+                    .map_err(|_| "language tag failed BCP 47 validation")?;
+                Ok::<_, &str>(parsed.to_string())
+            })
+            .transpose()?;
+        let forced = options.direction.map(|d| match d {
+            Direction::Ltr => Level::ltr(),
+            Direction::Rtl => Level::rtl(),
+        });
+
+        let settings = settings::resolve(face, &options)?;
+        Ok(Self {
+            face,
+            sha256: super::digest(bytes),
+            language,
+            forced,
+            settings,
         })
-        .transpose()?;
-    let forced = options.direction.map(|d| match d {
-        Direction::Ltr => Level::ltr(),
-        Direction::Rtl => Level::rtl(),
-    });
-    let bidi = ParagraphBidiInfo::new(text, forced);
-    let scripts = Scripts::new(text);
-    let settings = settings::resolve(face, &options)?;
-    let mut report = Report {
-        axes: settings.axes,
-        features: settings.features,
-        available_features: settings.available_features,
-        sha256: super::digest(bytes),
-        upem: face.units_per_em(),
-        direction: bidi.paragraph_level.into(),
-        first_strong: bidi.original_classes.iter().find_map(|c| match c {
-            BidiClass::L => Some(Direction::Ltr),
-            BidiClass::R | BidiClass::AL => Some(Direction::Rtl),
-            _ => None,
-        }),
-        language,
-        glyphs: Vec::new(),
-        runs: Vec::new(),
-        grapheme_bytes: scripts.edges,
-        script_conflicts: scripts.conflicts,
-        bidi_controls: text
-            .char_indices()
-            .filter_map(|(i, c)| is_bidi_control(c).then_some(i))
-            .collect(),
-        missing_direct: text
-            .chars()
-            .filter(|&c| face.glyph_index(c).is_none())
-            .map(|c| format!("U+{:04X}", c as u32))
-            .collect(),
-        shaped_missing: false,
-        unrendered: Vec::new(),
-        covered_blanks: Vec::new(),
-        mark_review: Vec::new(),
-        unchecked_marks: placement::unchecked(text),
-    };
-    if text.is_empty() {
-        return Ok(report);
     }
-    let (levels, visual) = bidi.visual_runs(0..text.len());
-    for slice in visual {
-        let level = levels[slice.start];
-        let edge = |byte| {
-            report
-                .grapheme_bytes
-                .binary_search(&byte)
-                .map_err(|_| "direction change within one grapheme is unsupported")
+    pub fn shape(&self, text: &str) -> Result<Report, String> {
+        let face = self.face;
+        let settings = &self.settings;
+        if text.len() > u32::MAX as usize
+            || text
+                .chars()
+                .any(|c| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}'))
+        {
+            return Err("expected a single printable label without line breaks".into());
+        }
+        let bidi = ParagraphBidiInfo::new(text, self.forced);
+        let scripts = Scripts::new(text);
+        let mut report = Report {
+            axes: settings.axes.clone(),
+            features: settings.features.clone(),
+            available_features: settings.available_features.clone(),
+            sha256: self.sha256.clone(),
+            line_metrics: LineMetrics::read(face),
+            upem: face.units_per_em(),
+            direction: bidi.paragraph_level.into(),
+            first_strong: bidi.original_classes.iter().find_map(|c| match c {
+                BidiClass::L => Some(Direction::Ltr),
+                BidiClass::R | BidiClass::AL => Some(Direction::Rtl),
+                _ => None,
+            }),
+            language: self.language.clone(),
+            glyphs: Vec::new(),
+            runs: Vec::new(),
+            grapheme_bytes: scripts.edges,
+            script_conflicts: scripts.conflicts,
+            bidi_controls: text
+                .char_indices()
+                .filter_map(|(i, c)| is_bidi_control(c).then_some(i))
+                .collect(),
+            missing_direct: text
+                .chars()
+                .filter(|&c| face.glyph_index(c).is_none())
+                .map(|c| format!("U+{:04X}", c as u32))
+                .collect(),
+            shaped_missing: false,
+            unrendered: Vec::new(),
+            covered_blanks: Vec::new(),
+            mark_review: Vec::new(),
+            unchecked_marks: placement::unchecked(text),
         };
-        let start = edge(slice.start)?;
-        let end = edge(slice.end)?;
-        let mut spans = Vec::new();
-        let mut i = start;
-        while i < end {
-            let script = scripts.values[i];
-            let from = report.grapheme_bytes[i];
-            i += 1;
-            while i < end && scripts.values[i] == script {
+        if text.is_empty() {
+            return Ok(report);
+        }
+        let (levels, visual) = bidi.visual_runs(0..text.len());
+        for slice in visual {
+            let level = levels[slice.start];
+            let edge = |byte| {
+                report
+                    .grapheme_bytes
+                    .binary_search(&byte)
+                    .map_err(|_| "direction change within one grapheme is unsupported")
+            };
+            let start = edge(slice.start)?;
+            let end = edge(slice.end)?;
+            let mut spans = Vec::new();
+            let mut i = start;
+            while i < end {
+                let script = scripts.values[i];
+                let from = report.grapheme_bytes[i];
                 i += 1;
+                while i < end && scripts.values[i] == script {
+                    i += 1;
+                }
+                spans.push((from..report.grapheme_bytes[i], script));
             }
-            spans.push((from..report.grapheme_bytes[i], script));
+            // Rustybuzz orders glyphs inside the span. Reverse only the
+            // sequence of script spans within an odd directional run.
+            if level.is_rtl() {
+                spans.reverse();
+            }
+            for (range, script) in spans {
+                report.append(face, text, range, script, level, &settings.switches)?;
+            }
         }
-        // Rustybuzz orders glyphs inside the span. Reverse only the
-        // sequence of script spans within an odd directional run.
-        if level.is_rtl() {
-            spans.reverse();
-        }
-        for (range, script) in spans {
-            report.append(face, text, range, script, level, &settings.switches)?;
-        }
+        blanks::distinguish(face, &mut report);
+        report.mark_review = placement::review(text, &report.glyphs);
+        Ok(report)
     }
-    blanks::distinguish(face, &mut report);
-    report.mark_review = placement::review(text, &report.glyphs);
-    Ok(report)
 }
 
 fn is_bidi_control(c: char) -> bool {

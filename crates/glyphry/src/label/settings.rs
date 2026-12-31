@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use ttf_parser::Tag;
 
 /// Range and selected design coordinate of a variable font axis.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Clone, Serialize)]
 pub struct Axis {
     pub min: f32,
     pub default: f32,

@@ -19,6 +19,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
+  compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
+  compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
@@ -33,7 +35,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   -V, --version
   -h, --help
 
-Flags after inspect, proof or preview
+Flags after inspect, proof, preview or compare-text
   --direction auto|ltr|rtl         Set paragraph direction
   --language TAG                   Choose a language
   --axis TAG=VALUE                 Select a variable axis, e.g. wght=650
@@ -112,7 +114,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -156,6 +158,34 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 value["matches"] = json!(allowed == report.changes);
             }
             Ok(value)
+        }
+        ["compare-text", old, new, args @ ..] => {
+            let (labels, flags) = match args {
+                ["--samples", file, flags @ ..] => {
+                    let data = if *file == "-" {
+                        use std::io::Read;
+                        let mut data = Vec::new();
+                        std::io::stdin()
+                            .read_to_end(&mut data)
+                            .map_err(|_| "cannot read samples")?;
+                        data
+                    } else {
+                        read(file)?
+                    };
+                    let labels: Vec<String> = serde_json::from_slice(&data)
+                        .map_err(|_| "expected a JSON array of labels")?;
+                    (labels, flags)
+                }
+                [] | ["--samples"] => return Err("invalid_arguments".into()),
+                [text, flags @ ..] => (vec![text.to_string()], flags),
+            };
+            let options = label_options(flags)?;
+            Ok(json!(glyphry::compare::placement(
+                &read(old)?,
+                &read(new)?,
+                &labels,
+                options
+            )?))
         }
         ["inspect", font, text, flags @ ..] => {
             let options = label_options(flags)?;
@@ -244,6 +274,7 @@ fn command_help(name: &str) -> bool {
         "web-plan" | "web" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "prepare" => "# Draw smooth letters",
+        "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
         "derive" => "# Derive related styles",
         "compose" | "accents" => "# Share accents",

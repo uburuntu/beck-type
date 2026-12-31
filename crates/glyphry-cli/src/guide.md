@@ -77,6 +77,22 @@ Compare two files with glyphry compare old.ttf Lantern.ttf. An optional
 third argument is a JSON file of exact change sets, such as {"redrawn":["A"]}.
 Omitted groups (added, removed, redrawn, metrics) must be empty.
 
+# Check two exports
+
+    glyphry compare old.ttf new.ttf
+    glyphry compare-text old.ttf new.ttf "TIDE / ПРИЛИВ"
+    glyphry compare-text old.ttf new.ttf --samples labels.json
+
+Compare checks direct drawings, advances and left bearings at defaults.
+Use compare-text to check actual advances, offsets, visual cluster ranges
+and line metrics after shaping. Supply a label or a JSON array of labels.
+Use --samples - to read JSON from stdin and keep text off the command line.
+Each advances pair is [old, new] in font units. Changes use zero-based
+sample indices and UTF-8 byte ranges. A mismatch returns a report on stdout
+and exit status 1. Invalid or incomplete samples give a diagnostic on stderr.
+A different drawing with identical positioning can pass compare-text.
+Run both checks for a redesign.
+
 # Review a group
 
 For CHANGES.json use a partial art.json object. Each key is a single
