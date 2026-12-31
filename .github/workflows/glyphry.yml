@@ -69,3 +69,9 @@ jobs:
           python3 arcade/families.py
           python3 arcade/post/build.py "$RUNNER_TEMP/pine-post.html" --binary ./target/debug/glyphry
           python3 arcade/rally/build.py "$RUNNER_TEMP/rally.html" --binary ./target/debug/glyphry
+      - name: Draw, download and reopen single-style and family Studio edits
+        run: |
+          python3 -m pip install playwright==1.62.0
+          python3 -m playwright install --with-deps --only-shell chromium
+          python3 arcade/studio_test.py
+          python3 arcade/family_studio_test.py

@@ -26,6 +26,23 @@ The report gives a `directory` under `dist` with one TTF per style,
 `family.css` and the notice. Keep that folder together for a private
 trial. Keep the design private until ownership and terms are settled.
 
+## Draw by eye
+
+For a fresh look at the accepted family, run `glyphry studio . studio.html`.
+Open the HTML locally. Choose a letter, then use the style buttons to
+switch between drawings. Drag to paint or erase. Enter a sample line to
+see the lettering side by side. New letters need ink in every style.
+Use **Copy from** on an empty style for an independent starting point.
+
+Review linked drawings and spacing before downloading `family.patch`.
+Move it here. Preview it with `glyphry preview . family.patch "A AA" new.svg`,
+using your own sample. Apply it with `glyphry apply . family.patch`.
+
+To refine a proposal before applying it, run
+`glyphry studio . first.patch review.html` while the original project
+is still unchanged. This downloads `reviewed.patch`. Use that filename
+for preview and apply. Regenerate Studio after applying a patch.
+
 ## Draw another character
 
 Copy `changes.json` to a new file. Change the A key in every style to

@@ -8,11 +8,13 @@ pub(crate) use edit::apply_locked;
 pub use edit::{Proposal, preview, propose};
 mod output;
 mod source;
+mod studio;
 mod style;
 use crate::{Project, project, read};
 pub use output::Preview;
 use serde_json::{Value, json};
 use std::path::Path;
+pub(crate) use studio::snapshot as studio_snapshot;
 pub(crate) use style::Metadata;
 pub use style::Style;
 

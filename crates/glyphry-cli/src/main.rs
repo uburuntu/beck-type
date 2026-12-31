@@ -217,10 +217,12 @@ fn command_help(name: &str) -> bool {
         .find(|s| s.starts_with(topic.trim_start_matches("# ")))
         .unwrap_or("See glyphry guide.");
     println!("\n{text}");
-    if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
-        && let Some(family) = guide
-            .split("\n\n# ")
-            .find(|s| s.starts_with("Draw a family"))
+    if matches!(
+        name,
+        "init" | "studio" | "build" | "propose" | "preview" | "apply"
+    ) && let Some(family) = guide
+        .split("\n\n# ")
+        .find(|s| s.starts_with("Draw a family"))
     {
         println!("\n{family}");
     }

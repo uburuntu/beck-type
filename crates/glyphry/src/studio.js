@@ -1,85 +1,53 @@
-"use strict";
-const $ = (id) => document.getElementById(id);
-const { family, tiles, proposed, composition } = JSON.parse($("project").textContent);
-const incoming = new Map(proposed.map((e) => [e.target, e]));
-const groupFile = incoming.size ? "reviewed.patch" : "group.patch";
-$("incoming").hidden = !incoming.size;
-$("save").hidden = !!incoming.size;
-$("group").textContent = "Download " + groupFile;
-$("family").textContent = family;
-const chars = Object.keys(tiles).filter((c) => c.trim());
-$("count").textContent = chars.length + " drawings";
+const project = JSON.parse($("project").textContent);
+const { family, composition } = project;
+const multiple = !!project.cuts;
+const cuts = new Map((project.cuts ?? [project]).map((data) => [data.key, new Cut(data)]));
+const first = cuts.values().next().value;
+const chars = Object.keys(first.tiles).filter((c) => c.trim());
+const reviewing = project.reviewing ?? !!first.incoming.size;
+const groupFile = reviewing ? "reviewed.patch" : multiple ? "family.patch" : "group.patch";
 const grid = $("grid"),
-  ctx = grid.getContext("2d"),
-  buttons = new Map(),
-  drafts = new Map();
+  ctx = grid.getContext("2d");
+const buttons = new Map(),
+  cards = new Map(),
+  saved = new Map();
 const ink = "#17383a",
   red = "#f37148";
-let selected,
+let active = first,
+  selected,
   rows,
   cell,
-  historyStack,
   brush,
+  savedFamily,
   cursor = [0, 0],
-  keyboard = false;
-const name = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
-// A draft can exist without any override. Links then follow their source,
-// even if the creator visited the linked tile before changing its donor.
-const overrides = new Map(),
-  saved = new Map();
-const identify = (c) => c + " (" + name(c) + ")";
-const hasInk = (tile) => tile.some((line) => line.includes("#"));
-const equal = (a, b) => !!a && !!b && a.every((line, i) => line === b[i]);
-// The server has already resolved the complete candidate and rejected
-// cycles. A brush stroke can replace a link with rows, never add a cycle.
-const base = (c) => incoming.get(c)?.after ?? tiles[c]?.before;
-const isLink = (c) => typeof base(c) === "string";
-function drawing(c) {
-  while (!overrides.has(c) && isLink(c)) c = base(c);
-  return overrides.get(c) ?? base(c);
-}
-function edits() {
-  const list = [];
-  for (const target of new Set([...overrides.keys(), ...incoming.keys(), ...chars])) {
-    if (!overrides.has(target) && !incoming.has(target) && !isLink(target)) continue;
-    const after = overrides.get(target) ?? base(target);
-    const before = tiles[target]?.before ?? null;
-    const resolved = tiles[target]?.resolved ?? null;
-    if (typeof after === "string") {
-      const result = drawing(target);
-      if (before !== after || !equal(resolved, result))
-        list.push({ target, before, resolved, after, result });
-    } else if (!Array.isArray(before) || !equal(before, after)) {
-      list.push({ target, before, resolved, after });
-    }
-  }
-  return list;
-}
+  keyboard = false,
+  customSample = false;
 function tileButton(c) {
   const b = document.createElement("button");
   b.textContent = c;
   b.title = name(c);
-  b.onclick = () => openTile(c);
+  b.onclick = () => activate(active, c);
   buttons.set(c, b);
   $("tiles").append(b);
 }
-let customSample = false;
-function openTile(c) {
-  if (!select(c)) {
+function activate(cut, c) {
+  if (!validCharacter(c)) {
     $("new").setCustomValidity("Choose one non-space character.");
     $("new").reportValidity();
     return;
   }
+  active = cut;
+  select(c);
   grid.focus({ preventScroll: true });
   if (grid.getBoundingClientRect().top < 0 || grid.getBoundingClientRect().bottom > innerHeight) {
-    $(incoming.size ? "pending" : "tile").scrollIntoView({ block: "start" });
+    $(multiple ? "cuts" : reviewing ? "pending" : "tile").scrollIntoView({ block: "start" });
   }
 }
-function select(c) {
-  if (!c || [...c].length !== 1 || !c.trim() || /[\uD800-\uDFFF]/u.test(c)) {
-    $("status").textContent = "Choose one non-space character.";
-    return;
-  }
+function validCharacter(c) {
+  return c && [...c].length === 1 && c.trim() && !/[\uD800-\uDFFF]/u.test(c);
+}
+function select(c, previousWidth) {
+  brush = null;
   buttons.get(selected)?.setAttribute("aria-pressed", "false");
   selected = c;
   for (const b of $("pending").children)
@@ -89,33 +57,31 @@ function select(c) {
   if (!buttons.has(c)) tileButton(c);
   buttons.get(c).setAttribute("aria-pressed", "true");
   const width = Math.min(64, Math.max(1, Math.round(Number($("width").value) || 8)));
-  if (!drafts.has(c) || (!drawing(c) && !drafts.get(c).undo.length))
-    drafts.set(c, { blank: Array(16).fill(".".repeat(width)), undo: [] });
-  const draft = drafts.get(c);
-  rows = (drawing(c) ?? draft.blank).slice();
-  historyStack = draft.undo;
+  rows = active.open(c, previousWidth ?? width);
   cursor = [0, 0];
   keyboard = false;
-  $("tile").textContent = c + "  ·  " + rows[0].length + " × 16";
+  $("tile").textContent =
+    c + "  ·  " + rows[0].length + " × 16" + (multiple ? "  ·  " + active.label : "");
   $("code").textContent = name(c);
-  if (!customSample && !$("sample").value.includes(c))
+  if (!customSample && !$("sample").value.includes(c)) {
     $("sample").value = [chars[0] || c, c, chars.at(-1) || c, " ", c, c, c].join("");
+  }
   resize();
-  return true;
 }
 function remember() {
-  historyStack.push(overrides.get(selected)?.slice() ?? null);
+  active.remember(selected);
 }
 function update() {
-  const donor = isLink(selected) ? drawing(base(selected)) : base(selected);
-  if (equal(rows, donor) || (!donor && !hasInk(rows))) overrides.delete(selected);
-  else overrides.set(selected, rows);
+  active.update(selected, rows);
   render();
 }
 function resize() {
   cell = Math.max(
     10,
-    Math.min(26, Math.floor((grid.parentElement.clientWidth - 16) / rows[0].length)),
+    Math.min(
+      multiple ? Math.min(21, Math.max(15, Math.floor((innerHeight - 480) / 16))) : 26,
+      Math.floor((grid.parentElement.clientWidth - 16) / rows[0].length),
+    ),
   );
   grid.width = cell * rows[0].length;
   grid.height = cell * 16;
@@ -123,36 +89,90 @@ function resize() {
 }
 function paint(context, tile, x0, scale, color) {
   tile.forEach((line, y) =>
-    [...line].forEach((value, x) => {
-      if (value === "#") {
+    [...line].forEach((v, x) => {
+      if (v === "#") {
         context.fillStyle = color;
         context.fillRect(x0 + x * scale, y * scale, scale, scale);
       }
     }),
   );
 }
-function preview() {
-  const word = [...$("sample").value.normalize("NFC")].map(drawing);
-  for (const [id, scale] of [
-    ["small", 1],
-    ["medium", 2],
-    ["large", 4],
-  ]) {
-    const surface = $(id),
-      pen = surface.getContext("2d");
-    surface.width = scale * word.reduce((sum, t) => sum + (t?.[0].length ?? 7) + 1, 0);
-    surface.height = scale * 16;
-    let x = 0;
-    for (const tile of word) {
-      if (tile) paint(pen, tile, x, scale, id === "medium" ? "#fff9e9" : ink);
-      else {
-        pen.fillStyle = red;
-        pen.fillRect(x, scale * 3, 7 * scale, 9 * scale);
+function drawText(surface, cut, word, scale, dark) {
+  // Use ink and pen positions, so overhangs on both ends remain visible.
+  const pen = surface.getContext("2d"),
+    glyphs = [];
+  let x = 0,
+    left = 0,
+    right = 0;
+  for (const c of word) {
+    const tile = cut.drawing(c);
+    const [advance, shift] = tile ? cut.metric(c) : [8, 0];
+    if (tile) {
+      for (const line of tile) {
+        const start = line.indexOf("#");
+        if (start < 0) continue;
+        left = Math.min(left, x + shift + start);
+        right = Math.max(right, x + shift + line.lastIndexOf("#") + 1);
       }
-      x += scale * ((tile?.[0].length ?? 7) + 1);
+    }
+    glyphs.push([tile, x + shift]);
+    x += advance;
+  }
+  surface.width = scale * (Math.max(x, right) - left);
+  surface.height = scale * 16;
+  for (const [tile, origin] of glyphs) {
+    if (tile) paint(pen, tile, scale * (origin - left), scale, dark ? "#fff9e9" : ink);
+    else {
+      pen.fillStyle = red;
+      pen.fillRect(scale * (origin - left), scale * 3, 7 * scale, 9 * scale);
     }
   }
 }
+function preview() {
+  const word = [...$("sample").value.normalize("NFC")];
+  drawText($("small"), active, word, 1, false);
+  drawText($("large"), active, word, 4, false);
+  if (!multiple) drawText($("medium"), active, word, 2, true);
+  for (const [cut, { line }] of cards) {
+    line.parentNode.toggleAttribute("data-active", cut === active);
+    drawText(line, cut, word, 2, true);
+  }
+}
+function start() {
+  $("incoming").hidden = !reviewing;
+  $("save").hidden = multiple || reviewing;
+  $("group").textContent = "Download " + groupFile;
+  $("family").textContent = family;
+  for (const c of chars) tileButton(c);
+  $("sample").value = first.tiles["0"] ? (first.tiles["О"] ? "O0О  105080" : "01:23  105080") : "";
+  if (multiple) prepareFamily();
+  if (composition) {
+    $("incoming").textContent =
+      "Accent proposal. Drawing over a composed letter keeps it independent on the next pass. Reset returns to the proposal.";
+  }
+  const { patch, changes } = collect();
+  if (reviewing) {
+    const pending = new Set();
+    $("pending").hidden = false;
+    for (const { cut, target: c, edit } of changes) {
+      if (edit) saved.set(c, JSON.stringify(edit));
+      if (!validCharacter(c) || pending.has(c)) continue;
+      pending.add(c);
+      const b = document.createElement("button");
+      b.textContent = c;
+      b.setAttribute("aria-label", "Review " + identify(c));
+      b.onclick = () => activate(cut, c);
+      $("pending").append(b);
+    }
+    $("sample").value = [...pending].slice(0, 16).join(" ");
+  }
+  savedFamily = JSON.stringify(patch);
+  const initial = changes.find((e) => validCharacter(e.target));
+  active = initial?.cut ?? first;
+  select(initial?.target ?? (first.tiles["0"] ? "0" : chars[0] || "A"));
+  window.onresize = resize;
+}
+
 function render() {
   ctx.fillStyle = "#fffdf5";
   ctx.fillRect(0, 0, grid.width, grid.height);
@@ -167,9 +187,9 @@ function render() {
     ctx.lineWidth = 2;
     ctx.strokeRect(cursor[0] * cell + 2, cursor[1] * cell + 2, cell - 4, cell - 4);
   }
-  const tile = tiles[selected];
-  const changes = edits(),
-    changed = overrides.has(selected);
+  const tile = active.tiles[selected],
+    changed = active.overrides.has(selected);
+  const { changes } = collect();
   const updated = new Set(changes.map((e) => e.target));
   for (const [c, b] of buttons) {
     if (b.hasAttribute("data-change") === updated.has(c) && b.hasAttribute("aria-label")) continue;
@@ -179,9 +199,9 @@ function render() {
   $("count").textContent = buttons.size + " tiles";
   $("reviewButton").textContent = "Review edits (" + changes.length + ")";
   $("reviewButton").disabled = !changes.length;
-  $("save").disabled = !!incoming.size || !!tile?.linked || !changed || !hasInk(rows);
-  $("undo").disabled = !historyStack.length;
-  $("reset").disabled = !historyStack.length && !changed;
+  $("save").disabled = reviewing || !!tile?.linked || !changed || !hasInk(rows);
+  $("undo").disabled = !active.drafts.get(selected).undo.length;
+  $("reset").disabled = $("undo").disabled && !changed;
   $("status").textContent =
     changed && !hasInk(rows)
       ? "This drawing is empty. Add ink or reset it."
@@ -189,17 +209,22 @@ function render() {
         ? "Shared with " +
           [...tile.linked].map(identify).join(", ") +
           ". Use Review edits to check linked tiles."
-        : isLink(selected)
+        : typeof active.base(selected) === "string"
           ? changed
             ? "This edit gives the tile its own drawing."
-            : "Linked to " + identify(base(selected)) + ". Drawing here breaks that link."
-          : incoming.size && updated.has(selected)
+            : "Linked to " + identify(active.base(selected)) + ". Drawing here breaks that link."
+          : reviewing && updated.has(selected)
             ? "Pending proposal. Review the whole set before downloading."
             : !tile && !changed
-              ? "New tile. Paint at least one pixel."
+              ? multiple
+                ? "New tile. Add a drawing in each style."
+                : "New tile. Paint at least one pixel."
               : changed
-                ? "Ready to save alone or review with the set."
+                ? multiple
+                  ? "Review this drawing with the other styles."
+                  : "Ready to save alone or review with the set."
                 : "Choose a cell to start drawing.";
+  if (multiple) renderFamily(changes);
   preview();
 }
 function put(x, y, value) {
@@ -258,163 +283,25 @@ grid.onkeydown = (e) => {
   update();
 };
 $("undo").onclick = () => {
-  const old = historyStack.pop();
-  if (old) overrides.set(selected, old);
-  else overrides.delete(selected);
-  rows = (drawing(selected) ?? drafts.get(selected).blank).slice();
-  render();
+  active.restore(selected);
+  const beforeWidth = active.drafts.get(selected).blank[0].length;
+  const restored = active.drawing(selected);
+  if ((restored?.[0].length ?? beforeWidth) !== rows[0].length) select(selected, beforeWidth);
+  else {
+    rows = active.open(selected, beforeWidth);
+    render();
+  }
 };
 $("reset").onclick = () => {
-  overrides.delete(selected);
-  drafts.delete(selected);
-  select(selected);
+  active.restore(selected, true);
+  select(selected, active.drafts.get(selected).blank[0].length);
 };
 $("sample").oninput = () => {
   customSample = true;
   preview();
 };
-function download(patch, file) {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(patch, null, 2)], { type: "application/json" }),
-  );
-  a.download = file;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  const list = Array.isArray(patch) ? patch : (patch.edits ?? [patch]);
-  for (const item of list) saved.set(item.target, JSON.stringify(item));
-  const code = document.createElement("code");
-  code.textContent = "glyphry apply . " + file;
-  $("status").replaceChildren(
-    "Move " + file + " to the project and run ",
-    code,
-    ". Regenerate Studio before revising these tiles again.",
-  );
-}
-$("save").onclick = () =>
-  download(
-    edits().find((e) => e.target === selected),
-    name(selected) + ".patch",
-  );
-window.addEventListener("beforeunload", (e) => {
-  if (edits().some((item) => saved.get(item.target) !== JSON.stringify(item))) {
-    e.preventDefault();
-    e.returnValue = true;
-  }
-});
-function thumbnail(lines, label) {
-  if (!lines) {
-    const blank = document.createElement("span");
-    blank.textContent = "New";
-    return blank;
-  }
-  const surface = document.createElement("canvas"),
-    pen = surface.getContext("2d");
-  surface.setAttribute("aria-label", label);
-  surface.width = (lines[0].length + 4) * 4;
-  surface.height = 80;
-  pen.translate(8, 8);
-  paint(pen, lines, 0, 4, ink);
-  return surface;
-}
-function review() {
-  const changes = edits(),
-    panel = $("review");
-  const header = document.createElement("div");
-  for (const label of ["Tile", "Before", "After"]) {
-    const tag = document.createElement("span");
-    tag.textContent = label;
-    tag.className = "label";
-    header.append(tag);
-  }
-  panel.replaceChildren(header);
-  for (const { target: c, resolved, after, result } of changes) {
-    const row = document.createElement("div"),
-      info = document.createElement("div");
-    const open = document.createElement("button"),
-      detail = document.createElement("small");
-    open.textContent = c + "  " + name(c);
-    detail.textContent = result
-      ? "Follows " + identify(after)
-      : !resolved
-        ? "New drawing"
-        : typeof tiles[c].before === "string"
-          ? "Detach from " + identify(tiles[c].before)
-          : "Redraw";
-    open.append(detail);
-    open.onclick = () => {
-      $("changes").close();
-      select(c);
-      grid.focus();
-    };
-    info.append(open);
-    if (result && resolved) {
-      const pin = document.createElement("button");
-      pin.className = "pin";
-      pin.textContent = "Detach and keep original";
-      pin.onclick = () => {
-        overrides.set(c, resolved.slice());
-        select(selected);
-        review();
-      };
-      info.append(pin);
-    }
-    row.append(info, thumbnail(resolved, c + " before"), thumbnail(result ?? after, c + " after"));
-    panel.append(row);
-  }
-  const blank = changes
-    .filter((e) => e.target.trim() && !hasInk(e.result ?? e.after))
-    .map((e) => name(e.target));
-  const shared = changes.some((e) => e.result);
-  const stale = Object.entries(composition?.bases ?? {})
-    .filter(([c, b]) => !equal(drawing(c), b))
-    .map(([c]) => identify(c));
-  $("confirm").hidden = !shared;
-  $("accept").checked = false;
-  $("problem").textContent = blank.length ? "Add ink or reset " + blank.join(", ") + "." : "";
-  if (stale.length)
-    $("problem").textContent =
-      "Reset " + stale.join(", ") + " or compose again. These bases changed.";
-  function check() {
-    $("group").disabled = !!stale.length || !!blank.length || (shared && !$("accept").checked);
-  }
-  $("accept").onchange = check;
-  check();
-  $("reviewTitle").textContent = "Review edits (" + changes.length + ")";
-  $("group").onclick = () => {
-    download(composition ? { edits: changes, composition } : changes, groupFile);
-    $("changes").close();
-  };
-}
-$("reviewButton").onclick = () => {
-  review();
-  $("changes").showModal();
-  $("review").scrollTop = 0;
-};
-$("close").onclick = () => $("changes").close();
 $("new").oninput = () => $("new").setCustomValidity("");
-$("add").onclick = () => openTile($("new").value);
+$("add").onclick = () => activate(active, $("new").value);
 $("new").onkeydown = (e) => {
   if (e.key === "Enter") $("add").click();
 };
-for (const c of chars) tileButton(c);
-$("sample").value = tiles["0"] ? (tiles["О"] ? "O0О  105080" : "01:23  105080") : "";
-if (composition) {
-  $("incoming").textContent =
-    "Accent proposal. Drawing over a composed letter keeps it independent on the next pass. Reset returns to the proposal.";
-}
-if (incoming.size) {
-  $("pending").hidden = false;
-  for (const c of incoming.keys()) {
-    if (!c.trim()) continue;
-    const b = document.createElement("button");
-    b.textContent = c;
-    b.setAttribute("aria-label", "Review " + identify(c));
-    b.onclick = () => openTile(c);
-    $("pending").append(b);
-  }
-  $("sample").value = [...incoming.keys()].slice(0, 16).join(" ");
-  for (const edit of edits()) saved.set(edit.target, JSON.stringify(edit));
-}
-select(proposed.find((e) => e.target.trim())?.target ?? (tiles["0"] ? "0" : chars[0] || "A"));
-window.onresize = resize;

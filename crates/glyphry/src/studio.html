@@ -67,47 +67,155 @@ dialog footer button,#reviewButton{width:100%}
 #status{overflow-wrap:anywhere}
 @media(max-width:420px){#review{padding:0 10px}dialog .bar,dialog footer{padding:12px}#save{width:100%}}
 @media(max-width:720px){.layout{grid-template-columns:1fr}main,header>div{padding:14px}section{padding:14px}#tiles{max-height:122px}}
+[hidden]{display:none!important}
+#cuts{display:grid;grid-template-columns:repeat(var(--cuts),minmax(0,1fr));gap:8px;margin:0 0 16px}
+#cuts button{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;padding:8px 3px;font-size:14px}
+#cuts [data-dirty]::after{position:absolute;right:6px;top:6px;content:"";width:8px;height:8px;border-radius:50%;background:#f57e48}
+#cuts button[aria-pressed=true]{color:var(--paper);background:var(--ink);border-color:var(--ink)}
+#cuts canvas,.lettering canvas{display:block;image-rendering:pixelated}
+#cuts canvas{max-width:100%;height:64px;object-fit:contain}
+#cuts span{overflow-wrap:anywhere}
+#metrics{margin-bottom:14px}
+#metrics .fields{display:flex;gap:10px;align-items:end;margin:0 0 8px}
+#metrics label{font-size:13px;font-weight:600;flex:1;min-width:0}
+#metrics input{margin:4px 0 0;font-size:15px}
+#metrics button{font-size:13px}
+#natural{height:40px}
+#bearing{font-variant-numeric:tabular-nums;font-size:13px}
+#metricNote{font-size:13px;color:#335f59}
+#copy{display:flex;align-items:center;gap:8px;margin:10px 0 2px}
+#copy select{border:1px solid #b6b39e;background:#fffdf5;border-radius:7px;color:inherit;padding:8px 7px;font:inherit;min-width:0;flex:1}
+#compare{overflow:auto;background:#163b3d;color:#fff9e9;border-radius:8px;padding:0 12px}
+.lettering{display:flex;flex-direction:column;gap:5px;align-items:start;padding:10px 0}
+.lettering+.lettering{border-top:1px solid #ffffff33}
+.lettering b{position:sticky;left:0;font-size:12px;color:var(--mint)}
+.lettering[data-active] b{color:#ffcf67}
+.families .pad{margin:10px 0}
+.families h1{font-size:clamp(25px,3.5vw,38px);margin-bottom:12px}
+.families header>div{padding-block:14px}
+.families #status{margin-top:10px;min-height:24px}
+.families #tiles{max-height:150px}
+.families #grid{outline-offset:3px}
+.families #review button{display:block}
+#review .metric{font:12px/1.4 ui-monospace,monospace;margin-top:5px}
+#legend{padding:0 20px}
+#metricError{font-weight:600;color:var(--red)}
+#copy button{font-size:14px;background:var(--mint)}
+@media(max-width:720px){
+ .families #cuts{gap:4px;margin-bottom:10px}
+ #cuts button{font-size:12px;line-height:1.25;min-height:95px}
+ #cuts canvas{height:48px}
+ .families #status{font-size:14px}
+ .families main{padding:10px}
+}
+#cycle{display:flex;gap:4px}
+#cycle button{padding:3px 10px}
+#top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.families #top{margin:0 0 14px}
+.families #top h1{margin:0}
+.families #finder{gap:6px;flex:0 1 460px}
+.families #finder a{font-weight:600;color:#244b4c;padding:8px}
+.families #widthLabel{font-size:13px}
+.families #width{width:60px!important}
+.families .pad{position:relative;padding:10px 0}
+.rail{display:none;pointer-events:none;position:absolute;top:10px;bottom:10px;border-left:2px dashed #1480ba}
+.families #actions{gap:7px}
+.families #reviewButton{flex:1;width:auto;margin:0}
+.families #metrics{margin-bottom:10px}
+.families #selectedLabel{margin:14px 0 4px}
+.families #tiles{max-height:158px}
+.families header>div,.families main{max-width:1190px;padding-block:12px}
+.families section{padding:16px}
+.families .layout{align-items:start;grid-template-columns:minmax(320px,0.93fr) minmax(0,1.5fr)}
+.families .lettering{padding:7px 0;gap:3px}
+.families .label{font-size:11px}
+.families .swatch{padding:8px 12px}
+.families .help{margin:8px 0 0}
+.families #review>div{grid-template-columns:minmax(98px,1fr) repeat(2,minmax(0,0.65fr))}
+.families #review>div>div{min-width:0}
+.families #review>div:not(:first-child)>div:last-child{background:#ffdf92;border-radius:6px;padding:3px}
+@media(min-width:721px){
+ #cuts button{display:flex;gap:8px;justify-content:center;align-items:center;padding:4px}
+ #cuts canvas{max-width:50%}
+ #cuts span{min-width:0}
+}
+@media(max-width:720px){
+ .families .layout{grid-template-columns:1fr}
+ .families #finder{flex:1 1 100%}
+ .families #finder a{font-size:13px;padding:4px}
+ .families #finder input,.families #finder button{padding:7px}
+ .families #widthLabel{display:flex;gap:4px;align-items:center}
+ .families #width{width:46px!important}
+ .families header>div{padding-block:8px}
+ .families header strong{font-size:20px}
+ .families #mode{font-size:10px;letter-spacing:1px}
+ .families #top{gap:0;margin-bottom:6px}
+ .families #actions button{padding:9px 8px;font-size:14px}
+ .families section{padding:12px}
+ .families #tile{font-size:16px}
+ .families #cycle button{padding:4px 7px}
+ .families #cuts button{min-height:79px;padding:4px 1px;gap:1px}
+ .families #cuts canvas{height:42px}
+ .families #cycle{margin-left:auto}
+ .families #review button{font-size:12px}
+ .families #review .metric{font-size:11px}
+}
 </style>
-<header><div><strong>Glyphry</strong><small>Tile studio &nbsp; / &nbsp; Offline</small></div></header>
+<header><div><strong>Glyphry</strong><small id="mode">Tile studio &nbsp; / &nbsp; Offline</small></div></header>
 <main>
-<h1 id="family"></h1>
+<div id="top"><h1 id="family"></h1></div>
 <p id="incoming" hidden>Review a proposal before applying it. Underlines mark all pending changes. Reset returns this tile to the proposal.</p>
+<div id="cuts" role="group" aria-label="Style" hidden></div>
 <div class="layout">
 <section>
 <div id="pending" role="group" aria-label="Proposed tiles" hidden></div>
-<div class="bar"><h2 id="tile"></h2><span id="code"></span></div>
-<div class="pad"><canvas id="grid" tabindex="0" aria-label="Pixel editor. Arrow keys move, space toggles ink."></canvas></div>
-<div class="bar"><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save one tile</button></div>
+<div class="bar"><h2 id="tile"></h2><span id="code"></span><span id="cycle" hidden><button id="prev" aria-label="Previous tile">←</button><button id="next" aria-label="Next tile">→</button></span></div>
+<div id="copy" hidden><button id="copyDrawing">Copy from</button><select id="copyFrom" aria-label="Copy a drawing from a style"></select></div>
+<div class="pad"><span class="rail" id="leftRail"></span><span class="rail" id="rightRail"></span><canvas id="grid" tabindex="0" aria-label="Pixel editor. Arrow keys move, space toggles ink."></canvas></div>
+<div id="metrics" hidden>
+<div class="fields">
+<label>Advance<input id="advance" type="number" min="1" max="65" step="1" required></label>
+<label>Shift<input id="shift" type="number" min="-64" max="64" step="1" required></label>
+<button id="natural" title="Use the drawing width plus one with no shift">Default</button>
+</div>
+<div id="bearing"></div>
+<div id="metricNote"></div>
+<div id="metricError" role="alert"></div>
+</div>
+<div class="bar" id="actions"><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save one tile</button></div>
 <button class="primary" id="reviewButton" disabled>Review edits (0)</button>
 <p id="status" role="status"></p>
 <p class="help">Drag to paint or erase. Use the arrow keys and Space for single pixels. The red line marks the baseline.</p>
 </section>
 <aside>
 <section>
-<div class="bar"><h2>Live lettering</h2><span class="label">1× &nbsp; 2× &nbsp; 4×</span></div>
+<div class="bar"><h2>Live lettering</h2><span id="scale" class="label">1× &nbsp; 2× &nbsp; 4×</span></div>
 <input id="sample" aria-label="Sample text" maxlength="100" spellcheck="false">
+<div id="compare" hidden></div>
+<div id="selectedLabel" class="label" hidden></div>
 <div class="swatch"><canvas id="small"></canvas></div>
 <div class="swatch dark"><canvas id="medium"></canvas></div>
 <div class="swatch"><canvas id="large"></canvas></div>
 <div class="help">Grid preview before shaping. Red blocks mark missing tiles.</div>
 </section>
 <section>
-<div class="bar"><h2>Choose a tile</h2><span id="count" class="label"></span></div>
+<div class="bar"><h2 id="picker">Choose a tile</h2><span id="count" class="label"></span></div>
 <div id="tiles"></div>
-<div class="bar"><input id="new" placeholder="Type one character to find or add" aria-label="Find or add a character" style="flex:1"><button id="add">Open</button></div>
-<label>New tile width <input id="width" value="8" type="number" min="1" max="64" style="width:80px"></label>
+<div id="finder" class="bar"><input id="new" placeholder="Type one character to find or add" aria-label="Find or add a character" style="flex:1"><button id="add">Open</button></div>
+<label id="widthLabel">New tile width <input id="width" value="8" type="number" min="1" max="64" style="width:80px"></label>
 </section>
 </aside>
 </div>
-<p>This page is a snapshot. Download your edits before closing it. In the project folder, apply one tile or the reviewed group, then generate a fresh page.</p>
+<p>This page is a snapshot. Download your edits before closing it. In the project folder, apply the downloaded patch, then generate a fresh page.</p>
 
 </main>
 <dialog id="changes" aria-labelledby="reviewTitle">
 <div class="bar"><h2 id="reviewTitle">Review edits</h2><button id="close">Back to drawing</button></div>
+<div id="legend" class="help" hidden>Numbers below each drawing show advance / shift in cells.</div>
 <div id="review"></div>
 <footer>
 <div id="problem" role="alert"></div>
-<label id="confirm" hidden><input id="accept" type="checkbox">I’ve checked the linked tiles and want them to follow their source.</label>
+<label id="confirm" hidden><input id="accept" type="checkbox"><span id="confirmText">I’ve checked the linked tiles and want them to follow their source.</span></label>
 <button class="primary" id="group">Download group.patch</button>
 </footer>
 </dialog>

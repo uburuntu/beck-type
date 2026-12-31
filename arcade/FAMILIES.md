@@ -66,6 +66,60 @@ When that file or `project.json` changes, start a fresh proposal. The
 SDK checks all the cuts and prepares the whole export before replacing
 the source. An interruption can leave an extra complete export in `dist`.
 
+## Draw together in Studio
+
+Open an existing family in a browser or start with the example A. These
+commands create a private family with four styles and one pending letter.
+
+```sh
+glyphry init lamp "Sugar Lamp" --styles Regular,Bold,Italic,BoldItalic
+cd lamp
+glyphry propose . changes.json > first.patch
+glyphry studio . first.patch studio.html
+```
+
+Open the HTML locally. Switch between **Regular**, **Bold**, **Italic**
+and **Bold Italic** to see the same letter in each style. Drag over
+cells to paint or erase. Arrow keys and Space also work in the grid.
+Each style and letter has its own Undo. Reset restores the state you
+opened, including any proposal. For an existing project without a pending
+edit, start with `glyphry studio . studio.html`.
+
+- **Draw a new symbol.** Enter one character, set the blank grid width and
+  choose **Open**. Complete each style. **Copy from** gives a blank style
+  a separate copy you can refine. It creates no link.
+- **Fit the spacing.** Red marks the baseline. The blue guides show the
+  start and end of the advance. A negative side bearing means ink extends
+  beyond a guide. **Shift** moves the drawing. **Default** removes manual
+  spacing. Adjust matched widths in the donor style.
+- **Compare the results.** Enter a line under **Live lettering** and
+  inspect it across the styles. The grid preview places letters using
+  their advances and shifts. Use the shaped proof and the actual font
+  in your project to judge the final result.
+- **Review edits.** Check which style and Unicode character each change
+  touches. A linked letter follows its donor. Choose **Detach and keep
+  original** to give it its own drawing. Confirm the shared changes to
+  download a patch. Missing cuts, crossed ink and mismatched tabular
+  advances block a complete family patch.
+
+Move the downloaded `reviewed.patch` into the project directory.
+A page without an initial proposal downloads `family.patch` instead.
+
+```sh
+glyphry preview . reviewed.patch "A AA" try.svg
+glyphry apply . reviewed.patch
+```
+
+Review the SVG before applying. Each patch pins both project files.
+If either has changed, regenerate the page and repeat the edit. Each
+HTML snapshot includes unpublished artwork. Keep it private.
+
+[Replay the four-style browser test](family_studio_test.py) with
+`python3 arcade/family_studio_test.py` from the repository root with
+Playwright, Chromium and FontTools available. It checks live pixels, the
+downloaded proposals, preview and export hashes, untouched styles,
+coverage, spacing and a stale revision.
+
 ## Start another family
 
 ```sh

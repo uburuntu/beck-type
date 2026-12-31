@@ -116,6 +116,14 @@ Open first.svg and compare the cuts. The source stays blank until apply.
     glyphry show . "A AA"
     glyphry build .
 
+For an offline visual editor, run glyphry studio . studio.html. Choose a
+style to draw on its grid, adjust Advance and Shift and compare the same
+sample in the other styles. Copy from gives an empty style an independent
+copy. Choose Review edits, check links and download family.patch.
+Move it to the project for preview and apply. To refine an existing
+proposal, run glyphry studio . first.patch review.html before applying it.
+Use the downloaded reviewed.patch. Regenerate the page after applying.
+
 Each style in family.json has its own "art" map and independent links.
 Set required and tabular in project.json for the whole family. In a copy
 of changes.json replace A with a new key and draw 16 equal-width rows.

@@ -1,7 +1,7 @@
 //! Prepare an offline drawing surface. The browser proposes grouped edits,
 //! while apply rechecks the original document and builds the font.
 use crate::{document::Document, grid, project, read, revision};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
 /// Draw against a snapshot of the current project.
@@ -17,8 +17,11 @@ pub fn review(dir: &Path, patch: &[u8]) -> Result<String, String> {
 
 fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
     let project = project(dir)?;
+    if project.kind == "family" {
+        return crate::family::studio_snapshot(dir, &project, patch).map(page_html);
+    }
     if project.kind != "grid" {
-        return Err("studio requires a grid project".into());
+        return Err("studio requires a grid or family project".into());
     }
     let original = Document::load(&read(dir, "art.json")?)?.art;
     let revision::Checked {
@@ -33,8 +36,14 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
             composition: None,
         },
     };
+    Ok(page_html(
+        json!({"family":project.family, "tiles":tiles(&original,&active)?, "proposed":proposed, "composition":composition}),
+    ))
+}
+
+pub(crate) fn tiles(original: &grid::Art, active: &grid::Art) -> Result<Value, String> {
     let mut links = BTreeMap::<char, String>::new();
-    for (&c, entry) in &active {
+    for (&c, entry) in active {
         if let grid::Drawing::Link(parent) = entry {
             links.entry(*parent).or_default().push(c);
         }
@@ -43,7 +52,7 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
     for &c in active.keys() {
         let before = original.get(&c);
         let resolved = if before.is_some() {
-            let rows = grid::resolve(&original, c)?;
+            let rows = grid::resolve(original, c)?;
             grid::validate(c, rows)?;
             Some(rows)
         } else {
@@ -54,13 +63,24 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
             json!({"before":before,"resolved":resolved,"linked":links.get(&c)}),
         );
     }
+    Ok(json!(tiles))
+}
+
+fn page_html(project: Value) -> String {
     // Keep user data out of executable script, including script end tags.
-    let data = json!({"family":project.family,"tiles":tiles,"proposed":proposed, "composition":composition})
-        .to_string()
-        .replace('<', "\\u003c");
-    Ok(include_str!("studio.html")
-        .replacen("GLYPHRY_SCRIPT", include_str!("studio.js"), 1)
-        .replacen("GLYPHRY_DATA", &data, 1))
+    let data = project.to_string().replace('<', "\\u003c");
+    let script = concat!(
+        include_str!("studio/cut.js"),
+        "\n",
+        include_str!("studio.js"),
+        "\n",
+        include_str!("studio/family.js"),
+        "\n",
+        include_str!("studio/review.js")
+    );
+    include_str!("studio.html")
+        .replacen("GLYPHRY_SCRIPT", script, 1)
+        .replacen("GLYPHRY_DATA", &data, 1)
 }
 
 #[cfg(test)]

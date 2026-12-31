@@ -107,6 +107,9 @@ Use synthetic text for proofs that you plan to share.
 
 ## Paint instead of editing rows
 
+For two to four styles, [open the family editor](FAMILIES.md#draw-together-in-studio).
+Use the following steps for a single grid.
+
 ```sh
 glyphry studio my-orchard orchard.html
 ```
