@@ -22,7 +22,8 @@ fn help_and_version_are_available_without_a_project() {
         let output = run(&[flag]);
         assert!(output.status.success());
         assert!(output.stderr.is_empty());
-        assert!(String::from_utf8(output.stdout).unwrap().contains("glyphry"));
+        let text = String::from_utf8(output.stdout).unwrap();
+        assert!(text.contains("glyphry"));
     }
 }
 

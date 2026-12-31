@@ -13,14 +13,15 @@ class PlanTests(unittest.TestCase):
         plan = (ROOT / "PLAN.md").read_text(encoding="utf8")
         seen = set()
         active = []
-        in_milestones = False
+        columns = 0
         for line in plan.splitlines():
             cells = [field.strip() for field in line.strip("|").split("|")]
             if cells[:2] == ["ID", "State"]:
-                in_milestones = True
+                columns = len(cells)
             elif not line.startswith("|"):
-                in_milestones = False
-            elif in_milestones and not cells[0].startswith("---"):
+                columns = 0
+            elif columns and not cells[0].lstrip(":").startswith("---"):
+                self.assertEqual(len(cells), columns, line)
                 key, state, *detail = cells
                 self.assertRegex(key, r"^[A-Z]+[0-9]+$")
                 self.assertNotIn(key, seen)
@@ -30,7 +31,7 @@ class PlanTests(unittest.TestCase):
                 if state == "Active":
                     active.append(key)
                 if state == "Proven":
-                    self.assertRegex(line, r"\]\([^)]+\)", key)
+                    self.assertRegex(detail[-1], r"\]\([^)]+\)", key)
         self.assertEqual(len(active), 1, f"Expected one active outcome, found {active}")
 
 

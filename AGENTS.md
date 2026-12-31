@@ -14,7 +14,7 @@ Prefer a proven implementation when it serves the task. The [field guide](refere
 
 Match the evidence to the claim. A regression test can prove that a width survived an edit. A browser can show which font drew a name. A person can decide whether it looks right. For risky changes, demonstrate what should change, what must survive and how a failure is detected. Use synthetic text in shared evidence.
 
-Keep working instructions and tests close to the behavior they cover. Update the [roadmap](PLAN.md#how-this-plan-stays-useful) in the same change when the outcome, evidence or priority moves. Keep routine implementation history in Git. Publishing, changing the software license and modifying other projects need explicit authorization.
+Keep working instructions and tests close to the behavior they cover. Update the [roadmap](PLAN.md#how-this-plan-stays-useful) in the same change when the outcome, evidence or priority moves. Keep routine implementation history in Git. Publishing, spending money, changing the software license and modifying other projects need explicit authorization.
 
 ## Local checks
 
