@@ -14,7 +14,7 @@ glyphry web my-kit/recipe.json another-kit
 Start with an OFL face whose terms permit redistribution and subsetting.
 Check attribution and reserved names yourself. Use a static Regular 400
 TTF or a single variable weight axis spanning 400–600. The operation keeps
-internal names, layout features and license metadata and restricts variable
+internal names, all layout features by default and license metadata and restricts variable
 weight to 400–600. Place base.ttf and its OFL.txt next to your JSON recipe.
 Copy [the example](meridian/full.json), setting both digests with
 `sha256sum base.ttf OFL.txt`. Family sets the CSS alias. Required is a
@@ -33,8 +33,40 @@ kit privately for future edits. Build each change into a new directory.
 
 See the [Sprout Log handoff](sprout/) for a second creator's static
 Regular kit with customized preview, installation steps and font checks.
-The generator never overwrites an existing destination. Carry custom
-preview changes forward separately.
+The generator never overwrites an existing destination.
+
+## Fit a byte budget and retain the page
+
+Set `max_bytes` to the maximum allowed size of font.woff2 alone. Add
+individual letters or symbols outside your ranges with `include`. Each
+must exist in the source. The [Lantern Bay recipe](meridian/lantern/greek.json)
+uses both fields and carries a hand-drawn map through a Greek extension.
+
+```sh
+mkdir map
+cp meridian/base.ttf meridian/OFL.txt map/
+cp meridian/lantern/greek.json meridian/lantern/index.html meridian/lantern/chart.css map/
+glyphry web-plan map/greek.json
+glyphry web map/greek.json coast
+```
+
+Check `ready` even if the planning command succeeded. A required character
+in `source_missing` needs another source or new artwork. If it appears in
+`excluded_by_ranges`, widen the range or add that character to `include`.
+With coverage in place, `web-plan` actually builds and reopens each layout
+in memory. Compare `bytes`, `remaining`, `over_by` and `omitted_features`.
+Decide which shaping behavior matters for the project before exporting.
+The exporter refuses to exceed the cap, even by one byte.
+
+Use `"preview_files": ["index.html", "chart.css"]` to keep hand edits.
+Only listed files travel with the generated kit. Paths are relative to
+the recipe directory and may contain subfolders. Supply regular files
+without symlinks. The compiler reserves the kit's generated filenames
+except for index.html. It records each file's digest in `preview_sha256`.
+Omit index.html for a fresh generated preview. Edit your custom files in
+`coast` and run `glyphry web coast/recipe.json coast-v2` for a new copy.
+Review custom pages before opening them. The compiler copies their bytes
+unchanged, including any scripts or external links.
 
 ## Choose OpenType features
 

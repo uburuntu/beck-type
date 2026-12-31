@@ -13,6 +13,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
+  web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
@@ -31,7 +32,7 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","compose","preview","apply","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
@@ -60,6 +61,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Ok(report)
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
+        ["web-plan", recipe] => glyphry::web::plan(Path::new(recipe)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
         ["compare", old, new, rest @ ..] if rest.len() <= 1 => {
             let report = glyphry::compare::fonts(&read(old)?, &read(new)?)?;

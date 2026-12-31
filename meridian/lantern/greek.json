@@ -1,0 +1,35 @@
+{
+  "family": "Lantern Bay",
+  "source_sha256": "662a196d58f1183bf2d77428b6d5283fe3f45161ab021bea4036bc98e5cac016",
+  "notice_sha256": "30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad",
+  "required": "Łucja Sébastien Ірина Мія Åke Алёна ЁАБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюяёЄІЇєіїҐґ abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789 ↑↓←→↔↕↖↗↘↙ €$₽£₴ ·°′″ Лукʼян ΡΟΛΟΪ Ηλίας Ελένη",
+  "ranges": [
+    [
+      32,
+      591
+    ],
+    [
+      768,
+      879
+    ],
+    [
+      1024,
+      1327
+    ],
+    [
+      7680,
+      7935
+    ],
+    [
+      880,
+      1023
+    ]
+  ],
+  "max_bytes": 35000,
+  "layout": "text",
+  "preview_files": [
+    "index.html",
+    "chart.css"
+  ],
+  "include": "№€₴₽↑↓←→↔↕↖↗↘↙–—‘’“”„′″ℤəʼ"
+}

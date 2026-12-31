@@ -55,7 +55,7 @@ the generated delivery directory.
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `proof::svg` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
-| Deliver a web kit | `web::export` | `web` |
+| Measure and deliver a web kit | `web::plan`, `web::export` | `web-plan`, `web` |
 | Check the isolated Python environment | `doctor` | `doctor` |
 
 Use `cargo doc --locked -p glyphry --no-deps` for the API and a tested

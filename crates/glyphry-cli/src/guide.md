@@ -106,9 +106,24 @@ recipe.json together. The two SHA-256 values pin the original bytes.
 
     {"family":"Sprout","source_sha256":"...","notice_sha256":"...","required":"A","ranges":[]}
 
+    glyphry web-plan recipe.json
     glyphry web recipe.json new-kit
 
 Ranges are inclusive decimal pairs. An empty list retains all mappings.
+An optional "include" string adds individual characters to the ranges.
+Both "include" and "required" must map directly. Use web-plan to see
+source_missing or excluded_by_ranges, then compare the actual WOFF2 bytes
+and features in profiles. Check ready for the chosen layout before export.
+
+Optional "layout" values are "all" (default), "code" (standard features
+and zero), "text" (also removes calt, often used for code ligatures).
+Check the resulting features and test real labels. Enable a supported
+slashed zero via CSS font-feature-settings: "zero" 1. Set "max_bytes"
+to a WOFF2 byte limit. The compiler refuses to exceed it.
+
+To carry custom edits through builds, list files next to the recipe in
+"preview_files": ["index.html", "theme.css"]. Use ordinary relative files
+without symlinks. Build into a fresh directory for each revision.
 Deploy font.css, font.woff2 and OFL.txt together. Keep the editable source
 and recipe. The CSS alias does not change the internal family name.
 

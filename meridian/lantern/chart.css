@@ -1,0 +1,155 @@
+* { box-sizing: border-box }
+:root {
+  --ink: #163f47;
+  --paper: #f9f6ed;
+  --red: #a63923;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.4 "Lantern Bay", ui-monospace, monospace;
+}
+body {
+  max-width: 1090px;
+  padding: clamp(14px, 3vw, 32px);
+  margin: auto;
+}
+[lang="ru"] { color: #42655e }
+[lang="el"] { color: var(--red) }
+b, strong, h1, h2 { font-weight: 600 }
+header { position: relative; margin-bottom: 20px }
+.folio { font-size: clamp(12px, 1.5vw, 14px) }
+.folio b { color: var(--red); margin-right: .6em }
+h1 {
+  font-size: clamp(30px, 5.6vw, 56px);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  margin: 8px 0 0;
+}
+h1 span { font-size: .63em; white-space: nowrap }
+.stamp {
+  width: 10%;
+  position: absolute;
+  top: -4%;
+  right: 0;
+  color: var(--red);
+  transform: rotate(12deg);
+}
+main {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: clamp(24px, 4vw, 46px);
+}
+
+/* The map and its labels scale separately so the type stays legible. */
+figure {
+  margin: 0;
+  align-self: start;
+  border: 2px solid var(--ink);
+}
+.chart { position: relative }
+.chart svg { display: block; width: 100% }
+.north {
+  position: absolute;
+  left: 91%;
+  top: 4%;
+  font-weight: 600;
+  font-size: clamp(13px, 1.4vw, 17px);
+  transform: translateX(-50%);
+}
+.pin {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  width: 1.9em;
+  height: 1.9em;
+  background: var(--ink);
+  color: white;
+  border-radius: 50%;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: clamp(13px, 1.4vw, 17px);
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 2px #fbf6df;
+}
+.pin > span {
+  position: absolute;
+  font-size: clamp(12px, 1.3vw, 16px);
+  line-height: 1.14;
+  text-align: center;
+  color: var(--ink);
+  background: #faf4dfed;
+  padding: 3px 5px;
+  border-radius: 3px;
+  bottom: calc(100% + 3px);
+  left: 50%;
+  transform: translateX(-50%);
+}
+.side > span {
+  bottom: 50%;
+  left: calc(100% + 4px);
+  transform: translateY(50%);
+  text-align: left;
+}
+.quay > span { transform: translateX(-13%) }
+.pin:hover, .pin:focus { background: var(--red) }
+figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: clamp(13px, 1.55vw, 17px);
+}
+.coords { font-feature-settings: "zero" 1 }
+
+/* Each map pin targets the corresponding stop in this key. */
+section { min-width: 0 }
+h2, .fare { border-top: 2px solid var(--ink); padding-top: 10px }
+h2 { margin: 0 0 10px; font-size: clamp(18px, 2vw, 22px) }
+h2 span, .fare strong { float: right }
+ol { list-style: none; counter-reset: route; padding: 0; margin: 0 }
+li {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 10px 0;
+  border-top: 1px solid #acc1b5;
+  counter-increment: route;
+  scroll-margin: 16vh;
+}
+li:target { background: #fbe7b4 }
+li::before { content: counter(route); font-weight: 600; color: var(--red) }
+li div { flex: 1 }
+li span:not([lang="en"]) { font-size: .88em }
+li [lang="el"] { display: block; letter-spacing: .04em }
+.fare strong { color: var(--red) }
+label { display: block; font-size: 14px; margin: 18px 0 6px }
+input {
+  font: inherit;
+  font-size: 18px;
+  color: var(--ink);
+  background: #fffdf5;
+  border: 1px solid #648481;
+  width: 100%;
+  padding: 10px;
+}
+footer {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 13px;
+}
+footer a { color: inherit; text-underline-offset: 3px }
+@media (max-width: 760px) {
+  body { max-width: 560px }
+  main { display: block }
+  h1 span { display: block; margin-top: 5px }
+  .stamp { width: 16%; top: auto; bottom: 0 }
+  section { margin-top: 18px }
+}
+@media (max-width: 400px) {
+  .pin > span { padding: 1px 3px }
+  .pin:nth-of-type(-n+2) > span { bottom: calc(100% + 1px) }
+}

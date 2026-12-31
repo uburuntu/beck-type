@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lantern Bay · Бухта Фонарей</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="font.css">
+  <link rel="stylesheet" href="chart.css">
+</head>
+<body>
+  <header>
+    <div class="folio"><b>LB / 06</b> Walking map · <span lang="ru">Пеший маршрут</span></div>
+    <h1>Lantern Bay <span lang="ru">Бухта Фонарей</span></h1>
+    <svg class="stamp" viewBox="-62 -62 124 124" aria-hidden="true">
+      <circle r="58" stroke="currentColor" stroke-width="2" fill="none"/>
+      <circle r="53" stroke="currentColor" stroke-dasharray="1 3" stroke-width="3" fill="none"/>
+      <path fill="currentColor" d="M-11-18V-30H11V-18H6V-26H-6V-18ZM-15-33L0-44L15-33ZM-15-16H15V-12H10L15 20H-15L-10-12H-15ZM-20 23H20V27H-20Z"/>
+      <path fill="#f9f6ed" d="M-6-12H6L7-5L-8 2ZM-9 11L9 3L10 12L-10 20Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.5" d="M-15-23L-34-31M-15-21L-42-18M-15-19L-40-5M15-23L34-31M15-21L42-18M15-19L40-5M-30 29q8 9 15 4t15 0t15 0t15-4"/>
+    </svg>
+  </header>
+  <main>
+    <figure>
+      <div class="chart">
+        <svg viewBox="0 0 500 500" aria-hidden="true">
+          <defs>
+            <path id="shore" d="M0 0H500V122L477 135 460 131 431 150 381 166 353 164 325 173 311 198 264 199 244 215 230 244 208 245 208 270 239 280 290 274 313 291 355 293 389 314 427 306 468 290 500 291V500H0Z"/>
+            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+              <path d="M0 50V0H50" stroke="#345349" stroke-opacity=".26" fill="none"/>
+            </pattern>
+            <pattern id="sea" width="25" height="25" patternUnits="userSpaceOnUse">
+              <path d="M8 10q5 4 10 0" stroke="#26878a" fill="none"/>
+            </pattern>
+            <g id="pines" fill="#588769">
+              <path d="M0 0L7-15L14 0ZM15-5L23-22L31-5ZM24 10L30-3L36 10ZM6 11L10 2L14 11Z"/>
+            </g>
+            <g id="boat" fill="#193f44">
+              <path d="M-18 0H18L13 6H-11Z M-3-26V-4H-21Z M0-19V-4H12Z"/>
+            </g>
+          </defs>
+          <rect width="500" height="500" fill="#99d6d1"/>
+          <rect width="500" height="500" fill="url(#sea)"/>
+          <use href="#shore" stroke="#d8f1db" stroke-width="17"/>
+          <use href="#shore" stroke="#377972" fill="#f1e9d5" stroke-width="2"/>
+          <path d="M0 153L45 153 74 130 70 77 121 50 141 4 0 0ZM500 365L425 380 381 411 382 454 444 500H500ZM0 410L77 417 98 492 0 500Z" fill="#b5ceaa"/>
+          <use href="#pines" x="32" y="53"/>
+          <use href="#pines" x="15" y="108"/>
+          <use href="#pines" x="430" y="423"/>
+          <use href="#pines" x="26" y="464"/>
+          <path d="M0 298H177 M73 409L188 301 179 174 232 101 500 62 M0 208H115L144 170 104 0 M100 500L192 394 306 419 331 500 M160 356L286 352 363 369 500 337 M330 0L360 137" stroke="#cdc6b5" stroke-width="10" fill="none"/>
+          <rect width="500" height="500" fill="url(#grid)"/>
+          <path d="M248 213L264 242 282 231 263 202 M320 186L340 221 362 208 337 168 M326 293V262H349V293" fill="#e4d7b6" stroke="#356461" stroke-width="3"/>
+          <path d="M360 92L287 98 189 93 144 170 78 206 78 300 130 357 220 357 281 412 376 411" fill="none" stroke="#cc4927" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M455 56V99M442 81L455 55 468 81" fill="none" stroke="#193f44" stroke-width="3"/>
+          <use href="#boat" x="395" y="242"/>
+          <use href="#boat" transform="translate(454 195) scale(.65)"/>
+        </svg>
+        <span class="north">N</span>
+        <!-- The label positions are percentages of the square chart. -->
+        <a class="pin" href="#stop1" style="left:72%;top:18.4%">1<span>Pier<br><span lang="ru">Пирс</span></span></a>
+        <a class="pin" href="#stop2" style="left:37.8%;top:18.6%">2<span>Market<br><span lang="ru">Рынок</span></span></a>
+        <a class="pin side" href="#stop3" style="left:15.6%;top:41.2%">3<span>Clock<br><span lang="ru">Часы</span></span></a>
+        <a class="pin side" href="#stop4" style="left:15.6%;top:60%">4<span>Garden<br><span lang="ru">Сад</span></span></a>
+        <a class="pin quay" href="#stop5" style="left:44%;top:71.4%">5<span>Quay<br><span lang="ru">Набережная</span></span></a>
+        <a class="pin" href="#stop6" style="left:75.2%;top:82.2%">6<span>Light<br><span lang="ru">Маяк</span></span></a>
+      </div>
+      <figcaption><span class="coords">60°00′ N · 020°08′ E</span><span>1 → 6</span></figcaption>
+    </figure>
+    <section aria-label="Route">
+      <h2>Meet the guides <span lang="ru">Гиды</span></h2>
+      <ol>
+        <li id="stop1">
+          <div><span lang="en">Pier</span> <span lang="ru">Пирс</span><span lang="el">ΠΡΟΒΛΗΤΑ</span></div>
+          <b lang="pl">Łucja</b>
+        </li>
+        <li id="stop2">
+          <div><span lang="en">Market</span> <span lang="ru">Рынок</span><span lang="el">ΑΓΟΡΑ</span></div>
+          <b lang="fr">Sébastien</b>
+        </li>
+        <li id="stop3">
+          <div><span lang="en">Clock</span> <span lang="ru">Часы</span><span lang="el">ΡΟΛΟΪ</span></div>
+          <b lang="uk">Ірина</b>
+        </li>
+        <li id="stop4">
+          <div><span lang="en">Garden</span> <span lang="ru">Сад</span><span lang="el">ΚΗΠΟΣ</span></div>
+          <b lang="uk">Мія</b>
+        </li>
+        <li id="stop5">
+          <div><span lang="en">Quay</span> <span lang="ru">Набережная</span><span lang="el">ΠΡΟΚΥΜΑΙΑ</span></div>
+          <b lang="sv">Åke</b>
+        </li>
+        <li id="stop6">
+          <div><span lang="en">Lighthouse</span> <span lang="ru">Маяк</span><span lang="el">ΦΑΡΟΣ</span></div>
+          <b lang="ru">Але&#x308;на</b>
+        </li>
+      </ol>
+      <div class="fare">Map <span lang="ru">Карта</span> <strong>€2 / 200 ₽</strong></div>
+      <label for="name">Your label · <span lang="ru">Ваша подпись</span></label>
+      <input id="name" autocomplete="off" spellcheck="false" value="Łucja ↔ Але&#x308;на">
+    </section>
+  </main>
+  <footer>
+    <span>Fictional town · <span lang="ru">Вымышленный город</span></span>
+    <a href="OFL.txt">JetBrains Mono / OFL</a>
+  </footer>
+</body>
+</html>

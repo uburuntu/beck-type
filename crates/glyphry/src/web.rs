@@ -1,5 +1,7 @@
 //! A single browser face from pinned OFL inputs.
+mod assets;
 use super::{digest, parse, python, read, write};
+use assets::Assets;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, path::Path};
@@ -15,11 +17,19 @@ struct Recipe {
     required: String,
     #[serde(default, deserialize_with = "explicit")]
     layout: Option<String>,
+    #[serde(default)]
+    include: String,
+    #[serde(default, deserialize_with = "explicit")]
+    max_bytes: Option<usize>,
+    #[serde(default)]
+    preview_files: Vec<String>,
 }
 
 // An omitted option preserves the legacy recipe. Explicit null is not a profile.
-fn explicit<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
-    String::deserialize(d).map(Some)
+fn explicit<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
+    d: D,
+) -> Result<Option<T>, D::Error> {
+    T::deserialize(d).map(Some)
 }
 
 fn feature_tags(face: &Face<'_>) -> BTreeSet<String> {
@@ -109,71 +119,226 @@ fn ranges(set: &BTreeSet<u32>) -> String {
     out.join(", ")
 }
 
-/// Read base.ttf, OFL.txt and a JSON recipe. Stage the complete kit before
-/// creating a new destination directory. Existing directories are left alone.
-/// Optional `layout` selects all features (`all`, the default), FontTools
-/// defaults plus `zero` (`code`), or the latter without `calt` (`text`).
-/// Explicit profiles report the delivered and omitted GSUB/GPOS feature tags.
-pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
-    let dir = recipe.parent().ok_or("expected a recipe file")?;
-    let data = std::fs::read(recipe).map_err(|_| "cannot read web recipe")?;
-    let r: Recipe = parse(&data, "web recipe")?;
-    let source = read(dir, "base.ttf")?;
-    let notice = read(dir, "OFL.txt")?;
-    if digest(&source) != r.source_sha256
-        || digest(&notice) != r.notice_sha256
-        || !String::from_utf8_lossy(&notice).contains("SIL OPEN FONT LICENSE Version 1.1")
-    {
-        return Err("check base.ttf and OFL.txt against recipe".into());
+struct Job {
+    r: Recipe,
+    data: Vec<u8>,
+    source: Vec<u8>,
+    notice: Vec<u8>,
+    assets: Assets,
+    coverage: Coverage,
+}
+
+struct Coverage {
+    source_count: usize,
+    selected: BTreeSet<u32>,
+    absent: BTreeSet<char>,
+    excluded: BTreeSet<char>,
+}
+
+impl Coverage {
+    fn select(r: &Recipe, mut mapped: BTreeSet<u32>) -> Self {
+        let source_count = mapped.len();
+        let extra: BTreeSet<_> = r.include.chars().map(u32::from).collect();
+        let absent: BTreeSet<_> = r
+            .required
+            .chars()
+            .chain(r.include.chars())
+            .filter(|c| !mapped.contains(&u32::from(*c)))
+            .collect();
+        if !r.ranges.is_empty() {
+            mapped.retain(|cp| {
+                extra.contains(cp) || r.ranges.iter().any(|[a, b]| a <= cp && cp <= b)
+            });
+        }
+        let excluded = r
+            .required
+            .chars()
+            .filter(|c| !mapped.contains(&u32::from(*c)) && !absent.contains(c))
+            .collect();
+        Self {
+            source_count,
+            selected: mapped,
+            absent,
+            excluded,
+        }
     }
-    if r.family.trim().is_empty()
-        || r.family.len() > 60
-        || !r
-            .family
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b' ' || b == b'-')
-    {
-        return Err("expected simple CSS family alias".into());
-    }
-    if r.ranges.iter().any(|[a, b]| a > b || *b > 0x10ffff) {
-        return Err("invalid Unicode range".into());
-    }
-    let face = Face::parse(&source, 0).map_err(|_| "invalid base.ttf")?;
-    let filter = layout_filter(&face, r.layout.as_deref())?;
-    let mut selected = codes(&face)?;
-    for c in r.required.chars() {
-        if !selected.contains(&(c as u32)) {
+
+    fn validate(&self) -> Result<(), String> {
+        if let Some(&c) = self.absent.first() {
             return Err(format!("source lacks U+{:04X}", c as u32));
         }
-    }
-    selected.retain(|cp| r.ranges.is_empty() || r.ranges.iter().any(|[a, b]| a <= cp && cp <= b));
-    if selected.is_empty() {
-        return Err("selection is empty".into());
-    }
-    for c in r.required.chars() {
-        if !selected.contains(&(c as u32)) {
+        if self.selected.is_empty() {
+            return Err("selection is empty".into());
+        }
+        if let Some(&c) = self.excluded.first() {
             return Err(format!("ranges omit U+{:04X}", c as u32));
         }
+        Ok(())
     }
-    let mut input = serde_json::to_vec(&(&selected, filter)).unwrap();
-    input.push(b'\n');
-    input.extend_from_slice(&source);
-    let font = python(include_str!("web.py"), &input)?;
-    let sfnt = decode(&font)?;
-    let reopened = Face::parse(&sfnt, 0).map_err(|_| "cannot reopen web font")?;
-    if codes(&reopened)? != selected {
-        return Err("web font coverage changed".into());
+}
+
+struct Product {
+    font: Vec<u8>,
+    css: String,
+    report: Value,
+}
+
+impl Job {
+    fn load(recipe: &Path) -> Result<Self, String> {
+        let dir = recipe.parent().ok_or("expected a recipe file")?;
+        let data = std::fs::read(recipe).map_err(|_| "cannot read web recipe")?;
+        let r: Recipe = parse(&data, "web recipe")?;
+        let source = read(dir, "base.ttf")?;
+        let notice = read(dir, "OFL.txt")?;
+        if digest(&source) != r.source_sha256
+            || digest(&notice) != r.notice_sha256
+            || !String::from_utf8_lossy(&notice).contains("SIL OPEN FONT LICENSE Version 1.1")
+        {
+            return Err("check base.ttf and OFL.txt against recipe".into());
+        }
+        if r.family.trim().is_empty()
+            || r.family.len() > 60
+            || !r
+                .family
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || b == b' ' || b == b'-')
+        {
+            return Err("expected simple CSS family alias".into());
+        }
+        if r.ranges.iter().any(|[a, b]| a > b || *b > 0x10ffff) {
+            return Err("invalid Unicode range".into());
+        }
+        let face = Face::parse(&source, 0).map_err(|_| "invalid base.ttf")?;
+
+        layout_filter(&face, r.layout.as_deref())?;
+        let coverage = Coverage::select(&r, codes(&face)?);
+        let assets = Assets::read(dir, &r.preview_files)?;
+        Ok(Self {
+            r,
+            data,
+            source,
+            notice,
+            assets,
+            coverage,
+        })
     }
-    let weight = if reopened.is_variable() {
-        "400 600"
-    } else {
-        "400"
+
+    fn produce(&self, layout: Option<&str>) -> Result<Product, String> {
+        let source = &self.source;
+        let face = Face::parse(source, 0).map_err(|_| "invalid base.ttf")?;
+        let filter = layout_filter(&face, layout)?;
+        let selected = &self.coverage.selected;
+        let mut input = serde_json::to_vec(&(selected, filter)).unwrap();
+        input.push(b'\n');
+        input.extend_from_slice(source);
+        let font = python(include_str!("web.py"), &input)?;
+        let sfnt = decode(&font)?;
+        let reopened = Face::parse(&sfnt, 0).map_err(|_| "cannot reopen web font")?;
+        if codes(&reopened)? != *selected {
+            return Err("web font coverage changed".into());
+        }
+        let weight = if reopened.is_variable() {
+            "400 600"
+        } else {
+            "400"
+        };
+
+        let family = &self.r.family;
+        let css = format!(
+            "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n  font-weight: {weight};\n  font-display: swap;\n  unicode-range: {};\n}}\n",
+            ranges(selected)
+        );
+        let mut report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(source),"recipe_sha256":digest(&self.data),"notice_sha256":digest(&self.notice)});
+        if let Some(layout) = layout {
+            let delivered = feature_tags(&reopened);
+            report["layout"] = json!(layout);
+            report["features"] = json!(delivered);
+            report["omitted_features"] = json!(
+                feature_tags(&face)
+                    .difference(&delivered)
+                    .collect::<Vec<_>>()
+            );
+        }
+
+        if let Some(limit) = self.r.max_bytes {
+            report["max_bytes"] = json!(limit);
+            report["within_budget"] = json!(font.len() <= limit);
+            report["over_by"] = json!(font.len().saturating_sub(limit));
+            report["remaining"] = json!(limit.saturating_sub(font.len()));
+        }
+        self.assets.report(&mut report);
+        Ok(Product { font, css, report })
+    }
+}
+
+/// Measure full, code and text layouts without writing files. Return the
+/// reason a character is absent before attempting any conversion. A size
+/// estimate comes from a real encode and reopen with the same pinned inputs.
+pub fn plan(recipe: &Path) -> Result<Value, String> {
+    let job = Job::load(recipe)?;
+    let coverage = &job.coverage;
+    let codepoints = |items: &BTreeSet<char>| {
+        items
+            .iter()
+            .map(|c| format!("U+{:04X}", *c as u32))
+            .collect::<Vec<_>>()
     };
-    let family = r.family;
-    let css = format!(
-        "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n  font-weight: {weight};\n  font-display: swap;\n  unicode-range: {};\n}}\n",
-        ranges(&selected)
-    );
+    let chosen = job.r.layout.as_deref().unwrap_or("all");
+    let mut result = json!({
+        "layout":chosen,
+        "max_bytes":job.r.max_bytes,
+        "source_mappings":coverage.source_count,
+        "selected_mappings":coverage.selected.len(),
+        "source_missing":codepoints(&coverage.absent),
+        "excluded_by_ranges":codepoints(&coverage.excluded),
+        "profiles":{},
+        "ready":false,
+    });
+    if let Err(problem) = coverage.validate() {
+        result["error"] = json!(problem);
+        return Ok(result);
+    }
+    for layout in ["all", "code", "text"] {
+        match job.produce(Some(layout)) {
+            Ok(p) => {
+                if layout == chosen {
+                    result["ready"] = json!(p.report["within_budget"] != false)
+                }
+                result["profiles"][layout] = p.report;
+            }
+            Err(message) => {
+                if layout == chosen {
+                    return Err(message);
+                }
+                result["profiles"][layout] = json!({"error":message});
+            }
+        }
+    }
+    Ok(result)
+}
+
+/// Export a browser-ready web kit into a new directory. Existing directories
+/// are left alone. An optional max_bytes limit applies to font.woff2 alone.
+/// The default layout keeps all features. Code keeps the FontTools defaults
+/// plus zero, and text also omits contextual alternates.
+pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
+    let job = Job::load(recipe)?;
+    job.coverage.validate()?;
+    if dest.symlink_metadata().is_ok() {
+        return Err("choose a new destination".into());
+    }
+    let Product { font, css, report } = job.produce(job.r.layout.as_deref())?;
+    if let Some(limit) = job.r.max_bytes
+        && font.len() > limit
+    {
+        return Err(format!(
+            "WOFF2 needs {} bytes, {} over max_bytes {}. Run glyphry web-plan to compare layouts",
+            font.len(),
+            font.len() - limit,
+            limit
+        ));
+    }
+    let family = &job.r.family;
     let html = format!(
         r#"<!doctype html><meta charset="utf-8"><title>{family}</title>
 <link rel="stylesheet" href="font.css">
@@ -182,17 +347,6 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
 <p contenteditable="true" spellcheck="false">O0 1Il 105080</p>
 <a href="OFL.txt">License</a>"#
     );
-    let mut report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(&source),"recipe_sha256":digest(&data),"notice_sha256":digest(&notice)});
-    if let Some(layout) = r.layout {
-        let delivered = feature_tags(&reopened);
-        report["layout"] = json!(layout);
-        report["features"] = json!(delivered);
-        report["omitted_features"] = json!(
-            feature_tags(&face)
-                .difference(&delivered)
-                .collect::<Vec<_>>()
-        );
-    }
     let parent = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
@@ -201,15 +355,15 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
     for (name, bytes) in [
         ("font.woff2", font.as_slice()),
         ("font.css", css.as_bytes()),
-        ("index.html", html.as_bytes()),
-        ("OFL.txt", &notice),
-        ("recipe.json", &data),
-        ("base.ttf", &source),
+        ("OFL.txt", &job.notice),
+        ("recipe.json", &job.data),
+        ("base.ttf", &job.source),
         ("report.json", &serde_json::to_vec_pretty(&report).unwrap()),
     ] {
         write(stage.path(), name, bytes)?;
     }
-    if dest.exists() {
+    job.assets.install(stage.path(), &html)?;
+    if dest.try_exists().map_err(|_| "cannot check destination")? {
         return Err("choose a new destination".into());
     }
     std::fs::rename(stage.path(), dest).map_err(|_| "cannot install kit")?;
