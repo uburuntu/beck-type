@@ -36,6 +36,29 @@ def drawings(path):
     return values
 
 
+def check_score(tmp):
+    # Move one digit a cell left within its existing tabular slot.
+    crest = Path(tmp) / "crest"
+    shutil.copytree(ROOT / "crest", crest)
+    source = crest / "art.json"
+    art = json.loads(source.read_text())
+    art["1"] = [row[1:] + "." for row in art["1"]]
+    source.write_text(json.dumps(art))
+    before = ROOT / "crest/CrestKiln.ttf"
+    after = crest / run("build", crest)["file"]
+    expected = crest / "expected.json"
+    expected.write_text('{"redrawn":["1"],"metrics":["1"]}')
+    report = run("compare", before, after, expected)
+    assert report["matches"] and report["metric_details"] == {
+        "1": {"advance": [512, 512], "left_side_bearing": [64, 0]}
+    }
+    for font in (before, after):
+        score = run("inspect", font, "011980")
+        assert not score["shaped_missing"]
+        width = sum(g["advance"] for g in score["glyphs"])
+        assert width * 16 / score["upem"] == 48
+
+
 def check_repair(project, font):
     # Extra characters outside the project's required set still need usable
     # drawings and metrics. A bad addition must leave the last export intact.
@@ -74,6 +97,7 @@ def check_repair(project, font):
 
 
 with TemporaryDirectory() as tmp:
+    check_score(tmp)
     for kind in ("port", "pip"):
         project = Path(tmp) / kind
         shutil.copytree(ROOT / kind, project, ignore=shutil.ignore_patterns("P*.ttf", "revised.ttf"))
@@ -121,6 +145,9 @@ with TemporaryDirectory() as tmp:
     damage = json.loads(rejection.stdout)
     assert not damage["matches"] and damage["changes"] == {
         "added": [], "removed": ["Щ"], "redrawn": ["0"], "metrics": ["A"]
+    }
+    assert damage["metric_details"] == {
+        "A": {"advance": [width, width + 1], "left_side_bearing": [bearing, bearing]}
     }
     assert run("compare", font, ROOT / "pip/PipOrchard.ttf")["changes"]["redrawn"] == ["!", "0"]
     revised = drawings(font)

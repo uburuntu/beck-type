@@ -163,6 +163,13 @@ empty. Use `{}` for unchanged artwork. Glyph IDs may differ. Contour
 order matters. Check names, shaping, hinting, variation and unencoded
 alternates separately.
 
+When metrics change, `metric_details` gives each affected character's
+`advance` and `left_side_bearing` as `[before, after]` in font units.
+For example, [the replay](replay.py) shifts the digit `1` one cell left
+in Crest Kiln. Its bearing changes from 64 to 0 while its advance stays
+at 512. At a font size of 16 px, `011980` still measures 48 px.
+The expected sets for this edit are `{"redrawn":["1"],"metrics":["1"]}`.
+
 Glyphry writers take a nonblocking lock on project.json. A second build
 or apply fails while another writer holds the file. External text editors
 may ignore this lock. Save and close the file before applying a patch.

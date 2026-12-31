@@ -2,7 +2,7 @@
 //! Does not compare shaping, instructions, names or unencoded alternates.
 use crate::{digest, proof::Path, sfnt, web::codes};
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use ttf_parser::Face;
 
 #[derive(Debug, Default, Serialize, Deserialize, Eq, PartialEq)]
@@ -14,12 +14,23 @@ pub struct Changes {
     pub metrics: BTreeSet<char>,
 }
 
+/// Horizontal metrics in font units, in `[before, after]` order.
+/// An unavailable metric is distinct from a measured zero.
+#[derive(Debug, Serialize)]
+pub struct MetricChange {
+    pub advance: [Option<u16>; 2],
+    pub left_side_bearing: [Option<i16>; 2],
+}
+
 #[derive(Debug, Serialize)]
 pub struct Report {
     pub before_sha256: String,
     pub after_sha256: String,
     pub unchanged: usize,
     pub changes: Changes,
+    /// Both measurements for each character in `changes.metrics`.
+    #[serde(skip_serializing_if = "BTreeMap::is_empty")]
+    pub metric_details: BTreeMap<char, MetricChange>,
 }
 
 /// Compare exact decomposed paths, advances and left bearings at default
@@ -38,6 +49,7 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
         return Err("expected mapped characters".into());
     }
     let mut changes = Changes::default();
+    let mut metric_details = BTreeMap::new();
     let mut unchanged = 0;
     for &cp in left.union(&right) {
         let c = char::from_u32(cp).ok_or("invalid Unicode mapping")?;
@@ -54,15 +66,21 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
                 a.outline_glyph(i, &mut old);
                 b.outline_glyph(j, &mut new);
                 let redrawn = old.0 != new.0;
-                let metrics = a.glyph_hor_advance(i) != b.glyph_hor_advance(j)
-                    || a.glyph_hor_side_bearing(i) != b.glyph_hor_side_bearing(j);
+                let advance = [a.glyph_hor_advance(i), b.glyph_hor_advance(j)];
+                let left_side_bearing = [a.glyph_hor_side_bearing(i), b.glyph_hor_side_bearing(j)];
                 if redrawn {
                     changes.redrawn.insert(c);
                 }
-                if metrics {
+                if advance[0] != advance[1] || left_side_bearing[0] != left_side_bearing[1] {
                     changes.metrics.insert(c);
-                }
-                if !metrics && !redrawn {
+                    metric_details.insert(
+                        c,
+                        MetricChange {
+                            advance,
+                            left_side_bearing,
+                        },
+                    );
+                } else if !redrawn {
                     unchanged += 1
                 }
             }
@@ -74,6 +92,7 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
         after_sha256: digest(after),
         unchanged,
         changes,
+        metric_details,
     })
 }
 
@@ -88,6 +107,12 @@ mod tests {
         )
         .unwrap();
         assert_eq!(result.unchanged, 166);
+        assert!(
+            serde_json::to_value(&result)
+                .unwrap()
+                .get("metric_details")
+                .is_none()
+        );
         assert_eq!(
             result.changes,
             Changes {
