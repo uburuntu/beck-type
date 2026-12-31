@@ -128,6 +128,8 @@ For a timer in an outline project without digits, try
     glyphry apply cafe time.patch
 
 Use --add PΡ page.svg to give Latin P and Greek rho one new drawing.
+For an existing loose drawing, use --share P Ρ to give an unmapped
+Greek rho the same page as Latin P. Supply the complete existing group.
 Repeat --add for each page. Combine with --detach or redraws as needed.
 Supply --kern FILE last to include spacing for new or existing letters.
 Applying adds the characters to required. Only newly added characters
@@ -172,6 +174,12 @@ Edit a copy of before.svg as next.svg. Try changing the stem's rx to 10.
 
 The second proof includes both fonts. Try Overlay on a redrawn letter.
 Use --samples labels.json before --proof to try a list like ["LIL","ILL"].
+The JSON reports samples and, with a patch, previous_samples. Check
+supported against checked. Each line has a one-based label number.
+direct checks the character map. shaped checks the actual run. supported
+also checks the tester’s spelling coverage. Gaps give half-open UTF-8 byte
+ranges and missing codes. A mapped_nfc character can still require a
+missing_intermediate drawing for the original input to work.
 Run glyphry sheet lamps alone to inspect current drawings as JSON. The
 review also works on ordinary outline projects without a master sheet.
 
@@ -219,7 +227,10 @@ first proposal. This choice carries over to later versions. Add --tabular
 Apply keeps the exact master in art/sheet.svg and one prepared SVG per
 drawing. Keep the master in place. Use redraw --sheet for a fresh copy.
 The next proposal requires that exact copy with --from. Preserve every
-group and advance. You can add panels or split a shared drawing. Keep the
+group and advance. To extend a drawing, append new characters in
+data-chars, for example change "IІ" to "IІΙ" to add Greek iota.
+Keep every existing character in order. Review extra on the group.
+You can also add panels or split a shared drawing. Keep the
 original drawing on the remaining characters in their original order and
 give each departing character its own group. For an independent edit to
 a page, use the usual redraw and propose commands. An unchanged panel

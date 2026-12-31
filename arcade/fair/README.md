@@ -100,3 +100,16 @@ and **ϊ ϋ ΐ ΰ** keep identical pixels. The reports and screenshots live
 in `fair-study/review`. Open `unicode.json` and `live.json` for the measurements.
 These checks cover the supplied names in Chromium. Other names, languages
 and renderers need their own checks.
+
+## Check additional spellings
+
+```sh
+glyphry pack fair-study/type Thistlewax.html
+python3 -B arcade/fair/compare_forms.py Thistlewax.html fair-study/type
+```
+
+[Compare forms](compare_forms.py) independently enumerates 476 canonical
+spellings and tests 35 negative controls and 41 complete labels. Chromium,
+the handoff tester and the sheet report agree on all 552 cases. This edition
+covers 432 of them. Uppercase Ệ and Ộ work directly. Their fully decomposed
+forms need the missing intermediate letters Ẹ and Ọ in this renderer.

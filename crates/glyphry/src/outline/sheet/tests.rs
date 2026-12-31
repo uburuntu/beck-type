@@ -234,7 +234,8 @@ fn never_drop_a_panel_or_change_the_approved_advance() {
         FIRST.replace("OО0", "O"),
         FIRST.replace("OО0", "ОO0"),
         FIRST.replace("120", "160"),
-        FIRST.replace("OО0", "OО0Q"),
+        FIRST.replace("OО0", "OОQ0"),
+        FIRST.replace("OО0", "QOО0"),
     ] {
         assert!(revise(&dir, &next, FIRST).is_err());
     }
@@ -334,4 +335,138 @@ fn cache_reuses_only_equal_local_artwork_and_retains_current_part_names() {
         assert_ne!(hot["OО0"].page.svg, before["OО0"].page.svg);
         assert_eq!(hot["OО0"].page.svg, cold["OО0"].page.svg);
     }
+}
+
+#[test]
+fn extend_without_copying_then_redraw_and_detach() {
+    let (_root, dir) = project_dir();
+    apply(&dir, &first(&dir)).unwrap();
+    let old = outline::redraw(&dir, '0').unwrap();
+    let next = FIRST
+        .replace("OО0", "OО0Q")
+        .replace("data-char=\"I\"", "data-char=\"IІ\"");
+    let edits = propose(&dir, &next, Some(FIRST.as_bytes()), None, Some("Q"), None).unwrap();
+    let data = serde_json::to_vec(&edits).unwrap();
+    let mut missing = json!(edits);
+    missing.as_array_mut().unwrap().pop();
+    assert!(
+        revision::preview(&dir, missing.to_string().as_bytes())
+            .err()
+            .unwrap()
+            .contains("missing extension")
+    );
+    let mut tampered = json!(edits);
+    tampered.as_array_mut().unwrap().last_mut().unwrap()["extra"] = json!("X");
+    assert!(revision::preview(&dir, tampered.to_string().as_bytes()).is_err());
+    let single = json!(edits)[1].clone();
+    assert!(revision::preview(&dir, single.to_string().as_bytes()).is_err());
+    let sample = "[\"ОІ\",\"QI\",\"OІ!\"]".as_bytes();
+    let page = review(&dir, Some(&data), Some(sample)).unwrap();
+    let current = &page.report["samples"];
+    assert_eq!(page.report["previous_samples"]["supported"], 0);
+    assert_eq!(current["supported"], 2);
+    assert_eq!(current["missing"], json!(["U+0021"]));
+    assert_eq!(current["lines"][2]["gaps"][0]["bytes"], json!([3, 4]));
+    assert_eq!(page.report["groups"][0]["change"], "extended");
+    assert_eq!(page.report["groups"][0]["extra"], "І");
+    let preview = revision::preview(&dir, &data).unwrap();
+    assert_eq!(preview.edited, BTreeSet::from(['І', 'Q']));
+    assert_eq!(preview.protected, 5);
+    let spacing =
+        outline::spacing::clearance(&dir, "[\"ОІ\",\"QI\"]".as_bytes(), Some(&data)).unwrap();
+    assert_eq!(spacing.baseline_additions, "QІ");
+    assert_eq!(spacing.concerns, 0);
+    let approval = apply(&dir, &data).unwrap();
+    assert_eq!(approval["sha256"], page.report["sha256"]);
+    assert!(apply(&dir, &data).is_err());
+    let mapped = outline::redraw(&dir, 'Q').unwrap();
+    assert_eq!(mapped.group, "OО0Q");
+    assert_eq!((mapped.file, mapped.svg.clone()), (old.file, old.svg));
+    assert!(!dir.join("art/u0051.svg").exists());
+    assert!(crate::project(&dir).unwrap().tabular.contains('Q'));
+    assert!(crate::project(&dir).unwrap().required.contains('І'));
+    let again = next.replace("x=\"40\"", "x=\"42\"");
+    let redraw = revise(&dir, &again, &next).unwrap();
+    assert_eq!(
+        revision::preview(&dir, &redraw).unwrap().edited,
+        BTreeSet::from(['I', 'І'])
+    );
+    apply(&dir, &redraw).unwrap();
+    let detach =
+        outline::propose_set(&dir, &[Request::Detach('Q', mapped.svg.as_bytes())], None).unwrap();
+    apply(&dir, &serde_json::to_vec(&detach).unwrap()).unwrap();
+    assert_eq!(outline::redraw(&dir, 'O').unwrap().group, "OО0");
+    assert_eq!(outline::redraw(&dir, 'Q').unwrap().group, "Q");
+}
+
+#[test]
+fn extending_a_changed_part_preserves_independent_neighbors() {
+    let (_root, dir) = project_dir();
+    apply(&dir, &first(&dir)).unwrap();
+    let loose = outline::redraw(&dir, 'I').unwrap();
+    let file = dir.join("art").join(&loose.file);
+    let hand = format!("{}\r\n", loose.svg);
+    fs::write(&file, &hand).unwrap();
+    assert!(
+        revise(
+            &dir,
+            &FIRST.replace("data-char=\"I\"", "data-char=\"IІ\""),
+            FIRST
+        )
+        .is_err()
+    );
+    let joined = FIRST.replace("OО0", "OО0Ο").replace("x=\"10\"", "x=\"12\"");
+    let data = revise(&dir, &joined, FIRST).unwrap();
+    let result = review(&dir, Some(&data), None).unwrap();
+    assert_eq!(result.report["groups"][1]["change"], "redrawn");
+    assert_eq!(result.report["groups"][1]["extra"], "Ο");
+    let mut edits = json!(serde_json::from_slice::<Value>(&data).unwrap());
+    edits
+        .as_array_mut()
+        .unwrap()
+        .retain(|v| v.get("group").is_none());
+    assert!(revision::preview(&dir, edits.to_string().as_bytes()).is_err());
+    apply(&dir, &data).unwrap();
+    assert_eq!(fs::read_to_string(file).unwrap(), hand);
+    let kit = outline::handoff::pack(&dir).unwrap();
+    assert_eq!(kit.report["independent"], json!(["I"]));
+    assert_eq!(kit.report["regenerated"], 1);
+}
+
+#[test]
+fn loose_group_can_grow_without_a_new_file() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("loose");
+    outline::init(&dir, "Flare").unwrap();
+    let manifest = read(&dir, "outline.json").replace("\"A\"", "\"\\u0041\"");
+    fs::write(dir.join("outline.json"), manifest).unwrap();
+    let share =
+        |from: &str, extra: &str| outline::propose_set(&dir, &[Request::Share(from, extra)], None);
+    for (group, new) in [
+        ("A", "A"),
+        ("A", ""),
+        ("Q", "А"),
+        ("A", "0"),
+        ("A", "\t"),
+        ("A", "АА"),
+    ] {
+        assert!(share(group, new).is_err(), "{group} to {new:?}");
+    }
+    let edits = share("A", "АΑ").unwrap();
+    let data = serde_json::to_vec(&edits).unwrap();
+    let trial = revision::preview(&dir, &data).unwrap();
+    let replacement: Value = serde_json::from_slice(&trial.source).unwrap();
+    assert!(
+        replacement["outline.json"]
+            .as_str()
+            .unwrap()
+            .contains("\\u0041АΑ")
+    );
+    assert!(replacement["project.json"].is_string());
+    assert_eq!(trial.protected, 3);
+    apply(&dir, &data).unwrap();
+    assert_eq!(outline::redraw(&dir, 'Α').unwrap().file, "A.svg");
+    assert_eq!(outline::redraw(&dir, 'А').unwrap().group, "AАΑ");
+    assert!(share("A", "B").is_err());
+    assert_eq!(read(&dir, "art/A.svg"), include_str!("../A.svg"));
 }

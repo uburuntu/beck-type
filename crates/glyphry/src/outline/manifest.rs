@@ -70,8 +70,18 @@ pub(super) fn split(
                 out.push_str(pad);
             }
             out.push('"');
-            for c in part.chars() {
-                out.push_str(encoded.get(&c).ok_or("unexpected character in split")?);
+            if parts.len() == 1
+                && let Some(extra) = part.strip_prefix(&key)
+            {
+                // Append to the original key without re-encoding even the
+                // escaped spelling of a previously mapped scalar.
+                out.push_str(letters);
+                let literal = serde_json::to_string(extra).unwrap();
+                out.push_str(&literal[1..literal.len() - 1]);
+            } else {
+                for c in part.chars() {
+                    out.push_str(encoded.get(&c).ok_or("unexpected character in split")?);
+                }
             }
             out.push('"');
             out.push_str(colon);

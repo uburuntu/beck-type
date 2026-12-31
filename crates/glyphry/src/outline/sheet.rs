@@ -9,6 +9,7 @@ use std::{
     path::Path,
 };
 mod proof;
+mod samples;
 pub(super) use proof::groups;
 pub use proof::{Specimen, review};
 
@@ -41,7 +42,13 @@ enum Kind {
     Redraw,
     Detach,
 }
-type Edits = BTreeMap<String, (Kind, String)>;
+type Drawings = BTreeMap<String, (Kind, String)>;
+
+#[derive(Default)]
+struct Edits {
+    drawings: Drawings,
+    shares: BTreeMap<String, String>,
+}
 
 impl Change {
     pub(super) fn manifest(&self, data: &[u8]) -> Check<Vec<u8>> {
@@ -103,7 +110,7 @@ impl Change {
             BTreeMap::new()
         };
         let mut new = make(&self.sheet)?;
-        let mut changes = Edits::new();
+        let mut changes = Edits::default();
         let files = &design.drawings.0;
         // Validate group membership even for untouched drawings. Silently
         // regrouping here could transfer an exception to another character.
@@ -129,18 +136,42 @@ impl Change {
                 ));
             };
             let intact = source.files[file] == before.page.svg;
-            if let Some(next) = new.remove(&chars) {
+            // An extension preserves the complete existing group as a
+            // prefix. No previous drawing may be folded into it. Compare
+            // the page separately in case the shared ink changed too.
+            let expanded = new
+                .range(chars.clone()..)
+                .next()
+                .filter(|(key, _)| key.starts_with(&chars))
+                .map(|(key, _)| key.clone());
+            if let Some(key) = expanded {
+                let next = new.remove(&key).unwrap();
+                if key != chars {
+                    if !intact {
+                        return Err(local(&chars, file));
+                    }
+                    let extra = &key[chars.len()..];
+                    if let Some(c) = extra.chars().find(|&c| files.keys().any(|g| g.contains(c))) {
+                        return Err(format!(
+                            "cannot merge existing drawings. U+{:04X} is already mapped",
+                            c as u32
+                        ));
+                    }
+                    changes.shares.insert(chars.clone(), extra.to_owned());
+                }
                 if next.page.svg != before.page.svg {
                     if !intact {
                         return Err(local(&chars, file));
                     }
-                    changes.insert(chars, (Kind::Redraw, next.page.svg));
+                    changes
+                        .drawings
+                        .insert(chars, (Kind::Redraw, next.page.svg));
                 }
             } else {
                 if !intact {
                     return Err(local(&chars, file));
                 }
-                split(&chars, &before, &mut new, &mut changes)?;
+                split(&chars, &before, &mut new, &mut changes.drawings)?;
             }
         }
         for (chars, panel) in new {
@@ -149,10 +180,13 @@ impl Change {
                     return Err(local(&chars, file));
                 }
             } else {
-                changes.insert(chars, (Kind::Add, panel.page.svg));
+                changes.drawings.insert(chars, (Kind::Add, panel.page.svg));
             }
         }
-        if changes.is_empty() && prev.is_some_and(|m| m.sha256 == digest(self.sheet.as_bytes())) {
+        if changes.drawings.is_empty()
+            && changes.shares.is_empty()
+            && prev.is_some_and(|m| m.sha256 == digest(self.sheet.as_bytes()))
+        {
             return Err("this sheet already matches the accepted source".into());
         }
         Ok(changes)
@@ -171,11 +205,11 @@ fn split(
     chars: &str,
     old: &prepare::Panel,
     new: &mut BTreeMap<String, prepare::Panel>,
-    out: &mut Edits,
+    out: &mut Drawings,
 ) -> Check<()> {
     let error = || {
         format!(
-            "keep {chars:?} on the sheet. To split a group, keep its original drawing for the remaining members and give each detached character a separate page"
+            "keep {chars:?} on the sheet. Append new characters after the complete original group. To split a group, keep its original drawing for the remaining members and give each detached character a separate page"
         )
     };
     let mut related: Vec<_> = new
@@ -237,6 +271,15 @@ pub(super) fn checked<'a>(
     for item in items {
         let (key, kind, svg) = match item {
             Item::Sheet(_) => continue,
+            Item::Share(s) => {
+                if required.shares.remove(&s.share).as_ref() != Some(&s.extra) {
+                    return Err(format!(
+                        "unexpected extension of {:?} in the sheet proposal",
+                        s.share
+                    ));
+                }
+                continue;
+            }
             Item::Addition(a) => (a.add.clone(), Kind::Add, &a.svg),
             Item::Drawing(d) => (d.group.clone(), Kind::Redraw, &d.svg),
             Item::Detach(d) => (d.detach.to_string(), Kind::Detach, &d.svg),
@@ -248,13 +291,19 @@ pub(super) fn checked<'a>(
             }
         };
         if required
+            .drawings
             .remove(&key)
             .is_none_or(|(k, s)| k != kind || s != *svg)
         {
             return Err(format!("drawing {key:?} does not match this sheet"));
         }
     }
-    if let Some(key) = required.keys().next() {
+    if let Some(key) = required.shares.keys().next() {
+        return Err(format!(
+            "missing extension of {key:?} from the sheet proposal"
+        ));
+    }
+    if let Some(key) = required.drawings.keys().next() {
         return Err(format!("missing drawing {key:?} from the sheet proposal"));
     }
     Ok(Some(sheet))
@@ -295,6 +344,7 @@ pub fn propose(
     let mut cache = prepare::PageCache::default();
     let pages = change.pages(dir, &source, &mut cache)?;
     let mut actions: Vec<_> = pages
+        .drawings
         .iter()
         .map(|(key, (kind, svg))| match kind {
             Kind::Add => Request::Add(key, svg.as_bytes()),
@@ -302,6 +352,12 @@ pub fn propose(
             Kind::Detach => Request::Detach(key.parse().unwrap(), svg.as_bytes()),
         })
         .collect();
+    actions.extend(
+        pages
+            .shares
+            .iter()
+            .map(|(group, extra)| Request::Share(group, extra)),
+    );
     if let Some(chars) = tabular {
         actions.push(Request::Tabular(chars));
     }

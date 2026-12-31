@@ -106,6 +106,8 @@
   .independent { background: var(--cool); transform: rotate(45deg); margin-inline: 1px }
   .kept { border: 1.5px solid currentColor; color: #667069; background: none }
   .added { background: #157748; clip-path: polygon(0 34%,34% 34%,34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%) }
+  .extended { background: #137060; border-radius: 50% 0 }
+  [aria-pressed=true] .extended { background: #70ded1 }
   .detached { background: #7f3888; clip-path: polygon(50% 0,100% 100%,0 100%) }
   [aria-pressed=true] .redrawn { background: #ff9371 }
   [aria-pressed=true] .independent { background: #85c6ff }
@@ -305,7 +307,7 @@ const nameOf = c => {
 };
 const mark = change => item("span", "", "mark " + change);
 const states = {
-  all: "All", redrawn: "Redrawn", added: "Added",
+  all: "All", redrawn: "Redrawn", added: "Added", extended: "Extended",
   detached: "Detached", independent: "Hand edits", kept: "Kept"
 };
 async function install(name, base64) {
@@ -322,7 +324,7 @@ async function init() {
   $("notice").hidden = !notice;
   $("notice").textContent = notice;
   const letters = groups.map(g => g.group).join("");
-  $("total").textContent = count(groups.length, "drawing") + " · " + count([...letters].length, "character");
+  $("total").textContent = count(groups.length, "drawing") + " · " + count([...letters].length, "drawn character") + " + space";
   await Promise.all([install("Candidate", font), original && install("Original", original)]);
   $("proof").hidden = false;
   $("versions").hidden = !original;
@@ -496,7 +498,8 @@ async function init() {
     $("parts").hidden = !g.parts.length;
     $("parts").textContent = (g.parts.length === 1 ? "Sheet part " : "Sheet parts ") +
       g.parts.map(p => "#" + p).join(", ");
-    const note = {
+    const note = g.extra ? "This drawing now also covers " +
+      [...g.extra].map(ch => nameOf(ch) + " " + code(ch)).join(", ") + "." : {
       independent: "The font keeps your drawing. It differs from the sheet.",
       detached: "This drawing now has its own page, separate from its old group."
     }[g.change];
@@ -600,7 +603,7 @@ async function init() {
     }
     $("index").replaceChildren(tiles);
     if (!visible.length) return;
-    const changed = g => g.change === "redrawn" || g.change === "added" || g.change === "detached";
+    const changed = g => g.change === "redrawn" || g.change === "added" || g.change === "extended" || g.change === "detached";
     const first = visible.find(g => changed(g) && /\p{L}/u.test(g.group)) || visible.find(changed) || visible[0];
     inspect(visible.includes(active) ? active : first);
   }

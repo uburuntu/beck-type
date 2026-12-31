@@ -1,0 +1,109 @@
+<!-- All portraits fit the same tiny station and the route ledger. -->
+<g id="eyes" fill="#203a3b">
+  <ellipse cx="-24" cy="2" rx="5" ry="7"/><ellipse cx="20" cy="2" rx="5" ry="7"/>
+  <path d="M-9 10Q-3 7 4 10Q2 17 -2 17Q-7 17 -9 10Z"/>
+  <path d="M-10 21Q-7 25 -2 16Q3 25 7 21" fill="none" stroke="#203a3b" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M-40 14H-32M28 14H36" stroke="#ef856d" stroke-width="9" stroke-linecap="round"/>
+</g>
+<g id="coat">
+  <path d="M-30 38Q-45 58 -41 88Q-28 99 -13 93L-8 86H6L12 93Q25 99 40 89Q42 60 31 36Z" fill="currentColor"/>
+  <path d="M0 48Q25 46 26 84L-25 84Q-25 47 0 48" fill="#fff0ca"/>
+  <path d="M-26 48L-57 31M29 49L42 71" stroke="currentColor" stroke-width="22" stroke-linecap="round"/>
+</g>
+<g id="scarf">
+  <path d="M-30 30Q-51 49 -43 75L-22 79L-16 46" fill="currentColor"/>
+  <path d="M-43 65L-24 68" stroke="#ffec9f" stroke-width="6"/>
+  <path d="M-36 32Q0 43 34 32Q45 39 35 48Q5 60 -36 49Q-45 42 -36 32Z" fill="currentColor"/>
+</g>
+<g id="friend0">
+  <!-- Квітка, a hare with a flower by her ear -->
+  <use href="#coat" color="#f7d7aa"/>
+  <use href="#scarf" color="#e4443a"/>
+  <path d="M-38 -22Q-63 -95 -36 -90Q-20 -92 -13 -49L-8 -41L9 -43Q18 -97 35 -90Q58 -81 35 -28Q57 -11 54 16Q49 42 0 43Q-55 43 -55 10Q-55 -8 -38 -22Z" fill="#fff4d6"/>
+  <path d="M-32 -38Q-49 -75 -36 -78Q-28 -78 -23 -44M20 -44Q26 -81 35 -75Q42 -72 29 -36" fill="#ffc0a0"/>
+  <use href="#eyes"/>
+  <use href="#daisy" transform="translate(36 -27) scale(1.3)" color="#ef503b"/>
+</g>
+<g id="friend1">
+  <!-- Ґудзик, a cinnamon bear -->
+  <use href="#coat" color="#a66338"/>
+  <use href="#scarf" color="#216d83"/>
+  <circle cx="-41" cy="-36" r="20" fill="#b6713f"/>
+  <circle cx="41" cy="-36" r="20" fill="#b6713f"/>
+  <circle cx="-41" cy="-36" r="13" fill="#74412d"/>
+  <circle cx="41" cy="-36" r="13" fill="#74412d"/>
+  <path d="M-55 17Q-63 -47 -1 -48Q60 -45 56 14Q52 44 0 43Q-48 47 -55 17Z" fill="#c67a42"/>
+  <ellipse cx="-2" cy="18" rx="25" ry="20" fill="#ffe8ba"/>
+  <use href="#eyes"/>
+  <circle cx="24" cy="49" r="10" fill="#ffd15d" stroke="#a2432a" stroke-width="2"/>
+  <circle cx="21" cy="49" r="2" fill="#984620"/><circle cx="27" cy="49" r="2" fill="#984620"/>
+</g>
+<g id="friend2">
+  <!-- Єва, a barn owl -->
+  <path d="M-28 84V92H-9M9 84V92H28" fill="none" stroke="#e8863d" stroke-width="9" stroke-linecap="round"/>
+  <path d="M-47 76Q-50 19 -60 -54L-24 -40Q0 -51 24 -40L60 -54Q51 0 48 70Q0 100 -47 76Z" fill="#9d5341"/>
+  <path d="M0 -20C25 -50 68 -21 42 13L22 34Q37 55 30 78Q-3 92 -34 78Q-38 52 -23 33L-43 15C-71 -14 -24 -53 0 -20Z" fill="#ffebbf"/>
+  <circle cx="-22" cy="0" r="14" fill="#233d3e"/><circle cx="22" cy="0" r="14" fill="#233d3e"/>
+  <circle cx="-26" cy="-4" r="4" fill="#fffbd7"/><circle cx="18" cy="-4" r="4" fill="#fffbd7"/>
+  <path d="M0 6L-12 11L0 26L12 11Z" fill="#f39826"/>
+  <path d="M-13 62L-8 68L-3 62M3 62L8 68L13 62" stroke="#df9d66" stroke-width="4" fill="none"/>
+  <use href="#scarf" color="#0e8684"/>
+</g>
+<g id="friend3">
+  <!-- Їжачок -->
+  <path d="M-40 73L-61 70L-54 49L-72 35L-62 13L-72 -9L-54 -16L-63 -44L-37 -39L-35 -66L-11 -55L0 -74L15 -57L36 -63L38 -41L61 -43L54 -22L73 -6L64 11L74 30L58 40L65 66L38 75Z" fill="#673737"/>
+  <path d="M-51 -5L-44 -17M-22 -41L-23 -48M11 -43L17 -48M45 -20L48 -27M55 10L62 6M46 52L54 53" stroke="#aa6140" stroke-width="6" stroke-linecap="round"/>
+  <use href="#coat" color="#e8a66b"/>
+  <use href="#scarf" color="#db3a2a"/>
+  <path d="M0 -16Q32 -49 51 8Q57 38 0 43Q-52 45 -51 8Q-38 -47 0 -16" fill="#ffe6b5"/>
+  <use href="#eyes"/>
+  <ellipse cx="-3" cy="13" rx="10" ry="8" fill="#2f2b2d"/>
+</g>
+<g id="friend4">
+  <!-- Мар’ян, a curious raccoon -->
+  <path d="M30 75Q78 68 61 40" fill="none" stroke="#46545a" stroke-width="24" stroke-linecap="round"/>
+  <path d="M49 53L73 48" stroke="#b8afb2" stroke-width="9"/>
+  <use href="#coat" color="#9aa1a1"/>
+  <use href="#scarf" color="#f2a022"/>
+  <path d="M-42 -18Q-61 -72 -37 -56L-20 -35Q0 -43 19 -35L40 -56Q57 -68 42 -18Q83 36 0 44Q-77 40 -42 -18Z" fill="#b8b8b0"/>
+  <path d="M-50 6Q-29 -23 -7 -8L-1 12L8 -8Q31 -24 53 7Q39 27 1 31Q-35 27 -50 6" fill="#394a4b"/>
+  <ellipse cx="-1" cy="20" rx="23" ry="17" fill="#fff3c7"/>
+  <circle cx="-24" cy="0" r="9" fill="#f8f3d9"/><circle cx="21" cy="0" r="9" fill="#f8f3d9"/>
+  <use href="#eyes"/>
+</g>
+<g id="friend5">
+  <!-- Іскра, a quick red fox -->
+  <path d="M26 84Q45 32 69 50Q94 91 31 88Z" fill="#d95626"/>
+  <path d="M50 49Q76 39 75 69L57 66L65 59L54 60Z" fill="#ffeabb"/>
+  <use href="#coat" color="#ed7030"/>
+  <use href="#scarf" color="#057a74"/>
+  <path d="M-39 -12L-52 -63Q-53 -71 -42 -65L-13 -38H14L45 -65Q53 -70 51 -61L39 -12L61 14L1 44L-62 14Z" fill="#fa7c34"/>
+  <path d="M-41 -54L-36 -29L-24 -37M40 -54L35 -29L24 -37" fill="#9f412e"/>
+  <path d="M-1 17Q-25 1 -61 14L-8 44H8L61 14Q25 1 -1 17" fill="#fff1c8"/>
+  <use href="#eyes"/>
+  <circle cx="-2" cy="12" r="7" fill="#193c37"/>
+</g>
+<g id="friend6">
+  <!-- Ґава -->
+  <path d="M-23 76V93H-36M15 76V93H3" fill="none" stroke="#d6752e" stroke-width="8" stroke-linecap="round"/>
+  <path d="M50 76Q10 100 -39 76Q-67 -47 -6 -38Q-50 -74 7 -54Q12 -85 21 -42Q64 -24 55 41L80 81Z" fill="#193d4e"/>
+  <path d="M-14 -18Q6 -35 39 -15" fill="none" stroke="#2d586a" stroke-width="9" stroke-linecap="round"/>
+  <circle cx="-29" cy="-4" r="10" fill="#faf9dc"/><circle cx="12" cy="-4" r="10" fill="#faf9dc"/>
+  <ellipse cx="-32" cy="-5" rx="5" ry="7" fill="#142f34"/><ellipse cx="9" cy="-5" rx="5" ry="7" fill="#142f34"/>
+  <path d="M-7 2Q7 10 10 19Q2 33 -40 18Q-25 2 -7 2Z" fill="#ffc553"/>
+  <path d="M-36 18L0 19" stroke="#d57831" stroke-width="3"/>
+  <use href="#scarf" color="#e14535"/>
+</g>
+<g id="postbox">
+  <path d="M-15 21H15L13 144H-14Z" fill="#864529" stroke="#5e3829" stroke-width="4"/>
+  <path d="M-8 52L-8 132" stroke="#ce7d42" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-48 42H49" stroke="#693928" stroke-width="14" stroke-linecap="round"/>
+  <path d="M-51 35V-7Q-51 -48 -12 -48H19Q55 -48 55 -9V35Z" fill="#e43b28" stroke="#833328" stroke-width="5"/>
+  <path d="M13 32V-10Q13 -42 -11 -45Q53 -54 52 -9V32Z" fill="#bd3028"/>
+  <path d="M-45 -8Q-44 -40 -18 -40Q6 -40 6 -8V29H-45Z" fill="#ff6d3d"/>
+  <path d="M-37 -13H-1" stroke="#592d26" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-36 -6H-3" stroke="#ffae55" stroke-width="4" stroke-linecap="round"/>
+  <path d="M-19 20C-49 -1 -20 -2 -19 7C-17 -2 9 -1 -19 20" fill="#fff8c8"/>
+  <path d="M33 5V-65H4L12 -53L4 -40H33" fill="#ffc043" stroke="#73402f" stroke-width="5" stroke-linejoin="round"/>
+  <circle cx="33" cy="2" r="8" fill="#ffc144" stroke="#853e2c" stroke-width="4"/>
+</g>

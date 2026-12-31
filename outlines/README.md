@@ -90,6 +90,25 @@ See [Miri’s winter lettering](../arcade/miri/) and
 [Browser checks](check_handoff.py) exercise the sample, downloads and
 controls at desktop and phone sizes.
 
+## Extend a drawing
+
+In a working copy of a master, append new characters to the original
+group in order. [Pocket Parade](spring/) changes `data-chars="i"` to
+`data-chars="iі"` and redraws a shared part in one proposal.
+For a loose page use `glyphry propose shop --share i і > shared.patch`.
+Review before applying. Existing drawings cannot be merged this way.
+
+```sh
+glyphry propose shop --sheet next.svg --from before.svg > edit.patch
+glyphry sheet shop edit.patch --samples names.json --proof compare.html
+```
+
+Compare `previous_samples.supported` and `samples.supported`. Lines are
+numbered from one. A name can have no direct mapping for its accents and
+still work. For each gap, the report gives the affected UTF-8 byte range
+and missing codes. Only the offline proof contains the supplied names.
+See [the Ukrainian train game](../arcade/karpaty/) for a complete replay.
+
 ## Fit player names
 
 To draw mixed-case names, choose the page edges when you start the

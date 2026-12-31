@@ -196,6 +196,7 @@ def exercise(page, shots):
     page.locator("#help").click()
     assert page.locator("#rules").is_visible()
     page.keyboard.press("Escape")
+    page.locator("#rules").wait_for(state="hidden")
     # Exercise every flight through ordinary keyboard controls.
     data = json.loads(page.locator("#content").text_content())
     flights = []
@@ -206,8 +207,8 @@ def exercise(page, shots):
         route = level["routes"][0]
         for prev, nxt in itertools.pairwise(route):
             page.keyboard.press(keys[nxt - prev])
-        page.locator("#reward").wait_for(state="visible", timeout=5000)
         score(page, len(route) - 2)
+        page.locator("#reward").wait_for(state="visible")
         assert page.locator("#badges .filled").count() == index + 1
         flights.append({"name": level["name"][0], "flowers": len(route) - 2})
         if index == len(data["levels"]) - 1:
@@ -235,11 +236,14 @@ def check_names(page, html):
             page.locator("#select").click()
             page.locator(f'[data-level="{i}"]').click()
         assert place.text_content() == normalize("NFD", name)
-        fonts(page, ["#place"])
+        # Capture each paint before querying the fonts used to render it.
+        # Changing textContent can leave Chromium between layout and paint.
         original = place.screenshot()
-        place.evaluate("(el, text) => el.textContent = text", name)
         fonts(page, ["#place"])
-        assert place.screenshot() == original, name
+        place.evaluate("(el, text) => el.textContent = text", name)
+        composed = place.screenshot()
+        fonts(page, ["#place"])
+        assert composed == original, name
 
 
 def test(before, after, output, chromium, decomposed=None):

@@ -6,7 +6,7 @@ use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
 };
-pub use add::Addition;
+pub use add::{Addition, Share};
 pub use detach::{Detached, Page, redraw};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -111,6 +111,9 @@ pub enum Request<'a> {
     Detach(char, &'a [u8]),
     /// Add a new group to the required repertoire.
     Add(&'a str, &'a [u8]),
+    /// Map new characters to an existing drawing. For a sheet group
+    /// append them to data-chars on the master instead.
+    Share(&'a str, &'a str),
     /// Pick a fixed-width subset of the new characters in this batch.
     Tabular(&'a str),
 }
@@ -123,6 +126,7 @@ pub enum Item {
     Drawing(Proposal),
     Detach(Detached),
     Addition(Addition),
+    Share(Share),
     Icon(icons::Registration),
     Sheet(sheet::Change),
     Spacing(spacing::Proposal),
@@ -169,6 +173,19 @@ pub(super) fn capture(
     for request in requests {
         let bytes = match request {
             Request::Redraw(_, b) | Request::Detach(_, b) | Request::Add(_, b) => b,
+            Request::Share(group, extra) => {
+                for c in extra.chars() {
+                    tabular.remove(&c);
+                }
+                items.push(Item::Share(Share {
+                    family: p.family.clone(),
+                    source_sha256: source.fingerprint.clone(),
+                    share: group.to_string(),
+                    extra: extra.to_string(),
+                    tabular: extra.chars().filter(|&c| fixed.contains(c)).collect(),
+                }));
+                continue;
+            }
             Request::Tabular(_) => continue,
         };
         let svg = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 SVG data")?;
@@ -186,7 +203,7 @@ pub(super) fn capture(
                 }
                 Item::Addition(Addition::new(dir, &p, &source, group, svg, &fixed)?)
             }
-            Request::Tabular(_) => unreachable!(),
+            Request::Tabular(_) | Request::Share(_, _) => unreachable!(),
         });
     }
     if let Some(&c) = tabular.first() {
@@ -270,15 +287,45 @@ impl Plan {
         let master = sheet::checked(dir, &source, edits, cache)?;
         let registrations = icons::registrations(&source.design, edits)?;
         let mut additions = BTreeMap::new();
+        let mut coverage = BTreeMap::new();
+        let mut extensions = BTreeMap::new();
+        let mut sheet_letters = BTreeSet::new();
+        if master.is_none()
+            && edits.iter().any(|i| matches!(i, Item::Share(_)))
+            && let Some(m) = &source.design.sheet
+        {
+            let pages = cache.sheet(
+                source.design.page,
+                &source.files[sheet::FILE],
+                m.cutout.as_deref(),
+            )?;
+            sheet_letters.extend(pages.keys().flat_map(|g| g.chars()));
+        }
         for item in edits {
             match item {
                 Item::Icon(_) | Item::Sheet(_) => (),
+                Item::Share(share) => {
+                    share.check(p, &source)?;
+                    if share.share.chars().any(|c| sheet_letters.contains(&c)) {
+                        return Err(format!(
+                            "edit the sheet for {:?}. Append the new characters to data-chars and propose --sheet with --from",
+                            share.share
+                        ));
+                    }
+                    if !share.extra.chars().all(|c| edited.insert(c))
+                        || extensions.insert(&share.share, &share.extra).is_some()
+                    {
+                        return Err("extend each group once and add each new character once".into());
+                    }
+                    coverage.insert(share.extra.as_str(), share.tabular.as_str());
+                }
                 Item::Addition(page) => {
                     page.check(dir, p, &source)?;
                     if !page.add.chars().all(|c| edited.insert(c)) {
                         return Err("duplicate SVG edit. Add each new character once".into());
                     }
                     additions.insert(page.add.as_str(), page);
+                    coverage.insert(page.add.as_str(), page.tabular.as_str());
                     source.files.insert(page.file.clone(), page.svg.clone());
                     originals.insert(page.file.clone(), None);
                 }
@@ -319,7 +366,7 @@ impl Plan {
         let mut project = p.clone();
         let mut manifest = None;
         let mut settings = None;
-        if !groups.is_empty() {
+        if !groups.is_empty() || !extensions.is_empty() {
             for (group, parts) in &mut groups {
                 let remaining: String = group.chars().filter(|c| !edited.contains(c)).collect();
                 if remaining.is_empty() {
@@ -329,13 +376,27 @@ impl Plan {
                 parts.sort_by_key(|(c, _)| group.find(c.as_str()));
                 parts.insert(0, (remaining, donor));
             }
+            for (key, extra) in extensions {
+                if groups.contains_key(key) {
+                    return Err("extend and detach on the same group in separate revisions".into());
+                }
+                groups.insert(
+                    key.clone(),
+                    vec![(
+                        format!("{key}{extra}"),
+                        source.design.drawings.0[key].clone(),
+                    )],
+                );
+            }
             manifest = Some(manifest::split(&source.manifest, &groups)?);
         }
-        if !additions.is_empty() {
-            let data = add::extend(&source.settings, &mut project, &additions)?;
+        if !coverage.is_empty() {
+            let data = add::extend(&source.settings, &mut project, &coverage)?;
             if data != source.settings {
                 settings = Some(data);
             }
+        }
+        if !additions.is_empty() {
             manifest = Some(manifest::append(
                 manifest.as_ref().unwrap_or(&source.manifest),
                 additions.iter().map(|(&group, a)| (group, a.file.as_str())),
@@ -387,7 +448,7 @@ impl Plan {
 
     fn artwork(&self) -> Vec<u8> {
         if let Some(manifest) = &self.manifest {
-            if self.originals.is_empty() {
+            if self.originals.is_empty() && self.settings.is_none() {
                 return manifest.clone();
             }
             let mut entries: BTreeMap<_, _> = self

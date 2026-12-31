@@ -121,6 +121,13 @@ jobs:
           python3 -B arcade/miri/poster.py "$slope"
           python3 -B arcade/miri/src/build.py "$slope/returned/PuffinPocket.ttf" "$slope/RIGHTS.txt" "$ride"
           python3 -B arcade/miri/verify.py "$ride/index.html" "$ride/proof"
+      - name: Check 552 spellings and deliver seven letters to the mountains
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B arcade/fair/compare_forms.py "$RUNNER_TEMP/Thistlewax.html" "$RUNNER_TEMP/fair/type"
+          python3 -B outlines/spring/replay.py "$RUNNER_TEMP/Puffin.html" "$RUNNER_TEMP/parade"
+          bash arcade/karpaty/replay.sh "$RUNNER_TEMP/Puffin.html" "$RUNNER_TEMP/mountain"
+          python3 -B arcade/karpaty/verify.py "$RUNNER_TEMP/mountain/game" "$RUNNER_TEMP/mountain/proof"
       - name: Reopen the illustrator sheets and play both games offline
         run: |
           export PATH="$PWD/target/debug:$PATH"

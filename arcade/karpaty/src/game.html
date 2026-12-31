@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=yes, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Листи в гори</title>
+<style>{{STYLE}}</style>
+</head>
+<body>
+<main id="game">
+  <div id="stage">
+    <svg id="scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 660" aria-hidden="true">
+      <defs>
+        {{VALLEY}}
+        {{ENGINE}}
+        {{FRIENDS}}
+      </defs>
+      <rect width="100%" height="100%" fill="url(#sky)"/>
+      <use id="sunshine" href="#sun"/>
+      <g id="weather">
+        <use id="cloud1" href="#cloud"/><use id="cloud2" href="#cloud"/><use id="cloud3" href="#cloud"/>
+        <g id="birds"><use href="#swallow"/><use href="#swallow" transform="translate(53 -14) scale(.62)"/><use href="#swallow" transform="translate(83 20) scale(.8)"/></g>
+      </g>
+      <g id="world">
+        <use id="ridge" href="#mountains"/>
+        <g id="trees">
+          <use href="#pine" transform="translate(30 6) scale(1.35)" color="#176159"/>
+          <use href="#pine" transform="translate(126 -12) scale(.94)" color="#247557"/>
+          <use href="#pine" transform="translate(66 -4) scale(.73)" color="#0f564d"/>
+          <use href="#tree" transform="translate(193 -15) scale(.75)" color="#77a64b"/>
+          <use href="#pine" transform="translate(1310 -59) scale(1.24)" color="#126554"/>
+          <use href="#pine" transform="translate(1436 38) scale(1.87)" color="#1b5b51"/>
+          <use href="#pine" transform="translate(1283 11) scale(1.15)" color="#16705a"/>
+          <use href="#tree" transform="translate(1500 13) scale(1.04)" color="#52893c"/>
+        </g>
+        <use href="#bridge"/>
+      </g>
+      <g id="stop">
+        <g id="village">
+          <use href="#pine" transform="translate(136 -74) scale(1.26)" color="#217455"/>
+          <use href="#pine" transform="translate(32 -51) scale(.84)" color="#307952"/>
+          <use href="#tree" transform="translate(290 -19) scale(1.25)" color="#61983b"/>
+          <use href="#house" id="cabin" transform="translate(179 -71) scale(.91)" color="#b63e27"/>
+          <use href="#pine" transform="translate(342 -8) scale(1.1)" color="#1e6656"/>
+          <use href="#pine" transform="translate(419 -23) scale(1.52)" color="#16624e"/>
+          <path d="M-111 -31L330 -64M-119 -60L321 -93" fill="none" stroke="#9c6234" stroke-width="12"/>
+          <path d="M-82 -88V-12M-19 -95V-14M65 -95V-18M138 -104V-13M209 -108V-19M290 -125V-14" stroke="#c38e47" stroke-width="17" stroke-linecap="round"/>
+        </g>
+        {{PLATFORM}}
+        <g id="box"><use href="#postbox" transform="translate(0 -150)"/></g>
+        <ellipse cx="146" cy="0" rx="71" ry="13" fill="#22634a" opacity=".55"/>
+        <g id="pal" transform="translate(146 -90)"><use id="animal" href="#friend0"/></g>
+        <g id="stationLabel" transform="translate(141 -243) rotate(-3)">
+          <path d="M-91 -29Q-79 -34 82 -31Q96 -30 96 -15V17Q94 33 79 33H-79Q-95 33 -96 14V-19Q-95 -27 -91 -29Z" fill="#143d41" stroke="#fff3c8" stroke-width="5"/>
+          <path d="M-13 30L2 45L14 30Z" fill="#fff3c8"/>
+          <path d="M-14 25L2 38L13 25" fill="#143d41"/>
+          <text id="name" text-anchor="middle" y="13" fill="#fff7ce" font-size="40">Квітка</text>
+        </g>
+      </g>
+      <g id="engine">
+        <g id="steam" fill="#fff7dc">
+          <path d="M-65 -79Q-97 -85 -103 -116Q-161 -103 -167 -138Q-220 -116 -231 -162Q-292 -147 -289 -185Q-350 -164 -352 -207Q-392 -212 -394 -237Q-329 -263 -284 -223Q-239 -242 -222 -214Q-169 -225 -167 -183Q-111 -186 -102 -155Q-62 -148 -65 -129Q-31 -104 -65 -79" opacity=".88"/>
+          <circle cx="-64" cy="-56" r="11"/><circle cx="-86" cy="-72" r="6"/>
+        </g>
+        <use href="#locomotive"/>
+      </g>
+      <g id="garden">{{BORDERS}}</g>
+      <path id="arc" stroke="#0c463e" stroke-linecap="round" stroke-width="8" stroke-dasharray="1 23" fill="none" opacity=".7"/>
+      <path id="trail" stroke="#fffad1" stroke-linecap="round" stroke-width="6" stroke-dasharray="1 23" fill="none"/>
+      <g id="letter">
+        <g id="float">
+          <use href="#parcel" transform="scale(1.16)"/>
+          <path id="shine" d="M-60 -4L-71 -6M-51 -21L-57 -30M57 -11L70 -18M62 5L76 7" stroke="#fffadc" stroke-width="6" stroke-linecap="round"/>
+        </g>
+      </g>
+      <g id="burst"></g>
+    </svg>
+    <header>
+      <div class="tally" aria-live="polite">
+        <svg viewBox="-42 -40 84 80" aria-hidden="true"><use href="#parcel" transform="rotate(-8)"/></svg>
+        <span class="offscreen">Доставлено</span><span id="count">00/07</span>
+      </div>
+      <h1>Листи в гори</h1>
+      <nav>
+        <button id="book" aria-haspopup="dialog">
+          <svg viewBox="0 0 40 40" aria-hidden="true">
+            <path d="M20 12Q13 5 3 9V32Q12 28 20 34Q27 28 37 32V9Q27 5 20 12V34" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" fill="none"/>
+            <path d="M9 16H14M9 22H14M26 16H31M26 22H31" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          Друзі
+        </button>
+        <button id="help" aria-label="Як грати" aria-haspopup="dialog">?</button>
+      </nav>
+    </header>
+  </div>
+  <section id="controls" aria-label="Відправлення листа">
+    <div class="console">
+      <div id="meter">
+        <div id="hint" role="status">Відпусти на зеленому!</div>
+        <div id="rail">
+          <div id="charge"></div>
+          <div id="target"><svg viewBox="0 0 24 24"><path d="M12 2L15 8L22 9L17 14L18 21L12 18L6 21L7 14L2 9L9 8Z" fill="#ffed82"/></svg></div>
+          <div id="pin"></div>
+        </div>
+      </div>
+      <button id="fire">
+        <svg id="plane" aria-hidden="true" viewBox="0 0 44 39"><path d="M1 11L43 1L32 38L20 25L10 35L12 19Z" fill="#fff7d6"/><path d="M12 19L40 3L18 23L10 35Z" fill="#ffd879"/></svg>
+        <span id="action">Тримай</span>
+      </button>
+    </div>
+  </section>
+</main>
+<dialog id="ledger">
+ <form method="dialog"><button class="close" aria-label="Закрити">×</button></form>
+ <h2>Друзі</h2>
+ <p>Обери, кому надіслати листа.</p>
+ <div id="routes"></div>
+</dialog>
+<dialog id="guide">
+ <form method="dialog"><button class="close" aria-label="Закрити">×</button></form>
+ <h2>Як грати?</h2>
+ <p>Затисни кнопку «Тримай» або пробіл. Стрілка побіжить туди й назад.</p>
+ <p>Відпусти, коли стрілка опиниться на зеленій смужці із зіркою. Лист полетить у скриньку!</p>
+ <p>Якщо схибиш, спробуй ще. Достав усі сім листів у Карпатах.</p>
+ <label><input id="slow" type="checkbox"> Повільна стрілка</label>
+ <small lang="en">Puffin Pocket<br>{{NOTICE}}</small>
+</dialog>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

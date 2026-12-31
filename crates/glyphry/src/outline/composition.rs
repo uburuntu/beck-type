@@ -2,18 +2,58 @@
 //! final letter does not guarantee the shaper can use it. For example,
 //! forming ǻ from three scalars may also require an intermediate å.
 use crate::label;
-use std::collections::{BTreeMap, BTreeSet};
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    sync::LazyLock,
+};
 use unicode_normalization::{UnicodeNormalization, char::canonical_combining_class};
 use unicode_script::{Script, UnicodeScript};
 use unicode_segmentation::UnicodeSegmentation;
 
 pub(super) type Forms = BTreeMap<String, char>;
 
+// NFC exclusions in the combining, Greek and letterlike symbol blocks
+// can spell part of a cluster too. For example, the Greek prosgegrammeni
+// with acute can shape like an iota with tonos. Never use compatibility
+// decomposition here. Verification below still needs the same glyph ID.
+static ALIASES: LazyLock<Vec<(String, char)>> = LazyLock::new(|| {
+    ('\u{300}'..='\u{3ff}')
+        .chain('\u{1f00}'..='\u{1fff}')
+        .chain('\u{2100}'..='\u{214f}')
+        .filter_map(|alias| {
+            let normalized = std::iter::once(alias).nfc().collect::<String>();
+            (!normalized.chars().eq([alias])).then_some((normalized, alias))
+        })
+        .collect()
+});
+
 fn variants(c: char) -> BTreeSet<String> {
-    let mut options = BTreeSet::new();
-    if !matches!(c.script(), Script::Latin | Script::Cyrillic | Script::Greek) {
-        return options;
+    if !matches!(c.script(), Script::Latin | Script::Cyrillic | Script::Greek)
+        || !std::iter::once(c).nfc().eq([c])
+    {
+        return BTreeSet::new();
     }
+    let mut variants = decompositions(c);
+    variants.insert(c.to_string());
+    for (normalized, alias) in ALIASES.iter() {
+        let mut more = vec![];
+        for candidate in &variants {
+            for (i, _) in candidate.match_indices(normalized) {
+                let mut alt = candidate.clone();
+                alt.replace_range(i..i + normalized.len(), &alias.to_string());
+                if alt.nfc().eq([c]) {
+                    more.push(alt);
+                }
+            }
+        }
+        variants.extend(more);
+    }
+    variants.remove(&c.to_string());
+    variants
+}
+
+fn decompositions(c: char) -> BTreeSet<String> {
+    let mut options = BTreeSet::new();
     let mut decomposed: Vec<_> = std::iter::once(c).nfd().collect();
     if !(2..=4).contains(&decomposed.len())
         || decomposed[1..]
@@ -63,16 +103,23 @@ fn equivalent(a: &label::Report, b: &label::Report) -> bool {
 }
 
 pub(super) fn forms(font: &[u8], mapped: impl Iterator<Item = char>) -> Result<Forms, String> {
+    let mapped: BTreeSet<_> = mapped.collect();
     let mut result = Forms::new();
     let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid proof font")?;
     let instance = label::Instance::new(&mut face, font, label::Options::default())?;
-    for c in mapped {
+    for &c in &mapped {
         let variants = variants(c);
         if variants.is_empty() {
             continue;
         }
         let one = instance.shape(&c.to_string())?;
         for raw in variants {
+            if raw
+                .parse::<char>()
+                .is_ok_and(|alias| mapped.contains(&alias))
+            {
+                continue;
+            }
             if one.glyphs.len() == 1 && equivalent(&one, &instance.shape(&raw)?) {
                 result.insert(raw, c);
             }
@@ -119,9 +166,15 @@ mod tests {
     fn canonical_candidates_retain_mark_order_and_preserve_singletons() {
         assert_eq!(variants('ё'), BTreeSet::from(["е\u{0308}".into()]));
         assert_eq!(
-            variants('ǻ'),
+            decompositions('ǻ'),
             BTreeSet::from(["a\u{30a}\u{301}".into(), "å\u{301}".into()])
         );
+        assert!(variants('K').contains("K"));
+        assert!(variants('Ω').contains("Ω"));
+        assert!(variants('Å').contains("Å"));
+        assert!(variants('ί').contains("ι\u{301}"));
+        assert!(variants('ΐ').contains("ι\u{344}"));
+        assert!(!variants('A').contains("Ａ"));
         let options = variants('ệ');
         for variant in ["e\u{302}\u{323}", "e\u{323}\u{302}", "ẹ\u{302}", "ê\u{323}"] {
             assert!(options.contains(variant));

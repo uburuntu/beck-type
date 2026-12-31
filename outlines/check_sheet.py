@@ -55,6 +55,7 @@ def check(browser, path, screenshots):
             return ctx.getImageData(0,0,640,640).data;
           }
           return data.groups.flatMap(g => [...g.group].map(c => {
+            if (g.extra?.includes(c)) return [c, "added", null];
             const a = raster("Original", c);
             const b = raster("Candidate", c);
             let delta = 0;

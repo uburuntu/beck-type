@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/) · [Puffin Pocket](arcade/puffin/) · [Mothlight Fair](arcade/fair/) · [The Last Ferry](arcade/ferry/) · [Miri! Moonlight Run](arcade/miri/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/) · [Bobbin](arcade/bobbin/) · [Roller Daze](arcade/rink/) · [Puffin Pocket](arcade/puffin/) · [Mothlight Fair](arcade/fair/) · [The Last Ferry](arcade/ferry/) · [Miri! Moonlight Run](arcade/miri/) · [Letters to the Mountains](arcade/karpaty/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest and Beacon Bay run in Godot.
@@ -245,6 +245,12 @@ to Russian and play another shift. Look for the tiny star over the **j**
 in Jojo. [See the phone layout](arcade/puffin/proof/phone.png) ·
 [Check all the name tags](arcade/puffin/#check-the-name-tags)
 
+<p align="center"><a href="outlines/spring/"><img src="outlines/spring/Pocket-Parade.png" width="410" alt="Jiji the puffin leads the spring parade with six friends and flower lettering"></a></p>
+
+[Meet the spring cast](outlines/spring/). The flower above the **i** in
+Jiji shares its petals with the dot in Квітка. Look closely at the **j**
+to find the original star.
+
 ### Mothlight Fair · Thistlewax
 
 [![A fox and an owl at a lantern-lit fair with Nguyệt’s ticket for Hội Đèn](arcade/fair/proof/guest.png)](arcade/fair/)
@@ -271,6 +277,15 @@ of golden flakes. The same snowflake crowns both **i** letters in Miri.
 [Jump the first log](arcade/miri/proof/jump-en.png) ·
 [Watch the sunrise in Russian](arcade/miri/proof/dawn-ru.png) ·
 [Compare the two posters](arcade/miri/proof/poster.png)
+
+### Листи в гори · Letters to the Mountains
+
+[![A cat in a red engine aims a letter at Квітка’s mailbox above a flower-lined mountain railway](arcade/karpaty/proof/desk.png)](arcade/karpaty/)
+
+[Deliver seven letters](arcade/karpaty/) as the sun crosses the valley.
+Hold Space and release over the green band. **Друзі** opens the route book.
+[Meet the friends](arcade/karpaty/proof/book.png) ·
+[See the phone layout](arcade/karpaty/proof/mobile.png)
 
 ### Make your own
 

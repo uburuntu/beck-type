@@ -16,6 +16,7 @@ use std::{collections::BTreeMap, path::Path};
 /// is given, also show the previous font and the effect on each drawing.
 /// Samples are embedded only in the HTML.
 pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check<Specimen> {
+    let supplied = samples.is_some();
     let samples = samples
         .map(label::sample_texts)
         .transpose()?
@@ -30,12 +31,20 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
         (Some(drawings), Some(bytes)) => composition::forms(bytes, drawings.keys().copied())?,
         _ => composition::Forms::new(),
     };
-    proof.confirm(dir)?;
-    let report = json!({
+    let mut report = json!({
         "family":proof.family(), "sha256":digest(&proof.font),
         "original_sha256":original.as_deref().map(digest),
         "sheet_sha256":master.map(|s| &s.sha256), "groups":groups, "forms":forms
     });
+    if supplied {
+        report["samples"] =
+            super::samples::check(&proof.font, proof.glyphs.keys().copied(), &forms, &samples)?;
+        if let (Some(font), Some(art)) = (&original, &proof.previous) {
+            report["previous_samples"] =
+                super::samples::check(font, art.keys().copied(), &previous_forms, &samples)?;
+        }
+    }
+    proof.confirm(dir)?;
     let data = json!({
         "family":proof.family(), "font": STANDARD.encode(&proof.font),
         "original":original.as_ref().map(|font| STANDARD.encode(font)),
@@ -75,12 +84,23 @@ pub(crate) fn groups(
         let separate = panel.is_some_and(|(key, p)| group != *key || art.files[file] != p.page.svg);
         let tile = &proof.glyphs[&c];
         let before = proof.previous.as_ref().and_then(|glyphs| glyphs.get(&c));
+        let extra: String = group
+            .chars()
+            .filter(|ch| {
+                proof
+                    .previous
+                    .as_ref()
+                    .is_some_and(|old| !old.contains_key(ch))
+            })
+            .collect();
         let change = if proof.detached.contains(&c) {
             "detached"
         } else if proof.edited.contains(&c) && before.is_none() {
             "added"
         } else if before.is_some_and(|old| old.contours != tile.contours) {
             "redrawn"
+        } else if !extra.is_empty() {
+            "extended"
         } else if separate {
             "independent"
         } else {
@@ -106,6 +126,9 @@ pub(crate) fn groups(
         if let Some(name) = icon {
             row["name"] = json!(name);
             row["label"] = json!(art.design.icons.as_ref().unwrap().0[name].label);
+        }
+        if before.is_some() && !extra.is_empty() {
+            row["extra"] = json!(extra);
         }
         if let Some(old) = before {
             row["before"] = json!({"advance":old.width, "left":old.left});

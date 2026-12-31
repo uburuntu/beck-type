@@ -1,0 +1,88 @@
+<linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="var(--high)"/><stop offset=".56" stop-color="var(--low)"/><stop offset=".89" stop-color="#ffdf96"/>
+</linearGradient>
+<linearGradient id="field" x2="0" y2="1">
+  <stop stop-color="#9cb944"/><stop offset=".55" stop-color="#79a937"/><stop offset="1" stop-color="#388258"/>
+</linearGradient>
+<g id="cloud" fill="#fff9de">
+  <path d="M-133 -2Q-130 -18 -94 -18Q-79 -55 -36 -38C-16 -94 56 -91 68 -38Q114 -37 111 -14Q149 -15 163 2Q26 7 -133 5Z"/>
+  <path d="M-74 18H55M88 17H133" stroke="#fff9de" stroke-width="6" stroke-linecap="round"/>
+</g>
+<g id="swallow" fill="none" stroke="#205766" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M-24 -8Q-10 -9 0 2Q10 -11 24 -10"/>
+</g>
+<g id="sun">
+  <g stroke="#ffdb70" stroke-linecap="round" stroke-width="7">{{SUN_RAYS}}</g>
+  <circle r="70" fill="#fff9c2"/>
+  <circle r="65" fill="#ffce45"/>
+  <path d="M-36 -4Q-30 -14 -23 -4M23 -4Q30 -14 36 -4M-10 11Q0 22 10 11" stroke="#ae5728" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <path d="M-40 10H-33M33 10H40" stroke="#ff9251" stroke-width="13" stroke-linecap="round"/>
+</g>
+<g id="spruce">
+  <path d="M-3 -240L-50 -118H-34L-72 -48H-50L-89 0H83L46 -48H64L28 -118H45Z" fill="currentColor"/>
+</g>
+<g id="pine">
+  <path d="M-7 -138H6L8 3H-8Z" fill="#7f5130"/>
+  <path d="M-3 -240L-40 -171L-26 -171Q-38 -140 -54 -128L-32 -129L-64 -79L-43 -80Q-52 -58 -79 -31Q-13 -19 73 -30L41 -79L64 -77L31 -129L50 -124L22 -169L35 -167Z" fill="currentColor"/>
+  <path d="M-3 -232L-34 -173L-24 -176L-47 -135L-25 -140L-54 -87L-36 -90L-66 -38L-23 -37L-12 -48L1 -41L-10 -93L1 -92L-13 -142L-2 -141L-10 -177L-2 -178Z" fill="#b3dc86" opacity=".19"/>
+  <path d="M-22 -108L-28 -97M-38 -58L-44 -48M-19 -152L-15 -159M13 -94L20 -81" stroke="#ceea8d" stroke-width="4" opacity=".25" fill="none" stroke-linecap="round"/>
+</g>
+<g id="tree">
+  <path d="M-5 -3L0 -134L7 -3Z" fill="#90502b"/>
+  <path d="M-19 -174Q3 -222 23 -168Q55 -174 48 -143Q70 -123 50 -94Q62 -48 0 -47Q-59 -43 -55 -84Q-77 -111 -50 -137Q-49 -177 -19 -174" fill="currentColor"/>
+  <path d="M-1 -56L1 -146M-31 -112L0 -82L35 -113M-18 -136L1 -116" fill="none" stroke="#87522e" stroke-width="6" stroke-linecap="round"/>
+  <g fill="#fcd773"><circle r="5" cx="-30" cy="-145"/><circle r="6" cx="27" cy="-126"/><circle r="4" cx="-24" cy="-88"/></g>
+</g>
+<g id="daisy">
+  <path d="M0 -5C-12 -23 9 -24 5 -6C22 -17 24 3 7 3C23 13 6 24 2 8C-3 26 -20 16 -7 5C-27 5 -21 -16 -4 -5Z" fill="currentColor"/>
+  <circle r="6.3" fill="#ffb52f"/>
+</g>
+<g id="flower">
+  <path d="M0 -1L-3 -32" stroke="#226246" stroke-width="3"/>
+  <path d="M0 0Q-23 -4 -20 -18Q-4 -17 0 -2Q2 -18 14 -18Q14 -4 0 0" fill="#21694b"/>
+  <use href="#daisy" transform="translate(-3 -36)"/>
+</g>
+<g id="house">
+  <path d="M-101 -132V-246H-66V-130Z" fill="#924831"/>
+  <path d="M-106 -247H-61V-236H-106Z" fill="#613d31"/>
+  <path d="M-139 -8L-140 -132L33 -231L144 -132V-8Z" fill="#f4be73"/>
+  <path d="M-35 -137L50 -230L144 -136V-8H-35Z" fill="#ffecaf"/>
+  <path d="M-154 -125L-82 -231H52L-32 -125Z" fill="currentColor"/>
+  <path d="M-139 -134L-75 -227M-115 -132L-51 -226M-91 -132L-26 -227M-66 -132L-2 -227M-43 -131L23 -226" stroke="#ffb786" stroke-width="6" opacity=".42"/>
+  <path d="M-164 -125H-39L52 -231L154 -123" stroke="#713d30" stroke-width="15" stroke-linejoin="round" fill="none"/>
+  <path d="M-45 -136L69 -257M163 -129L32 -257" stroke="currentColor" stroke-width="15" stroke-linecap="round"/>
+  <path d="M-144 -10H146M-37 -118V-2M-36 -117H137" stroke="#945033" stroke-width="11" fill="none"/>
+  <path d="M-124 -95H-63V-42H-124Z M-12 -91H45V-42H-12Z M71 -92H119V-19H71Z" fill="#864632"/>
+  <path d="M-118 -88H-69V-49H-118ZM-6 -85H39V-49H-6Z" fill="#27575b"/>
+  <path d="M-93 -88V-48M-118 -68H-69M17 -85V-49M-6 -68H39" stroke="#ffe4a1" stroke-width="5"/>
+  <path d="M37 -171H64V-138H37Z" fill="#924b30"/>
+  <path d="M42 -165H58V-144H42Z" fill="#3f6562"/>
+  <path d="M7 -129L17 -139L27 -129L17 -119M79 -129L89 -139L99 -129L89 -119" fill="currentColor"/>
+</g>
+<!-- Midday ridges, with a cool side and a sunlit side drawn separately. -->
+<g id="mountains">
+  <path d="M-600 80V-150L-280 -294L-208 -267L-85 -408L24 -315L139 -414L264 -314L451 -471L507 -411L577 -389L640 -328L762 -403L829 -332L931 -349L1039 -286L1200 -436L1373 -329L1620 -482L1970 -260V80Z" fill="#92bbc0"/>
+  <path d="M-100 -253L139 -414L185 -379L144 -381L133 -350L107 -358ZM321 -364L451 -471L525 -402L485 -414L464 -392L432 -415L385 -383L382 -401ZM675 -351L762 -403L829 -332L760 -372L750 -358L728 -361Z" fill="#fffae2"/>
+  <path d="M-460 100V-201L-157 -319L-28 -250L149 -345L201 -322L324 -395L398 -331L432 -340L554 -238L626 -304L682 -275L806 -388L849 -371L987 -463L1071 -409L1120 -419L1260 -298L1392 -374L1575 -211L1925 -302V110Z" fill="#5a98a4"/>
+  <path d="M-250 -161L148 -345L134 -298L172 -308L105 -213L324 -395L292 -316L303 -303L251 -224L367 -298L307 -175L629 -304L495 -150L806 -388L798 -320L820 -319L775 -263L986 -463L910 -314L942 -335L824 -202L1134 -330L989 -180L1392 -374L1370 -322L1410 -334L1256 -200Z" fill="#80b8b5"/>
+  <path d="M231 -339L324 -395L391 -335L350 -351L356 -329L317 -352L285 -317L288 -343ZM722 -310L806 -388L849 -371L987 -463L1071 -409L1120 -419L1168 -377L1124 -387L1102 -375L1066 -397L1057 -379L1004 -417L998 -389L973 -407L905 -354L911 -388L849 -350L806 -358L779 -334L783 -348Z" fill="#fff7db"/>
+  <path d="M294 -293L330 -335L302 -277ZM888 -315L933 -362L920 -338ZM1026 -375L1064 -334L1035 -353ZM684 -276L630 -305L613 -282L622 -287L630 -280L640 -287Z" fill="#f1f5d8"/>
+  <path d="M-530 -247Q-154 -269 132 -199Q238 -165 357 -238Q481 -283 653 -192Q730 -163 917 -262Q1077 -315 1223 -254L1370 -295L1990 -172V150H-530Z" fill="#38858a"/>
+  {{DISTANT_FIRS}}
+  <path d="M-510 -303Q-241 -324 62 -256Q252 -246 469 -154Q672 -95 816 -179Q1160 -343 1490 -200L1920 -161V164H-510Z" fill="#68a46e"/>
+  <path d="M-470 50V-230Q-109 -266 186 -173Q393 -117 562 -122Q771 -129 947 -223Q1154 -258 1427 -194L1886 -150V123Z" fill="#b4c95e"/>
+  <path d="M238 -153Q575 -70 916 -191Q629 -67 394 -98L120 -159ZM787 -134Q1086 -263 1360 -189Q1062 -212 880 -126" fill="#e1d470"/>
+  <path d="M-214 0Q433 -102 714 -98Q876 -136 1056 -124Q1190 -164 1840 -124V29Z" fill="#7fb342"/>
+  {{MEADOW}}
+  <path d="M-420 -3Q-142 -178 277 -104Q595 -13 979 -115Q1258 -197 1804 -38V340H-420Z" fill="#98bc44"/>
+</g>
+<g id="bridge">
+ <path d="M-520 13H1850V306H-520Z" fill="#729438"/>
+ <path d="M-580 27Q-237 -2 304 82Q760 115 1215 47Q1405 -9 2001 26V320H-580Z" fill="#397951"/>
+ <path d="M-490 45H1890" stroke="#543f2a" stroke-width="18"/>
+ <path d="M-490 50H1890" stroke="#b77835" stroke-width="9"/>
+ {{BRIDGE}}
+ <path d="M-490 10H1890" stroke="#684531" stroke-width="25"/>
+ <path d="M-490 4H1890" stroke="#dc9753" stroke-width="8"/>
+ <path d="M-490 -1H1890" stroke="#24494b" stroke-width="7"/>
+</g>

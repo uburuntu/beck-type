@@ -34,7 +34,8 @@ fn baseline(
     let additions: Vec<_> = items
         .iter()
         .filter_map(|item| match item {
-            Item::Addition(a) => Some(Item::Addition(a.clone())),
+            Item::Share(share) => Some(share.baseline(dir, p, source).map(Item::Addition)),
+            Item::Addition(a) => Some(Ok(Item::Addition(a.clone()))),
             Item::Icon(icon)
                 if crate::parse_codepoint(&icon.definition.code).is_ok_and(|c| {
                     items
@@ -42,11 +43,11 @@ fn baseline(
                         .any(|i| matches!(i,Item::Addition(page) if page.add==c.to_string()))
                 }) =>
             {
-                Some(Item::Icon(icon.clone()))
+                Some(Ok(Item::Icon(icon.clone())))
             }
             _ => None,
         })
-        .collect();
+        .collect::<Result<_, _>>()?;
     let base;
     let (project, art, added) = if additions.is_empty() {
         (p, source, String::new())

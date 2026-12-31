@@ -165,3 +165,30 @@ fn pack_needs_accepted_outline_sources() {
     write(&dir, "art/sheet.svg", b"changes").unwrap();
     assert!(pack(&dir).is_err());
 }
+
+#[test]
+fn legacy_spelling_list_may_omit_a_new_alias_but_never_remap_it() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path().join("original");
+    outline::init_empty(&dir, "Old Proof").unwrap();
+    let svg = ART.replace("OО0", "K");
+    let patch = sheet::propose(&dir, &svg, None, None, None, None).unwrap();
+    apply(&dir, &serde_json::to_vec(&patch).unwrap()).unwrap();
+    let package = pack(&dir).unwrap();
+    let entry = r#""forms":{"K":"K"}"#;
+    assert!(package.html.contains(entry));
+    let legacy = package.html.replace(entry, r#""forms":{}"#);
+    let copy = root.path().join("copy");
+    unpack(legacy.as_bytes(), &copy).unwrap();
+    assert_eq!(pack(&copy).unwrap().json, package.json);
+    for changed in [
+        r#""forms":{"K":"I"}"#,
+        r#""forms":{"x":"K"}"#,
+        r#""forms":null"#,
+    ] {
+        let dest = root.path().join("damaged");
+        let result = unpack(package.html.replace(entry, changed).as_bytes(), &dest);
+        assert!(result.unwrap_err().contains("embedded specimen"));
+        assert!(!dest.exists());
+    }
+}

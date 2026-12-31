@@ -130,7 +130,20 @@ pub fn unpack(bytes: &[u8], dir: &Path) -> Check<Value> {
         if restored.report["sha256"] != a.sha256 {
             return Err("the rebuilt TTF differs from the handoff. Check glyphry doctor and the original tool versions".into());
         }
-        if embedded.is_some_and(|data| data != restored.data) {
+        if embedded.is_some_and(|mut data| {
+            // A previous release may have recognized fewer typed spellings.
+            // Only additional verified forms can differ. Require every
+            // original entry and the rest of the specimen to agree exactly.
+            let current = &restored.data["forms"];
+            if data["forms"]
+                .as_object()
+                .is_none_or(|before| before.iter().any(|(text, c)| current.get(text) != Some(c)))
+            {
+                return true;
+            }
+            data["forms"] = current.clone();
+            data != restored.data
+        }) {
             return Err("embedded specimen differs from the rebuilt handoff".into());
         }
         let file = format!("{}.ttf", p.family.replace(' ', ""));

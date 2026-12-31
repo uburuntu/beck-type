@@ -46,6 +46,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
   propose DIR --add GROUP NEW.svg [--add GROUP NEW.svg ...] [--tabular CHARS] [--kern FILE]  Extend an outline
+  propose DIR --share GROUP NEW_CHARS [--tabular CHARS] [--kern FILE]  Extend a loose drawing
   propose DIR --detach CHAR NEW.svg [--kern FILE]  Give one shared character its own page
   propose DIR CHANGES.json         Propose a set of drawings together
   derive DIR CUTS.json CHANGES.json  Update related family styles and their links
@@ -226,8 +227,14 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
     }
     let mut inputs = Vec::new();
     let mut fixed = Vec::new();
+    let mut shared = Vec::new();
     while !args.is_empty() {
         let (mode, key, file, rest) = match args {
+            ["--share", existing, extra, rest @ ..] => {
+                shared.push((group(existing)?, group(extra)?));
+                args = rest;
+                continue;
+            }
             ["--tabular", chars, rest @ ..] => {
                 fixed.push(group(chars)?);
                 args = rest;
@@ -235,7 +242,7 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
             }
             [mode @ ("--detach" | "--add"), key, file, rest @ ..] => (*mode, *key, *file, rest),
             [key, file, rest @ ..] if !key.starts_with("--") => ("", *key, *file, rest),
-            _ => return Err("expected GROUP NEW.svg, --add GROUP NEW.svg or --detach CHAR NEW.svg, with optional --tabular CHARS and --kern FILE at the end".into())
+            _ => return Err("expected GROUP NEW.svg, --add GROUP NEW.svg, --share GROUP NEW_CHARS or --detach CHAR NEW.svg, with optional --tabular CHARS and --kern FILE at the end".into())
         };
         let target = if mode.is_empty() {
             if key.starts_with('@')
@@ -258,6 +265,7 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
         args = rest;
     }
     let mut requests: Vec<_> = fixed.iter().map(|chars| Request::Tabular(chars)).collect();
+    requests.extend(shared.iter().map(|(key, extra)| Request::Share(key, extra)));
     for (mode, key, svg) in &inputs {
         requests.push(match *mode {
             "--detach" => Request::Detach(
