@@ -60,6 +60,16 @@ to quadratic curves, then verifies the exported points and metrics.
 Review delicate curves and spacing by eye at the intended size. The pixel
 Studio edits grid projects and families.
 
+## Revise more than one page
+
+Repeat the group and filename for each page. Each group may appear once.
+All edits use the same snapshot. The SDK stages the font, drawings and
+originals before installation and attempts to roll back changes on an
+error. [Follow the Paper Fizz illustrator](fizz/) through a two-page
+revision that changes three letters on a lemonade cart.
+
+[![Paper Fizz lemonade cart](fizz/small.png)](fizz/)
+
 ## Foamline
 
 [![The lighthouse postcard with wave zeros](foamline/postcard.png)](foamline/shore.svg)

@@ -1,0 +1,37 @@
+{
+  "page": {
+    "top": -50,
+    "height": 800,
+    "baseline": 700
+  },
+  "ascent": 825,
+  "cap_height": 700,
+  "space": 230,
+  "drawings": {
+    "0": "zero.svg",
+    "2": "two.svg",
+    "3": "three.svg",
+    "5": "five.svg",
+    "L": "L.svg",
+    "E": "E.svg",
+    "MМ": "M.svg",
+    "OО": "O.svg",
+    "N": "N.svg",
+    "AА": "A.svg",
+    "D": "D.svg",
+    "Л": "el.svg",
+    "И": "i.svg",
+    "Н": "en.svg",
+    "Д": "de.svg",
+    ".": "dot.svg",
+    "$": "buck.svg"
+  },
+  "kern": {
+    "ЛИ": -13,
+    "LE": -11,
+    "AD": -19,
+    "МО": -9,
+    "MO": -9,
+    "NA": -16
+  }
+}

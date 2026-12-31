@@ -16,6 +16,8 @@ Copy an SVG from `art/` to start. Use one solid compound path with closed contou
 
 Every 1000 units make one em. The baseline is at y=700. The left and right margins belong to the drawing, and the page width sets its advance. Match the viewBox to the page. For a new letter, put its file inside `art/`, add the mapping to `drawings` in `outline.json`, then build. For a redraw, save the proposed SVG **outside** `art/` and use propose with the exact mapping key. Group characters only if they should always share a drawing.
 
+A key such as `"AА"` shares a drawing between Latin A and Cyrillic А. Repeat the group and file to change several pages together, for example `glyphry propose . AА alternate.svg 0 diamond.svg > both.json` when your project uses that shared key. Preview and apply the entire file once.
+
 Set `required` in `project.json` to the characters the finished face needs. Put equal-width characters such as score digits in `tabular`. Optional `"kern": {"AA": -15}` in `outline.json` tightens a pair of letters by 15 units. Keep score digits out of those pairs.
 
 This is a private draft. Verify the rights to every source before distribution.

@@ -194,3 +194,34 @@ fn grid_starts_blank_without_a_family_example() {
             .contains("array index 11")
     );
 }
+
+#[test]
+fn propose_help_and_two_illustrated_drawings() {
+    let help = run(&["propose", "fake-dir", "--help"]);
+    assert!(help.status.success());
+    assert!(
+        String::from_utf8(help.stdout)
+            .unwrap()
+            .contains("Draw smooth letters")
+    );
+    let orbit = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../outlines/orbit");
+    let project = orbit.join("fonts");
+    let letter = orbit.join("split.svg");
+    let zero = orbit.join("diamond.svg");
+    let args = [
+        "propose",
+        project.to_str().unwrap(),
+        "OО",
+        letter.to_str().unwrap(),
+        "0",
+        zero.to_str().unwrap(),
+    ];
+    let output = run(&args);
+    assert!(output.status.success());
+    let patch: Vec<glyphry::outline::Proposal> = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(patch.len(), 2);
+    assert_eq!(patch[0].group, "OО");
+    assert_eq!(patch[1].group, "0");
+    assert_eq!(patch[0].source_sha256, patch[1].source_sha256);
+    assert!(!run(&args[..5]).status.success());
+}

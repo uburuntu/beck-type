@@ -5,7 +5,7 @@ mod geometry;
 mod source;
 mod svg;
 mod verify;
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 
 /// Create a private editable project, with sample drawings for A and 0.
 pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
@@ -42,7 +42,7 @@ pub fn measure(page: Page, source: &str) -> Result<(u16, i16, usize), String> {
     Ok((d.width, d.left, d.paths.len()))
 }
 
-use crate::{Project, digest, parse, project, python, revision::Preview, write};
+use crate::{Project, digest, project, python, write};
 use serde_json::{Value, json};
 use source::Source;
 use std::path::Path;
@@ -73,112 +73,9 @@ pub(crate) fn build(dir: &Path, p: &Project) -> Result<Value, String> {
     Ok(json!({"file":file,"sha256":digest(&bytes),"bytes":bytes.len()}))
 }
 
-/// Replace one source file, naming every character that uses it. A proposal
-/// pins the project settings, manifest and all mapped originals.
-#[derive(Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-pub struct Proposal {
-    pub family: String,
-    pub source_sha256: String,
-    pub group: String,
-    pub svg: String,
-}
-
-impl Source {
-    fn target(&self, group: &str, svg: &str) -> Result<String, String> {
-        let groups = &self.design.drawings.0;
-        let Some(name) = groups.get(group) else {
-            if let Some(shared) = groups.keys().find(|k| group.chars().any(|c| k.contains(c))) {
-                let codes = shared
-                    .chars()
-                    .map(|c| format!("U+{:04X}", c as u32))
-                    .collect::<Vec<_>>()
-                    .join(", ");
-                return Err(format!(
-                    "name the whole group {shared} ({codes}) exactly as in outline.json"
-                ));
-            }
-            return Err("choose an existing drawing from outline.json".into());
-        };
-        let before = &self.files[name];
-        if measure(self.design.page, before)?.0 != measure(self.design.page, svg)?.0 {
-            return Err(format!(
-                "edit would change the advance of {group}. Keep the original page width"
-            ));
-        }
-        if before == svg {
-            return Err("the proposed SVG matches the existing drawing".into());
-        }
-        Ok(name.clone())
-    }
-}
-
-/// Check the replacement and capture the source state without writing a file.
-pub fn propose(dir: &Path, group: &str, bytes: &[u8]) -> Result<Proposal, String> {
-    let p = project(dir)?;
-    let source = Source::load(dir, &p)?;
-    let svg = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 SVG data")?;
-    source.target(group, svg)?;
-    Ok(Proposal {
-        family: p.family,
-        source_sha256: source.fingerprint,
-        group: group.into(),
-        svg: svg.into(),
-    })
-}
-
-struct Pending {
-    name: String,
-    original: String,
-    preview: Preview,
-}
-
-fn prepare(dir: &Path, p: &Project, data: &[u8]) -> Result<Pending, String> {
-    let patch: Proposal = parse(data, "outline proposal")?;
-    let mut source = Source::load(dir, p)?;
-    if patch.family != p.family || patch.source_sha256 != source.fingerprint {
-        return Err("conflict: outline inputs changed since proposal".into());
-    }
-    let name = source.target(&patch.group, &patch.svg)?;
-    let original = std::mem::replace(source.files.get_mut(&name).unwrap(), patch.svg);
-    let font = compile(p, &source)?;
-    source.confirm(dir, p)?;
-    let total = source
-        .design
-        .drawings
-        .0
-        .keys()
-        .map(|s| s.chars().count())
-        .sum::<usize>()
-        + 1;
-    let preview = Preview {
-        font,
-        source: source.files.remove(&name).unwrap().into_bytes(),
-        file: format!("{}.ttf", p.family.replace(' ', "")),
-        edited: patch.group.chars().collect(),
-        protected: total - patch.group.chars().count(),
-    };
-    Ok(Pending {
-        name,
-        original,
-        preview,
-    })
-}
-
-pub(crate) fn preview(dir: &Path, p: &Project, data: &[u8]) -> Result<Preview, String> {
-    Ok(prepare(dir, p, data)?.preview)
-}
-
-pub(crate) fn apply_locked(dir: &Path, p: &Project, data: &[u8]) -> Result<Value, String> {
-    let pending = prepare(dir, p, data)?;
-    crate::revision::install(
-        dir,
-        &dir.join("art"),
-        &pending.name,
-        pending.original.as_bytes(),
-        &pending.preview,
-    )
-}
+mod edit;
+pub use edit::{Proposal, propose, propose_many};
+pub(crate) use edit::{apply_locked, preview};
 
 #[cfg(test)]
 mod tests;

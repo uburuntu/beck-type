@@ -21,7 +21,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
-  propose DIR GROUP NEW.svg        Revise one drawing and all its characters
+  propose DIR GROUP NEW.svg [GROUP NEW.svg ...]  Review one or more SVG edits
   propose DIR CHANGES.json         Propose a set of drawings together
   derive DIR CUTS.json CHANGES.json  Update related family styles and their links
   anchors DIR TEXT                 Place detached marks in a repair project
@@ -165,12 +165,23 @@ fn run(args: &[&str]) -> Result<Value, String> {
             &read(rules)?,
             &read(changes)?
         )?)),
-        ["propose", dir, group, file] if glyphry::outline::is_outline(Path::new(dir))? => {
-            Ok(json!(glyphry::outline::propose(
-                Path::new(dir),
-                group,
-                &read(file)?
-            )?))
+        ["propose", dir, pairs @ ..]
+            if pairs.len() >= 2 && glyphry::outline::is_outline(Path::new(dir))? =>
+        {
+            let (changes, left) = pairs.as_chunks::<2>();
+            if !left.is_empty() {
+                return Err("expected a group and an SVG filename for each revision".into());
+            }
+            let changes = changes
+                .iter()
+                .map(|&[group, file]| Ok((group, read(file)?)))
+                .collect::<Result<Vec<_>, String>>()?;
+            let patches = glyphry::outline::propose_many(Path::new(dir), &changes)?;
+            if let [single] = patches.as_slice() {
+                Ok(json!(single))
+            } else {
+                Ok(json!(patches))
+            }
         }
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
@@ -273,7 +284,8 @@ fn main() -> ExitCode {
         },
         ["guide"] => print!("{}", include_str!("guide.md")),
         ["--help" | "-h"] => println!("{HELP}"),
-        [name, "--help" | "-h"] | ["help", name] if command_help(name) => {}
+        [name, "--help" | "-h"] | ["help", name] | [name @ "propose", _, "--help" | "-h"]
+            if command_help(name) => {}
         _ => match run(&args) {
             Ok(v) => {
                 if matches!(args.first(), Some(&"accents" | &"anchors")) {

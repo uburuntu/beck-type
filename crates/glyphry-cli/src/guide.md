@@ -49,6 +49,8 @@ convert strokes to paths, join overlaps and save one closed compound path
 in Plain SVG. Keep originals in art/ and save the proposed redraw elsewhere.
 The width sets the advance. In outline.json a key like "OО" means the same
 drawing serves both Latin O and Cyrillic О. Propose with the entire key.
+Repeat the key and file to revise several pages together, for example
+glyphry propose flare A arch.svg 0 flare/diamond.svg > pair.json.
 Read the generated README.md for spacing, new letters and kerning.
 
 # Conditional revision

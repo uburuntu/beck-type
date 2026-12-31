@@ -3,7 +3,7 @@
 use crate::{
     Document, digest,
     grid::{self, Art, Drawing},
-    parse, project, read, write, writer,
+    parse, project, read, writer,
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -128,6 +128,8 @@ pub(crate) fn plan(old: &Art, edits: &[Edit]) -> Result<Art, String> {
 /// A checked in-memory build. No files have been changed yet.
 pub struct Preview {
     pub font: Vec<u8>,
+    /// Replacement artwork. For a multi-page outline edit, a JSON object
+    /// mapping filenames in art/ to the complete replacement SVG strings.
     pub source: Vec<u8>,
     pub file: String,
     pub edited: BTreeSet<char>,
@@ -239,29 +241,77 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     }
     let (name, snapshot) = snapshot(dir, &p)?;
     let preview = prepare(dir, &p, &snapshot, data)?;
-    install(dir, dir, name, &snapshot, &preview)
+    let changed = Replacement {
+        name,
+        before: &snapshot,
+        after: &preview.source,
+    };
+    install(dir, dir, &[changed], &preview, || Ok(()))
 }
 
-// Replace the one reviewed input and export its checked font. Do not undo
-// an intervening manual edit if the font cannot be installed.
+pub(crate) struct Replacement<'a> {
+    pub name: &'a str,
+    pub before: &'a [u8],
+    pub after: &'a [u8],
+}
+
+// Stage every new file and the original artwork before the first rename.
+// A failed installation can then restore pages without allocating more space.
+// External editors need not honor the writer lock. Recheck before replacing
+// each page, and never roll a manual correction back on failure.
 pub(crate) fn install(
     dir: &Path,
     art: &Path,
-    name: &str,
-    snapshot: &[u8],
+    changes: &[Replacement<'_>],
     preview: &Preview,
+    confirm: impl FnOnce() -> Result<(), String>,
 ) -> Result<Value, String> {
-    if read(art, name)? != snapshot {
-        return Err("conflict: project changed during build".into());
+    use std::io::Write;
+    fn stage(dir: &Path, bytes: &[u8]) -> Result<tempfile::TempPath, String> {
+        let mut file = tempfile::NamedTempFile::new_in(dir).map_err(|_| "cannot stage revision")?;
+        file.write_all(bytes).map_err(|_| "cannot stage revision")?;
+        Ok(file.into_temp_path())
     }
-    write(art, name, &preview.source)?;
-    if let Err(e) = write(dir, &preview.file, &preview.font) {
-        if read(art, name)? == preview.source {
-            write(art, name, snapshot)?;
+    let mut staged = Vec::new();
+    for change in changes {
+        staged.push((
+            change,
+            stage(art, change.before)?,
+            stage(art, change.after)?,
+        ));
+    }
+    let font = stage(dir, &preview.font)?;
+    confirm()?;
+    let mut installed = Vec::new();
+    let current = |name: &str, bytes: &[u8]| {
+        art.join(name).symlink_metadata().is_ok_and(|m| m.is_file())
+            && read(art, name).is_ok_and(|v| v == bytes)
+    };
+    let result = (|| {
+        for (change, old, next) in staged {
+            if !current(change.name, change.before) {
+                return Err("conflict: project changed during build".to_string());
+            }
+            next.persist(art.join(change.name))
+                .map_err(|_| format!("cannot replace {}", change.name))?;
+            installed.push((change, old));
         }
-        return Err(e);
+        if !changes.iter().all(|c| current(c.name, c.after)) {
+            return Err("conflict: artwork changed during install".into());
+        }
+        font.persist(dir.join(&preview.file))
+            .map_err(|_| format!("cannot replace {}", preview.file))?;
+        Ok(preview.report())
+    })();
+    if let Err(mut error) = result {
+        for (change, old) in installed.into_iter().rev() {
+            if !current(change.name, change.after) || old.persist(art.join(change.name)).is_err() {
+                error.push_str(&format!(". Check {} before rebuilding", change.name));
+            }
+        }
+        return Err(error);
     }
-    Ok(preview.report())
+    result
 }
 
 #[cfg(test)]

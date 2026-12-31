@@ -51,7 +51,9 @@ jobs:
           python3 tools/check_delivery.py target/debug/glyphry
           python3 meridian/nori/replay.py --standalone "$RUNNER_TEMP/nori.html"
       - name: Revise the postcard and trading card from their SVG sources
-        run: python3 outlines/replay.py
+        run: |
+          python3 outlines/replay.py
+          python3 outlines/fizz/replay.py
       - name: Compare multilingual label proofs with HarfBuzz
         run: |
           face=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf

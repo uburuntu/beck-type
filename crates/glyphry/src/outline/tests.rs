@@ -256,3 +256,67 @@ fn do_not_follow_an_art_link() {
         fs::rename(other, path).unwrap();
     }
 }
+
+#[test]
+fn edit_two_pages_together_and_reject_a_conflict_on_either_one() {
+    let (_owner, dir) = draft();
+    let read = |s| crate::read(&dir, s).unwrap();
+    let a = read("art/A.svg");
+    let zero = read("art/zero.svg");
+    let first = String::from_utf8(a.clone()).unwrap().replace("419", "420");
+    let second = read("diamond.svg");
+    let inputs = [("A", first.as_bytes()), ("0", &second)];
+    let mut list = propose_many(&dir, &inputs).unwrap();
+    let data = serde_json::to_vec(&list).unwrap();
+    let preview = crate::revision::preview(&dir, &data).unwrap();
+    assert_eq!(preview.report()["targets"], json!(["0", "A"]));
+    assert_eq!(preview.protected, 1);
+    assert_eq!(
+        serde_json::from_slice::<Value>(&preview.source).unwrap(),
+        json!({"A.svg":first,"zero.svg":String::from_utf8(second.clone()).unwrap()})
+    );
+    list.reverse();
+    let reversed = serde_json::to_vec(&list).unwrap();
+    assert_eq!(
+        preview.report(),
+        crate::revision::preview(&dir, &reversed).unwrap().report()
+    );
+    assert!(propose_many(&dir, &[inputs[0], inputs[0]]).is_err());
+    assert!(crate::apply(&dir, b"[]").is_err());
+    assert!(
+        crate::apply(&dir, &serde_json::to_vec(&[&list[0], &list[0]]).unwrap())
+            .unwrap_err()
+            .contains("duplicate")
+    );
+    list[1].source_sha256.push('0');
+    assert!(
+        crate::apply(&dir, &serde_json::to_vec(&list).unwrap())
+            .unwrap_err()
+            .contains("conflict")
+    );
+    assert_eq!(a, read("art/A.svg"));
+    assert_eq!(zero, read("art/zero.svg"));
+    let output = dir.join("Flare.ttf");
+    fs::create_dir(&output).unwrap();
+    assert!(
+        crate::apply(&dir, &data)
+            .unwrap_err()
+            .contains("cannot replace")
+    );
+    assert_eq!(a, read("art/A.svg"));
+    assert_eq!(zero, read("art/zero.svg"));
+    fs::remove_dir(&output).unwrap();
+    fs::write(
+        dir.join("art/zero.svg"),
+        [zero.clone(), b" ".to_vec()].concat(),
+    )
+    .unwrap();
+    assert!(crate::apply(&dir, &data).unwrap_err().contains("conflict"));
+    assert_eq!(a, read("art/A.svg"));
+    assert!(!output.exists());
+    fs::write(dir.join("art/zero.svg"), zero).unwrap();
+    assert_eq!(crate::apply(&dir, &data).unwrap(), preview.report());
+    assert_eq!(first.as_bytes(), read("art/A.svg"));
+    assert_eq!(second, read("art/zero.svg"));
+    assert_eq!(preview.font, read("Flare.ttf"));
+}
