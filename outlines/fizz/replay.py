@@ -11,8 +11,8 @@ from tempfile import TemporaryDirectory
 HERE = Path(__file__).resolve().parent
 LABELS = ["LEMONADE", "ЛИМОНАД", "$2.50", "$3.00"]
 # The original trial used separate propose / preview / apply cycles.
-FIRST = "25f25675261a43245666a1d0075afcc87f7f85d8f47b38e53710b7ffd03060cc"
-FINAL = "171dd223f5d6aa52a01cdb6e015353c100121c116273c401d0d803142ffbc0ad"
+FIRST = "9c9a75e3d97ef3fef17cb9dca359c79138fc560a60e5cbe75096d85d934bdfc1"
+FINAL = "ffa70b229b5db8724a850f384f0c0e8fdb807db539785c1e4875c496f2562904"
 
 
 def replay(cli, work):

@@ -6,6 +6,7 @@ import sys
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
+from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 
 family, copyright, ascent, descent, cap, drawings, pairs = json.load(sys.stdin.buffer)
 builder = FontBuilder(1000, isTTF=True)
@@ -67,6 +68,9 @@ if pairs:
         code.append(f"pos {cmap[ord(a)]} {cmap[ord(b)]} {delta:d};")
     code.append("} kern;")
     addOpenTypeFeaturesFromString(builder.font, "\n".join(code))
+# Optional web dependencies must not change the GPOS byte layout or
+# invalidate a reviewed TTF digest. Use the same writer as repair.py.
+builder.font.cfg[USE_HARFBUZZ_REPACKER] = False
 builder.font.recalcTimestamp = False
 builder.font["head"].created = builder.font["head"].modified = 3800000000
 builder.save(sys.stdout.buffer)

@@ -23,6 +23,19 @@ To see how close two letters should sit, open the [pair editor](spacing/)
 with `glyphry spacing flare pairs.html`. Use it with a sample from your
 game once the project covers all the letters in that sample.
 
+## Reproduce a TTF
+
+Use the FontTools version listed by `glyphry doctor`. TTF builds of
+outline projects always use the FontTools layout writer, including
+when uharfbuzz is installed for web exports. The [game replay](../.github/workflows/glyphry.yml)
+builds Snail Mail both ways and compares the complete pages.
+
+Older builds with optional web tools could pack equivalent kerning
+data differently. If an older TTF digest changes, keep the original,
+compare all mapped drawings with `glyphry compare` and run
+[`compare-text`](../LABELS.md#compare-two-exports) on the actual labels.
+Review both results before updating a pinned digest.
+
 ## Bring a drawing
 
 1. Copy a page in `flare/art/` and open the copy in your editor. The starter

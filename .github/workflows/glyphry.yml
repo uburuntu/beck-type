@@ -34,6 +34,7 @@ jobs:
         run: |
           python3 -m pip install fonttools==4.61.1
           python3 tools/check.py
+          python3 arcade/snail/build.py "$RUNNER_TEMP/no-web.html" --binary ./target/debug/glyphry
       - name: Rebuild both game fonts and exercise revision conflicts
         run: |
           python3 arcade/replay.py
@@ -59,6 +60,8 @@ jobs:
         run: |
           python3 outlines/knotbit/replay.py --font "$RUNNER_TEMP/Knotbit.ttf"
           python3 arcade/snail/build.py "$RUNNER_TEMP/snail.html" --font "$RUNNER_TEMP/Knotbit.ttf"
+          # Installing the web tools must not change the embedded font.
+          cmp "$RUNNER_TEMP/no-web.html" "$RUNNER_TEMP/snail.html"
           python3 arcade/snail/replay.py --html "$RUNNER_TEMP/leaf.html"
       - name: Compare multilingual label proofs with HarfBuzz
         run: |

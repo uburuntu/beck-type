@@ -13,7 +13,7 @@ from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
 HERE = Path(__file__).resolve().parent
-EXPECTED = "eec2a703e3122c2af75158a0353e1495223bdebac1742f7a8278fdf274d807c3"
+EXPECTED = "6044987d05109c2acf836f8251adb12cd350bb79720ae52a1129c16835bf8db2"
 
 
 def check(condition, why):
