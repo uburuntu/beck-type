@@ -188,3 +188,75 @@ linked result fail. The report names conflicting code points.
 Use `glyphry preview DIR PATCH.json 'OО' NEW.svg` to inspect the shaped
 candidate before writing to the project. Apply checks the current source
 again. The preview and export hashes agree if the inputs are unchanged.
+
+## Share accents across letters
+
+Start with a fresh copy and actual sample words. The grid planner
+deduplicates missing characters after NFC normalization. Precomposed
+and decomposed forms of Zoë share one proposed drawing.
+
+```sh
+cp -R arcade/pip plum
+glyphry accents plum "Zoë Noël Chloé Raúl Björn Åke Élodie Léa" > marks.json
+# Look over placements, especially the compressed A in Å.
+glyphry compose plum marks.json > first.patch
+glyphry preview plum first.patch "ë é ú ö Å É" first.svg
+glyphry studio plum first.patch review.html
+```
+
+The small patterns in `motifs` use the same dots and ink as a drawing.
+Each placement in `letters` names a base and a motif. For example,
+
+```json
+{
+  "motifs": { "acute": [".##", "##."] },
+  "letters": {
+    "é": { "base": "e", "motif": "acute", "left": 2, "bottom": 4 },
+    "É": { "base": "E", "motif": "acute", "left": 2, "bottom": 2 }
+  }
+}
+```
+
+Count from zero at the top left. This draws the first acute in rows 2
+and 3. Its left edge is column 2. Thickening it upward keeps the gap.
+No ink may overlap or leave the grid. An ogonek uses `"joined": true`
+to require an edge in common with the base. A separate accent must
+leave that edge clear. Preview diagonal contacts yourself.
+
+- `clear` erases a rectangle given as `[left, top, width, height]`.
+  For ī, clear the dot on i. For į, keep it.
+- `drop_row` removes one of two identical adjacent body rows and
+  restores the empty row at the top. Check the new proportions of Å.
+- `unplaced` lists gaps such as Ł that need a drawing or custom
+  placement. Add each tile to the source or give it a placement.
+  Remove an item from the intended repertoire only by choice.
+
+### Keep the next revision editable
+
+Open review.html, adjust the acute on É by hand, and download
+`reviewed.patch`. Use the actual filename. Keep it with the recipe
+and project history. If you accept the original proposal as drawn,
+use first.patch throughout instead.
+
+```sh
+glyphry apply plum reviewed.patch
+# Raise or reshape the common acute in marks.json, within the available space.
+glyphry compose plum marks.json reviewed.patch > next.patch
+glyphry preview plum next.patch "Élodie Léa Raúl" second.svg
+glyphry apply plum next.patch
+```
+
+The last accepted file identifies generated rows by their exact content.
+The `composition` report separates protected local artwork from unchanged
+generated drawings. Check `edits` before applying. An empty list means
+there is nothing to write. Without a previous file, existing drawings
+are protected. Use new filenames for redirected output so the shell
+cannot truncate an input.
+
+The accepted letters remain ordinary editable rows in art.json. When a
+base changes, run compose again to refresh the derived letters. A base
+change between proposal and application invalidates the pending group.
+This creates individual precomposed characters. It does not provide a
+general combining-mark positioning system. Confirm shaped output and
+font selection in the target app. See [Pip Grove](grove/) for an
+offline game and an exact replay spanning 32 new letters.

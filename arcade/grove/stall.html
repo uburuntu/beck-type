@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="lv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rīta tirgus / Ryto turgus</title>
+<style>
+@font-face{font-family:Fine;src:url(data:font/ttf;base64,{{FINE_TTF}}) format("truetype")}
+@font-face{font-family:Grove;src:url(data:font/ttf;base64,{{BOLD_TTF}}) format("truetype")}
+*{box-sizing:border-box}
+:root{--leaf:#17493d;--ink:#10382f;--red:#bb3824;--paper:#fff4d6;--gold:#ffbe3b;--face:Grove}
+body{background:#1c5545;background-image:repeating-linear-gradient(90deg,transparent 0 38px,#17493d 38px 40px);
+  color:var(--leaf);margin:0;min-height:100vh;padding:10px;display:grid;align-content:center;justify-items:center;
+  font:16px/20px var(--face),monospace;font-synthesis:none}
+main,details{width:min(880px,100%)}
+main{box-shadow:0 8px #092f28;background:var(--paper);border:4px solid var(--ink)}
+button{cursor:pointer;border:0;color:inherit;font:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:4px solid #245fff;outline-offset:2px;position:relative;z-index:2}
+.awning{height:40px;background:repeating-linear-gradient(90deg,#dc442b 0 6.25%,#ffdda0 6.25% 12.5%);box-shadow:0 6px #e9c180;position:relative}
+.awning::after{content:"";position:absolute;inset:auto 0 0;height:12px;background:#7f291e44}
+header{text-align:center;padding:20px 12px 12px}
+header div{display:flex;align-items:center;justify-content:center;gap:16px}
+header div::before,header div::after{content:"";background:var(--red);width:60px;height:2px}
+h1{font:48px/60px var(--face);color:var(--red);margin:0}
+h1 i{font-style:normal}
+.order{background:var(--leaf);color:var(--paper);display:flex;align-items:center;justify-content:space-between;padding:16px 28px;gap:12px}
+.order p{margin:0;font:32px/40px var(--face)}
+#message{color:#ffdc85}
+#queue{list-style:none;display:flex;gap:8px;padding:0;margin:0}
+#queue li{position:relative;display:grid;place-items:center;width:64px;height:64px;background:var(--paper);border:4px solid #5a8563}
+#queue .next{border-color:var(--gold);background:#fff0a7}
+#queue .next::before{content:"";position:absolute;bottom:-12px;width:16px;height:4px;background:var(--gold)}
+#queue .done{background:#9aca84}
+#queue .done::after{content:"";position:absolute;inset:auto 0 0 auto;width:18px;height:16px;background:#10382f;
+  clip-path:polygon(0 38%,33% 68%,83% 0,100% 18%,33% 100%,0 65%)}
+output{font:32px/40px var(--face);min-width:84px;text-align:right}
+#shelf{padding:22px 20px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.fruit{padding:14px 4px 16px;display:grid;justify-items:center;align-items:center;background:transparent;border:4px solid transparent}
+.fruit:hover{background:#ffedb9}
+.fruit:focus-visible{outline-color:#155f4e}
+.fruit[aria-current=true]{background:#ffe6a1;border-color:var(--red);box-shadow:inset 0 0 0 4px var(--paper)}
+.fruit span{display:block;font:32px/36px var(--face)}
+.fruit span[lang=lt]{color:#427451}
+.fruit small{display:block;margin-top:10px;font:16px/20px var(--face);color:#7d3522}
+canvas{display:block;image-rendering:pixelated;width:100%;height:auto}
+.crate{width:min(216px,100%);margin-bottom:12px}
+#queue canvas{width:84%}
+.controls{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px 16px;
+  border-top:2px dashed #d7b274;margin:0 24px;padding:14px 0 16px}
+.controls button{background:#f4da9c;min-width:68px;min-height:44px;padding:4px 12px;box-shadow:0 4px #d7b274}
+.controls button:hover{background:#ffcf60}
+.controls button[aria-pressed=true],#again{color:var(--paper);background:var(--red);box-shadow:0 4px #82291c}
+.weights{margin-left:auto;display:flex;align-items:center;gap:8px}
+.weights span{font:32px/40px var(--face);margin-right:4px}
+kbd{font:inherit;background:var(--leaf);color:var(--paper);padding:4px 8px;display:inline-block}
+details{margin-top:12px;color:var(--paper);font:16px/24px system-ui,sans-serif}
+summary{cursor:pointer;width:fit-content;margin:auto}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/22px monospace}
+@media(max-width:840px){
+  .order{padding:16px;flex-wrap:wrap}
+  #queue li{width:52px;height:52px}
+  #shelf{padding:18px 10px;gap:8px}
+  .controls{margin:0 12px}
+  .controls .hint{font-size:16px}
+}
+@media(max-width:720px){
+  body{padding:8px}
+  .awning{height:24px}
+  header{padding:14px 0 8px}
+  h1{font:32px/36px var(--face)}
+  .order{padding:12px 8px 16px;gap:8px}
+  .order div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px;width:100%}
+  .order p,output{font:16px/24px var(--face);min-width:0}
+  #queue{gap:6px}
+  #queue li{width:clamp(32px,11vw,56px);height:clamp(32px,11vw,56px);border-width:2px}
+  #queue .next::before{bottom:-9px}
+  .fruit{padding:8px 4px;grid-template-columns:31% 1fr;grid-template-rows:auto auto auto}
+  #shelf{grid-template-columns:1fr;padding:8px;gap:4px}
+  .crate{grid-row:1/4;margin:0;max-width:120px}
+  .fruit span{font-size:32px;line-height:36px}
+  .fruit small{margin-top:4px}
+  .hint{display:none}
+  .controls{padding:8px 0 12px}
+  .controls button{min-width:48px;padding:2px 6px}
+  .weights span{font:16px/22px var(--face)}
+  details{font-size:13px}
+}
+@media(max-width:435px){
+  h1 span{display:block}
+  h1 i{display:none}
+}
+@media(max-width:355px){
+  .weights{gap:4px}
+  .weights span{display:none}
+}
+</style>
+<main>
+  <div class="awning"></div>
+  <header>
+    <div>Rīgas ģimenes + Kauno šeimos</div>
+    <h1>RĪTA TIRGUS <span lang="lt"><i>/ </i>RYTO TURGUS</span></h1>
+  </header>
+  <section class="order" aria-label="Grozs / Krepšys">
+    <div>
+      <p>Grozs <span lang="lt">/ Krepšys</span></p>
+      <span id="message" role="status"></span>
+    </div>
+    <ol id="queue"></ol>
+    <output></output>
+  </section>
+  <section id="shelf" aria-label="Augļi / Vaisiai">
+    <button class="fruit"><canvas class="crate" aria-hidden="true"></canvas>
+      <span>Āboli</span><span lang="lt">Obuoliai</span><small>Ērika + Ūla</small></button>
+    <button class="fruit"><canvas class="crate" aria-hidden="true"></canvas>
+      <span>Ķirši</span><span lang="lt">Vyšnios</span><small>Ģirts + Živilė</small></button>
+    <button class="fruit"><canvas class="crate" aria-hidden="true"></canvas>
+      <span>Bumbieri</span><span lang="lt">Kriaušės</span><small>Ieva + Rūta</small></button>
+  </section>
+  <div class="controls">
+    <span class="hint"><kbd>&lt; &gt;</kbd> Izvēle / <span lang="lt">Rinktis</span></span>
+    <span class="hint"><kbd>Enter</kbd> Ņemt / <span lang="lt">Imti</span></span>
+    <button id="again">Atkal / <span lang="lt">Vėl</span></button>
+    <div class="weights" role="group" lang="en" aria-label="Macron thickness">
+      <span>Ā Ē Ī Ū   i ī į</span>
+      <button aria-pressed="false">1 px</button><button aria-pressed="true">2 px</button>
+    </div>
+  </div>
+</main>
+<details lang="en">
+  <summary>Pip Grove · Both font drafts and proposed license</summary>
+  <pre>{{NOTICE}}</pre>
+</details>
+<script>
+const art = [
+  `.......t...gg...
+.......tt.gGg...
+.......ttGgg....
+...rrrr.trrrr...
+..rRRRRrrRRRRr..
+.rRRRROOOORRRRr.
+.rRwwRRRRRRRRRr.
+rRwRRRRRRRRRRRrr
+rRwRRRRRRRRRRRrr
+rRRRRRRRRRRRRrrr
+.rRRRRRRRRRRRrr.
+.rRRRRRRRRRRrdr.
+..rRRRRRRRRrdr..
+..rrRRRrrRrddr..
+...rrrrddrddr...
+....ddd..ddd....`,
+  `....ggggt.......
+.....gGgtt......
+......gt.t......
+......t..t......
+.....t....t.....
+....t.....t.....
+....t......t....
+..ddddd....t....
+.drRRRrd..ddd...
+drwwRRrrddrRrd..
+drwRRRrddrwwRrd.
+drRRRrrddrwRRrd.
+ddRRrrdddrRRrrd.
+.dddddd.ddRrrrd.
+..dddd...ddddd..
+..........ddd...`,
+  `.........tt.....
+....ggg.tt......
+.....gGgt.......
+......ggt.......
+......gggg......
+.....gYGGGg.....
+.....gYYGGg.....
+....gYYYGGGg....
+...gYYYYYGGGg...
+..gYwYYYYYGGGg..
+.gYwwYYYYYGGGg..
+.gYwYYYYYYGGgg..
+.gYYYYYYYyGggg..
+..gYYYYYyGggg...
+...gGGGGgggg....
+....ggggggg.....`
+].map(bitmap => bitmap.split("\n"))
+const colors = {g:"#46682e", G:"#91ae3c", R:"#e74925", r:"#b02b1b", d:"#791d20",
+  O:"#f77c2b", t:"#66391d", w:"#fffaaf", Y:"#f8c93d", y:"#d89b24"}
+function draw(canvas, index, crate = false) {
+  canvas.width = crate ? 54 : 16
+  canvas.height = crate ? 34 : 16
+  const ctx = canvas.getContext("2d")
+  function box(x,y,width,height,color) {
+    ctx.fillStyle = color
+    ctx.fillRect(x,y,width,height)
+  }
+  function stamp(x,y) {
+    art[index].forEach((row,j) => [...row].forEach((cell,i) => {
+      if (cell !== ".") box(x+i,y+j,1,1,colors[cell])
+    }))
+  }
+  if (!crate) return stamp(0,0)
+  box(4,31,46,2,"#d7aa66")
+  box(2,12,50,19,"#673b23")
+  stamp(10,2)
+  stamp(27,0)
+  stamp(2,7)
+  stamp(19,5)
+  stamp(36,7)
+  for (const y of [18,25]) {
+    box(1,y,52,6,"#ce732e")
+    box(1,y,52,1,"#ffd07a")
+    box(1,y+1,52,3,"#ef9e46")
+    for (const x of [3,47]) {
+      box(x,y,4,6,"#ae5523")
+      box(x,y,3,6,"#f8b959")
+      box(x+1,y+2,1,1,"#673b23")
+    }
+  }
+  box(12,21,8,1,"#d57629")
+  box(32,28,12,1,"#d57629")
+}
+const fruits = [...document.querySelectorAll(".fruit")]
+const queue = document.querySelector("#queue")
+const message = document.querySelector("#message")
+const again = document.querySelector("#again")
+const weights = document.querySelectorAll(".weights button")
+const orders = [[1,0,2,1,0],[2,1,0,0,2],[0,2,1,2,1]]
+let round = 0, cursor = 0, selected = 1
+fruits[1].querySelector("small").textContent = "Ģirts + Živilė".normalize("NFD")
+function label(index) {
+  return [...fruits[index].querySelectorAll("span")].map(el => el.textContent).join(" / ")
+}
+function select(index) {
+  selected = (index + fruits.length) % fruits.length
+  fruits.forEach((fruit,i) => fruit.setAttribute("aria-current", i === selected))
+}
+function update() {
+  const order = orders[round]
+  for (const [i,item] of [...queue.children].entries()) {
+    item.className = i < cursor ? "done" : i === cursor ? "next" : ""
+    item.setAttribute("aria-current", i === cursor ? "step" : "false")
+  }
+  document.querySelector("output").value = cursor + " / " + order.length
+  const full = cursor === order.length
+  message.textContent = full ? "Paldies! / Ačiū!" : label(order[cursor])
+  again.textContent = full ? "Nākamais / Kitas" : "Atkal / Vėl"
+}
+function start() {
+  cursor = 0
+  queue.replaceChildren()
+  orders[round].forEach(index => {
+    const item = document.createElement("li")
+    item.setAttribute("aria-label", label(index))
+    const icon = document.createElement("canvas")
+    icon.setAttribute("aria-hidden", "true")
+    draw(icon,index)
+    item.append(icon)
+    queue.append(item)
+  })
+  select(1)
+  if (fruits.includes(document.activeElement)) fruits[selected].focus()
+  update()
+}
+function restart() {
+  if (cursor === orders[round].length) round = (round + 1) % orders.length
+  start()
+}
+function pick(index) {
+  select(index)
+  if (cursor === orders[round].length) return
+  if (orders[round][cursor] === index) {
+    cursor++
+    update()
+  } else {
+    message.textContent = "Vēlreiz! / Dar kartą!"
+  }
+}
+fruits.forEach((fruit,i) => {
+  draw(fruit.querySelector("canvas"),i,true)
+  fruit.addEventListener("click", () => pick(i))
+  fruit.addEventListener("focus", () => select(i))
+})
+weights.forEach((button,i) => button.addEventListener("click", () => {
+  document.documentElement.style.setProperty("--face", i ? "Grove" : "Fine")
+  weights.forEach(b => b.setAttribute("aria-pressed", b === button))
+}))
+again.addEventListener("click", restart)
+document.addEventListener("keydown", event => {
+  if (event.altKey || event.metaKey || event.ctrlKey) return
+  if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+    event.preventDefault()
+    select(selected + (event.key === "ArrowLeft" ? -1 : 1))
+    fruits[selected].focus()
+  } else if (event.key === "Enter" && !event.target.closest("button:not(.fruit),summary")) {
+    event.preventDefault()
+    if (event.repeat) return
+    if (cursor === orders[round].length) restart()
+    else pick(selected)
+  } else if (event.key.toLowerCase() === "r") restart()
+})
+start()
+</script>
+</html>

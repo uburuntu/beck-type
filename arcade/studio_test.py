@@ -256,6 +256,39 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     run("studio", project, patch, work / "stale.html", conflict=True)
     assert not (work / "stale.html").exists()
     run("apply", project, patch, conflict=True)
+    # An artist revises a composed acute before acceptance. The generating
+    # recipe must still recognize that local drawing on the next pass.
+    marks = run("accents", project, "Ééú")
+    spec = work / "marks.json"
+    spec.write_text(json.dumps(marks))
+    proposal = work / "compose.patch"
+    proposal.write_text(json.dumps(run("compose", project, spec)))
+    open_studio("accents.html", proposal)
+    page.click('[title="U+0065"]')
+    grid.press("Space")
+    page.click("#reviewButton")
+    assert "U+0065" in page.inner_text("#problem") and page.is_disabled("#group")
+    page.click("#close")
+    page.click("#reset")
+    page.click('[title="U+00C9"]')
+    # Shift the 2-row acute one column right.
+    draw(["...#.#.", "..#.#.."], 0)
+    page.click("#reviewButton")
+    assert page.is_enabled("#group")
+    accepted = save("#group")
+    assert set(json.loads(accepted.read_text())["composition"]["bases"]) == set("Eeu")
+    run("apply", project, accepted)
+    saved = json.loads(source.read_text())["É"]
+    assert saved[:2] == ["....##.", "...##.."]
+    marks["motifs"]["acute"] = ["..#", ".##"]
+    spec.write_text(json.dumps(marks))
+    change = run("compose", project, spec, accepted)
+    assert change["composition"]["protected"] == ["É"]
+    assert [e["target"] for e in change["edits"]] == list("éú")
+    next_file = work / "next.patch"
+    next_file.write_text(json.dumps(change))
+    run("apply", project, next_file)
+    assert json.loads(source.read_text())["É"] == saved
     assert not errors, errors
     print(
         browser.version,

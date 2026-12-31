@@ -21,9 +21,17 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
         return Err("studio requires a grid project".into());
     }
     let original = Document::load(&read(dir, "art.json")?)?.art;
-    let (active, proposed) = match patch {
+    let revision::Checked {
+        art: active,
+        edits: proposed,
+        composition,
+    } = match patch {
         Some(bytes) => revision::checked(&original, bytes)?,
-        None => (original.clone(), vec![]),
+        None => revision::Checked {
+            art: original.clone(),
+            edits: vec![],
+            composition: None,
+        },
     };
     let mut links = BTreeMap::<char, String>::new();
     for (&c, entry) in &active {
@@ -47,7 +55,7 @@ fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
         );
     }
     // Keep user data out of executable script, including script end tags.
-    let data = json!({"family":project.family,"tiles":tiles,"proposed":proposed})
+    let data = json!({"family":project.family,"tiles":tiles,"proposed":proposed, "composition":composition})
         .to_string()
         .replace('<', "\\u003c");
     Ok(include_str!("studio.html")

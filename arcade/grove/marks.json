@@ -1,0 +1,244 @@
+{
+  "motifs": {
+    "bar5": [
+      "#####"
+    ],
+    "bar4": [
+      "####"
+    ],
+    "bar3": [
+      "###"
+    ],
+    "caron": [
+      "##.##",
+      ".###."
+    ],
+    "dot": [
+      "##",
+      "##"
+    ],
+    "comma": [
+      ".##",
+      ".##",
+      "##."
+    ],
+    "turned": [
+      ".##",
+      "##.",
+      "##."
+    ],
+    "hook": [
+      ".##",
+      "##.",
+      ".##"
+    ]
+  },
+  "letters": {
+    "Ā": {
+      "base": "A",
+      "motif": "bar5",
+      "left": 2,
+      "bottom": 2
+    },
+    "ā": {
+      "base": "a",
+      "motif": "bar5",
+      "left": 1,
+      "bottom": 4
+    },
+    "Ē": {
+      "base": "E",
+      "motif": "bar5",
+      "left": 1,
+      "bottom": 2
+    },
+    "ē": {
+      "base": "e",
+      "motif": "bar5",
+      "left": 1,
+      "bottom": 4
+    },
+    "Ī": {
+      "base": "I",
+      "motif": "bar4",
+      "left": 1,
+      "bottom": 2
+    },
+    "ī": {
+      "base": "i",
+      "motif": "bar3",
+      "left": 0,
+      "bottom": 3,
+      "clear": [
+        1,
+        2,
+        2,
+        2
+      ]
+    },
+    "Ū": {
+      "base": "U",
+      "motif": "bar5",
+      "left": 2,
+      "bottom": 2
+    },
+    "ū": {
+      "base": "u",
+      "motif": "bar5",
+      "left": 1,
+      "bottom": 4
+    },
+    "Č": {
+      "base": "C",
+      "motif": "caron",
+      "left": 2,
+      "bottom": 2
+    },
+    "č": {
+      "base": "c",
+      "motif": "caron",
+      "left": 1,
+      "bottom": 4
+    },
+    "Š": {
+      "base": "S",
+      "motif": "caron",
+      "left": 2,
+      "bottom": 2
+    },
+    "š": {
+      "base": "s",
+      "motif": "caron",
+      "left": 1,
+      "bottom": 4
+    },
+    "Ž": {
+      "base": "Z",
+      "motif": "caron",
+      "left": 1,
+      "bottom": 2
+    },
+    "ž": {
+      "base": "z",
+      "motif": "caron",
+      "left": 1,
+      "bottom": 4
+    },
+    "Ė": {
+      "base": "E",
+      "motif": "dot",
+      "left": 3,
+      "bottom": 2
+    },
+    "ė": {
+      "base": "e",
+      "motif": "dot",
+      "left": 3,
+      "bottom": 4
+    },
+    "Ģ": {
+      "base": "G",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "ģ": {
+      "base": "g",
+      "motif": "turned",
+      "left": 2,
+      "bottom": 4
+    },
+    "Ķ": {
+      "base": "K",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "ķ": {
+      "base": "k",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "Ļ": {
+      "base": "L",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "ļ": {
+      "base": "l",
+      "motif": "comma",
+      "left": 1,
+      "bottom": 16
+    },
+    "Ņ": {
+      "base": "N",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "ņ": {
+      "base": "n",
+      "motif": "comma",
+      "left": 2,
+      "bottom": 16
+    },
+    "Ą": {
+      "base": "A",
+      "motif": "hook",
+      "left": 5,
+      "bottom": 15,
+      "joined": true
+    },
+    "ą": {
+      "base": "a",
+      "motif": "hook",
+      "left": 4,
+      "bottom": 15,
+      "joined": true
+    },
+    "Ę": {
+      "base": "E",
+      "motif": "hook",
+      "left": 3,
+      "bottom": 15,
+      "joined": true
+    },
+    "ę": {
+      "base": "e",
+      "motif": "hook",
+      "left": 3,
+      "bottom": 15,
+      "joined": true
+    },
+    "Į": {
+      "base": "I",
+      "motif": "hook",
+      "left": 2,
+      "bottom": 15,
+      "joined": true
+    },
+    "į": {
+      "base": "i",
+      "motif": "hook",
+      "left": 0,
+      "bottom": 15,
+      "joined": true
+    },
+    "Ų": {
+      "base": "U",
+      "motif": "hook",
+      "left": 4,
+      "bottom": 15,
+      "joined": true
+    },
+    "ų": {
+      "base": "u",
+      "motif": "hook",
+      "left": 4,
+      "bottom": 15,
+      "joined": true
+    }
+  }
+}

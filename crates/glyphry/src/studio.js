@@ -1,6 +1,6 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { family, tiles, proposed } = JSON.parse($("project").textContent);
+const { family, tiles, proposed, composition } = JSON.parse($("project").textContent);
 const incoming = new Map(proposed.map((e) => [e.target, e]));
 const groupFile = incoming.size ? "reviewed.patch" : "group.patch";
 $("incoming").hidden = !incoming.size;
@@ -281,7 +281,7 @@ function download(patch, file) {
   a.download = file;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-  const list = Array.isArray(patch) ? patch : [patch];
+  const list = Array.isArray(patch) ? patch : (patch.edits ?? [patch]);
   for (const item of list) saved.set(item.target, JSON.stringify(item));
   const code = document.createElement("code");
   code.textContent = "glyphry apply . " + file;
@@ -366,17 +366,23 @@ function review() {
     .filter((e) => e.target.trim() && !hasInk(e.result ?? e.after))
     .map((e) => name(e.target));
   const shared = changes.some((e) => e.result);
+  const stale = Object.entries(composition?.bases ?? {})
+    .filter(([c, b]) => !equal(drawing(c), b))
+    .map(([c]) => identify(c));
   $("confirm").hidden = !shared;
   $("accept").checked = false;
   $("problem").textContent = blank.length ? "Add ink or reset " + blank.join(", ") + "." : "";
+  if (stale.length)
+    $("problem").textContent =
+      "Reset " + stale.join(", ") + " or compose again. These bases changed.";
   function check() {
-    $("group").disabled = !!blank.length || (shared && !$("accept").checked);
+    $("group").disabled = !!stale.length || !!blank.length || (shared && !$("accept").checked);
   }
   $("accept").onchange = check;
   check();
   $("reviewTitle").textContent = "Review edits (" + changes.length + ")";
   $("group").onclick = () => {
-    download(changes, groupFile);
+    download(composition ? { edits: changes, composition } : changes, groupFile);
     $("changes").close();
   };
 }
@@ -393,6 +399,10 @@ $("new").onkeydown = (e) => {
 };
 for (const c of chars) tileButton(c);
 $("sample").value = tiles["0"] ? (tiles["О"] ? "O0О  105080" : "01:23  105080") : "";
+if (composition) {
+  $("incoming").textContent =
+    "Accent proposal. Drawing over a composed letter keeps it independent on the next pass. Reset returns to the proposal.";
+}
 if (incoming.size) {
   $("pending").hidden = false;
   for (const c of incoming.keys()) {

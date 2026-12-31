@@ -18,6 +18,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR CHANGES.json         Propose a set of drawings together
+  accents DIR TEXT                 Plan missing letters and shared marks
+  compose DIR MARKS.json [LAST.patch]  Propose a set from bases and marks
   preview DIR PATCH.json TEXT NEW.svg  Review pending edits without applying
   apply DIR PATCH.json             Update art.json and export TTF
   -V, --version
@@ -29,7 +31,7 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","preview","apply","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","compose","preview","apply","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
@@ -80,6 +82,15 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Path::new(dir),
             &read(file)?
         )?)),
+        ["accents", dir, text] => Ok(json!(glyphry::marks::plan(Path::new(dir), text)?)),
+        ["compose", dir, file, last @ ..] if last.len() <= 1 => {
+            let reference = last.first().map(|name| read(name)).transpose()?;
+            Ok(json!(glyphry::marks::compose(
+                Path::new(dir),
+                &read(file)?,
+                reference.as_deref()
+            )?))
+        }
         ["preview", dir, file, text, dest] => {
             use std::io::Write;
             let preview = glyphry::revision::preview(Path::new(dir), &read(file)?)?;
@@ -115,7 +126,11 @@ fn main() -> ExitCode {
         ["--help" | "-h"] => println!("{HELP}"),
         _ => match run(&args) {
             Ok(v) => {
-                println!("{v}");
+                if args.first() == Some(&"accents") {
+                    println!("{v:#}");
+                } else {
+                    println!("{v}");
+                }
                 if v.get("matches") == Some(&Value::Bool(false)) {
                     return ExitCode::FAILURE;
                 }

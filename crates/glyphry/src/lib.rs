@@ -23,6 +23,7 @@ mod document;
 use document::Document;
 pub mod compare;
 pub mod grid;
+pub mod marks;
 pub mod proof;
 pub mod repair;
 pub mod revision;

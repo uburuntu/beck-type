@@ -68,6 +68,36 @@ and download reviewed.patch. Reset returns a tile to its proposed state.
 Review the final SVG with preview and apply only the approved file.
 Recheck against the current project whenever the source changes.
 
+# Share accents
+
+In a grid with the base letters already drawn, try
+
+    glyphry accents . "Zoë Léa Élodie Raúl" > marks.json
+    glyphry compose . marks.json > first.patch
+    glyphry preview . first.patch "Zoë Léa Élodie Raúl" accent.svg
+    glyphry apply . first.patch
+
+Accents plans unique NFC gaps. Check each position. Draw any unplaced
+letters first, or give them placements. A motif is a small rectangle of
+dots and # ink. Count left from column zero and bottom as the first row
+below the motif. For example {"base":"e","motif":"acute","left":2,"bottom":4}
+places a two-row acute in rows 2 and 3. Marks cannot overlap. Use joined
+to require edge contact. Optional clear [left,top,width,height] masks a
+dot. Optional drop_row removes one of two matching adjacent rows to make
+room above. Check the results at use size.
+
+Keep marks.json and the accepted patch. Revise a shared motif and run
+
+    glyphry compose . marks.json first.patch > next.patch
+
+Check edits and composition.protected. Existing local drawings are
+protected unless their rows match the previous generated version.
+Without the previous file, all existing letters are protected. If you
+refined the group in Studio, use its reviewed file as the previous patch.
+An empty edits array requires no apply. A changed base can invalidate a
+pending group. After a base edit, compose again to refresh the flat rows
+in art.json. Use new patch filenames to avoid overwriting the old ones.
+
 # Web kit
 
 Use an OFL Regular TTF or single-axis weight font spanning 400–600.

@@ -42,7 +42,16 @@ changed both letters and kept the seed in each price.
 With Glyphry installed, run `python3 arcade/bazaar/build.py moon.html`
 and open the file offline.
 
-[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
+### Morning Market · Pip Grove
+
+[![A basket order at a Latvian and Lithuanian fruit stall with three crates and adjustable accents](arcade/grove/stall.png)](arcade/grove/)
+
+[Fill the basket](arcade/grove/) in order. Switch between **1 px** and
+**2 px** to see the bars thicken on **Āboli** and **Ūla**. The narrow **ī**
+keeps its thin bar. Run `python3 arcade/grove/build.py market.html` with
+Glyphry installed. [See the phone layout](arcade/grove/phone.png).
+
+[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Deliver a web font](WEB.md)
 
 Keep Pip Orchard playtests private pending owner review of its proposed
 terms. Port Picnic is an OFL derivative.

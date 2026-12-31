@@ -35,6 +35,10 @@ pub fn propose(dir: &Path, changes: &[u8]) -> Result<Vec<Edit>, String> {
     let changes = Document::load(changes)
         .map_err(|e| e.replace("art.json", "changes file"))?
         .art;
+    propose_art(&old, changes)
+}
+
+pub(crate) fn propose_art(old: &Art, changes: Art) -> Result<Vec<Edit>, String> {
     let mut candidate = old.clone();
     candidate.extend(changes.clone());
     let mut edits = Vec::with_capacity(changes.len());
@@ -46,12 +50,12 @@ pub fn propose(dir: &Path, changes: &[u8]) -> Result<Vec<Edit>, String> {
         edits.push(Edit {
             target,
             before: old.get(&target).cloned(),
-            resolved: current(&old, target)?,
+            resolved: current(old, target)?,
             after,
             result,
         });
     }
-    plan(&old, &edits)?;
+    plan(old, &edits)?;
     Ok(edits)
 }
 
@@ -135,19 +139,49 @@ impl Preview {
     }
 }
 
-pub(crate) fn checked(old: &Art, data: &[u8]) -> Result<(Art, Vec<Edit>), String> {
-    let edits: Vec<Edit> = if data.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'[') {
-        parse(data, "edit list")?
-    } else {
-        vec![parse(data, "patch")?]
+pub(crate) struct Checked {
+    pub art: Art,
+    pub edits: Vec<Edit>,
+    pub composition: Option<crate::marks::Receipt>,
+}
+
+/// Validate the original project and all inputs before either a graphical
+/// review or a build. Check bases again on the final candidate in case an
+/// artist included a donor in the group.
+pub(crate) fn checked(old: &Art, data: &[u8]) -> Result<Checked, String> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Input {
+        Group(crate::marks::Proposal),
+        List(Vec<Edit>),
+        Single(Edit),
+    }
+    let (edits, composition) = match parse(data, "patch")? {
+        Input::Group(group) => {
+            if group.edits.is_empty() {
+                return Err("nothing to apply. Check protected and unchanged letters".into());
+            }
+            group.composition.check(old)?;
+            (group.edits, Some(group.composition))
+        }
+        Input::List(edits) => (edits, None),
+        Input::Single(edit) => (vec![edit], None),
     };
-    Ok((plan(old, &edits)?, edits))
+    let art = plan(old, &edits)?;
+    if let Some(source) = &composition {
+        source.check(&art)?
+    }
+    Ok(Checked {
+        art,
+        edits,
+        composition,
+    })
 }
 
 fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> {
     let p = project(dir)?;
     let document = Document::load(snapshot)?;
-    let (art, edits) = checked(&document.art, data)?;
+    let Checked { art, edits, .. } = checked(&document.art, data)?;
     let changes = edits
         .into_iter()
         .map(|e| (e.target, e.after))

@@ -36,6 +36,8 @@ def check_clients():
 
     for args in [(), ("inspect", "arcade/pip/revised.ttf", "Але\u0308на"),
                  ("propose", "arcade/crest", "arcade/crest/arrows.json"),
+                 ("accents", "arcade/pip", "Zoë Zoe\u0308 Rīga Živilė"),
+                 ("compose", "arcade/pip", "arcade/grove/marks.json"),
                  ("compare", "arcade/port/base.ttf", "arcade/port/PortPicnic.ttf"),
                  ("inspect", "missing.ttf", "sample")]:
         python = run(sys.executable, "bindings/python/smoke.py", binary, *args, capture=True)
