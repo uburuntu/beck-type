@@ -25,3 +25,11 @@ Open the proof and try the candidate font. To keep it run `glyphry apply . first
 - For a drawing built from overlapping shapes and strokes, use `glyphry prepare . ready ../ell.svg --unite`. Add `--cutout white` to erase earlier ink under white shapes. Check `ready/ell.svg` and propose that copy. Keep the layered original beside your project for future edits.
 - For a second pass, copy the accepted page with `glyphry redraw . L work.svg`, edit it and use `glyphry propose . L work.svg > second.patch`. Keep its page width. Leave the accepted page in place until you apply.
 - Keep the notice with the font. Confirm distribution rights before sharing any draft.
+
+## Keep game icons editable by name
+
+For private-use drawings try `glyphry icons --help`. Save each layered
+SVG next to its icon list, propose the list with `--icons` and review it
+in an offline specimen. After applying, use `glyphry icons .` for the
+character map and `glyphry redraw . @key copy.svg` to reopen a named drawing.
+Keep this folder, including its manifest, artwork and notice.

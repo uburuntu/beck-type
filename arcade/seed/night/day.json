@@ -1,0 +1,14 @@
+{
+  "cutout": "white",
+  "tabular": true,
+  "icons": {
+    "key":     {"code": "U+E120", "label": "Brass key"},
+    "sprout":  {"code": "U+E121", "label": "Sprout"},
+    "packet":  {"code": "U+E122", "label": "Seeds"},
+    "can":     {"code": "U+E123", "label": "Water can"},
+    "lantern": {"code": "U+E124", "label": "Lantern"},
+    "bee":     {"code": "U+E125", "label": "Bumblebee"},
+    "ribbon":  {"code": "U+E126", "label": "Ribbon"},
+    "flask":   {"code": "U+E127", "label": "Sun dew"}
+  }
+}

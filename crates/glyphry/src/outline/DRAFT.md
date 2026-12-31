@@ -47,3 +47,11 @@ Open the proof and inspect the locked pairs. The Base view includes new characte
 ## Give a shared character its own page
 
 Use `glyphry redraw . 0 work.svg` to copy the exact drawing of zero and see its group. If it shares a page with other characters, try `glyphry propose . --detach 0 work.svg > zero.json` after editing the copy. Keep the page width. Use `glyphry spacing . zero.json --samples labels.json fit.html` to review and refit the letters together. Saving the patch keeps your proposed drawing. After applying a split, propose the next redraw without `--detach`.
+
+## Keep game icons editable by name
+
+For private-use drawings try `glyphry icons --help`. Save each layered
+SVG next to its icon list, propose the list with `--icons` and review it
+in an offline specimen. After applying, use `glyphry icons .` for the
+character map and `glyphry redraw . @key copy.svg` to reopen a named drawing.
+Keep this folder, including its manifest, artwork and notice.

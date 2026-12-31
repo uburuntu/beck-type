@@ -10,3 +10,5 @@ meridian/OFL.txt -text -whitespace
 families/*/USAGE.txt text eol=lf
 examples/field-notes/*/OFL.txt -text -whitespace
 *.beck text eol=lf
+arcade/seed/**/*.svg text eol=lf
+arcade/nightline/art/**/*.svg text eol=lf

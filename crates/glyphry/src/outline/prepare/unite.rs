@@ -1,7 +1,7 @@
 //! Expand a stroke in its own coordinates, then paint closed ink and
 //! explicit cutouts in document order. Each SVG object has its own fill
 //! rule. Reflected shapes still paint even when their winding is reversed.
-use super::{Check, Layer, NS, Scene, Style, contours::validate, geometry::round, svg};
+use super::{Check, Layer, NS, Scene, Style, contours::validate, geometry::round};
 use i_curve::{
     CurveBuilder, FillRule, FloatCurveOverlay, FloatCurveSegment as Part, FloatCurveShape,
     OverlayRule,
@@ -322,8 +322,6 @@ pub(super) fn finish(scene: &Scene) -> Check<String> {
     let svg = format!(
         r#"<svg xmlns="{NS}" width="{w}" height="{h}" viewBox="0 {y} {w} {h}"><path fill="{color}" fill-rule="evenodd" d="{d}"/></svg>"#
     );
-    // Use the same checks on the final ink as on hand-produced compound
-    // paths, including containment after rounding to TrueType points.
-    svg::parse(&scene.page, &svg)?;
+    // Both callers pass this through svg::parse before returning a page.
     Ok(svg)
 }

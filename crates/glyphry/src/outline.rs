@@ -2,6 +2,7 @@
 //! including any Unicode characters that share it.
 mod contours;
 mod geometry;
+pub mod icons;
 pub mod prepare;
 mod source;
 pub mod spacing;
@@ -71,8 +72,14 @@ use source::Source;
 use std::path::Path;
 
 fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
-    let art = source.drawings()?;
-    let d = &source.design;
+    compile_drawings(p, &source.design, &source.drawings()?)
+}
+
+fn compile_drawings(
+    p: &Project,
+    d: &source::Design,
+    art: &std::collections::BTreeMap<char, Drawing>,
+) -> Result<Vec<u8>, String> {
     let payload = serde_json::to_vec(&(
         &p.family,
         &p.copyright,
@@ -84,7 +91,7 @@ fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
     ))
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;
-    verify::check(p, d, &art, &bytes)?;
+    verify::check(p, d, art, &bytes)?;
     Ok(bytes)
 }
 

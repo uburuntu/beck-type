@@ -1,0 +1,12 @@
+{
+  "cutout": "white",
+  "tabular": true,
+  "icons": {
+    "key": {
+      "code": "U+E120",
+      "label": "Brass key",
+      "before": "6ee8678385b6ba69e6126d9f004856a2e37bc6262233ebc7aa9e3b4f9f410a49"
+    },
+    "mushroom": {"code": "U+E128", "label": "Star cap"}
+  }
+}

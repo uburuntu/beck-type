@@ -92,7 +92,7 @@ impl Style {
         Ok(s)
     }
 }
-fn color(v: &str) -> Check<String> {
+pub(super) fn color(v: &str) -> Check<String> {
     let c = v.to_ascii_lowercase();
     match c.as_str() {
         "none" => Ok(c),
@@ -468,6 +468,11 @@ pub fn unite(
     cutout: Option<&str>,
 ) -> Check<BTreeMap<String, Prepared>> {
     convert(page, sources, &Method::unite(cutout)?)
+}
+
+pub(super) fn layered(page: Page, raw: &str, cutout: Option<&str>) -> Check<String> {
+    let scene = Scene::read(page, raw, &Method::unite(cutout)?)?;
+    unite::finish(&scene)
 }
 
 fn convert(

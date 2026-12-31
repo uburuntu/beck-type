@@ -122,6 +122,24 @@ def check_additions(prefix, tmp):
     return json.loads(patch.read_bytes()), trial, result, report, snapshot(project)
 
 
+def check_icons(prefix, tmp):
+    project = tmp / "night"
+    run(*prefix, "init", project, "Nightline", "--outline", "--empty")
+    source = ROOT / "arcade/nightline/art/first"
+    patch = tmp / "inventory.patch"
+    patch.write_text(run(*prefix, "propose", project, "--icons", source / "icons.json",
+                         capture=True))
+    proof = tmp / "inventory.html"
+    report = json.loads(run(*prefix, "icons", project, patch, "--proof", proof, capture=True))
+    assert report["map"]["cable-car"] == chr(0xE704)
+    result = json.loads(run(*prefix, "apply", project, patch, capture=True))
+    assert result["sha256"] == report["sha256"]
+    copy = tmp / "cabin.svg"
+    run(*prefix, "redraw", project, "@cable-car", copy)
+    assert copy.read_bytes() == (source / "cable-car.svg").read_bytes()
+    return json.loads(patch.read_bytes()), report, proof.read_bytes(), snapshot(project)
+
+
 def check_edits(binary):
     results = []
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
@@ -193,7 +211,8 @@ def check_edits(binary):
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
             split = check_split(prefix, Path(tmp))
             additions = check_additions(prefix, Path(tmp))
-            results.append((split, additions, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
+            icons = check_icons(prefix, Path(tmp))
+            results.append((split, additions, icons, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
                             drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),

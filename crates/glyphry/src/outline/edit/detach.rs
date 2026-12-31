@@ -1,5 +1,5 @@
 //! A shared drawing stays in place. Only the chosen member moves to a new file.
-use super::{Project, Source, measure};
+use super::{Project, Source};
 use crate::project;
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeSet, fs, path::Path};
@@ -48,7 +48,7 @@ pub fn redraw(dir: &Path, c: char) -> Result<Page, String> {
     Ok(Page {
         group: group.clone(),
         file: name.clone(),
-        width: measure(page, &svg)?.0,
+        width: source.design.drawing(group, &svg)?.width,
         baseline: page.baseline,
         height: page.height,
         svg,

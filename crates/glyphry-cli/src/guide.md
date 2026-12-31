@@ -38,7 +38,8 @@ tabular in project.json for the final repertoire and fixed-width digits.
 
 # Draw smooth letters
 
-If you have artwork already, skip both sample letters. Set your own
+For named game icons with editable layers, try glyphry icons --help.
+For lettering you drew yourself, skip both sample letters. Set your own
 widths on the first proposal, before building a font.
 
     glyphry init logo "Logo" --outline --empty
@@ -132,6 +133,59 @@ Applying adds the characters to required. Only newly added characters
 may join tabular via --tabular. These must all share the existing fixed
 width if any. Keep them out of kerning pairs. Inspect locked pairs in
 spacing and redraw the SVG to change the ink inside its advance.
+
+# Name an icon
+
+Keep the name, character, label and original SVG together. Start with
+a private-use code for each icon. Save this as art/list.json and put
+key.svg beside it. Keep the page size and baseline from the project.
+
+    {
+      "icons": {"key": {"code": "U+E120", "label": "Brass key"}},
+      "cutout": "white",
+      "tabular": true
+    }
+
+    glyphry init bag "Satchel" --outline --empty
+    glyphry propose bag --icons art/list.json > inventory.patch
+    glyphry icons bag inventory.patch --proof drawer.html > inventory.json
+    glyphry preview bag inventory.patch --fonts trial
+    glyphry apply bag inventory.patch
+
+The offline HTML embeds the proposed font. Try the size slider, find an
+item by label or code, and copy its character. Read inventory.json's
+map.key as a single Unicode character and set your game font on that
+character only. Keep visible or accessible text for each item. The icons
+array gives the label, U+ code, file, advance, left bearing, source_sha256
+of the SVG and any proposed change. The top-level sha256 covers the TTF.
+
+For a second pass, copy the accepted drawing and edit key.svg.
+
+    glyphry redraw bag @key key.svg
+    glyphry propose bag @key key.svg > moon.patch
+    glyphry icons bag moon.patch --proof moon.html
+    glyphry apply bag moon.patch
+
+Use plain SVG pages or a single ink with overlapping layers and strokes
+as for prepare --unite. The optional cutout applies to the whole list.
+Omit tabular for proportional icons. If true, added icons join the fixed
+advance set and listed existing ones must already belong to that set.
+
+List 1–256 icons per proposal. Names start with a lowercase ASCII letter
+and use up to 48 lowercase letters, digits or dashes. Give each a label
+of 1–96 characters. Use a unique code from U+E000–F8FF, U+F0000–FFFFD or
+U+100000–10FFFD. Save the name or code in game data. Glyph order can
+change. The literal: prefix distinguishes a group such as literal:@key
+from the icon. Use U+E120 to pick the icon if both names exist.
+
+You can list just the new or revised items. Omitted icons stay put.
+Unchanged entries are skipped. Names, codes, labels and cutouts stay
+fixed. To replace an existing named drawing in a list, first review
+glyphry icons bag and check the original with redraw. Put that drawing's
+source_sha256 in a "before" field beside "code" in its list entry. A stale
+list cannot silently undo a later edit. For an older unnamed icon, first
+supply its exact accepted flat page or the original layers that reproduce
+that page byte for byte. The points and advance must match as well.
 
 # Adjust pairs
 

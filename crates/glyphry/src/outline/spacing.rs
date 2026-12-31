@@ -33,12 +33,18 @@ fn baseline(
 ) -> Result<Baseline, String> {
     let additions: Vec<_> = items
         .iter()
-        .filter_map(|item| {
-            if let Item::Addition(a) = item {
-                Some(Item::Addition(a.clone()))
-            } else {
-                None
+        .filter_map(|item| match item {
+            Item::Addition(a) => Some(Item::Addition(a.clone())),
+            Item::Icon(icon)
+                if crate::parse_codepoint(&icon.definition.code).is_ok_and(|c| {
+                    items
+                        .iter()
+                        .any(|i| matches!(i,Item::Addition(page) if page.add==c.to_string()))
+                }) =>
+            {
+                Some(Item::Icon(icon.clone()))
             }
+            _ => None,
         })
         .collect();
     let base;

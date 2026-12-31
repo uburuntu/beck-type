@@ -39,11 +39,13 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
     } = super::baseline(dir, &p, &source, &drawings, samples)?;
     // A redraw keeps the advance. Embed the actual earlier shapes
     // separately so the artist can compare spacing and artwork.
+    let mut names = source.design.icon_names.clone();
     let mut pending = BTreeMap::new();
     let mut original_ink = None;
     let mut baseline = String::new();
     if patch.is_some() {
         let plan = edit::Plan::new(dir, &p, source, &drawings)?;
+        names = plan.source.design.icon_names.clone();
         pending = plan.pairs;
         let targets = plan
             .edited
@@ -83,7 +85,7 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         ..
     } = layout;
     let ink = ink(&bytes, advance.keys().copied())?;
-    let data = json!({"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":tabular,"added":added,"scripts":scripts,"scores":scores,
+    let data = json!({"icons":names,"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":tabular,"added":added,"scripts":scripts,"scores":scores,
         "advance":advance,"kern":pairs,"labels":labels,"upem":1000,"source_sha256":fingerprint});
     Ok(include_str!("page.html")
         .replacen("{{BASELINE}}", &baseline, 1)

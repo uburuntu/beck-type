@@ -1,5 +1,8 @@
 # Seed Library
 
+[Stay for the night shift](night/) to add a mushroom, recut the key and
+open a sixth order. [Beacon Bay](../beacon/) takes the nine objects to Godot.
+
 [![Mallow reads by the greenhouse window, with three inventory icons ready to pack](ready-to-pack.png)](ready-to-pack.png)
 
 Mallow has five orders for the community greenhouse. Choose the three objects

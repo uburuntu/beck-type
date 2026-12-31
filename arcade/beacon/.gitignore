@@ -1,0 +1,5 @@
+.godot/
+.test/
+*.import
+*.uid
+fonts/

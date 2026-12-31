@@ -10,10 +10,10 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/) · [Beacon Bay](arcade/beacon/) · [Nightline](arcade/nightline/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
-each generated HTML file offline. Moon Harvest runs in Godot.
+each generated HTML file offline. Moon Harvest and Beacon Bay run in Godot.
 
 ### Apple Run · Pip Orchard
 
@@ -182,6 +182,37 @@ python3 -B arcade/splash/build.py Drops/final Splash.html
 One small font draws every object in the tray.
 [See the phone layout](arcade/seed/phone.png) ·
 [Compare the two lanterns at five sizes](arcade/seed/specimen.png)
+
+[![An order arrives after sunset for a crescent key, a lantern and a starry mushroom](arcade/seed/night/night.png)](arcade/seed/night/)
+
+[Stay for the night order](arcade/seed/night/). Run
+`python3 -B arcade/seed/night/build.py moonrise` and open
+**moonrise/Seed-Library.html**. Finish the daytime orders to unlock
+a ninth item and a secret delivery.
+[Play on a phone](arcade/seed/night/phone.png) ·
+[See all nine drawings and compare the two keys](arcade/seed/night/drawer.png)
+
+### Beacon Bay · Port Picnic and Mallow Cache
+
+[![An otter waits for the ferry by a sunset lighthouse. A pixel-art satchel holds nine colorful items.](arcade/beacon/proof/satchel-2x.png)](arcade/beacon/)
+
+[Light the lighthouse in Godot](arcade/beacon/). Give Otto a seed
+and a drink. Which light grows from a Star cap and Sun dew?
+Try all six combinations. Press **L** to switch languages.
+[See the Russian clues](arcade/beacon/proof/beacon-ru.png) ·
+[Watch the ferry come home](arcade/beacon/proof/home.png) ·
+[Spot the heart in the lantern](arcade/beacon/proof/heart.png)
+
+### Nightline · Moonrise tram
+
+[![An amber tram crosses the mountain bridge beside a golden boarding pass and twelve hand-drawn station symbols](arcade/nightline/screenshots/nightline-en.png)](arcade/nightline/)
+
+[Stamp a pass at all seven stops](arcade/nightline/). Run
+`python3 -B arcade/nightline/build.py transit` and open **transit/index.html**.
+Pick a stop, log your visit and ride on to the moon ferry. Move the slider
+to **16 px** to compare the cable car windows.
+[Switch to Russian on a phone](arcade/nightline/screenshots/nightline-ru.png) ·
+[Catch the ferry](arcade/nightline/screenshots/new-stop-16px.png)
 
 ### Make your own
 

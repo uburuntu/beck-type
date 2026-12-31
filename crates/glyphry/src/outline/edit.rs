@@ -1,7 +1,7 @@
 //! Confirm one source snapshot for all edits before preparing the font.
 mod add;
 mod detach;
-use super::{Source, compile, manifest, measure, source::Design, spacing};
+use super::{Source, compile, icons, manifest, source::Design, spacing};
 use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
@@ -59,7 +59,9 @@ impl Source {
         Ok(name.clone())
     }
     fn check_width(&self, name: &str, svg: &str, group: &str) -> Result<(), String> {
-        if measure(self.design.page, &self.files[name])?.0 != measure(self.design.page, svg)?.0 {
+        if self.design.drawing(group, &self.files[name])?.width
+            != self.design.drawing(group, svg)?.width
+        {
             return Err(format!(
                 "edit would change the advance of {group}. Keep the original page width"
             ));
@@ -121,6 +123,7 @@ pub enum Item {
     Drawing(Proposal),
     Detach(Detached),
     Addition(Addition),
+    Icon(icons::Registration),
     Spacing(spacing::Proposal),
 }
 
@@ -133,7 +136,17 @@ pub fn propose_set(
 ) -> Result<Vec<Item>, String> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
-    let mut items = Vec::new();
+    capture(dir, p, source, requests, kerning, Vec::new())
+}
+
+pub(super) fn capture(
+    dir: &Path,
+    p: Project,
+    source: Source,
+    requests: &[Request<'_>],
+    kerning: Option<&[u8]>,
+    mut items: Vec<Item>,
+) -> Result<Vec<Item>, String> {
     let mut tabular = BTreeSet::new();
     for request in requests {
         if let Request::Tabular(chars) = request
@@ -234,9 +247,11 @@ impl Plan {
         let mut edited = BTreeSet::new();
         let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
         let mut spacing = None;
+        let registrations = icons::registrations(&source.design, edits)?;
         let mut additions = BTreeMap::new();
         for item in edits {
             match item {
+                Item::Icon(_) => (),
                 Item::Addition(page) => {
                     page.check(dir, p, &source)?;
                     if !page.add.chars().all(|c| edited.insert(c)) {
@@ -258,7 +273,11 @@ impl Plan {
                     if !patch.group.chars().all(|c| edited.insert(c)) {
                         return Err("duplicate SVG edit".into());
                     }
-                    let name = source.target(&patch.group, &patch.svg)?;
+                    let name = if let Some(record) = registrations.get(&patch.group) {
+                        icons::adopt(&source, record, &patch.group, &patch.svg)?
+                    } else {
+                        source.target(&patch.group, &patch.svg)?
+                    };
                     let old = source.files.insert(name.clone(), patch.svg.clone());
                     originals.insert(name, old);
                 }
@@ -299,6 +318,21 @@ impl Plan {
             manifest = Some(manifest::append(
                 manifest.as_ref().unwrap_or(&source.manifest),
                 additions.iter().map(|(&group, a)| (group, a.file.as_str())),
+            )?);
+        }
+        if !registrations.is_empty() {
+            for c in registrations.keys() {
+                if !edits.iter().any(|item| match item {
+                    Item::Addition(a) => &a.add == c,
+                    Item::Drawing(d) => &d.group == c,
+                    _ => false,
+                }) {
+                    return Err("each icon registration requires a matching drawing".into());
+                }
+            }
+            manifest = Some(icons::append(
+                manifest.as_deref().unwrap_or(&source.manifest),
+                &registrations,
             )?);
         }
         if let Some(patch) = spacing {
@@ -355,11 +389,16 @@ impl Plan {
         }
     }
 
+    pub(super) fn verify(&self, font: &[u8]) -> Result<(), String> {
+        if !self.pairs.is_empty() {
+            spacing::verify(font, &self.pairs)?;
+        }
+        Ok(())
+    }
+
     fn preview(&self, dir: &Path, p: &Project) -> Result<Preview, String> {
         let font = compile(&self.project, &self.source)?;
-        if !self.pairs.is_empty() {
-            spacing::verify(&font, &self.pairs)?;
-        }
+        self.verify(&font)?;
         self.source.confirm(dir, p)?;
         Ok(Preview {
             font,

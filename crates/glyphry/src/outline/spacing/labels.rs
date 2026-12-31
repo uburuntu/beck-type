@@ -21,6 +21,7 @@ fn script(c: char) -> Option<&'static str> {
         Script::Latin => Some("Latin"),
         Script::Cyrillic => Some("Cyrillic"),
         Script::Greek => Some("Greek"),
+        _ if c.general_category() == Cat::PrivateUse => Some("Symbols"),
         Script::Common => Some("Symbols"),
         _ => None,
     }

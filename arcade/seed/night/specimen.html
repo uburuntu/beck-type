@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mallow Cache • Seed Library inventory</title>
+<!-- %%LICENSE%% -->
+<style>
+@font-face{font-family:Cache;src:url(data:font/ttf;base64,%%CACHE%%) format('truetype')}
+@font-face{font-family:Early;src:url(data:font/ttf;base64,%%EARLY%%) format('truetype')}
+*{box-sizing:border-box}
+body{margin:0;background:#fff9e9;color:#224e43;font:16px/1.4 system-ui,sans-serif}
+main{width:min(1160px,100%);margin:auto;padding:40px}
+header{display:flex;align-items:center;gap:24px}
+.portrait{background:#eda443;border:3px solid #c87737;width:124px;height:124px;overflow:hidden;border-radius:50%;flex-shrink:0;position:relative}
+.portrait svg{width:315%;position:absolute;top:-18%;left:-22%}
+h1,h2,p{margin:0}
+h1{font:800 54px/1.2 Georgia,'Noto Serif',serif;letter-spacing:-.055em}
+header p{font-size:18px;margin-top:7px;color:#74512f}
+small{font-size:14px;letter-spacing:.1em;text-transform:uppercase;color:#8e4b29;font-weight:760}
+.hint{display:none}
+table{border-collapse:collapse;width:100%;margin:28px auto 22px;table-layout:fixed}
+tr{border-bottom:1px solid #dbb978}
+th,td{text-align:center;padding:12px 0}
+th{font-weight:650;color:#754b2b}
+th:first-child{width:84px;text-align:left}
+code{font:13px/1.3 monospace;color:#875d37;display:block}
+td,i{font:normal var(--s)/1 Cache;color:inherit}
+tr:nth-child(2){background:#ffeebe}
+tr:nth-child(3){background:#194f46;color:#fff7db}
+tr:nth-child(3) th{color:inherit}
+tr th:first-child{padding-left:10px}
+.box{background:#fbeabb;border-radius:20px;display:flex;align-items:center;padding:14px 26px;gap:24px}
+h2{font-size:23px;font-weight:740;line-height:1.2}
+p{margin-top:6px}
+.box article{margin-right:auto}
+.box aside{text-align:center;display:flex;gap:15px;align-items:center}
+i{display:inline-block;--s:64px}
+.old i{font-family:Early}
+i.mini{--s:16px}
+footer{display:flex;gap:24px;align-items:center;margin-top:21px;color:#6e4328}
+footer i{--s:24px;flex-shrink:0;color:#18473e}
+@media(max-width:1040px){
+  main{width:100%;padding:22px}
+  .scroll{overflow:auto}
+  table{min-width:960px}
+  .box{flex-wrap:wrap;gap:12px;padding:16px}
+  .box article{flex-basis:100%}
+  .box aside{gap:6px}
+  i{--s:40px}
+  h1{font-size:clamp(24px,6vw,36px)}
+  header p{font-size:15px}
+  .portrait{width:88px;height:88px}
+  header{gap:15px}
+  footer{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:1003px){
+  .hint{display:block;margin-top:24px;font-size:14px;color:#74512f}
+  table{margin-top:6px}
+  tr{background:#fff9e9}
+  th:first-child{position:sticky;left:0;background:inherit;width:64px}
+}
+</style>
+<main>
+  <header>
+    <div class="portrait">%%GARDEN%%</div>
+    <div>
+      <small>Seed Library &nbsp; / &nbsp; Private draft</small>
+      <h1>Mallow Cache</h1>
+      <p>Nine inventory symbols on a 1,000-unit em. Every icon advances 840 units.</p>
+    </div>
+  </header>
+  <p class="hint">Scroll across for all nine icons →</p>
+  <div class="scroll"><table aria-label="Inventory icons at game and small sizes">%%TABLE%%</table></div>
+  <section class="box">
+    <article>
+      <h2>The night order</h2>
+      <p>A crescent by the brass key. Three stars on the new mushroom.</p>
+    </article>
+    <aside class="old">Original <i>%%KEY%%</i></aside>
+    <aside>Now <i>%%KEY%%</i><i>%%MUSHROOM%%</i></aside>
+  </section>
+  <footer>
+    <i>%%ROW%%</i>
+    <span>24 px in a single run. Seven drawings and all existing widths are unchanged.</span>
+  </footer>
+</main>
+</html>

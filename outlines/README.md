@@ -142,6 +142,49 @@ For these comparisons, `baseline_additions` names the new characters and
 reports shifts relative to those origins. Verify the old labels separately
 with `compare-text` against the approved TTF.
 
+## Name an icon
+
+Use readable names for private-use drawings. Try it with the first eleven
+[Nightline](../arcade/nightline/) originals. From the repository root, run
+
+```sh
+glyphry init tram "Nightline" --outline --empty
+glyphry propose tram --icons arcade/nightline/art/first/icons.json > first.patch
+glyphry icons tram first.patch --proof route.html > route.json
+glyphry apply tram first.patch
+glyphry redraw tram @cable-car cabin.svg
+```
+
+The [list](../arcade/nightline/art/first/icons.json) assigns one stable name,
+code and label per drawing. Each entry needs a matching `NAME.svg` beside the
+list. Use the same page geometry as for letters. Strokes, groups, cutouts
+and overlapping shapes remain editable in the accepted file. The compiler
+combines them when it builds a font. The optional `tabular` flag keeps item
+slots the same width.
+
+Try a [second list](../arcade/nightline/art/current/icons.json) that changes
+the cabin and adds a ferry. The cabin entry includes the original drawing’s
+SHA-256 in `before`. This stops an old list from replacing a newer drawing.
+Get the accepted hashes with `glyphry icons tram`. Check the artwork before
+updating a hash.
+
+```sh
+glyphry propose tram --icons arcade/nightline/art/current/icons.json > next.patch
+glyphry icons tram next.patch --proof compare.html > candidate.json
+```
+
+Open **compare.html**. Switch between **Original** and **Proposed** to
+judge the cabin at five sizes. The JSON contains a map from name to actual
+character. A web game can use `data.map["cable-car"]` with this font and a
+separate accessible label. See [the running example](../arcade/nightline/).
+To accept the edit, run `glyphry apply tram next.patch`.
+
+For a single drawing you can edit `cabin.svg` and propose it with
+`glyphry propose tram @cable-car cabin.svg`. This starts a fresh edit of
+the current revision. To adopt older flat icons without changing the font,
+follow the [Seed Library handoff](../arcade/seed/night/). See
+`glyphry icons --help` for the list format and limits.
+
 ## Revise more than one page
 
 Repeat the group and filename for each page. Each group may appear once.

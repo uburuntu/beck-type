@@ -1,0 +1,8 @@
+{
+  "cutout": "white",
+  "tabular": true,
+  "icons": {
+    "cable-car":          {"code": "U+E704", "label": "Cable car", "before": "d9e04e0837a9274b0d01e53b2d2fb5246b58cdac32b724e429d2365492ab4861"},
+    "moon-ferry":         {"code": "U+E70B", "label": "Moon ferry"}
+  }
+}

@@ -36,6 +36,15 @@ For [a family with several cuts](FAMILIES.md), compare the weights in
 [Pine Post](post/) or put a hand-cut italic on the [Berry Rally](rally/)
 dashboard. Both games run offline in English and Russian.
 
+## Give game items names
+
+[Seed Library](seed/night/) uses nine small drawings from a single font.
+Open [the drawer](seed/night/drawer.png) to compare the original key with
+a moonlit one. [Beacon Bay](beacon/) reads the same names in Godot and
+checks them against the actual TTF. [Nightline](nightline/) uses a second
+inventory in CSS and JavaScript. Follow the [icon workflow](../outlines/#name-an-icon)
+to bring your own layered artwork.
+
 ## Take a project with you
 
 Copy [pip](pip/) or [port](port/) anywhere. Keep project.json with the

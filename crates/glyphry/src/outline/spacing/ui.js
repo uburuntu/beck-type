@@ -34,22 +34,26 @@ function tag(name, text = "", cls = "") {
   return el;
 }
 const code = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
-const countChanges = () => edits.size + model.drawings.length;
-if (model.drawings.length) {
-  const names = model.drawings.map((d) => d.detach || d.group || d.add);
+const titleOf = (text) =>
+  Array.from(text, (c) => (model.icons[c] ? "@" + model.icons[c] : c)).join("");
+const hasIcon = (text) => Array.from(text).some((c) => model.icons[c]);
+const pages = model.drawings.filter((item) => !item.icon);
+const countChanges = () => edits.size + pages.length;
+if (pages.length) {
+  const names = pages.map((d) => titleOf(d.detach || d.group || d.add));
   $("pendingArt").hidden = false;
   $("artSummary").textContent = "Proposed artwork · " + names.join(" · ");
   $("artReview").hidden = false;
-  $("artReview").textContent = model.drawings
+  $("artReview").textContent = pages
     .map((d) =>
       d.detach
         ? d.detach + " (" + code(d.detach) + ") gets its own page, separate from " + d.from + "."
         : d.add
           ? "Add " +
-            [...d.add].map((c) => c + " (" + code(c) + ")").join(", ") +
-            (d.tabular ? " · fixed width for " + d.tabular : "") +
+            [...d.add].map((c) => titleOf(c) + " (" + code(c) + ")").join(", ") +
+            (d.tabular ? " · fixed width for " + titleOf(d.tabular) : "") +
             "."
-          : "Replace the drawing for " + d.group + ".",
+          : "Replace the drawing for " + titleOf(d.group) + ".",
     )
     .join(" ");
   $("privacy").textContent =
@@ -247,7 +251,7 @@ function ensureSelected() {
       choices.find((key) => edits.has(key)) ||
       choices.find((key) => assess(key).state === "review") ||
       choices.find((key) =>
-        model.drawings.some((d) =>
+        pages.some((d) =>
           Array.from(d.group || d.detach || d.add).some((c) => key.includes(c)),
         ),
       ) ||
@@ -315,6 +319,7 @@ function focusPortion(strip) {
   );
 }
 function renderHero() {
+  $("sample").classList.toggle("icons", hasIcon(labels[active].text));
   const focused = document.activeElement?.dataset.key;
   const text = labels[active].text,
     choices = pairs(text),
@@ -324,13 +329,14 @@ function renderHero() {
   $("pairs").replaceChildren();
   for (const key of choices) {
     const btn = tag("button", key);
+    if (hasIcon(key)) btn.className = "icons";
     btn.setAttribute("aria-current", key === selected);
     btn.dataset.changed = edits.has(key);
     btn.dataset.key = key;
     btn.title =
       scope(key) +
       " " +
-      key +
+      titleOf(key) +
       " · " +
       fmt(original ? source(key) : value(key)) +
       " units" +
@@ -655,7 +661,7 @@ function review() {
     };
     cell.append(reset);
     tr.append(
-      tag("td", key, "mono"),
+      tag("td", titleOf(key), "mono"),
       tag("td", scope(key)),
       tag("td", source(key) ? fmt(source(key)) : "—", "mono"),
       tag("td", n ? fmt(n) : "—", "mono"),
@@ -712,7 +718,7 @@ window.addEventListener("resize", () => {
   renderList();
 });
 // Begin on the actual change while preserving the supplied list order.
-const targets = model.drawings.flatMap((d) => Array.from(d.group || d.detach || d.add));
+const targets = pages.flatMap((d) => Array.from(d.group || d.detach || d.add));
 const first = labels.findIndex(
   ({ text }) =>
     targets.some((c) => text.includes(c)) || [...edits.keys()].some((pair) => text.includes(pair)),

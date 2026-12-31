@@ -135,7 +135,7 @@ jobs:
           python3 arcade/cafe/test_game.py "$RUNNER_TEMP/winter/Moon-Cafe.html"
           python3 arcade/cafe/summit/replay.py "$RUNNER_TEMP/winter" "$RUNNER_TEMP/summit" --browser
           python3 arcade/cafe/test_game.py "$RUNNER_TEMP/summit/Moon-Cafe.html"
-      - name: Rebuild layered letters and icons, then rescue the ducks and pack five orders
+      - name: Rebuild layered letters and icons, then rescue the ducks
         run: |
           export PATH="$PWD/target/debug:$PATH"
           python3 -B outlines/splash/replay.py "$RUNNER_TEMP/drops" --browser
@@ -143,8 +143,16 @@ jobs:
           node arcade/splash/checks/solver.js --check
           python3 -B arcade/splash/checks/play.py "$RUNNER_TEMP/splash.html"
           python3 -B arcade/splash/checks/layout.py "$RUNNER_TEMP/splash.html"
-          python3 -B arcade/seed/build.py "$RUNNER_TEMP/library"
-          python3 -B arcade/seed/verify.py "$RUNNER_TEMP/library"
+      - name: Adopt the approved lantern, play the night shift and catch the moon ferry
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B arcade/seed/night/build.py "$RUNNER_TEMP/moonrise"
+          python3 -B arcade/seed/verify.py "$RUNNER_TEMP/moonrise/first"
+          python3 -B arcade/seed/night/verify.py "$RUNNER_TEMP/moonrise"
+          python3 -B tools/check_icons.py "$RUNNER_TEMP/moonrise/night.html" --font "$RUNNER_TEMP/moonrise/pocket/MallowCache.ttf" --original "$RUNNER_TEMP/moonrise/first/pocket/MallowCache.ttf"
+          python3 -B arcade/nightline/build.py "$RUNNER_TEMP/tram"
+          python3 -B arcade/nightline/check_registry.py "$RUNNER_TEMP/tram"
+          python3 -B arcade/nightline/check_browser.py "$RUNNER_TEMP/tram/index.html" "$RUNNER_TEMP/tram-screens"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

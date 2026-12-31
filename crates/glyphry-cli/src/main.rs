@@ -27,11 +27,13 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
+  propose DIR --icons LIST.json    Add or revise named private-use drawings
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
   propose DIR --add GROUP NEW.svg [--add GROUP NEW.svg ...] [--tabular CHARS] [--kern FILE]  Extend an outline
@@ -48,7 +50,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   -h, --help
 
 For redraw and propose, use a character or U+E120. To name a group,
-use its exact spelling or U+004F,U+039F. Prefix literal: to keep an initial U+.
+use its exact spelling or U+004F,U+039F. Use @name for a named icon.
+Prefix literal: to keep an initial U+ or @ in a group.
 Text samples are always literal.
 
 Flags after inspect, proof, paths, preview or compare-text
@@ -165,8 +168,18 @@ fn single(value: &str) -> Result<char, String> {
         .map_err(|_| "expected a single character or a code such as U+E120".into())
 }
 
+fn selector(dir: &Path, value: &str) -> Result<String, String> {
+    if let Some(name) = value.strip_prefix('@').filter(|s| !s.is_empty()) {
+        return Ok(glyphry::outline::icons::resolve(dir, name)?.to_string());
+    }
+    group(value)
+}
+
 fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
     use glyphry::outline::{self, Request};
+    if let ["--icons", list] = args {
+        return Ok(json!(outline::icons::propose(dir, Path::new(list))?));
+    }
     let (mut args, values) = match args {
         [rest @ .., "--kern", file] => (rest, Some(read(file)?)),
         other => (other, None),
@@ -184,7 +197,24 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
             [key, file, rest @ ..] if !key.starts_with("--") => ("", *key, *file, rest),
             _ => return Err("expected GROUP NEW.svg, --add GROUP NEW.svg or --detach CHAR NEW.svg, with optional --tabular CHARS and --kern FILE at the end".into())
         };
-        inputs.push((mode, group(key)?, read(file)?));
+        let target = if mode.is_empty() {
+            if key.starts_with('@')
+                && key.len() > 1
+                && outline::redraw(dir, '@').is_ok_and(|a| a.group == key)
+            {
+                if outline::icons::resolve(dir, &key[1..]).is_ok() {
+                    return Err(format!(
+                        "ambiguous {key}. Use literal:{key} for the group or the icon’s U+ code"
+                    ));
+                }
+                key.to_owned()
+            } else {
+                selector(dir, key)?
+            }
+        } else {
+            group(key)?
+        };
+        inputs.push((mode, target, read(file)?));
         args = rest;
     }
     let mut requests: Vec<_> = fixed.iter().map(|chars| Request::Tabular(chars)).collect();
@@ -209,7 +239,7 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","icons","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -223,7 +253,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
             glyphry::repair::init(Path::new(dir), family, &read(font)?, &read(notice)?)
         }
         ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {
-            let character = single(c)?;
+            let character = selector(Path::new(dir), c)?
+                .parse::<char>()
+                .map_err(|_| "expected a single character such as U+E120 or a name like @key")?;
             let guided = !flags.is_empty();
             if glyphry::outline::is_outline(Path::new(dir))? {
                 if guided {
@@ -234,7 +266,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 let page = glyphry::outline::redraw(Path::new(dir), character)?;
                 save_svg(dest, &page.svg)?;
                 return Ok(
-                    json!({"file":dest,"character":character,"group":page.group,"source":format!("art/{}",page.file),"width":page.width,"height":page.height,"baseline":page.baseline}),
+                    json!({"file":dest,"character":character,"code":format!("U+{:04X}",character as u32),"group":page.group,"source":format!("art/{}",page.file),"width":page.width,"height":page.height,"baseline":page.baseline}),
                 );
             }
             let page = glyphry::repair::redraw::export(Path::new(dir), character, guided)?;
@@ -248,6 +280,22 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["icons", dir, args @ ..] => {
+            let (args, dest) = match args {
+                [rest @ .., "--proof", path] => (rest, Some(path)),
+                _ => (args, None),
+            };
+            let data = match args {
+                [] => None,
+                [path] if !path.starts_with("--") => Some(read(path)?),
+                _ => return Err("invalid_arguments".into()),
+            };
+            let specimen = glyphry::outline::icons::review(Path::new(dir), data.as_deref())?;
+            if let Some(path) = dest {
+                save_html(path, &specimen.html)?;
+            }
+            Ok(specimen.report)
+        }
         ["clearance", dir, args @ ..] => {
             use glyphry::outline::spacing::clearance;
             let (args, dest) = match args {
@@ -449,6 +497,7 @@ fn command_help(name: &str) -> Option<String> {
         "kern" | "spacing" => "# Adjust pairs",
         "clearance" => "# Measure the gap",
         "paths" => "# Set a label in your own illustration",
+        "icons" => "# Name an icon",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
@@ -502,7 +551,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         [name, "--help" | "-h"]
         | ["help", name]
         | [
-            name @ ("propose" | "spacing" | "clearance" | "studio"),
+            name @ ("propose" | "spacing" | "clearance" | "studio" | "icons"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,

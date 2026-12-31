@@ -1,0 +1,17 @@
+{
+  "cutout": "white",
+  "tabular": true,
+  "icons": {
+    "ticket":             {"code": "U+E700", "label": "Ticket"},
+    "departure":          {"code": "U+E701", "label": "Departure"},
+    "change-platforms":   {"code": "U+E702", "label": "Change platforms"},
+    "night-tram":         {"code": "U+E703", "label": "Night tram"},
+    "cable-car":          {"code": "U+E704", "label": "Cable car"},
+    "stargazing":         {"code": "U+E705", "label": "Stargazing"},
+    "observatory":        {"code": "U+E706", "label": "Observatory"},
+    "teahouse":           {"code": "U+E707", "label": "Teahouse"},
+    "greenhouse":         {"code": "U+E708", "label": "Glasshouse"},
+    "planetarium":        {"code": "U+E709", "label": "Planetarium"},
+    "north-star":         {"code": "U+E70A", "label": "North Star"}
+  }
+}

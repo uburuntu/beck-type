@@ -1,6 +1,6 @@
 //! Keep the SVG originals on disk. The project only chooses drawings,
 //! group membership, vertical metrics and deliberate pair adjustments.
-use super::{Page, geometry::Drawing, svg};
+use super::{Page, geometry::Drawing, icons};
 use crate::{Project, digest, document::Unique, parse, read};
 use serde::Deserialize;
 use std::{
@@ -19,6 +19,9 @@ pub(super) struct Design {
     pub space: u16,
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
+    pub icons: Option<Unique<String, icons::Definition>>,
+    #[serde(skip)]
+    pub icon_names: BTreeMap<char, String>,
 }
 
 pub(super) struct Source {
@@ -113,7 +116,8 @@ impl Design {
     }
 
     pub fn load(data: &[u8], p: &Project) -> Result<Self, String> {
-        let design: Self = parse(data, "outline.json")?;
+        let mut design: Self = parse(data, "outline.json")?;
+        design.icon_names = design.check_names()?;
         check(&design, p)?;
         Ok(design)
     }
@@ -183,7 +187,9 @@ impl Source {
             },
         )]);
         for (chars, file) in &self.design.drawings.0 {
-            let tile = svg::parse(&self.design.page, &self.files[file])
+            let tile = self
+                .design
+                .drawing(chars, &self.files[file])
                 .map_err(|error| format!("art/{file} ({chars}): {error}"))?;
             for path in &tile.paths {
                 use kurbo::Shape;

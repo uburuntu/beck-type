@@ -366,3 +366,72 @@ fn accept_explicit_codepoints_without_registering_keyboard_aliases() {
     let patch: serde_json::Value = serde_json::from_slice(&literal.stdout).unwrap();
     assert_eq!(patch["add"], "U+E713");
 }
+
+#[test]
+fn named_art_and_literal_groups_have_distinct_targets() {
+    let help = run(&["icons", "--help"]);
+    let body = String::from_utf8(help.stdout).unwrap();
+    for example in ["--icons", "--proof", "@key", "before", "literal:"] {
+        assert!(body.contains(example), "{example}");
+    }
+    let root = tempfile::tempdir().unwrap();
+    let project = root.path().join("bag");
+    let dir = project.to_str().unwrap();
+    assert!(run(&["init", dir, "Bag", "--outline"]).status.success());
+    let file = root.path().join("gem.svg");
+    std::fs::copy(project.join("diamond.svg"), &file).unwrap();
+    let list = root.path().join("list.json");
+    std::fs::write(
+        &list,
+        r#"{"icons":{"gem":{"code":"U+E120","label":"Gem"}}}"#,
+    )
+    .unwrap();
+    let icons = run(&["propose", dir, "--icons", list.to_str().unwrap()]);
+    let old = run(&["propose", dir, "--add", "@gem", file.to_str().unwrap()]);
+    assert!(icons.status.success() && old.status.success());
+    let mut patch: Vec<serde_json::Value> = serde_json::from_slice(&icons.stdout).unwrap();
+    patch.push(serde_json::from_slice(&old.stdout).unwrap());
+    let path = root.path().join("both.json");
+    std::fs::write(&path, serde_json::to_vec(&patch).unwrap()).unwrap();
+    let save = root.path().join("proof.html");
+    let review = || {
+        run(&[
+            "icons",
+            dir,
+            path.to_str().unwrap(),
+            "--proof",
+            save.to_str().unwrap(),
+        ])
+    };
+    let output = review();
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(!review().status.success());
+    let report: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(report["map"]["gem"], "\u{e120}");
+    assert!(
+        run(&["apply", dir, path.to_str().unwrap()])
+            .status
+            .success()
+    );
+    let copy = root.path().join("copy.svg");
+    assert!(
+        run(&["redraw", dir, "@gem", copy.to_str().unwrap()])
+            .status
+            .success()
+    );
+    assert_eq!(std::fs::read(copy).unwrap(), std::fs::read(file).unwrap());
+    let zero = project.join("art/zero.svg");
+    let change = |key: &str| run(&["propose", dir, key, zero.to_str().unwrap()]);
+    let ambiguous = change("@gem");
+    assert!(!ambiguous.status.success());
+    assert!(String::from_utf8_lossy(&ambiguous.stderr).contains("literal:@gem"));
+    for (key, group) in [("literal:@gem", "@gem"), ("U+E120", "\u{e120}")] {
+        let output = change(key);
+        let patch: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+        assert_eq!(patch["group"], group);
+    }
+}
