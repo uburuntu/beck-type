@@ -4,6 +4,10 @@ You can use an illustration editor or generate the paths in code. Keep the
 page as part of each drawing. Its width sets how far the next letter moves.
 The whitespace on either side of the path sets the spacing you see.
 
+See how [Leaflet](leaflet/) went from a painted seed packet to
+[15 meadow puzzles](../arcade/nectar/). For a rounder display face,
+try [Knotbit](knotbit/) in [Snail Mail](../arcade/snail/).
+
 [Install Glyphry](../README.md#develop-glyphry) and start a private draft.
 
 ```sh

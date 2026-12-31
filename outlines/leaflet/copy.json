@@ -1,0 +1,7 @@
+{
+  "title":  {"label":"POPPIES", "width":785, "maxEm":200, "tracking":30, "radius":990},
+  "subtitle": {"label":"МАКИ", "width":350, "maxEm":120, "tracking":65, "radius":1020},
+  "left": {"label":"SEEDS", "width":216, "maxEm":78, "tracking":15},
+  "right": {"label":"СЕМЯН", "width":237, "maxEm":78, "tracking":15},
+  "count": {"label":"25", "width":118, "maxEm":104, "tracking":0}
+}

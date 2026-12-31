@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -75,14 +75,6 @@ the race while the timer holds steady. Press **Space** or tap the pedal
 and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
 [Try the portrait dashboard](arcade/rally/phone.png).
 
-[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
-
-[Build a family](arcade/FAMILIES.md) with separate cuts and a shared character set.
-[Redraw the pit sign](arcade/FAMILIES.md#update-related-styles) or try
-[one edit across four styles on the Kite Cup poster](arcade/pennant/).
-Keep games using the original draft faces private until the owners
-confirm attribution and distribution terms. Port Picnic is an OFL derivative.
-
 ### Snail Mail · Knotbit
 
 [![A cheerful snail with a letter waits for the player to rotate meadow tiles and connect the path to a mailbox](arcade/snail/en.png)](arcade/snail/)
@@ -96,6 +88,29 @@ Run `python3 arcade/snail/build.py snail-mail.html` and open the new file.
 Tap the globe to switch languages mid-puzzle. Try [a leaf in the zero](arcade/snail/#try-a-change-before-accepting-it)
 and compare both counters at phone size. [Fit the letters in START and СТАРТ](outlines/spacing/)
 while keeping the timer steady.
+
+### Nectar · Leaflet
+
+[![A striped bee trails a golden line between poppies and daisies, seven of thirteen flowers visited](arcade/nectar/flight.jpg)](arcade/nectar/)
+
+[Fly home through 15 meadows](arcade/nectar/). Visit every flower once
+and follow the numbers in order. The bee and lettering came from a
+[packet of poppy seeds](outlines/leaflet/). Look for the open **4** on
+[Honey Moon](arcade/nectar/phone.png) and the glowing **6**, **8** and
+**9** on [Star Dew](arcade/nectar/night.png).
+
+Run `python3 arcade/nectar/build.py nectar.html`. Drag from the bee,
+use the arrow keys or tap the dotted rings. Press **H** for a hint.
+
+### Make your own
+
+[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
+
+[Build a family](arcade/FAMILIES.md) with separate cuts and a shared character set.
+[Redraw the pit sign](arcade/FAMILIES.md#update-related-styles) or try
+[one edit across four styles on the Kite Cup poster](arcade/pennant/).
+Keep games using the original draft faces private until the owners
+confirm attribution and distribution terms. Port Picnic is an OFL derivative.
 
 ## From illustration to type
 

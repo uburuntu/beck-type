@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; font-src data:">
+<!-- {{NOTICE}} -->
+<meta name="font-sha256" content="{{DIGEST}}">
+<title>Nectar · Нектар</title>
+<style>
+@font-face { font-family: Leaflet; src: url(data:font/ttf;base64,{{FONT}}) format('truetype'); font-display: block }
+:root { --paper: url("{{TEXTURE}}") }
+{{STYLE}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" class="defs" aria-hidden="true"><defs>
+{{ART}}
+<g id="return"><path d="M13 8 5 15l8 7M6 15h14a6 6 0 1 1 0 12H9"/></g>
+<g id="reload"><path d="M4 17a12 12 0 1 0 4-9l-2 2M5 3v8h8"/></g>
+<g id="light"><path d="M12 24c0-6-6-5-6-12a10 10 0 0 1 20 0c0 7-6 6-6 12Zm1 5h6M16 23V13m-4-2 4 3 4-3"/></g>
+<g id="cross"><path d="m8 8 16 16m0-16L8 24"/></g>
+<g id="check"><path d="m4 16 8 8 16-16"/></g>
+</defs></svg>
+
+<div class="wall" aria-hidden="true">
+  <svg viewBox="0 0 280 200"><use href="#edge"/></svg>
+  <svg viewBox="0 0 280 200"><use href="#edge"/></svg>
+  <svg viewBox="0 0 280 200"><use href="#edge"/></svg>
+  <svg viewBox="0 0 280 200"><use href="#edge"/></svg>
+</div>
+<main>
+  <section class="card">
+    <svg class="frame" viewBox="0 0 480 800" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M48 15H432Q432 48 465 48V752Q432 752 432 785H48Q48 752 15 752V48Q48 48 48 15Z" fill="none" stroke="currentColor" stroke-width="2"/>
+      <path d="M53 20H427Q427 53 460 53V747Q427 747 427 780H53Q53 747 20 747V53Q53 53 53 20Z" fill="none" stroke="#bd8540"/>
+      <use href="#corner" transform="translate(13 13) scale(.46)"/>
+      <use href="#corner" transform="translate(467 13) rotate(90) scale(.46)"/>
+      <use href="#corner" transform="translate(467 787) rotate(180) scale(.46)"/>
+      <use href="#corner" transform="translate(13 787) rotate(270) scale(.46)"/>
+    </svg>
+    <header>
+      <button id="language"></button>
+      <button id="help">?</button>
+    </header>
+    <h1>
+      <svg viewBox="0 0 420 145" aria-hidden="true">
+        <path id="bow" d="M-20 143Q210 3 440 143" fill="none"/>
+        <path d="M48 29Q100 2 178 5M372 29Q320 2 242 5" stroke="#bd8231" stroke-width="1.75" fill="none"/>
+        <use href="#star" transform="translate(210 5) scale(.75)" color="#b04724"/>
+        <circle cx="190" cy="5" r="3" fill="#bd8231"/><circle cx="230" cy="5" r="3" fill="#bd8231"/>
+        <g transform="translate(0,15)" font-size="96" text-anchor="middle" fill="#db7a32">
+          <text y="5" transform="translate(0 5)"><textPath href="#bow" startOffset="50%"></textPath></text>
+          <text fill="currentColor"><textPath href="#bow" startOffset="50%"></textPath></text>
+        </g>
+      </svg>
+    </h1>
+    <svg class="print" viewBox="0 0 420 230" aria-hidden="true"><use href="#front"/></svg>
+    <button id="select" aria-haspopup="dialog">
+      <span class="stamp"><span id="serial"></span></span>
+      <span id="place"></span>
+      <svg viewBox="0 0 30 30" class="menu" aria-hidden="true"><path d="M5 7H25M5 15H25M5 23H25"/></svg>
+    </button>
+    <div class="note" role="status" aria-atomic="true">
+      <p id="line1"></p>
+      <p id="line2"></p>
+    </div>
+    <nav>
+      <button id="undo"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#return"/></svg><span></span></button>
+      <button id="reset"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#reload"/></svg><span></span></button>
+      <button id="hint"><svg viewBox="0 0 32 32" aria-hidden="true"><use href="#light"/></svg><span></span></button>
+    </nav>
+  </section>
+
+  <section class="board">
+    <svg class="meadow" viewBox="0 0 800 800" aria-hidden="true">
+      <use href="#field"/>
+      <g stroke="currentColor" fill="none">
+        <rect x="9" y="9" width="782" height="782" rx="7" stroke-width="1.4"/>
+        <path d="M75 22H725Q725 75 778 75V725Q725 725 725 778H75Q75 725 22 725V75Q75 75 75 22Z" stroke-width="3"/>
+        <path d="M82 30H718Q718 82 770 82V718Q718 718 718 770H82Q82 718 30 718V82Q82 82 82 30Z" opacity=".8"/>
+      </g>
+      <use href="#corner" transform="translate(22 22) scale(.75)"/>
+      <use href="#corner" transform="translate(778 22) rotate(90) scale(.75)"/>
+      <use href="#corner" transform="translate(778 778) rotate(180) scale(.75)"/>
+      <use href="#corner" transform="translate(22 778) rotate(270) scale(.75)"/>
+      <use href="#star" transform="translate(400 770) scale(.85)"/>
+      <use href="#star" transform="translate(370 770) scale(.48)"/>
+      <use href="#star" transform="translate(430 770) scale(.48)"/>
+    </svg>
+    <output id="score" aria-live="off"></output>
+    <div id="sky">
+      <div id="garden"></div>
+      <svg id="thread" aria-hidden="true">
+        <path id="under"/>
+        <path id="trail"/>
+        <path id="pollen"/>
+      </svg>
+      <div id="visitor" aria-hidden="true"><svg viewBox="-70 -70 140 140"><use href="#bee"/></svg></div>
+      <div id="sparks" aria-hidden="true"></div>
+    </div>
+    <span id="status" class="blind" role="status" aria-atomic="true"></span>
+  </section>
+</main>
+
+<dialog id="rules" aria-labelledby="rules-title">
+  <button class="close"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#cross"/></svg></button>
+  <h2 id="rules-title"></h2>
+  <section></section>
+</dialog>
+<dialog id="map" aria-labelledby="map-title">
+  <button class="close"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#cross"/></svg></button>
+  <h2 id="map-title"></h2>
+  <section></section>
+</dialog>
+<dialog id="reward" aria-labelledby="reward-title">
+  <button class="close"><svg aria-hidden="true" viewBox="0 0 32 32"><use href="#cross"/></svg></button>
+  <svg class="prize" viewBox="-200 -130 400 225" aria-hidden="true">
+    <use href="#sun" transform="translate(0 -6) scale(1.1)"/>
+    <use href="#fern" transform="translate(-56 60) rotate(-50) scale(.34)"/>
+    <use href="#fern" transform="translate(56 60) rotate(50) scale(-.34 .34)"/>
+    <use href="#hive" transform="scale(.89)"/>
+    <use href="#poppy" transform="translate(-97 23) scale(.19)"/>
+    <use href="#daisy" transform="translate(103 24) scale(.47)"/>
+    <use href="#cornflower" transform="translate(66 52) scale(.35)"/>
+    <use href="#marigold" transform="translate(-62 52) scale(.31)"/>
+    <use href="#bee" transform="translate(107 -71) rotate(-34) scale(.65)"/>
+  </svg>
+  <h2 id="reward-title"></h2>
+  <p></p>
+  <div id="badges" aria-hidden="true"></div>
+  <button id="advance"></button>
+  <button id="replay"></button>
+</dialog>
+<script type="application/json" id="content">{{DATA}}</script>
+<script>{{PLAY}}</script>
+</body>
+</html>

@@ -99,6 +99,13 @@ jobs:
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"
           python3 arcade/snail/test.py "$RUNNER_TEMP/snail.html" --candidate "$RUNNER_TEMP/leaf.html"
+      - name: Rebuild the seed packet and play all fifteen meadows
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B outlines/leaflet/replay.py "$RUNNER_TEMP/packet"
+          python3 -B arcade/nectar/tests/game.py --original
+          python3 -B arcade/nectar/replay.py "$RUNNER_TEMP/nectar" --browser
+          cmp "$RUNNER_TEMP/packet/Leaflet/Leaflet.ttf" "$RUNNER_TEMP/nectar/Original/Leaflet.ttf"
       - name: Compare the festival poster and the revised bee in Chromium
         run: |
           python3 arcade/comb/replay.py --sign "$RUNNER_TEMP/comb.html"
