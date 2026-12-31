@@ -1,4 +1,4 @@
-# Beck Type • Product and engineering scope
+# Beck Type · original product and engineering scope
 
 This document preserves the original design exploration and proposed budgets. Use [PLAN.md](PLAN.md) for the live roadmap and [README.md](README.md) for current behavior. When decisions change, update those owners. Amend this record only to clarify enduring rationale or correct factual errors.
 

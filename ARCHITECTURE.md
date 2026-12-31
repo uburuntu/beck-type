@@ -1,0 +1,34 @@
+# Glyphry architecture
+
+Glyphry helps an external agent turn a creative choice into a working font. The creator owns the editable result. The game, website or document can use the delivered font without Glyphry or a model at runtime.
+
+## Where decisions live
+
+| Boundary | Responsibility |
+|---|---|
+| External agent and creator | Interpret an [intent](INTENTS.md), choose a licensed starting point or original art, review in context and decide what to keep. |
+| [Glyphry SDK](crates/glyphry/) · Rust | Own reusable operations, typed inputs, diagnostics and the rules protecting user edits. Delegate specialist work to established implementations where appropriate. |
+| [Glyphry CLI](crates/glyphry-cli/) · Rust | Translate process inputs into SDK calls and return machine-readable results. Keep rendering, file and process concerns out of the design decisions. |
+| [Python and Node.js](bindings/) | Provide convenient calls to the same behavior. The initial adapters invoke a trusted binary. A native binding can follow a demonstrated need for lower latency or in-process data. |
+| Workbench and agent skills | Present and teach operations available on a particular surface. Preserve access to conventional sources and tools. |
+| Beck Type | Ship example families and use them to exercise the tools. A new project should work without the collection checkout. |
+
+Today the Rust workspace supports discovery. Font delivery and editing still run through the [Beck tools](toolkit/README.md). The rest of this document describes where new capabilities belong.
+
+## The first boundary to exercise
+
+A name can render badly even when the original font has every letter. A useful operation could compare an upstream mapping with the exported font. The delivery rules, shaping of a sequence, browser font selection and a review at reading size are separate sources of evidence. The [Meridian trial](references/MERIDIAN.md) makes those differences observable. Let the trial determine the API.
+
+Keep enough information to reopen a decision. For example, a zero edit needs its source, the chosen alternate or drawing, protected forms and the build inputs. Check the actual outputs. A later hand edit to the exclamation mark should survive. An overlap on the zero deserves a visible conflict. The representation can evolve with the work.
+
+## Process contract today
+
+`glyphry describe` emits one JSON object on stdout. `protocol` versions the wire contract, `cli` and `sdk` identify the builds, and `commands` lists callable operations. Clients tolerate extra fields and reject unknown protocol versions. `--help` and `--version` are human-readable. Invalid invocations exit 2 with a JSON diagnostic on stderr and empty stdout. Keep private inputs out of diagnostics.
+
+The [compatibility CLI](toolkit/beck_cli/) remains installable as `beck`. Its wheel, collection runner, saved projects, release format, browser assets and font menu names have existing users or checks. Migrate behavior where valuable, using the old output as a comparison. Preserve the old route until the replacement has evidence for that use case. A new SDK operation may reuse licensed code or call a known tool through an explicit adapter.
+
+## User extensions later
+
+A creator might want a custom stroke rule, spacing strategy or project-specific check. First see whether an editable recipe or ordinary SDK call suffices. When independent modules earn a stable interface, prefer a versioned request and a proposed edit or diagnostic. The SDK validates the result against the same protected areas and constraints as a built-in operation.
+
+Loading a project should never execute embedded code by surprise. Make execution opt-in, declare capabilities, record module identity, version, inputs and accepted output, and keep failures recoverable. Test replay without the module and rejection of an out-of-scope edit. Choose a runtime and isolation strategy once real extension workloads establish the requirements. No plugin ABI is promised today.

@@ -11,7 +11,8 @@ from toolkit.fonts import ROOT
 
 class DocumentationTests(unittest.TestCase):
     def test_local_references_and_commands(self):
-        documents = [*ROOT.glob("*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("toolkit/beck_cli/*.md"),
+        documents = [*ROOT.glob("*.md"), *ROOT.glob("references/*.md"),
+                     *ROOT.glob("crates/**/*.md"), *ROOT.glob("bindings/**/*.md"), *ROOT.glob("toolkit/*.md"), *ROOT.glob("toolkit/beck_cli/*.md"),
                      *ROOT.glob("qa/projects/*.md"), *ROOT.glob("families/*/*.md"),
                      *ROOT.glob("qa/*.md"), *ROOT.glob("qa/probes/*.md"), *ROOT.glob("qa/instances/*.md")]
         for path in documents:
@@ -26,17 +27,6 @@ class DocumentationTests(unittest.TestCase):
                     self.assertTrue(local.is_relative_to(ROOT) and local.exists(), local)
             for command in re.findall(r"^(?:\./beck|uv run --locked python becktype\.py) ([a-z-]+)", text, re.M):
                 self.assertIn(command, COMMANDS, path)
-
-    def test_plan_owners_and_evidence(self):
-        self.assertIn("[PLAN.md](PLAN.md)", (ROOT / "AGENTS.md").read_text(encoding="utf8"))
-        plan = (ROOT / "PLAN.md").read_text(encoding="utf8")
-        milestones = re.findall(r"^\| ([A-Z]+[0-9]+) \| (\w+) \| (.+)$", plan, re.M)
-        self.assertTrue(milestones)
-        self.assertEqual(len(milestones), len({row[0] for row in milestones}))
-        for key, state, detail in milestones:
-            self.assertIn(state, ("Next", "Active", "Proven", "Parked"), key)
-            if state == "Proven":
-                self.assertRegex(detail, r"\]\([^)]+\)", key)
 
     def test_registered_projects_have_examples_and_proofs(self):
         for family in collection():

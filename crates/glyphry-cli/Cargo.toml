@@ -1,0 +1,16 @@
+[package]
+name = "glyphry-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Command-line interface to the Glyphry SDK"
+
+[[bin]]
+name = "glyphry"
+path = "src/main.rs"
+
+[dependencies]
+glyphry = { path = "../glyphry" }
+
+[lints]
+workspace = true

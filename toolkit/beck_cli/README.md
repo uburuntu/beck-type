@@ -1,5 +1,7 @@
 # Beck for font maintainers
 
+This Python wheel remains the compatibility CLI. See [Glyphry](../../README.md) for the Rust SDK and CLI under development.
+
 Keep the existing source tree and release process while you try one job alongside it. Start with the font you ship today. Beck can inspect and check finished TTF, OTF, WOFF and WOFF2 files, compile trusted Glyphs, UFO and Designspace sources and prepare an offline review. This CLI runs independently of the Beck collection and browser workbench.
 
 ## Install from a reviewed checkout

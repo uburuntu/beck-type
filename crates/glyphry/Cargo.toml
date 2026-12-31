@@ -1,0 +1,9 @@
+[package]
+name = "glyphry"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+description = "Glyphry Rust SDK"
+
+[lints]
+workspace = true
