@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -82,6 +82,18 @@ and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
 [one edit across four styles on the Kite Cup poster](arcade/pennant/).
 Keep games using the original draft faces private until the owners
 confirm attribution and distribution terms. Port Picnic is an OFL derivative.
+
+### Snail Mail · Knotbit
+
+[![A cheerful snail with a letter waits for the player to rotate meadow tiles and connect the path to a mailbox](arcade/snail/en.png)](arcade/snail/)
+
+Deliver a letter in six puzzles. Turn tiles, follow the golden path
+and try the [Russian phone layout](arcade/snail/ru-phone.png).
+[Knotbit](outlines/knotbit/) gives the courier's sign rounded corners
+and keeps the move counter steady from **00** to **99**.
+
+Run `python3 arcade/snail/build.py snail-mail.html` and open the new file.
+Tap the globe to switch languages mid-puzzle.
 
 ## From illustration to type
 

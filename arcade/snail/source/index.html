@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#75dedb">
+<title>Snail Mail</title>
+<style>
+@font-face { font-family: Knotbit; src: url(data:font/ttf;base64,%%FONT%%) format("truetype"); }
+%%CSS%%
+</style>
+</head>
+<body>
+%%SYMBOLS%%
+<div class="landscape">%%MEADOW%%%%GARDEN%%
+  <svg class="canopy" viewBox="0 0 600 150" aria-hidden="true">
+    <use href="#fern" transform="translate(-49 -60) scale(.8 -.64)"/>
+    <use href="#fern" transform="translate(648 -75) scale(-.84 -.69)"/>
+    <use href="#glint" transform="translate(142 44) scale(.75)"/>
+  </svg>
+  <svg class="border" viewBox="0 0 600 180" aria-hidden="true">
+    <use href="#fern" transform="translate(-40 233) scale(.86 .7)"/>
+    <use href="#fern" transform="translate(660 215) scale(-.92 .59)"/>
+    <use href="#toadstool" transform="translate(81 151) rotate(-13) scale(.9)"/>
+    <use href="#leaf" transform="translate(49 249) rotate(-28) scale(.65 .91)" fill="#197957"/>
+    <use href="#daisy" transform="translate(510 145) rotate(31) scale(.83)"/>
+  </svg></div>
+<main>
+  <section class="story">
+    <h1>
+      <svg viewBox="0 0 550 316" aria-hidden="true">
+        <g transform="rotate(-6 275 158)">
+          <g class="logo">
+            <text id="line1" x="275" y="143" fill="#fffee0"></text>
+            <text id="line2" x="245" y="274" fill="#ffcf3f"></text>
+          </g>
+          <g class="airmail"><g fill="none" stroke="#17483b" stroke-width="6" stroke-linecap="round">
+            <path d="M446 192l22-6M448 207l12-3M456 222l11-3"/>
+          </g>
+          <use href="#letter" transform="translate(448 176) rotate(-16) scale(1.35)"/></g>
+          <use href="#glint" x="25" y="181"/><use href="#glint" x="496" y="272"/>
+        </g>
+      </svg>
+    </h1>
+    <div id="note" role="status"></div>
+    %%POSTIE%%
+  </section>
+  <section class="play">
+    <header>
+      <button id="selector" aria-haspopup="dialog"><span></span><svg viewBox="0 0 24 24"><use href="#menuIcon"/></svg></button>
+      <div id="moves"><span></span> <output>00</output></div>
+      <button id="language"><svg viewBox="0 0 24 24"><use href="#globeIcon"/></svg><span></span></button>
+    </header>
+    <div class="tray">
+      <div id="board" role="group" aria-describedby="instructions"></div>
+      <svg viewBox="0 0 400 400" id="journey" aria-hidden="true"></svg>
+    </div>
+    <footer>
+      <button id="undo"><svg viewBox="0 0 24 24"><use href="#undoIcon"/></svg><span></span></button>
+      <button id="reset"><svg viewBox="0 0 24 24"><use href="#resetIcon"/></svg><span></span></button>
+      <button id="action"><svg viewBox="0 0 24 24"><use href="#hintIcon"/></svg><span></span></button>
+    </footer>
+  </section>
+  <div class="sr" id="instructions"></div>
+</main>
+<dialog aria-labelledby="routes">
+  <h2 id="routes"></h2>
+  <div id="levels"></div>
+  <button id="close"><svg viewBox="0 0 24 24"><use href="#closeIcon"/></svg></button>
+</dialog>
+<script>
+%%JS%%
+</script>
+</body>
+</html>

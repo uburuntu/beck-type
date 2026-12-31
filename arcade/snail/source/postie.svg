@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="postie" viewBox="0 0 492 352" aria-hidden="true">
+  <defs>
+    <linearGradient id="shell" x2=".3" y2="1">
+      <stop stop-color="#ff9468"/><stop offset=".5" stop-color="#ff6449"/><stop offset="1" stop-color="#de3941"/>
+    </linearGradient>
+    <linearGradient id="head" x2=".35" y2="1">
+      <stop stop-color="#fffac0"/><stop offset=".54" stop-color="#ffe985"/><stop offset="1" stop-color="#ffc252"/>
+    </linearGradient>
+    <linearGradient id="hat" x2=".4" y2="1">
+      <stop stop-color="#67dbc5"/><stop offset=".7" stop-color="#20ab9a"/><stop offset="1" stop-color="#048570"/>
+    </linearGradient>
+  </defs>
+  <ellipse cx="246" cy="309" rx="205" ry="23" fill="#218258" opacity=".38"/>
+  <svg id="courier" viewBox="0 0 492 352"><g class="courier" stroke="#173f3a" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- The spiral shell and its canvas mail bag. -->
+    <path fill="url(#shell)" d="M118 290C33 225 63 64 182 59C287 54 332 173 263 274L212 299Z"/>
+    <path fill="#c43234" stroke="none" opacity=".55" d="M103 252Q169 289 208 244L263 170L275 252L207 293L121 282Z"/>
+    <path fill="none" stroke="#c83535" stroke-width="28" d="M111 248C77 171 132 107 192 120C254 134 230 219 178 208C156 203 151 180 169 169"/>
+    <path fill="none" stroke="#ffb963" stroke-width="21" d="M111 244C77 167 132 103 192 116C254 130 230 215 178 204C156 199 151 176 169 165"/>
+    <path fill="none" stroke="#ffda86" stroke-width="6" d="M103 176C111 130 154 106 192 112"/>
+    <path fill="none" stroke="#ffc498" stroke-width="10" d="M117 100Q135 81 164 77M183 76h2"/>
+    <path fill="#a9552b" d="M201 60Q272 147 207 283L240 277Q294 135 224 63Q213 57 201 60Z"/>
+    <path fill="none" stroke="#f49c4c" stroke-width="6" d="M215 64Q245 98 249 146"/>
+    <rect x="225" y="196" width="33" height="33" rx="7" transform="rotate(13 242 212)" fill="#ffd053" stroke-width="5"/>
+    <path d="M239 215l5-15" stroke-width="4"/>
+    <!-- The foot curls up at the tail. -->
+    <path fill="url(#head)" d="M287 234Q212 296 69 270C38 264 30 282 57 296Q101 327 289 318C367 319 404 318 381 257Z"/>
+    <path fill="#ee9546" d="M46 287Q127 315 249 303T384 284L391 299Q388 319 300 318Q70 323 46 287" opacity=".63" stroke="none"/>
+    <g stroke="none" fill="#f19a45"><ellipse cx="167" cy="290" rx="10" ry="6"/><circle cx="194" cy="297" r="4"/><circle cx="210" cy="288" r="5"/></g>
+    <path fill="none" d="M45 287Q67 325 289 318Q374 321 385 306"/>
+    <!-- Two feelers. -->
+    <g class="feelers" fill="url(#head)">
+      <path d="M285 165Q277 98 232 62L242 48Q292 88 302 154M375 153Q382 109 414 75L427 84Q402 111 396 161"/>
+      <circle cx="221" cy="40" r="22"/><circle cx="429" cy="70" r="22"/>
+      <path d="M210 37l4-5M419 67l4-5" fill="none" stroke="#fffbd0" stroke-width="8"/>
+    </g>
+    <!-- Scarf. -->
+    <path fill="#02877d" d="M292 246Q254 208 209 245L228 256L214 273Q271 273 292 246Z"/>
+    <path fill="url(#hat)" d="M270 233Q279 270 378 245Q399 270 379 282Q311 306 260 264Z"/>
+    <path d="M292 275Q314 284 342 281" fill="none" stroke="#a8f1c6" stroke-width="5"/>
+    <path fill="#24bda8" d="M256 256Q202 269 211 311L230 301L239 317Q270 285 261 259Z"/>
+    <circle cx="262" cy="256" r="18" fill="#65d8ae"/>
+    <!-- Face. -->
+    <path fill="url(#head)" d="M251 210C251 90 427 73 451 191C465 259 408 273 346 272C293 273 251 257 251 210Z"/>
+    <path fill="#eeac4c" stroke="none" opacity=".55" d="M266 170Q313 192 419 151Q367 107 292 132Z"/>
+    <path d="M268 195l2-8M275 179l4-6" stroke="#fffbca" stroke-width="8"/>
+    <g fill="#ff9569" stroke="none">
+      <ellipse cx="302" cy="232" rx="21" ry="12"/><ellipse cx="428" cy="224" rx="17" ry="11"/>
+    </g>
+    <g class="eyes" stroke="none">
+      <g fill="#173631"><ellipse cx="321" cy="206" rx="15.5" ry="21"/><ellipse cx="414" cy="198" rx="15" ry="20"/></g>
+      <g fill="white"><circle cx="316" cy="199" r="6"/><circle cx="409" cy="191" r="6"/>
+        <circle cx="326" cy="213" r="3"/><circle cx="419" cy="205" r="3"/></g>
+    </g>
+    <path fill="#944331" stroke-width="5" d="M353 222Q367 226 384 219C386 244 357 247 353 222Z"/>
+    <path fill="#ff8c7f" stroke="none" d="M361 233Q367 226 378 231Q371 241 361 233"/>
+    <g class="cap" transform="rotate(-12 328 114)">
+      <path fill="url(#hat)" d="M264 123Q225 72 269 56C316 40 323 25 359 37Q422 61 380 109L374 130L271 135Z"/>
+      <path fill="none" stroke="#9cf3d2" stroke-width="9" d="M262 80Q266 71 292 65M307 58l4-2"/>
+      <path fill="#155b58" d="M260 110Q341 83 378 101L382 126Q332 126 272 142Z"/>
+      <path fill="#ffce46" stroke-width="5" d="M263 112Q337 87 379 101L380 111Q328 102 267 124Z"/>
+      <path fill="#286b60" d="M291 135Q303 116 370 116Q457 119 397 142Q340 160 291 135Z"/>
+      <path fill="none" stroke="#58b394" stroke-width="5" d="M319 133Q369 119 402 130"/>
+      <circle cx="279" cy="133" r="10" fill="#ffb638" stroke-width="4"/>
+      <circle cx="340" cy="78" r="28" fill="#ffcd45" stroke-width="5"/>
+      <g stroke-width="3.5">
+        <rect x="321" y="66" width="38" height="25" rx="4" fill="#fffde2"/>
+        <path d="M322 68L340 81L358 68" fill="none"/>
+      </g>
+    </g>
+  </g>
+</svg></svg>

@@ -1,0 +1,32 @@
+<svg aria-hidden="true" class="symbols">
+  <defs>
+    <g id="letter" stroke="#173f3a" stroke-width="4" stroke-linejoin="round">
+      <rect x="4" y="9" width="66" height="46" rx="6" fill="#fffbe1"/>
+      <path d="M6 52L37 25L69 52" stroke="#dda059" stroke-width="3" fill="none"/>
+      <path d="M5 13L37 37L69 13" fill="#fff4bc"/>
+      <path fill="#ff5f43" d="M37 31C30 21 17 34 37 45C57 34 44 21 37 31Z" stroke-width="2"/>
+    </g>
+    <g id="mailbox" stroke="#173f3a" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path fill="#bf743e" d="M39 51H54V90Q45 94 39 90Z"/>
+      <path fill="#f7b55b" d="M34 55H72V64H34Z"/>
+      <path fill="#ff694e" d="M15 56V35Q15 17 32 17H67Q86 17 86 35V56Z"/>
+      <path fill="#ad3540" d="M15 56V35C15 10 49 10 49 35V56Z"/>
+      <path fill="#173f3a" d="M21 55V38Q21 28 32 28Q43 28 43 38V55Z"/>
+      <use href="#letter" transform="translate(1 45) rotate(-11) scale(.57)"/>
+      <path fill="#fffbc7" d="M62 40V7H82V19H62Z"/>
+      <circle cx="62" cy="40" r="5" fill="#ffc947"/>
+    </g>
+    <path id="tuft-small" d="M-8 2L-11-3M-2 1L0-8M5 2L10-1" stroke="#599d48" stroke-width="4" stroke-linecap="round"/>
+    <g id="petals">
+      <path fill="#fffdef" d="M-2-4Q1-16 4-4Q16-2 5 3Q6 14 0 5Q-10 14-6 2Q-15-5-2-4"/>
+      <circle r="3.5" fill="#ffae25"/>
+    </g>
+    <g id="undoIcon"><path d="M8 4L2 10L8 16M2 10H15C23 10 23 20 15 20H11"/></g>
+    <g id="resetIcon"><path d="M4 7A9 9 0 1 1 3 15M4 2V8H10"/></g>
+    <g id="hintIcon"><path d="M9 17C9 13 5 13 5 9A7 7 0 0 1 19 9C19 13 15 13 15 17ZM10 21H14"/></g>
+    <g id="nextIcon"><path d="M3 12H21M14 5L21 12L14 19"/></g>
+    <g id="globeIcon"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4" ry="10"/><path d="M2 12H22"/></g>
+    <g id="menuIcon"><path d="M5 9L12 16L19 9"/></g>
+    <g id="closeIcon"><path d="M5 5L19 19M19 5L5 19"/></g>
+  </defs>
+</svg>

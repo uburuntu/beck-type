@@ -55,6 +55,10 @@ jobs:
           python3 outlines/replay.py
           python3 outlines/fizz/replay.py
           python3 outlines/orbit/editor/replay.py
+      - name: Check every pair in Knotbit and build Snail Mail
+        run: |
+          python3 outlines/knotbit/replay.py --font "$RUNNER_TEMP/Knotbit.ttf"
+          python3 arcade/snail/build.py "$RUNNER_TEMP/snail.html" --font "$RUNNER_TEMP/Knotbit.ttf"
       - name: Compare multilingual label proofs with HarfBuzz
         run: |
           face=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
@@ -64,6 +68,7 @@ jobs:
             python3 tools/check_layout.py target/debug/glyphry
           fi
           python3 tools/check_opentype.py target/debug/glyphry
+          python3 tools/check_spacing.py target/debug/glyphry
       - name: Repair stress marks and preserve existing placements
         run: |
           python3 tools/check_protection.py target/debug/glyphry
@@ -84,6 +89,10 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
+      - name: Check line clipping and deliver six letters in Chromium
+        run: |
+          python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"
+          python3 arcade/snail/test.py "$RUNNER_TEMP/snail.html"
       - name: Compare the festival poster and the revised bee in Chromium
         run: |
           python3 arcade/comb/replay.py --sign "$RUNNER_TEMP/comb.html"

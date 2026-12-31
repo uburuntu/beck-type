@@ -1,0 +1,60 @@
+<svg class="garden" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs>
+    <g id="leaf"><path d="M0 0Q-103-75 0-178Q97-70 0 0"/><path fill="none" stroke="#143f35" stroke-width="7" stroke-linecap="round" d="M0-3V-100" opacity=".28"/></g>
+    <g id="fern">
+      <use href="#leaf" fill="#24865c" transform="rotate(32) scale(1.3 1.62)"/>
+      <use href="#leaf" fill="#1a7056" transform="rotate(72) scale(1.55)"/>
+      <use href="#leaf" fill="#3cac5c" transform="rotate(7)"/>
+      <use href="#leaf" fill="#8ac942" transform="rotate(52) scale(.83)"/>
+    </g>
+    <g id="daisy" stroke-width="4" stroke="#447848">
+      <path fill="#fffbea" d="M-5-17C-4-41 27-38 18-13C44-16 40 16 17 13C31 33-1 46-4 19C-22 38-40 14-18 4C-44-11-19-37-5-17Z"/>
+      <circle r="13" fill="#ffac25"/><circle cy="-3" r="9" fill="#ffdf56" stroke="none"/>
+    </g>
+    <g id="toadstool" stroke="#23563f" stroke-width="5" stroke-linejoin="round">
+      <path fill="#fff2b4" d="M-13-47Q-36 3 0 0Q36 0 13-47"/>
+      <path fill="#ff5f43" d="M-48-43C-41-97 20-131 48-53Q55-36 35-36L-34-34Q-51-34-48-43Z"/>
+      <g fill="#ffde98" stroke="none">
+        <circle r="12" cy="-77" cx="-7"/><circle r="8" cy="-57" cx="24"/><circle r="6" cy="-55" cx="-28"/>
+      </g>
+    </g>
+    <path id="glint" d="M0-25Q3-3 21 0Q3 3 0 25Q-3 3-21 0Q-3-3 0-25" fill="#fffcbd"/>
+  </defs>
+  <!-- Far hedges and a few yellow spring buds. -->
+  <path fill="#2d9b62" d="M0 608Q56 540 107 689Q198 669 140 788Q237 777 238 889L0 1000ZM1600 519Q1501 521 1515 636Q1379 609 1446 760Q1349 745 1344 873L1600 1000Z"/>
+  <g fill="#b8df53">
+    <circle cx="41" cy="670" r="11"/><circle cx="72" cy="653" r="7"/>
+    <circle cx="115" cy="729" r="8"/><circle cx="1558" cy="611" r="9"/>
+    <circle cx="1539" cy="600" r="5"/><circle cx="1511" cy="709" r="9"/>
+  </g>
+  <use href="#fern" transform="translate(-57 909) rotate(5)"/>
+  <use href="#fern" transform="translate(1650 916) scale(-1 1) rotate(5)"/>
+  <use href="#toadstool" transform="translate(88 946) rotate(-10) scale(1.36)"/>
+  <use href="#toadstool" transform="translate(179 979) rotate(12) scale(.75)"/>
+  <g fill="#299358">
+    <use href="#leaf" transform="translate(256 1052) rotate(26) scale(.8)"/>
+    <use href="#leaf" transform="translate(700 1050) rotate(-31) scale(.9)"/>
+    <use href="#leaf" transform="translate(737 1040) rotate(23) scale(.68)"/>
+  </g>
+  <use href="#fern" transform="translate(-15 1056) rotate(22) scale(1.3 .83)"/>
+  <use href="#fern" transform="translate(1593 1088) scale(-1.4 1.2) rotate(6)"/>
+  <g fill="none" stroke="#217e4c" stroke-linecap="round" stroke-width="10">
+    <path d="M285 1038Q302 1003 346 956M1496 996Q1500 949 1546 893M660 963Q727 970 728 1032"/>
+  </g>
+  <use href="#daisy" transform="translate(344 961)"/>
+  <use href="#daisy" transform="translate(661 959) rotate(54) scale(.78)"/>
+  <use href="#daisy" transform="translate(1533 894) rotate(54) scale(1.4)"/>
+  <use href="#daisy" transform="translate(1505 984) rotate(12)"/>
+  <use href="#daisy" transform="translate(65 746) rotate(32) scale(.87)"/>
+  <use href="#fern" transform="translate(-10 -74) scale(.94 -1) rotate(-4)"/>
+  <use href="#fern" transform="translate(1694 -39) scale(-1 -1) rotate(-16)"/>
+  <g class="fireflies">
+    <use href="#glint" x="111" y="464"/><use href="#glint" x="699" y="615"/>
+    <use href="#glint" x="493" y="909"/><use href="#glint" x="1518" y="271"/>
+    <g fill="#fffcbf">
+      <circle cx="89" cy="501" r="5"/><circle cx="660" cy="655" r="7"/>
+      <circle cx="1527" cy="232" r="4"/><circle cx="149" cy="250" r="7"/>
+      <circle cx="238" cy="664" r="6"/><circle cx="477" cy="929" r="4"/>
+    </g>
+  </g>
+</svg>

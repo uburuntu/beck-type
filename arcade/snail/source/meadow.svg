@@ -1,0 +1,48 @@
+<svg class="meadow" viewBox="0 0 1600 1000" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x2="0" y2=".61">
+      <stop stop-color="#75dedb"/><stop offset=".72" stop-color="#c9f6ce"/><stop offset="1" stop-color="#fff3ae"/>
+    </linearGradient>
+    <linearGradient id="lawn" x2=".12" y1=".66" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#caed70"/><stop offset="1" stop-color="#7bcd57"/>
+    </linearGradient>
+    <linearGradient id="turf" x2=".15" y2="1">
+      <stop stop-color="#cef260"/><stop offset=".55" stop-color="#94d953"/><stop offset="1" stop-color="#4fbc70"/>
+    </linearGradient>
+    <path id="cloud" d="M21 67C-18 66 6 23 41 36C30 6 95-22 112 26C133 5 166 20 161 39C190 9 230 45 211 58Q256 60 239 67Z"/>
+    <g id="tree">
+      <path fill="#4eb477" d="M24 126Q-9 124 0 67C9 0 26-18 50 25C78 76 69 128 24 126"/>
+      <path stroke="#34896b" stroke-width="9" stroke-linecap="round" fill="none" d="M32 154V53M32 97L17 81M32 80L47 64"/>
+      <path fill="#93d463" d="M11 59Q28-20 46 32Q25 25 11 59"/>
+    </g>
+    <g id="tuft" fill="none" stroke="#359f60" stroke-linecap="round" stroke-width="7">
+      <path d="M0 7l-7-7M14 5l3-14M30 6l8-9"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H1600V1000H0Z"/>
+  <g fill="#fffee1" opacity=".8">
+    <use href="#cloud" transform="translate(-115 206) scale(1.63 1.83)"/>
+    <use href="#cloud" transform="translate(1338 326) scale(1.55 1.15)"/>
+    <use href="#cloud" transform="translate(555 97) scale(1.6 1.5)" opacity=".6"/>
+  </g>
+  <g fill="none" stroke="#ffffec" stroke-width="14" stroke-linecap="round" opacity=".55">
+    <path d="M62 358h100m34 0h6M722 225h108M464 68h-84m-22 0h-8M1423 433h75"/>
+  </g>
+  <path fill="#afdc83" d="M0 683Q187 359 433 497T894 492Q1050 235 1396 528L1600 515V1000H0"/>
+  <path fill="#83cf80" d="M0 429Q385 494 431 681Q802 303 1028 492T1600 451V1000H0"/>
+  <g opacity=".8">
+    <use href="#tree" transform="translate(83 414) scale(1.2)"/>
+    <use href="#tree" transform="translate(162 484) scale(.72)"/>
+    <use href="#tree" transform="translate(1476 423) scale(1.2)"/>
+    <use href="#tree" transform="translate(607 491) scale(.7)"/>
+    <use href="#tree" transform="translate(661 434) scale(1.14)"/>
+  </g>
+  <path fill="url(#lawn)" d="M0 568Q363 493 670 667Q1063 504 1600 593V1000H0"/>
+  <path fill="#74c663" d="M0 613Q530 836 948 623T1600 701V1000H0"/>
+  <path fill="url(#turf)" d="M0 736Q353 806 705 720Q1246 598 1600 670V1000H0"/>
+  <g opacity=".65">
+    <use href="#tuft" x="74" y="699"/><use href="#tuft" x="193" y="787"/>
+    <use href="#tuft" x="1497" y="747"/><use href="#tuft" x="437" y="935"/>
+    <use href="#tuft" x="680" y="838"/><use href="#tuft" x="596" y="955"/>
+  </g>
+</svg>
