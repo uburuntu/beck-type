@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="rights" content="{{rights}}">
+<title>Pennant Bay Kite Cup / Кубок ветра</title>
+<style>
+/* family.css */
+body { background: #101f4a; margin: 0 }
+svg { display: block; width: 100%; height: auto; overflow: hidden }
+.phone { display: none }
+text { font-family: "Pennant Bay"; font-synthesis: none; letter-spacing: .013em }
+.i, .bi { font-style: italic; letter-spacing: .026em }
+.b, .bi { font-weight: 700 }
+@media (max-aspect-ratio: 4/5), (max-width: 620px) {
+  .desktop { display: none }
+  .phone { display: block }
+}
+</style>
+<body>
+<!-- Original artwork and lettering by the Pennant Bay design agent. -->
+<svg height="0" width="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="checker" width="5" height="5" patternUnits="userSpaceOnUse">
+      <rect width="2.5" height="2.5" fill="#101f4a"/>
+      <rect x="2.5" y="2.5" width="2.5" height="2.5" fill="#101f4a"/>
+    </pattern>
+    <pattern id="screen" width="1.6" height="1.6" patternUnits="userSpaceOnUse">
+      <circle cx=".8" cy=".8" r=".46" fill="#101f4a"/>
+    </pattern>
+    <pattern id="dither" width="1.6" height="1.6" patternUnits="userSpaceOnUse">
+      <rect width="0.55" height="0.55" fill="#fa4d34"/>
+      <rect x="0.8" y="0.8" width="0.55" height="0.55" fill="#fa4d34"/>
+    </pattern>
+    <filter id="paper">
+      <feTurbulence type="fractalNoise" baseFrequency=".68" numOctaves="3" stitchTiles="stitch" seed="6"/>
+    </filter>
+    <g id="cloud">
+      <path d="M0 0H7V-1H11V-3H17V-4H20V-7H23V-9H27V-11H35V-9H38V-7H40V-5H44V-6H51V-5H54V-3H56V-2H63V-1H68V0H31V1H0Z" fill="#fff5db"/>
+      <rect x="13" y="3" width="14" height="0.8" fill="#fff5db"/>
+      <rect x="53" y="3" width="26" height="0.8" fill="#fff5db"/>
+    </g>
+    <g id="gull">
+      <path d="M-8 -3H-4V-2H-1V0H1V-1H3V-2H8V-1H5V0H3V1H1V3H-1V1H-2V0H-4V-1H-6V-2H-8Z" fill="#101f4a"/>
+    </g>
+    <g id="boat">
+      <path d="M-9 0H9L6 3H-6Z" fill="#101f4a"/>
+      <path d="M-1 -19V-1H-8Z" fill="#fff5db"/>
+      <path d="M0 -15L8 -1H0Z" fill="#fa4d34"/>
+      <path d="M0 -20L5 -19L0 -18Z" fill="#101f4a"/>
+    </g>
+    <g id="kite">
+      <path d="M-64 -1 C-86 14 -74 26 -61 33 S-64 63 -76 69 C-89 74 -93 85 -84 89 C-87 81 -81 79 -73 75 C-48 63 -39 39 -58 28 C-75 18 -73 12 -63 2Z" fill="#fa4d34"/>
+      <path d="M-66 5 C-82 25 -45 26 -56 48 C-64 67 -84 69 -87 81" fill="none" stroke="#fff5db" stroke-width="1.2"/>
+      <path d="M64 -1 C90 -9 91 -23 108 -18 S128 -11 142 -16 C131 -8 115 -9 105 -12 S95 0 66 2Z" fill="#1859dc"/>
+      <path d="M1 70 C0 95 24 95 57 77 S87 60 100 66 C117 72 100 90 119 98 C102 93 107 77 97 75 C80 67 67 86 45 93 C15 103 -3 93 -3 71Z" fill="#fa4d34"/>
+      <path d="M-1 72 C3 119 64 94 79 82 S99 81 109 102 Q97 85 82 87 C53 100 -9 126 -1 72Z" fill="#1859dc"/>
+      <path d="M0 72 C8 101 29 96 56 82 S91 63 104 74" fill="none" stroke="#fff5db" stroke-width="1.3"/>
+      <path d="M0 0 Q11 68 162 105" fill="none" stroke="#101f4a" stroke-width="0.5"/>
+      <path d="M-66 0L0 -46L66 0L0 72Z" fill="#101f4a" stroke="#101f4a" stroke-width="2.2"/>
+      <g transform="scale(-1 -0.696969696969697)">
+        <path d="M0 0V66L66 0Z" fill="#fa4d34"/>
+        <path d="M0 0V44L52 0Z" fill="#fff5db"/>
+        <path d="M0 0V33L41 0Z" fill="#1859dc"/>
+        <path d="M0 0V21L26 0Z" fill="#fa4d34"/>
+        <path d="M0 66L0 44L52 0Z" fill="url(#dither)" opacity=".75"/>
+        <path d="M0 60Q22 9 56 0Q21 8 0 60Z" fill="#fff5db"/>
+      </g>
+      <g transform="scale(1 -0.696969696969697)">
+        <path d="M0 0V66L66 0Z" fill="#1859dc"/>
+        <path d="M0 0V44L52 0Z" fill="#fa4d34"/>
+        <path d="M0 0V33L41 0Z" fill="#fff5db"/>
+        <path d="M0 0V21L26 0Z" fill="#101f4a"/>
+        <path d="M0 0V66L66 0Z" fill="url(#screen)" opacity=".28"/>
+        <path d="M0 60Q22 9 56 0Q21 8 0 60Z" fill="#fff5db"/>
+      </g>
+      <g transform="scale(-1 1.0909090909090908)">
+        <path d="M0 0V66L66 0Z" fill="#1859dc"/>
+        <path d="M0 0V44L52 0Z" fill="#fa4d34"/>
+        <path d="M0 0V33L41 0Z" fill="#fff5db"/>
+        <path d="M0 0V21L26 0Z" fill="#101f4a"/>
+        <path d="M0 0V66L66 0Z" fill="url(#screen)" opacity=".28"/>
+        <path d="M0 60Q22 9 56 0Q21 8 0 60Z" fill="#fff5db"/>
+      </g>
+      <g transform="scale(1 1.0909090909090908)">
+        <path d="M0 0V66L66 0Z" fill="#fa4d34"/>
+        <path d="M0 0V44L52 0Z" fill="#fff5db"/>
+        <path d="M0 0V33L41 0Z" fill="#1859dc"/>
+        <path d="M0 0V21L26 0Z" fill="#fa4d34"/>
+        <path d="M0 66L0 44L52 0Z" fill="url(#dither)" opacity=".75"/>
+        <path d="M0 60Q22 9 56 0Q21 8 0 60Z" fill="#fff5db"/>
+      </g>
+      <path d="M-66 0H66M0 -46V72" fill="none" stroke="#101f4a" stroke-width="1.15"/>
+      <path d="M0 -24L4 -5L26 0L4 5L0 30L-4 5L-26 0L-4 -5Z" fill="#fff5db" stroke="#101f4a"/>
+      <path d="M0 -10L3.5 0L0 10L-3.5 0Z" fill="#101f4a"/>
+      <path d="M-66 0L-57 -6V10ZM66 0L57 -6V10ZM0 -46L-7 -41H7ZM0 72L-6 65H6Z" fill="#101f4a"/>
+    </g>
+    <g id="badge">
+      <path d="M-6 -1L0 -6L6 -1L0 6Z" fill="#fa4d34"/>
+      <path d="M-6 -1H0V6Z" fill="#101f4a"/>
+      <path d="M0 -6V-1H6Z" fill="#101f4a"/>
+    </g>
+    <g id="glint">
+      <path d="M-1 -5H1V-2H2V-1H5V1H2V2H1V5H-1V2H-2V1H-5V-1H-2V-2H-1Z"/>
+    </g>
+  </defs>
+</svg>
+
+<svg class="desktop" role="img" aria-label="Pennant Bay Kite Cup / Кубок ветра" viewBox="0 0 360 216">
+  <desc>17.08.2028 · Пляж Маяк. 10:30 Mass launch / Общий старт. 13:00 Team cup / Кубок команд. 16:45 Awards / Награждение.</desc>
+  <rect width="360" height="216" fill="#ffcc45"/>
+  <use href="#cloud" transform="translate(181 143) scale(0.83)"/>
+  <use href="#cloud" transform="translate(309 113) scale(0.9)"/>
+  <use href="#cloud" transform="translate(183 66) scale(0.57)"/>
+  <use href="#gull" transform="translate(325 63) scale(0.81)"/>
+  <use href="#gull" transform="translate(336 54) scale(0.54)"/>
+  <use href="#boat" transform="translate(332 164.4) scale(0.91)"/>
+  <use href="#boat" transform="translate(304 163.7) scale(0.51)"/>
+  <use href="#boat" transform="translate(194 165) scale(0.6)"/>
+  <g transform="translate(0 163)">
+    <rect width="360" height="22" fill="#70cee2"/>
+    <path d="M0 2H13V3H23V5H36V5H42V4H52V5H67V2H78V4H83V5H99V4H108V4H123V3H130V3H134V5H140V2H148V3H155V2H161V4H178V4H194V5H205V3H217V2H224V5H239V3H254V2H261V3H269V4H274V5H290V4H300V2H307V3H312V4H323V3H339V4H345V5H356V5H360V5V23H0Z" fill="#1859dc"/>
+    <path d="M0 11H4V14H9V13H24V13H32V12H42V12H54V13H69V12H82V13H98V13H113V13H128V11H138V11H142V11H148V13H161V12H171V12H187V12H197V13H214V11H230V14H245V14H252V12H260V11H273V13H284V14H298V14H306V12H314V14H330V11H334V13H344V13H359V14H366V12V23H0Z" fill="#101f4a"/>
+    <rect x="257" y="6" width="4" height="0.45" fill="#70cee2"/>
+    <rect x="262" y="9" width="6" height="0.45" fill="#70cee2"/>
+    <rect x="206" y="14" width="4" height="0.45" fill="#1859dc"/>
+    <rect x="217" y="8" width="7" height="0.45" fill="#70cee2"/>
+    <rect x="181" y="18" width="5" height="0.45" fill="#1859dc"/>
+    <rect x="289" y="14" width="10" height="0.45" fill="#1859dc"/>
+    <rect x="343" y="5" width="1" height="1" fill="#70cee2"/>
+    <rect x="242" y="18" width="8" height="1" fill="#1859dc"/>
+    <rect x="186" y="20" width="1" height="0.65" fill="#1859dc"/>
+    <rect x="355" y="19" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="38" y="14" width="9" height="1" fill="#1859dc"/>
+    <rect x="110" y="8" width="8" height="1" fill="#fff5db"/>
+    <rect x="107" y="11" width="6" height="1" fill="#70cee2"/>
+    <rect x="316" y="20" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="131" y="11" width="7" height="0.65" fill="#fff5db"/>
+    <rect x="43" y="7" width="10" height="1" fill="#fff5db"/>
+    <rect x="303" y="2" width="8" height="0.65" fill="#fff5db"/>
+    <rect x="208" y="15" width="6" height="0.45" fill="#1859dc"/>
+    <rect x="149" y="3" width="5" height="1" fill="#70cee2"/>
+    <rect x="31" y="14" width="1" height="0.65" fill="#1859dc"/>
+    <rect x="127" y="3" width="1" height="1" fill="#fff5db"/>
+    <rect x="162" y="9" width="5" height="0.65" fill="#70cee2"/>
+    <rect x="236" y="7" width="5" height="1" fill="#70cee2"/>
+    <rect x="208" y="14" width="3" height="0.45" fill="#1859dc"/>
+    <rect x="90" y="7" width="1" height="0.65" fill="#70cee2"/>
+    <rect x="195" y="15" width="5" height="0.65" fill="#70cee2"/>
+    <rect x="62" y="16" width="10" height="0.45" fill="#70cee2"/>
+    <rect x="347" y="10" width="6" height="1" fill="#fff5db"/>
+    <rect x="233" y="4" width="4" height="0.65" fill="#70cee2"/>
+    <rect x="350" y="13" width="9" height="1" fill="#1859dc"/>
+    <rect x="71" y="19" width="3" height="0.65" fill="#1859dc"/>
+    <rect x="71" y="20" width="6" height="0.65" fill="#1859dc"/>
+    <rect x="73" y="17" width="5" height="0.65" fill="#1859dc"/>
+    <rect x="271" y="12" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="98" y="7" width="3" height="0.45" fill="#fff5db"/>
+    <rect x="114" y="17" width="6" height="0.45" fill="#1859dc"/>
+    <rect x="107" y="8" width="3" height="1" fill="#70cee2"/>
+    <rect x="53" y="16" width="4" height="0.65" fill="#1859dc"/>
+    <rect x="354" y="2" width="6" height="0.45" fill="#70cee2"/>
+    <rect x="196" y="10" width="10" height="1" fill="#70cee2"/>
+    <rect x="85" y="1" width="8" height="0.45" fill="#fff5db"/>
+    <rect x="265" y="11" width="8" height="0.45" fill="#fff5db"/>
+    <rect x="284" y="3" width="10" height="0.45" fill="#70cee2"/>
+    <rect x="172" y="20" width="8" height="0.45" fill="#1859dc"/>
+    <rect x="304" y="6" width="10" height="0.65" fill="#fff5db"/>
+    <rect x="133" y="10" width="7" height="0.65" fill="#70cee2"/>
+    <rect x="319" y="13" width="6" height="0.45" fill="#70cee2"/>
+    <rect x="327" y="12" width="2" height="1" fill="#1859dc"/>
+    <rect x="197" y="10" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="4" y="6" width="7" height="0.65" fill="#70cee2"/>
+    <rect x="26" y="17" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="154" y="18" width="8" height="0.65" fill="#1859dc"/>
+    <rect x="85" y="15" width="10" height="0.65" fill="#70cee2"/>
+    <rect x="319" y="7" width="6" height="1" fill="#fff5db"/>
+    <rect x="135" y="20" width="9" height="1" fill="#1859dc"/>
+    <rect x="64" y="9" width="1" height="1" fill="#fff5db"/>
+    <rect x="216" y="7" width="1" height="0.65" fill="#70cee2"/>
+    <rect x="193" y="13" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="189" y="5" width="6" height="1" fill="#fff5db"/>
+    <rect x="217" y="10" width="3" height="0.65" fill="#fff5db"/>
+    <rect x="304" y="16" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="101" y="8" width="2" height="0.65" fill="#70cee2"/>
+    <rect x="289" y="8" width="7" height="0.65" fill="#fff5db"/>
+    <rect x="318" y="11" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="181" y="8" width="4" height="1" fill="#fff5db"/>
+    <rect x="176" y="19" width="5" height="0.45" fill="#1859dc"/>
+    <rect x="44" y="9" width="7" height="0.65" fill="#fff5db"/>
+    <rect x="334" y="2" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="22" y="12" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="140" y="3" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="184" y="10" width="6" height="1" fill="#fff5db"/>
+    <rect x="210" y="5" width="4" height="0.45" fill="#fff5db"/>
+    <rect x="279" y="17" width="6" height="0.45" fill="#1859dc"/>
+    <rect x="275" y="15" width="4" height="0.45" fill="#1859dc"/>
+    <rect x="308" y="15" width="7" height="0.45" fill="#70cee2"/>
+    <rect x="216" y="8" width="2" height="1" fill="#fff5db"/>
+    <rect x="286" y="17" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="115" y="6" width="2" height="1" fill="#70cee2"/>
+    <rect x="121" y="13" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="80" y="2" width="8" height="0.65" fill="#70cee2"/>
+    <rect x="160" y="17" width="10" height="0.65" fill="#1859dc"/>
+    <rect x="210" y="15" width="8" height="0.45" fill="#1859dc"/>
+    <rect x="93" y="7" width="9" height="1" fill="#70cee2"/>
+    <rect x="42" y="12" width="1" height="0.65" fill="#1859dc"/>
+    <rect x="247" y="2" width="10" height="0.45" fill="#fff5db"/>
+    <rect y="16" width="8" height="0.65" fill="#1859dc"/>
+    <rect x="110" y="12" width="3" height="0.45" fill="#1859dc"/>
+    <rect x="344" y="19" width="2" height="0.45" fill="#1859dc"/>
+    <rect x="146" y="1" width="3" height="0.45" fill="#fff5db"/>
+    <rect x="4" y="14" width="10" height="1" fill="#1859dc"/>
+    <rect x="215" y="13" width="3" height="0.65" fill="#70cee2"/>
+    <rect x="44" y="20" width="1" height="0.45" fill="#1859dc"/>
+    <rect x="250" y="12" width="10" height="0.45" fill="#1859dc"/>
+    <rect x="52" y="20" width="2" height="1" fill="#1859dc"/>
+    <rect x="291" y="14" width="7" height="1" fill="#1859dc"/>
+    <rect x="186" y="5" width="3" height="1" fill="#70cee2"/>
+    <rect x="183" y="13" width="1" height="0.65" fill="#70cee2"/>
+    <rect x="199" y="3" width="7" height="0.45" fill="#70cee2"/>
+    <rect x="106" y="17" width="5" height="0.65" fill="#1859dc"/>
+    <rect x="243" y="13" width="10" height="1" fill="#1859dc"/>
+    <rect x="247" y="16" width="8" height="1" fill="#1859dc"/>
+    <rect x="346" y="15" width="3" height="0.45" fill="#1859dc"/>
+    <rect x="115" y="3" width="10" height="1" fill="#fff5db"/>
+    <rect x="2" y="19" width="3" height="0.65" fill="#1859dc"/>
+    <rect x="295" y="20" width="5" height="0.45" fill="#70cee2"/>
+    <rect x="35" y="12" width="5" height="0.65" fill="#1859dc"/>
+    <rect x="221" y="6" width="1" height="0.65" fill="#70cee2"/>
+    <rect x="121" y="4" width="4" height="0.45" fill="#70cee2"/>
+    <rect x="96" y="11" width="10" height="1" fill="#fff5db"/>
+    <rect x="32" y="6" width="6" height="0.65" fill="#70cee2"/>
+    <rect x="179" y="2" width="9" height="0.65" fill="#70cee2"/>
+    <rect x="267" y="3" width="8" height="0.65" fill="#70cee2"/>
+    <rect x="102" y="12" width="7" height="0.65" fill="#70cee2"/>
+    <rect x="77" y="13" width="4" height="0.65" fill="#1859dc"/>
+    <rect x="347" y="12" width="4" height="0.65" fill="#1859dc"/>
+    <rect x="88" y="16" width="3" height="0.45" fill="#1859dc"/>
+    <rect x="38" y="7" width="5" height="0.45" fill="#70cee2"/>
+    <rect x="32" y="16" width="9" height="0.65" fill="#1859dc"/>
+    <rect x="19" y="1" width="9" height="0.45" fill="#fff5db"/>
+    <rect x="135" y="5" width="2" height="0.65" fill="#fff5db"/>
+    <rect x="328" y="17" width="2" height="0.45" fill="#1859dc"/>
+    <rect x="204" y="17" width="8" height="0.65" fill="#70cee2"/>
+    <rect x="15" y="19" width="1" height="1" fill="#1859dc"/>
+    <rect x="241" y="7" width="4" height="1" fill="#70cee2"/>
+    <rect x="245" y="5" width="5" height="1" fill="#fff5db"/>
+    <rect x="38" y="16" width="8" height="0.45" fill="#70cee2"/>
+    <rect x="12" y="17" width="2" height="1" fill="#1859dc"/>
+    <rect x="41" y="15" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="141" y="10" width="5" height="0.65" fill="#70cee2"/>
+    <rect x="36" y="6" width="5" height="1" fill="#fff5db"/>
+    <rect x="142" y="5" width="5" height="1" fill="#fff5db"/>
+    <rect x="325" y="12" width="10" height="0.45" fill="#1859dc"/>
+    <rect x="231" y="20" width="3" height="0.65" fill="#1859dc"/>
+    <rect x="280" y="19" width="1" height="1" fill="#1859dc"/>
+    <rect x="244" y="13" width="7" height="0.45" fill="#1859dc"/>
+    <rect x="239" y="14" width="9" height="0.65" fill="#70cee2"/>
+  </g>
+  <use href="#kite" transform="translate(271 87.16) rotate(18) scale(0.96)"/>
+  <use href="#glint" transform="translate(347 80) scale(0.81)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(226 55) scale(0.9)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(227 128) scale(0.75)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(320 135) scale(0.71)" fill="#101f4a"/>
+  <use href="#glint" transform="translate(210 171) scale(0.8)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(351 174) scale(0.55)" fill="#fff5db"/>
+  <!-- Headline and offset shadows -->
+  <text x="17.25" y="86.25" font-size="68" class="bi" fill="#fa4d34" aria-hidden="true">KITE</text>
+  <text x="15.125" y="84.125" font-size="68" class="bi" fill="#fff5db" aria-hidden="true">KITE</text>
+  <text x="13" y="82" font-size="68" class="bi" fill="#101f4a">KITE</text>
+  <text x="17.25" y="138.25" font-size="68" class="bi" fill="#fa4d34" aria-hidden="true">CUP</text>
+  <text x="15.125" y="136.125" font-size="68" class="bi" fill="#fff5db" aria-hidden="true">CUP</text>
+  <text x="13" y="134" font-size="68" class="bi" fill="#101f4a">CUP</text>
+  <use href="#glint" transform="translate(179 99) scale(1.64)" fill="#fa4d34"/>
+  <use href="#glint" transform="translate(166 111) scale(0.78)" fill="#101f4a"/>
+  <path d="M15 148H162L154 172H7Z" fill="#101f4a"/>
+  <text x="83" y="166" font-size="18.8" class="bi" fill="#fff5db" text-anchor="middle" lang="ru">КУБОК ВЕТРА</text>
+  <!-- Schedule -->
+  <g transform="translate(0 183)">
+    <rect width="360" height="110" fill="#101f4a"/>
+    <g transform="translate(7 2)">
+      <text x="0" y="19" font-size="15.5" class="bi" fill="#ffcc45">10:30</text>
+      <text x="54" y="12" font-size="7.7" class="b" fill="#fff5db">MASS LAUNCH</text>
+      <text x="54" y="21" font-size="7.3" class="r" fill="#70cee2" lang="ru">ОБЩИЙ СТАРТ</text>
+      <path d="M111 5V23" fill="none" stroke="#70cee2" stroke-width="0.46" stroke-dasharray="1 1"/>
+    </g>
+    <g transform="translate(127 2)">
+      <text x="0" y="19" font-size="15.5" class="bi" fill="#ffcc45">13:00</text>
+      <text x="54" y="12" font-size="7.7" class="b" fill="#fff5db">TEAM CUP</text>
+      <text x="54" y="21" font-size="7.3" class="r" fill="#70cee2" lang="ru">КУБОК КОМАНД</text>
+      <path d="M111 5V23" fill="none" stroke="#70cee2" stroke-width="0.46" stroke-dasharray="1 1"/>
+    </g>
+    <g transform="translate(247 2)">
+      <text x="0" y="19" font-size="15.5" class="bi" fill="#ffcc45">16:45</text>
+      <text x="54" y="12" font-size="7.7" class="b" fill="#fff5db">AWARDS</text>
+      <text x="54" y="21" font-size="7.3" class="r" fill="#70cee2" lang="ru">НАГРАЖДЕНИЕ</text>
+    </g>
+    <g transform="translate(180 0)">
+      <path d="M110 0V-2H122V-3H129V-5H147V-3H154V-4H163V-6H177V-3H180V1H110Z" fill="#101f4a"/>
+      <rect x="134" y="-4.2" width="11" height="0.6" fill="#70cee2"/>
+      <rect x="138" y="-3" width="10" height="0.45" fill="#1859dc"/>
+      <rect x="164" y="-5" width="14" height="0.6" fill="#70cee2"/>
+    </g>
+  </g>
+  <!-- Venue and date -->
+  <rect width="360" height="24" fill="#fff5db"/>
+  <use href="#badge" transform="translate(14 12.0) rotate(18) scale(1.12)"/>
+  <text x="26" y="16" font-size="14" class="b" fill="#101f4a">PENNANT BAY</text>
+  <rect x="130" y="9" width="22.5" height="5" fill="url(#checker)"/>
+  <text x="201" y="16" font-size="12.5" class="i" fill="#101f4a" text-anchor="middle" lang="ru">ПЛЯЖ МАЯК</text>
+  <rect x="245" y="9" width="22.5" height="5" fill="url(#checker)"/>
+  <text x="349" y="16" font-size="13.5" class="b" fill="#101f4a" text-anchor="end">17.08.2028</text>
+  <rect width="360" height="216" fill="#000" filter="url(#paper)" opacity=".1" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+
+<svg class="phone" role="img" aria-label="Pennant Bay Kite Cup / Кубок ветра" viewBox="0 0 180 389.5">
+  <desc>17.08.2028 · Пляж Маяк. 10:30 Mass launch / Общий старт. 13:00 Team cup / Кубок команд. 16:45 Awards / Награждение.</desc>
+  <rect width="180" height="389.5" fill="#ffcc45"/>
+  <use href="#cloud" transform="translate(2 242) scale(0.83)"/>
+  <use href="#cloud" transform="translate(130 212) scale(0.9)"/>
+  <use href="#cloud" transform="translate(4 165) scale(0.57)"/>
+  <use href="#gull" transform="translate(146 162) scale(0.81)"/>
+  <use href="#gull" transform="translate(157 153) scale(0.54)"/>
+  <use href="#boat" transform="translate(152 263.4) scale(0.91)"/>
+  <use href="#boat" transform="translate(124 262.7) scale(0.51)"/>
+  <use href="#boat" transform="translate(15 264) scale(0.6)"/>
+  <g transform="translate(0 262)">
+    <rect width="180" height="22" fill="#70cee2"/>
+    <path d="M0 2H13V3H23V5H36V5H42V4H52V5H67V2H78V4H83V5H99V4H108V4H123V3H130V3H134V5H140V2H148V3H155V2H161V4H178V4H194V5V23H0Z" fill="#1859dc"/>
+    <path d="M0 11H11V12H23V11H30V14H45V12H60V11H67V12H75V13H80V14H96V13H106V11H113V12H118V13H129V12H145V13H151V14H162V14H166V14H170V14H175V13H190V13V23H0Z" fill="#101f4a"/>
+    <rect x="79" y="7" width="7" height="1" fill="#fff5db"/>
+    <rect x="137" y="19" width="5" height="1" fill="#1859dc"/>
+    <rect x="156" y="12" width="5" height="1" fill="#1859dc"/>
+    <rect x="26" y="14" width="2" height="0.45" fill="#70cee2"/>
+    <rect x="45" y="17" width="5" height="1" fill="#1859dc"/>
+    <rect x="102" y="8" width="3" height="0.65" fill="#70cee2"/>
+    <rect x="15" y="15" width="8" height="0.45" fill="#1859dc"/>
+    <rect x="68" y="4" width="10" height="1" fill="#70cee2"/>
+    <rect x="112" y="13" width="9" height="0.65" fill="#1859dc"/>
+    <rect x="58" y="10" width="8" height="0.45" fill="#fff5db"/>
+    <rect x="71" y="13" width="6" height="1" fill="#1859dc"/>
+    <rect x="59" y="6" width="9" height="0.45" fill="#fff5db"/>
+    <rect x="17" y="14" width="9" height="0.65" fill="#1859dc"/>
+    <rect x="12" y="11" width="7" height="0.65" fill="#fff5db"/>
+    <rect x="50" y="8" width="7" height="0.45" fill="#70cee2"/>
+    <rect x="22" y="12" width="6" height="1" fill="#1859dc"/>
+    <rect x="29" y="19" width="4" height="1" fill="#1859dc"/>
+    <rect x="178" y="20" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="5" y="20" width="6" height="0.65" fill="#1859dc"/>
+    <rect x="137" y="7" width="6" height="1" fill="#fff5db"/>
+    <rect x="86" y="8" width="10" height="0.65" fill="#fff5db"/>
+    <rect x="47" y="3" width="7" height="1" fill="#70cee2"/>
+    <rect x="55" y="8" width="8" height="1" fill="#fff5db"/>
+    <rect x="53" y="11" width="6" height="1" fill="#70cee2"/>
+    <rect x="158" y="20" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="65" y="11" width="7" height="0.65" fill="#fff5db"/>
+    <rect x="21" y="7" width="10" height="1" fill="#fff5db"/>
+    <rect x="151" y="2" width="8" height="0.65" fill="#fff5db"/>
+    <rect x="104" y="15" width="6" height="0.45" fill="#1859dc"/>
+    <rect x="74" y="3" width="5" height="1" fill="#70cee2"/>
+    <rect x="15" y="14" width="1" height="0.65" fill="#1859dc"/>
+    <rect x="180" y="8" width="2" height="0.45" fill="#fff5db"/>
+    <rect x="81" y="9" width="5" height="0.65" fill="#70cee2"/>
+    <rect x="118" y="7" width="5" height="1" fill="#70cee2"/>
+    <rect x="104" y="14" width="3" height="0.45" fill="#1859dc"/>
+    <rect x="45" y="7" width="1" height="0.65" fill="#70cee2"/>
+    <rect x="97" y="15" width="5" height="0.65" fill="#70cee2"/>
+    <rect x="31" y="16" width="10" height="0.45" fill="#70cee2"/>
+    <rect x="173" y="10" width="6" height="1" fill="#fff5db"/>
+    <rect x="116" y="4" width="4" height="0.65" fill="#70cee2"/>
+    <rect x="175" y="13" width="9" height="1" fill="#1859dc"/>
+    <rect x="35" y="19" width="3" height="0.65" fill="#1859dc"/>
+    <rect x="35" y="20" width="6" height="0.65" fill="#1859dc"/>
+    <rect x="36" y="17" width="5" height="0.65" fill="#1859dc"/>
+    <rect x="135" y="12" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="49" y="7" width="3" height="0.45" fill="#fff5db"/>
+    <rect x="57" y="17" width="6" height="0.45" fill="#1859dc"/>
+    <rect x="53" y="8" width="3" height="1" fill="#70cee2"/>
+    <rect x="26" y="16" width="4" height="0.65" fill="#1859dc"/>
+    <rect x="177" y="2" width="6" height="0.45" fill="#70cee2"/>
+    <rect x="98" y="10" width="10" height="1" fill="#70cee2"/>
+    <rect x="42" y="1" width="8" height="0.45" fill="#fff5db"/>
+    <rect x="132" y="11" width="8" height="0.45" fill="#fff5db"/>
+    <rect x="142" y="3" width="10" height="0.45" fill="#70cee2"/>
+    <rect x="86" y="20" width="8" height="0.45" fill="#1859dc"/>
+    <rect x="152" y="6" width="10" height="0.65" fill="#fff5db"/>
+    <rect x="66" y="10" width="7" height="0.65" fill="#70cee2"/>
+    <rect x="159" y="13" width="6" height="0.45" fill="#70cee2"/>
+    <rect x="163" y="12" width="2" height="1" fill="#1859dc"/>
+    <rect x="98" y="10" width="1" height="0.45" fill="#70cee2"/>
+    <rect x="2" y="6" width="7" height="0.65" fill="#70cee2"/>
+    <rect x="13" y="17" width="2" height="0.65" fill="#1859dc"/>
+    <rect x="77" y="18" width="8" height="0.65" fill="#1859dc"/>
+    <rect x="42" y="15" width="10" height="0.65" fill="#70cee2"/>
+    <rect x="159" y="7" width="6" height="1" fill="#fff5db"/>
+    <rect x="67" y="20" width="9" height="1" fill="#1859dc"/>
+    <rect x="32" y="9" width="1" height="1" fill="#fff5db"/>
+    <rect x="108" y="7" width="1" height="0.65" fill="#70cee2"/>
+  </g>
+  <use href="#kite" transform="translate(92 194.85) rotate(18) scale(0.85)"/>
+  <use href="#glint" transform="translate(168 179) scale(0.81)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(47 154) scale(0.9)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(48 227) scale(0.75)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(141 234) scale(0.71)" fill="#101f4a"/>
+  <use href="#glint" transform="translate(31 270) scale(0.8)" fill="#fff5db"/>
+  <use href="#glint" transform="translate(171 273) scale(0.55)" fill="#fff5db"/>
+  <!-- Headline and offset shadows -->
+  <text x="12.8125" y="68.8125" font-size="61" class="bi" fill="#fa4d34" aria-hidden="true">KITE</text>
+  <text x="10.90625" y="66.90625" font-size="61" class="bi" fill="#fff5db" aria-hidden="true">KITE</text>
+  <text x="9" y="65" font-size="61" class="bi" fill="#101f4a">KITE</text>
+  <text x="12.8125" y="115.8125" font-size="61" class="bi" fill="#fa4d34" aria-hidden="true">CUP</text>
+  <text x="10.90625" y="113.90625" font-size="61" class="bi" fill="#fff5db" aria-hidden="true">CUP</text>
+  <text x="9" y="112" font-size="61" class="bi" fill="#101f4a">CUP</text>
+  <use href="#glint" transform="translate(157 88) scale(1.87)" fill="#fa4d34"/>
+  <use href="#glint" transform="translate(146 102) scale(0.72)" fill="#101f4a"/>
+  <path d="M11 126H174L168 144H5Z" fill="#101f4a"/>
+  <text x="89" y="139" font-size="19" class="bi" fill="#fff5db" text-anchor="middle" lang="ru">КУБОК ВЕТРА</text>
+  <!-- Schedule -->
+  <g transform="translate(0 282)">
+    <rect width="180" height="110" fill="#101f4a"/>
+    <g transform="translate(8 3)">
+      <text x="0" y="16" font-size="20" class="bi" fill="#ffcc45">10:30</text>
+      <text x="78" y="9" font-size="11.5" class="b" fill="#fff5db">MASS LAUNCH</text>
+      <text x="78" y="19" font-size="9.5" class="r" fill="#70cee2" lang="ru">ОБЩИЙ СТАРТ</text>
+      <path d="M0 25H162" fill="none" stroke="#70cee2" stroke-width="0.32" stroke-dasharray="1 1"/>
+    </g>
+    <g transform="translate(8 32)">
+      <text x="0" y="16" font-size="20" class="bi" fill="#ffcc45">13:00</text>
+      <text x="78" y="9" font-size="11.5" class="b" fill="#fff5db">TEAM CUP</text>
+      <text x="78" y="19" font-size="9.5" class="r" fill="#70cee2" lang="ru">КУБОК КОМАНД</text>
+      <path d="M0 25H162" fill="none" stroke="#70cee2" stroke-width="0.32" stroke-dasharray="1 1"/>
+    </g>
+    <g transform="translate(8 61)">
+      <text x="0" y="16" font-size="20" class="bi" fill="#ffcc45">16:45</text>
+      <text x="78" y="9" font-size="11.5" class="b" fill="#fff5db">AWARDS</text>
+      <text x="78" y="19" font-size="9.5" class="r" fill="#70cee2" lang="ru">НАГРАЖДЕНИЕ</text>
+    </g>
+    <g transform="translate(0 0)">
+      <path d="M110 0V-2H122V-3H129V-5H147V-3H154V-4H163V-6H177V-3H180V1H110Z" fill="#101f4a"/>
+      <rect x="134" y="-4.2" width="11" height="0.6" fill="#70cee2"/>
+      <rect x="138" y="-3" width="10" height="0.45" fill="#1859dc"/>
+      <rect x="164" y="-5" width="14" height="0.6" fill="#70cee2"/>
+    </g>
+  </g>
+  <!-- Venue and date -->
+  <rect width="180" height="18" fill="#fff5db"/>
+  <use href="#badge" transform="translate(10 9.0) rotate(18) scale(.82)"/>
+  <text x="18" y="12.2" font-size="10" class="b" fill="#101f4a">PENNANT BAY</text>
+  <rect x="92" y="6.3" width="20" height="5" fill="url(#checker)"/>
+  <text x="174" y="12.2" font-size="10" class="b" fill="#101f4a" text-anchor="end">17.08.2028</text>
+  <text x="90" y="379" font-size="10" class="i" fill="#ffcc45" text-anchor="middle" lang="ru">ПЛЯЖ МАЯК</text>
+  <rect width="180" height="389.5" fill="#000" filter="url(#paper)" opacity=".1" style="mix-blend-mode:multiply;pointer-events:none"/>
+</svg>
+</body>
+</html>

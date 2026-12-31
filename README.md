@@ -78,6 +78,8 @@ and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
 
 [Build a family](arcade/FAMILIES.md) with separate cuts and a shared character set.
+[Redraw the pit sign](arcade/FAMILIES.md#update-related-styles) or try
+[one edit across four styles on the Kite Cup poster](arcade/pennant/).
 Keep games using the original draft faces private until the owners
 confirm attribution and distribution terms. Port Picnic is an OFL derivative.
 

@@ -20,6 +20,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR CHANGES.json         Propose a set of drawings together
+  derive DIR CUTS.json CHANGES.json  Update related family styles and their links
   anchors DIR TEXT                 Place detached marks in a repair project
   accents DIR TEXT                 Plan missing letters and shared marks
   compose DIR MARKS.json [LAST.patch]  Propose a set from bases and marks
@@ -107,7 +108,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -153,6 +154,11 @@ fn run(args: &[&str]) -> Result<Value, String> {
             let options = label_options(flags)?;
             Ok(json!(glyphry::label::inspect(&read(font)?, text, options)?))
         }
+        ["derive", dir, rules, changes] => Ok(json!(glyphry::family::derive(
+            Path::new(dir),
+            &read(rules)?,
+            &read(changes)?
+        )?)),
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
             c.parse().map_err(|_| "expected a single character")?,
@@ -205,6 +211,7 @@ fn command_help(name: &str) -> bool {
         "web-plan" | "web" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "anchors" => "# Attach an existing mark",
+        "derive" => "# Derive related styles",
         "compose" | "accents" => "# Share accents",
         "preview" | "apply" | "propose" => "# Review a group",
         _ => "# From a blank grid",

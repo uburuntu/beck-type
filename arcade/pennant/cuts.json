@@ -1,0 +1,53 @@
+{
+  "Bold": {
+    "from": "Regular",
+    "track": "BCDEFGHIJLOPQRSTUVXYZБГДЖЗЛПУЦЧЪЬЭЯ123456789/:.-!+?Ё",
+    "embolden": 1
+  },
+  "Italic": {
+    "from": "Regular",
+    "track": "ABCDEFGHIJLMNOPQRSTUVWXYZБГДЖЗИЛПУФЦЧШЩЪЫЬЭЮЯ0123456789/:.-!+?ЁЙ",
+    "offsets": [
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pad": 3
+  },
+  "BoldItalic": {
+    "from": "Bold",
+    "track": "ABCDEFGHIJLMNOPQRSTUVWXYZБГДЖЗИЛПУФЦЧШЩЪЫЬЭЮЯ0123456789/:.-!+?ЁЙ",
+    "offsets": [
+      4,
+      3,
+      3,
+      3,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pad": 3
+  }
+}

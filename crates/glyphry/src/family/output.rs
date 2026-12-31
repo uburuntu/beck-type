@@ -18,7 +18,7 @@ pub struct Preview {
     pub fonts: BTreeMap<Style, Vec<u8>>,
     /// Generated CSS referring only to the sibling TrueType files.
     pub css: String,
-    report: Value,
+    pub(super) report: Value,
     folder: String,
     notice: String,
 }

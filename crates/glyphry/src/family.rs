@@ -3,6 +3,8 @@
 //! Each style owns its artwork, including its own links and corrections.
 //! Repertoire and project terms belong to the whole family. Builds keep
 //! the last accepted export available while a new one is being validated.
+mod derive;
+pub use derive::{Rule, Rules, derive};
 mod edit;
 pub(crate) use edit::apply_locked;
 pub use edit::{Proposal, preview, propose};

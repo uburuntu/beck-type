@@ -68,6 +68,8 @@ jobs:
         run: |
           python3 arcade/families.py
           python3 arcade/post/build.py "$RUNNER_TEMP/pine-post.html" --binary ./target/debug/glyphry
+          python3 arcade/rally/replay.py
+          python3 arcade/pennant/replay.py --poster "$RUNNER_TEMP/cup.html"
           python3 arcade/rally/build.py "$RUNNER_TEMP/rally.html" --binary ./target/debug/glyphry
       - name: Draw, download and reopen single-style and family Studio edits
         run: |
@@ -76,6 +78,7 @@ jobs:
           python3 arcade/studio_test.py
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
+          python3 arcade/pennant/check.py "$RUNNER_TEMP/cup.html"
       - name: Rebuild and compare both Sugar Lamp menus
         run: |
           python3 arcade/lamp/build.py "$RUNNER_TEMP/first.html" --binary ./target/debug/glyphry

@@ -43,7 +43,7 @@ pub(crate) fn snapshot(
     {
         return Err("conflict: family changed while preparing Studio".into());
     }
-    Ok(json!({
+    let mut state = json!({
         "family":project.family,
         "cuts": cuts,
         "patch": {
@@ -53,7 +53,11 @@ pub(crate) fn snapshot(
         },
         "tabular":project.tabular,
         "reviewing":proposal.is_some()
-    }))
+    });
+    if let Some(rules) = proposal.and_then(|proposal| proposal.derivation) {
+        state["patch"]["derivation"] = json!(rules);
+    }
+    Ok(state)
 }
 
 #[cfg(test)]

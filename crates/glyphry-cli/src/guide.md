@@ -135,7 +135,7 @@ Each style in family.json has its own "art" map and independent links.
 Set required and tabular in project.json for the whole family. In a copy
 of changes.json replace A with a new key and draw 16 equal-width rows.
 Counting from 1, row 12 (array index 11) is the last row above the
-baseline. Row 13 (index 12) starts below it. Draw the slant yourself.
+baseline. Row 13 (index 12) starts below it. Draw the slant or use glyphry derive --help.
 The default italic "slope" of [1,4] describes a caret leaning one cell
 to the right per four cells up. Change this to match your drawing.
 
@@ -157,6 +157,58 @@ for a character resets its explicit override. To space a new tile, put
 "art" and "spacing" side by side for that style in the changes file.
 A style without spacing edits can use the bare character map as before.
 Check all targets in preview, including cuts that borrow advances.
+To follow a donor drawing across styles, run glyphry derive --help.
+
+# Derive related styles
+
+Start with an independent upright drawing and keep chosen styles in sync.
+For a fresh two-style family, create two small files before applying A.
+
+    glyphry init trail "Trail" --styles Regular,Bold
+    cd trail
+
+In changes.json keep only the Regular key. Save this as cuts.json
+
+    {"Bold":{"from":"Regular","embolden":1,"track":"A"}}
+
+Run the following commands and check A at its intended size.
+
+    glyphry derive . cuts.json changes.json > first.patch
+    glyphry preview . first.patch "A AA" first.svg
+    glyphry apply . first.patch
+
+Keep cuts.json beside family.json. Put the next Regular edit in a new
+changes file and run derive with the same rules. Each proposal pins the
+family and carries the rules used to make it. Use fresh output paths.
+Build uses the accepted rows in family.json. Derive and apply together
+make a new revision of these rows.
+
+Use track for characters that should follow their counterparts in from.
+Write one character per drawing, including a literal space if needed.
+Existing tracked rows must match the rule before the edit. Omit hand
+cuts and same-style links. Add new links like "А":"A" in each style.
+Derive includes all existing links that will change. Review them in
+the patch. To make a local exception, first remove the character from
+track and put its new rows in that style in the changes file. Include
+spacing in the usual art and spacing maps. See glyphry propose --help.
+
+Embolden spreads ink right. For an incline use an array of 16 offsets
+from top to bottom. The following rule moves the top six rows two
+cells right and the next three rows one cell right.
+
+    {"Italic":{"from":"Regular","track":"AB",
+      "offsets":[2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0]}}
+
+The width grows by embolden plus the largest offset. Set pad to choose
+the extra columns for offsets yourself. Clipped ink is an error.
+Set slope and match_advances separately in family.json. A BoldItalic
+rule can start from Bold, including its independent drawings.
+Preview and apply report derived rows, changed links, local drawings
+and preserved exceptions under derivation. Look under check_strokes for
+possible broken diagonals and closed gaps. Components counts separate
+groups of edge-connected ink in the source and result. Joined_rows
+lists rows with fewer ink runs, counting from 1 at the top. Intentional
+joins are fine. Inspect the result in a proof.
 
 # Attach an existing mark in a licensed face
 

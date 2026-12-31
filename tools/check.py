@@ -40,6 +40,7 @@ def check_clients():
                   "--axis", "wght=637.25", "--feature", "tnum=1", "--feature", "kern=0"),
                  ("propose", "arcade/crest", "arcade/crest/arrows.json"),
                  ("accents", "arcade/pip", "Zoë Zoe\u0308 Rīga Živilė"),
+                 ("derive", "arcade/rally/fonts", "arcade/rally/cuts.json", "arcade/rally/changes.json"),
                  ("compose", "arcade/pip", "arcade/grove/marks.json"),
                  ("compare", "arcade/port/base.ttf", "arcade/port/PortPicnic.ttf"),
                  ("inspect", "missing.ttf", "sample")]:

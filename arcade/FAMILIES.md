@@ -133,6 +133,86 @@ and check the resulting fonts. For a full editable project, open the
 
 [![Editing the R in Sugar Lamp while comparing four styles](lamp/studio.png)](lamp/)
 
+## Update related styles
+
+When the [Berry Rally](rally/) artist redrew **O** in Regular, Italic
+needed the same change on a slant. The artist had already given the
+slanted **T** its own diagonal. Its drawing needed to stay independent.
+Four of the original hand cuts looked exactly like automatic drawings
+at one point. Only the artist knew which should keep following Regular.
+
+Try the [artist’s rule](rally/cuts.json) and [three changes](rally/changes.json)
+in a copy. Open the SVG and read the per-style report before applying.
+
+```sh
+work=$(mktemp -d)
+cp -R arcade/rally/fonts "$work/sign"
+glyphry derive "$work/sign" arcade/rally/cuts.json arcade/rally/changes.json > "$work/next.patch"
+glyphry preview "$work/sign" "$work/next.patch" 'PIT-STOP / ПИТ-СТОП 07' "$work/next.svg"
+glyphry apply "$work/sign" "$work/next.patch"
+```
+
+The `derivation` report for Italic lists **O** under `derived` and
+Cyrillic **О** under `links`. **7** is a new local drawing. The unchanged
+**T** and Cyrillic **Т** appear under `preserved` for an independent check.
+Review advances separately in the ordinary style reports. The
+[replay](rally/replay.py) restores upright T on the next pass and checks
+that the entire Italic file stays byte-identical.
+
+### Write a rule
+
+Give each related style one source and an explicit list of characters
+to follow. A new cut can include linked characters, hand drawings and
+derived drawings in any combination.
+
+```json
+{
+  "Bold": { "from": "Regular", "track": "EO", "embolden": 1 },
+  "Italic": {
+    "from": "Regular",
+    "track": "EOT",
+    "offsets": [2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0]
+  },
+  "BoldItalic": {
+    "from": "Bold",
+    "track": "EOT",
+    "offsets": [2,2,2,2,2,2,1,1,1,0,0,0,0,0,0,0]
+  }
+}
+```
+
+For these rules, supply Regular **EOT** and a hand-cut Bold **T** in
+your first changes file. Bold Italic takes its **T** from that hand
+drawing. Include all new same-style links such as `"О": "O"` in every
+style that should share the drawing. On later edits, `derive` includes
+existing links whose ink will change. Review these in the patch.
+
+- **Track** includes the exact characters whose drawings should come
+  from the named source style. Enter a space literally if it should
+  follow too. Omit all local links and hand cuts. Changing an existing
+  rule requires the current rows to agree with it before any edit.
+- **Embolden** adds ink to the right of each filled cell. **Offsets**
+  move whole rows to the right. Count from the top. Both default to zero.
+  Drawing width grows by `embolden` plus the largest offset. Use `pad` to
+  specify how many columns to add for the lean when the source already
+  has right-side space. Glyphry checks for clipped ink and a maximum
+  width of 64. Set caret slope and spacing separately in `family.json`.
+- **Review** the `check_strokes` section for each cut. `components` counts
+  groups of edge-connected filled cells in the donor and result.
+  `joined_rows` numbers rows from 1 at the top where a gap closed.
+  Some joins are intentional. Look at the lettering at its final size.
+- **Keep a correction.** Remove the character from that style's
+  `track` string and include the hand drawing in the changes file.
+  Keep the updated rule with the project. To rejoin, first restore the
+  expected drawing and then add the character back to the rule.
+
+`derive` reads the recipe when making a proposal and includes it in the
+patch. Preview and apply check all tracked drawings again. A changed
+recipe on disk will only affect a fresh proposal. Ordinary builds and
+`propose` use the actual editable rows in `family.json`.
+
+For a four-cut project, [build the Pennant Bay kite poster](pennant/).
+
 ## Start another family
 
 ```sh

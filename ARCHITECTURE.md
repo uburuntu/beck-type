@@ -53,7 +53,7 @@ the generated delivery directory.
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
-| Design and revise related styles | `family::init`, `family::propose`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `preview`, `apply` |
+| Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |

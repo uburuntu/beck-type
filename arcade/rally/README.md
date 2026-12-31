@@ -39,6 +39,22 @@ It embeds the exported CSS, both TTFs, the notice, the [pixel art](scene.js)
 and the [game](race.js) in one HTML file. For a local debug build, append
 `--binary target/debug/glyphry` to the build command.
 
+## Redraw the sign and kart
+
+The [style rules](cuts.json) name 56 drawings that follow Regular.
+Nine independent Italic shapes include **7** and **T**. Eleven Cyrillic
+letters link to local Latin drawings in each cut. [Try the three edits](../FAMILIES.md#update-related-styles)
+or replay both revisions from the repository root.
+
+```sh
+python3 arcade/rally/replay.py --keep rally-edits
+```
+
+Compare `mixed.svg` and `reset.svg` inside the new directory. Restoring
+the upright T on the second pass leaves the slanted 7 and T intact.
+The test checks the raw links too. An independent copy can look
+identical until you change the donor.
+
 ## Offline check
 
 With Python 3.11+, Playwright and Chromium, run

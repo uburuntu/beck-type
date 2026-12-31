@@ -49,6 +49,19 @@ To refine a proposal before applying it, run
 is still unchanged. This downloads `reviewed.patch`. Use that filename
 for preview and apply. Regenerate Studio after applying a patch.
 
+## Follow a drawing across styles
+
+Try `glyphry derive --help` for a worked example. Save rules in
+`cuts.json` and supply just the independent drawings, local links and
+spacing in `edits.json`. Use `glyphry derive . cuts.json edits.json > next.patch`
+in place of propose, then preview and apply as above. Keep both files.
+List only drawings that should follow another style in `track`. Remove a
+character from that list before giving it a hand-cut alternative.
+
+Preview lists existing links that change and independent drawings
+that stay put. Inspect `check_strokes` for possible broken joins or
+closed gaps. Build always uses your accepted `family.json`.
+
 ## Draw another character
 
 Copy `changes.json` to a new file. Change the A key in every style to

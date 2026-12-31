@@ -1,6 +1,6 @@
 //! Style-scoped conditional edits. A family proposal pins the entire source
 //! because the coverage contract and advances can span several styles.
-use super::{Preview, Style, source};
+use super::{Preview, Rules, Style, source};
 use crate::{
     Project, digest,
     document::{Document, Unique},
@@ -36,6 +36,9 @@ pub struct Proposal {
         deserialize_with = "unique_spacing"
     )]
     pub spacing: BTreeMap<Style, Adjustments>,
+    /// Explicit drawing relationships to verify before and after the change.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub derivation: Option<Rules>,
 }
 
 fn unique<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<Style, Vec<Edit>>, D::Error> {
@@ -87,6 +90,14 @@ fn changes(raw: &RawValue) -> Result<(Art, Adjustments), String> {
 /// A new character needs a drawing in every cut. A cut can supply its
 /// character map directly or use separate `art` and `spacing` maps.
 pub fn propose(dir: &Path, input: &[u8]) -> Result<Proposal, String> {
+    prepare_edits(dir, input, None)
+}
+
+pub(super) fn prepare_edits(
+    dir: &Path,
+    input: &[u8],
+    derivation: Option<Rules>,
+) -> Result<Proposal, String> {
     let p = project(dir)?;
     if p.kind != "family" {
         return Err("expected a family project".into());
@@ -95,26 +106,34 @@ pub fn propose(dir: &Path, input: &[u8]) -> Result<Proposal, String> {
     let cuts = source::load(&data)?;
     let Unique(raw): Unique<Style, &RawValue> = serde_json::from_slice(input)
         .map_err(|_| "expected a map from unique styles to character maps")?;
-    let mut styles = BTreeMap::new();
+    let mut drawings = BTreeMap::new();
     let mut spacing = BTreeMap::new();
     for (style, entries) in raw {
-        let cut = cuts
-            .get(&style)
-            .ok_or_else(|| format!("{} is absent from this family", style.label()))?;
+        if !cuts.contains_key(&style) {
+            return Err(format!("{} is absent from this family", style.label()));
+        }
         let (art, adjustments) = changes(entries).map_err(|e| format!("{}: {e}", style.label()))?;
         if art.is_empty() && adjustments.is_empty() {
             return Err(format!("{}: expected at least one edit", style.label()));
         }
         if !art.is_empty() {
-            let plan = revision::propose_art(&cut.document.art, art)
-                .map_err(|e| format!("{}: {e}", style.label()))?;
-            styles.insert(style, plan);
+            drawings.insert(style, art);
         }
         if !adjustments.is_empty() {
             spacing.insert(style, adjustments);
         }
     }
+    if let Some(rules) = &derivation {
+        rules.expand(&cuts, &mut drawings)?;
+    }
+    let mut styles = BTreeMap::new();
+    for (style, art) in drawings {
+        let plan = revision::propose_art(&cuts[&style].document.art, art)
+            .map_err(|e| format!("{}: {e}", style.label()))?;
+        styles.insert(style, plan);
+    }
     let proposal = Proposal {
+        derivation,
         family: p.family.clone(),
         project_sha256: digest(&read(dir, "project.json")?),
         before_sha256: digest(&data),
@@ -150,7 +169,12 @@ pub(super) fn replace(data: &[u8], proposal: &Proposal) -> Result<(Vec<u8>, Targ
     let next = source::replace(data, &cuts, changes, &proposal.spacing)?;
     // A donor's width can change other cuts even when their source is
     // untouched. Report only actual inherited changes, never a shift.
-    for (style, cut) in source::load(&next)? {
+    let candidate = source::load(&next)?;
+    if let Some(rules) = &proposal.derivation {
+        rules.check(&cuts, false)?;
+        rules.check(&candidate, true)?;
+    }
+    for (style, cut) in candidate {
         if cut.match_advances.is_some() {
             for (c, metric) in cut.spacing {
                 if cuts[&style]
@@ -183,7 +207,12 @@ pub(super) fn unchanged(dir: &Path, p: &Project, proposal: &Proposal) -> Result<
 fn prepare(dir: &Path, p: &Project, proposal: &Proposal) -> Result<Preview, String> {
     let previous = unchanged(dir, p, proposal)?;
     let (next, targets) = replace(&previous, proposal)?;
-    Preview::compile(p, next, &targets)
+    let mut preview = Preview::compile(p, next, &targets)?;
+    if let Some(rules) = &proposal.derivation {
+        preview.report["derivation"] =
+            rules.review(&source::load(&previous)?, &source::load(&preview.source)?)?;
+    }
+    Ok(preview)
 }
 
 /// Validate and compile every cut without writing a file.
