@@ -1,0 +1,72 @@
+"""Write the SDK's verified quadratic contours using isolated FontTools."""
+
+import json
+import sys
+
+from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
+from fontTools.fontBuilder import FontBuilder
+from fontTools.pens.ttGlyphPen import TTGlyphPen
+
+family, copyright, ascent, cap, drawings, pairs = json.load(sys.stdin.buffer)
+descent = ascent - 1000
+builder = FontBuilder(1000, isTTF=True)
+cmap = {ord(c): f"u{ord(c):05X}" for c in drawings}
+builder.setupGlyphOrder([".notdef", *cmap.values()])
+builder.setupCharacterMap(cmap)
+glyphs = {}
+metrics = {}
+# A missing character has a hollow box, distinct from a space.
+box = [
+    [[40, 0], [40, cap], [540, cap], [540, 0]],
+    [[90, 50], [490, 50], [490, cap - 50], [90, cap - 50]],
+]
+drawings[None] = {"width": 580, "left": 40, "contours": [[[p] for p in path] for path in box]}
+for c, drawing in drawings.items():
+    name = cmap[ord(c)] if c else ".notdef"
+    pen = TTGlyphPen(None)
+    for start, *operations in drawing["contours"]:
+        pen.moveTo(tuple(start[0]))
+        for points in operations:
+            draw = pen.lineTo if len(points) == 1 else pen.qCurveTo
+            draw(*map(tuple, points))
+        pen.closePath()
+    glyphs[name] = pen.glyph()
+    metrics[name] = drawing["width"], drawing["left"]
+builder.setupGlyf(glyphs)
+builder.setupHorizontalMetrics(metrics)
+builder.setupHorizontalHeader(ascent=ascent, descent=descent)
+ps = family.replace(" ", "") + "-Regular"
+builder.setupNameTable(
+    dict(
+        familyName=family,
+        styleName="Regular",
+        fullName=family + " Regular",
+        uniqueFontIdentifier="1.000;NONE;" + ps,
+        psName=ps,
+        version="Version 1.000",
+        copyright=copyright,
+        licenseDescription="See accompanying rights record before distribution.",
+    )
+)
+builder.setupOS2(
+    version=4,
+    usWeightClass=400,
+    fsSelection=0xC0,
+    sTypoAscender=ascent,
+    sTypoDescender=descent,
+    usWinAscent=ascent,
+    usWinDescent=-descent,
+    sCapHeight=cap,
+)
+builder.setupPost()
+if pairs:
+    # Only generated glyph names and typed integers enter the feature compiler.
+    code = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem cyrl dflt;"]
+    code.append("feature kern {")
+    for (a, b), delta in pairs.items():
+        code.append(f"pos {cmap[ord(a)]} {cmap[ord(b)]} {delta:d};")
+    code.append("} kern;")
+    addOpenTypeFeaturesFromString(builder.font, "\n".join(code))
+builder.font.recalcTimestamp = False
+builder.font["head"].created = builder.font["head"].modified = 3800000000
+builder.save(sys.stdout.buffer)

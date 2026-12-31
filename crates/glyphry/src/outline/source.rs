@@ -1,0 +1,170 @@
+//! Keep the SVG originals on disk. The project only chooses drawings,
+//! group membership, vertical metrics and deliberate pair adjustments.
+use super::{Page, geometry::Drawing, svg};
+use crate::{Project, digest, document::Unique, parse, read};
+use serde::Deserialize;
+use std::{
+    collections::{BTreeMap, BTreeSet},
+    fs,
+    path::Path,
+};
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(super) struct Design {
+    pub page: Page,
+    pub ascent: u16,
+    pub cap_height: u16,
+    pub space: u16,
+    pub drawings: Unique<String, String>,
+    pub kern: Option<Unique<String, i16>>,
+}
+
+pub(super) struct Source {
+    pub design: Design,
+    pub files: BTreeMap<String, String>,
+    pub fingerprint: String,
+}
+
+fn filename(name: &str) -> bool {
+    name.strip_suffix(".svg").is_some_and(|stem| {
+        !stem.is_empty()
+            && stem.len() <= 120
+            && stem
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b'-'))
+    })
+}
+
+fn check(spec: &Design, p: &Project) -> Result<(), String> {
+    let page = spec.page;
+    if !(1..=1000).contains(&spec.ascent)
+        || !(150..=spec.ascent).contains(&spec.cap_height)
+        || !(1..=4000).contains(&spec.space)
+        || !(1..=4000).contains(&page.height)
+        || !(i32::from(page.top)..=i32::from(page.top) + i32::from(page.height))
+            .contains(&i32::from(page.baseline))
+    {
+        return Err(
+            "check SVG page, baseline, space, ascent and cap height in outline.json".into(),
+        );
+    }
+    let mut seen = BTreeSet::from([' ']);
+    let mut paths = BTreeSet::new();
+    for (chars, file) in &spec.drawings.0 {
+        if !filename(file) {
+            return Err("use a simple SVG filename in art/ with ASCII letters, digits, dash or underscore and .svg".into());
+        }
+        if !paths.insert(file.to_ascii_lowercase()) {
+            return Err(format!(
+                "repeated file {file}. Group all characters that share one drawing under a single key"
+            ));
+        }
+        if chars.is_empty() {
+            return Err("empty character group".into());
+        }
+        for c in chars.chars() {
+            if c.is_control() || c.is_whitespace() || !seen.insert(c) {
+                return Err(format!(
+                    "expected distinct visible characters, check U+{:04X}",
+                    c as u32
+                ));
+            }
+        }
+    }
+    if seen.len() < 2 || seen.len() >= 65535 {
+        return Err("expected 1 to 65533 mapped drawings".into());
+    }
+    if let Some(kern) = &spec.kern {
+        for (pair, &delta) in &kern.0 {
+            if pair.chars().count() != 2
+                || pair.chars().any(|c| !seen.contains(&c) || c == ' ')
+                || !(-1000..=1000).contains(&delta)
+                || delta == 0
+            {
+                return Err("kern needs pairs of mapped letters and nonzero whole adjustments within one em".into());
+            }
+            if pair.chars().any(|c| p.tabular.contains(c)) {
+                return Err("keep tabular characters out of kerning pairs".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+impl Source {
+    pub fn load(dir: &Path, p: &Project) -> Result<Self, String> {
+        if p.kind != "outline" || p.copyright.is_empty() {
+            return Err("expected an outline project with copyright".into());
+        }
+        let project = read(dir, "project.json")?;
+        if parse::<Project>(&project, "project.json")? != *p {
+            return Err("conflict: project changed while reading outline inputs".into());
+        }
+        let manifest = read(dir, "outline.json")?;
+        let design: Design = parse(&manifest, "outline.json")?;
+        check(&design, p)?;
+        let art = dir.join("art");
+        if !art.symlink_metadata().is_ok_and(|m| m.is_dir()) {
+            return Err("expected an art directory in the outline project".into());
+        }
+        let mut files = BTreeMap::new();
+        let mut digests = BTreeMap::new();
+        for name in design.drawings.0.values() {
+            let path = art.join(name);
+            if !path
+                .symlink_metadata()
+                .is_ok_and(|m| m.is_file() && m.len() <= 256 * 1024)
+            {
+                return Err(format!(
+                    "expected art/{name} to be a regular SVG file up to 256 KiB"
+                ));
+            }
+            let svg =
+                fs::read_to_string(path).map_err(|_| format!("cannot read UTF-8 art/{name}"))?;
+            digests.insert(name, digest(svg.as_bytes()));
+            files.insert(name.clone(), svg);
+        }
+        let fingerprint =
+            digest(&serde_json::to_vec(&(digest(&project), digest(&manifest), digests)).unwrap());
+        Ok(Self {
+            design,
+            files,
+            fingerprint,
+        })
+    }
+    pub fn drawings(&self) -> Result<BTreeMap<char, Drawing>, String> {
+        let mut art = BTreeMap::from([(
+            ' ',
+            Drawing {
+                width: self.design.space,
+                ..Default::default()
+            },
+        )]);
+        for (chars, file) in &self.design.drawings.0 {
+            let tile = svg::parse(&self.design.page, &self.files[file])
+                .map_err(|error| format!("art/{file} ({chars}): {error}"))?;
+            for c in chars.chars() {
+                art.insert(c, tile.clone());
+            }
+        }
+        if let Some(kern) = &self.design.kern {
+            for (pair, adjust) in &kern.0 {
+                let left = pair.chars().next().unwrap();
+                if i32::from(art[&left].width) + i32::from(*adjust) <= 0 {
+                    return Err(format!(
+                        "kerning leaves no advance for U+{:04X}",
+                        left as u32
+                    ));
+                }
+            }
+        }
+        Ok(art)
+    }
+    pub fn confirm(&self, dir: &Path, p: &Project) -> Result<(), String> {
+        if crate::project(dir)? != *p || Self::load(dir, p)?.fingerprint != self.fingerprint {
+            return Err("conflict: outline inputs changed during build".into());
+        }
+        Ok(())
+    }
+}

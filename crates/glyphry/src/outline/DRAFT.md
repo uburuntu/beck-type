@@ -1,0 +1,21 @@
+# Start drawing
+
+In this directory, build your first TTF and try changing the inside of the zero.
+
+```sh
+glyphry build .
+glyphry propose . 0 diamond.svg > zero.json
+glyphry preview . zero.json "A 00" proof.svg
+```
+
+Open `proof.svg`. Keep the original by doing nothing, or run `glyphry apply . zero.json` to install the drawing and font you just reviewed.
+
+## Draw a letter
+
+Copy an SVG from `art/` to start. Use one solid compound path with closed contours, no transforms or strokes. Keep the page fixed. Inkscape users can convert strokes to paths, union overlapping shapes, combine the contours and save a Plain SVG copy. Check the holes at a small size.
+
+Every 1000 units make one em. The baseline is at y=700. The left and right margins belong to the drawing, and the page width sets its advance. Match the viewBox to the page. For a new letter, put its file inside `art/`, add the mapping to `drawings` in `outline.json`, then build. For a redraw, save the proposed SVG **outside** `art/` and use propose with the exact mapping key. Group characters only if they should always share a drawing.
+
+Set `required` in `project.json` to the characters the finished face needs. Put equal-width characters such as score digits in `tabular`. Optional `"kern": {"AA": -15}` in `outline.json` tightens a pair of letters by 15 units. Keep score digits out of those pairs.
+
+This is a private draft. Verify the rights to every source before distribution.

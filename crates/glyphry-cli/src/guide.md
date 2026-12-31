@@ -36,6 +36,21 @@ row 12 (array index 11) is the last row above the baseline. Row 13 (index 12)
 starts below it. Each advance equals row width plus one. Set required and
 tabular in project.json for the final repertoire and fixed-width digits.
 
+# Draw smooth letters
+
+    glyphry init flare "Flare" --outline
+    glyphry build flare
+    glyphry propose flare 0 flare/diamond.svg > zero.json
+    glyphry preview flare zero.json "A 00" zero.svg
+    glyphry apply flare zero.json
+
+Open zero.svg before applying. In an illustration editor use the same page,
+convert strokes to paths, join overlaps and save one closed compound path
+in Plain SVG. Keep originals in art/ and save the proposed redraw elsewhere.
+The width sets the advance. In outline.json a key like "OО" means the same
+drawing serves both Latin O and Cyrillic О. Propose with the entire key.
+Read the generated README.md for spacing, new letters and kerning.
+
 # Conditional revision
 
 Draw another version of A in tile.json, matching the original width.

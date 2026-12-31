@@ -216,9 +216,12 @@ fn snapshot(dir: &Path, p: &crate::Project) -> Result<(&'static str, Vec<u8>), S
     Ok((name, read(dir, name)?))
 }
 
-/// Compile a grid or anchor proposal for review without changing the project.
+/// Compile a grid, outline or anchor proposal for review without changing the project.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
     let p = project(dir)?;
+    if p.kind == "outline" {
+        return crate::outline::preview(dir, &p, data);
+    }
     let (_, snapshot) = snapshot(dir, &p)?;
     prepare(dir, &p, &snapshot, data)
 }
@@ -231,15 +234,30 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     if p.kind == "family" {
         return crate::family::apply_locked(dir, &p, data);
     }
+    if p.kind == "outline" {
+        return crate::outline::apply_locked(dir, &p, data);
+    }
     let (name, snapshot) = snapshot(dir, &p)?;
     let preview = prepare(dir, &p, &snapshot, data)?;
-    if read(dir, name)? != snapshot {
+    install(dir, dir, name, &snapshot, &preview)
+}
+
+// Replace the one reviewed input and export its checked font. Do not undo
+// an intervening manual edit if the font cannot be installed.
+pub(crate) fn install(
+    dir: &Path,
+    art: &Path,
+    name: &str,
+    snapshot: &[u8],
+    preview: &Preview,
+) -> Result<Value, String> {
+    if read(art, name)? != snapshot {
         return Err("conflict: project changed during build".into());
     }
-    write(dir, name, &preview.source)?;
+    write(art, name, &preview.source)?;
     if let Err(e) = write(dir, &preview.file, &preview.font) {
-        if read(dir, name)? == preview.source {
-            write(dir, name, &snapshot)?;
+        if read(art, name)? == preview.source {
+            write(art, name, snapshot)?;
         }
         return Err(e);
     }

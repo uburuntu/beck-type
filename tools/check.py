@@ -38,6 +38,7 @@ def check_clients():
                  ("inspect", "vendor/ss3/roman.ttf", "Player Љуба", "--language", "sr", "--direction", "rtl"),
                  ("inspect", "vendor/inter/roman.ttf", "AV Ёж 00", "--axis", "opsz=20.5",
                   "--axis", "wght=637.25", "--feature", "tnum=1", "--feature", "kern=0"),
+                 ("propose", "outlines/orbit/fonts", "OО", "outlines/orbit/split.svg"),
                  ("propose", "arcade/crest", "arcade/crest/arrows.json"),
                  ("accents", "arcade/pip", "Zoë Zoe\u0308 Rīga Živilė"),
                  ("derive", "arcade/rally/fonts", "arcade/rally/cuts.json", "arcade/rally/changes.json"),
@@ -64,6 +65,12 @@ def check_edits(binary):
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
                    ["node", "bindings/node/smoke.mjs", binary]):
         with TemporaryDirectory() as tmp:
+            curves = Path(tmp) / "outline"
+            run(*prefix, "init", curves, "Flare", "--outline")
+            redraw = Path(tmp) / "outline.patch"
+            redraw.write_text(run(*prefix, "propose", curves, "0", curves / "diamond.svg", capture=True))
+            report = run(*prefix, "apply", curves, redraw, capture=True)
+            outline = json.loads(report), (curves / "Flare.ttf").read_bytes()
             family = Path(tmp) / "family"
             run(*prefix, "init", family, "Harbor", "--styles", "Regular,Bold")
             drafts = Path(tmp) / "family-changes.json"
@@ -80,7 +87,7 @@ def check_edits(binary):
             proof = Path(tmp) / "pending.svg"
             preview = run(*prefix, "preview", project, patch, "↑→↓←", proof, capture=True)
             applied = run(*prefix, "apply", project, patch, capture=True)
-            results.append((json.loads(mixed), json.loads(group), json.loads(anchors), json.loads(preview), proof.read_bytes(), json.loads(applied),
+            results.append((outline, json.loads(mixed), json.loads(group), json.loads(anchors), json.loads(preview), proof.read_bytes(), json.loads(applied),
                             (project / "CrestKiln.ttf").read_bytes()))
     if not results[0] == results[1] == results[2]:
         raise SystemExit("CLI, Python and Node disagree about grouped edits")

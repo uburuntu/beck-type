@@ -15,6 +15,8 @@ Glyphry helps an external agent turn a creative choice into a working font. The 
 
 The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit checks and reopened font inspection. Embedded adapters invoke isolated Python and FontTools for serialization and instancing. The project supplies data only. For [one-line proofs](LABELS.md), unicode-bidi resolves levels and visual order. The SDK groups extended graphemes from unicode-segmentation using unicode-script and bracket context. Rustybuzz shapes each run with original byte offsets. JSON and SVG consume the same positions. The [Beck tools](toolkit/README.md) remain independent.
 
+The [illustration studies](outlines/) keep SVG pages editable in an external editor. The SDK uses [roxmltree](https://crates.io/crates/roxmltree/0.21.3) for XML, [svgtypes](https://crates.io/crates/svgtypes/0.16.2) for path commands and [kurbo](https://crates.io/crates/kurbo/0.13.2) for Bézier geometry. These Cargo dependencies offer MIT or Apache 2.0 terms. Rust checks contour relationships before and after rounding, sends numeric contours to FontTools, then reopens and compares the result. A proposal names all characters that use the drawing and covers the complete set of mapped inputs.
+
 ## What the first projects should teach us
 
 The [game trial](references/PIXEL_GAME.md) starts with two independent sources. A blank grid needs a way to construct editable forms. A licensed font already has hundreds of drawings that must survive a small repair. Both creators need to set text at the target size, inspect the exported file and revise a decision safely.

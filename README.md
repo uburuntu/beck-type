@@ -83,6 +83,17 @@ and try for three perfect laps. Run `python3 arcade/rally/build.py rally.html`.
 Keep games using the original draft faces private until the owners
 confirm attribution and distribution terms. Port Picnic is an OFL derivative.
 
+## From illustration to type
+
+[![A sailboat and lighthouse under TIDE / ПРИЛИВ, with a tiny wave in every zero](outlines/foamline/postcard.png)](outlines/#foamline)
+[![A purple Saturn trading card with a split O in ORBIT / ОРБИТА and a diamond in each zero](outlines/orbit/shop.png)](outlines/#orbit-ticket)
+
+Look inside the zeros. [Foamline](outlines/#foamline) curls a wave
+into the date. [Orbit Ticket](outlines/#orbit-ticket) repeats the
+currency symbol in the price. Each started as 22 editable SVG drawings.
+[Try a redraw](outlines/) or run `glyphry init flare Flare --outline`
+to start a private display face.
+
 ## Interactive type specimen
 
 [![A pixel octopus beside an English field guide with weight, size and OpenType controls](meridian/nori/desktop.png)](meridian/nori/)

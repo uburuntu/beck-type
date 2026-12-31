@@ -16,7 +16,7 @@ concurrency:
 jobs:
   workspace:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,6 +50,8 @@ jobs:
           python3 meridian/lantern/replay.py
           python3 tools/check_delivery.py target/debug/glyphry
           python3 meridian/nori/replay.py --standalone "$RUNNER_TEMP/nori.html"
+      - name: Revise the postcard and trading card from their SVG sources
+        run: python3 outlines/replay.py
       - name: Compare multilingual label proofs with HarfBuzz
         run: |
           face=/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf

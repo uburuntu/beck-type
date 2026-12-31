@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="748"
+   height="1000"
+   viewBox="0 0 748 1000"
+   version="1.1"
+   id="svg1"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <title
+     id="title1">Orbit Ticket • 2</title>
+  <path
+     id="ink"
+     style="fill:#10151e;fill-rule:evenodd"
+     d="M 325 112 C 154 112 76 176 76 352 L 227 352 C 227 284 258.66667 250 322 250 L 431 250 C 489 250 518 274.33333 518 323 C 518 361 499.33333 385 462 395 L 215 462 C 117 488 68 557.66667 68 671 L 68 840 L 636 840 L 681 700 L 219 700 L 219 661 C 219 622.33333 237.33333 598.33333 274 589 L 505 527 C 616.33333 503 672 436 672 326 C 672 183.33333 591.66667 112 431 112 L 325 112 z " />
+</svg>

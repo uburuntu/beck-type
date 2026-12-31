@@ -7,8 +7,9 @@ const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
   doctor                           Check Python and compiler dependencies
-  guide                            Read a complete grid and web walkthrough
+  guide                            Read the drawing and web walkthroughs
   init NEW_DIR FAMILY              Start a private grid project
+  init NEW_DIR FAMILY --outline    Start with editable SVG lettering
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
   studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
@@ -20,6 +21,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
+  propose DIR GROUP NEW.svg        Revise one drawing and all its characters
   propose DIR CHANGES.json         Propose a set of drawings together
   derive DIR CUTS.json CHANGES.json  Update related family styles and their links
   anchors DIR TEXT                 Place detached marks in a repair project
@@ -119,6 +121,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 .collect::<Result<Vec<_>, _>>()?;
             glyphry::family::init(Path::new(dir), family, &styles)
         }
+        ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["studio", dir, files @ .., dest] => {
             use std::io::Write;
@@ -162,6 +165,13 @@ fn run(args: &[&str]) -> Result<Value, String> {
             &read(rules)?,
             &read(changes)?
         )?)),
+        ["propose", dir, group, file] if glyphry::outline::is_outline(Path::new(dir))? => {
+            Ok(json!(glyphry::outline::propose(
+                Path::new(dir),
+                group,
+                &read(file)?
+            )?))
+        }
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
             c.parse().map_err(|_| "expected a single character")?,
@@ -235,6 +245,13 @@ fn command_help(name: &str) -> bool {
         .find(|s| s.starts_with("Draw a family"))
     {
         println!("\n{family}");
+    }
+    if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
+        && let Some(outline) = guide
+            .split("\n\n# ")
+            .find(|s| s.starts_with("Draw smooth letters"))
+    {
+        println!("\n{outline}");
     }
     true
 }

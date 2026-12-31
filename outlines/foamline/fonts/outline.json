@@ -1,0 +1,41 @@
+{
+  "page": {
+    "top": -50,
+    "height": 800,
+    "baseline": 700
+  },
+  "ascent": 825,
+  "cap_height": 700,
+  "space": 180,
+  "drawings": {
+    "T": "T.svg",
+    "I": "I.svg",
+    "D": "D.svg",
+    "E": "E.svg",
+    "П": "uni041F.svg",
+    "Р": "uni0420.svg",
+    "И": "uni0418.svg",
+    "Л": "uni041B.svg",
+    "В": "uni0412.svg",
+    "/": "slash.svg",
+    "–": "endash.svg",
+    "-": "hyphen.svg",
+    "0": "zero.svg",
+    "1": "one.svg",
+    "2": "two.svg",
+    "3": "three.svg",
+    "4": "four.svg",
+    "5": "five.svg",
+    "6": "six.svg",
+    "7": "seven.svg",
+    "8": "eight.svg",
+    "9": "nine.svg"
+  },
+  "kern": {
+    "TI": -10,
+    "ПР": -15,
+    "ИЛ": -10,
+    "ЛИ": -10,
+    "ИВ": -9
+  }
+}

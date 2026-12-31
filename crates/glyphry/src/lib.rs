@@ -1,9 +1,12 @@
-//! Build and revise editable pixel fonts.
+//! Build and revise editable pixel and outline fonts.
 //!
 //! Use [init] to start a private grid project and [studio::page] for a local
 //! editor. [propose] captures a single drawing. Serialize that proposal with
 //! serde_json and pass it to [apply] against the current directory.
-//! [build] handles grid and repair projects. [web::export] builds a WOFF2 kit.
+//! Use [outline::init] to start a display face from SVG artwork and
+//! [outline::propose] to redraw one source. [revision::preview] checks the
+//! proposed TTF without writing it. [build] also handles families and repairs.
+//! [web::export] builds a WOFF2 kit.
 //!
 //! All writes are local. Font compilation uses an isolated python3 on PATH
 //! with FontTools. Web exports also use Brotli and uharfbuzz. [doctor]
@@ -26,6 +29,7 @@ pub mod family;
 pub mod grid;
 pub mod label;
 pub mod marks;
+pub mod outline;
 pub mod proof;
 pub mod repair;
 pub mod revision;
@@ -110,7 +114,7 @@ fn project(dir: &Path) -> Result<Project, String> {
     if !valid_family(&p.family) || p.required.is_empty() {
         return Err("expected ASCII family name and required characters".into());
     }
-    let notice = if p.draft && matches!(p.kind.as_str(), "grid" | "family") {
+    let notice = if p.draft && matches!(p.kind.as_str(), "grid" | "family" | "outline") {
         read(dir, "RIGHTS.txt")?
     } else {
         read(dir, "OFL.txt")?
@@ -223,6 +227,7 @@ pub fn build(dir: &Path) -> Result<Value, String> {
     let p = project(dir)?;
     let bytes = match p.kind.as_str() {
         "family" => return family::build(dir, &p),
+        "outline" => return outline::build(dir, &p),
         "grid" => p.grid(&Document::load(&read(dir, "art.json")?)?.art)?,
         "repair" => repair::build(
             &read(dir, "base.ttf")?,
@@ -230,7 +235,7 @@ pub fn build(dir: &Path) -> Result<Value, String> {
             std::str::from_utf8(&read(dir, "additions.json")?)
                 .map_err(|_| "invalid additions.json")?,
         )?,
-        _ => return Err("expected grid, family or repair".into()),
+        _ => return Err("expected grid, family, outline or repair".into()),
     };
     p.check(&bytes)?;
     let name = format!("{}.ttf", p.family.replace(' ', ""));
@@ -267,6 +272,45 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
 }
 
 fn start(dir: &Path, family: &str, draft: Option<family::Draft>) -> Result<Value, String> {
+    let kind = if draft.is_some() { "family" } else { "grid" };
+    start_with(dir, family, kind, |stage| {
+        let (source, art, readme, next) = if let Some(draft) = draft {
+            write(
+                stage,
+                "changes.json",
+                &serde_json::to_vec_pretty(&draft.changes).unwrap(),
+            )?;
+            (
+                "family.json",
+                draft.source,
+                draft.readme,
+                "Follow README.md to preview the A in changes.json for every style",
+            )
+        } else {
+            (
+                "art.json",
+                json!({" ":vec!["...";16]}),
+                include_str!("DRAFT.md").to_owned(),
+                "Draw in tile.json, then follow README.md",
+            )
+        };
+        write(stage, source, &serde_json::to_vec_pretty(&art).unwrap())?;
+        write(
+            stage,
+            "tile.json",
+            &serde_json::to_vec_pretty(&vec!["........"; 16]).unwrap(),
+        )?;
+        write(stage, "README.md", readme.as_bytes())?;
+        Ok(next)
+    })
+}
+
+fn start_with(
+    dir: &Path,
+    family: &str,
+    kind: &str,
+    seed: impl FnOnce(&Path) -> Result<&'static str, String>,
+) -> Result<Value, String> {
     if !valid_family(family) {
         return Err("use 1–50 ASCII letters, digits and spaces; Base is reserved".into());
     }
@@ -279,42 +323,14 @@ fn start(dir: &Path, family: &str, draft: Option<family::Draft>) -> Result<Value
         .unwrap_or(Path::new("."));
     let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage in project parent")?;
     let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
-    let (kind, source, art, readme, next) = if let Some(draft) = draft {
-        write(
-            stage.path(),
-            "changes.json",
-            &serde_json::to_vec_pretty(&draft.changes).unwrap(),
-        )?;
-        (
-            "family",
-            "family.json",
-            draft.source,
-            draft.readme,
-            "Follow README.md to preview the A in changes.json for every style",
-        )
-    } else {
-        (
-            "grid",
-            "art.json",
-            json!({" ":vec!["...";16]}),
-            include_str!("DRAFT.md").to_owned(),
-            "Draw in tile.json, then follow README.md",
-        )
-    };
     let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
-    let rows = vec!["........"; 16];
-    for (name, bytes) in [
-        ("RIGHTS.txt", rights.as_slice()),
-        (
-            "project.json",
-            &serde_json::to_vec_pretty(&project).unwrap(),
-        ),
-        (source, &serde_json::to_vec_pretty(&art).unwrap()),
-        ("tile.json", &serde_json::to_vec_pretty(&rows).unwrap()),
-        ("README.md", readme.as_bytes()),
-    ] {
-        write(stage.path(), name, bytes)?;
-    }
+    write(stage.path(), "RIGHTS.txt", rights)?;
+    write(
+        stage.path(),
+        "project.json",
+        &serde_json::to_vec_pretty(&project).unwrap(),
+    )?;
+    let next = seed(stage.path())?;
     std::fs::rename(stage.path(), dir).map_err(|_| "cannot create project")?;
     Ok(json!({"family":family,"next":next}))
 }
