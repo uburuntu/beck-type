@@ -386,3 +386,30 @@ fn try_the_exact_candidate_font_in_an_app() {
     );
     assert!(!stale.exists());
 }
+
+#[test]
+fn preserve_half_unit_joins_in_a_run_of_quadratics() {
+    use kurbo::{PathEl, Point};
+    let path = "M20 300Q20 121 110.5 91Q201 61 301 60.5Q401 60 500 300L500 610L20 610Z";
+    let page = Page {
+        top: 0,
+        height: 700,
+        baseline: 700,
+    };
+    let drawing = geometry::parse(&page, 600, path, true).unwrap();
+    let points = drawing.paths[0].elements();
+    assert!(points.contains(&PathEl::QuadTo(
+        Point::new(20., 579.),
+        Point::new(110.5, 609.)
+    )));
+    assert!(points.contains(&PathEl::QuadTo(
+        Point::new(201., 639.),
+        Point::new(301., 639.5)
+    )));
+    let shifted = geometry::parse(&page, 600, &path.replace("110.5", "111.5"), true).unwrap();
+    // A deliberate non-midpoint still rounds to an explicit integer.
+    assert!(shifted.paths[0].elements().contains(&PathEl::QuadTo(
+        Point::new(20., 579.),
+        Point::new(112., 609.)
+    )));
+}

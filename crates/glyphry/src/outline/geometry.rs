@@ -11,7 +11,7 @@ type Coord = [i16; 2];
 type Pen = Vec<Vec<Coord>>;
 
 #[derive(Default, Clone, Serialize)]
-pub(super) struct Drawing {
+pub(crate) struct Drawing {
     pub width: u16,
     pub left: i16,
     pub contours: Vec<Pen>,
@@ -158,9 +158,24 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
             }
             Segment::Quadratic { x1, y1, x, y } => {
                 let control = convert(x1, y1)?;
-                current = convert(x, y)?;
+                let end = convert(x, y)?;
+                // In a decomposed TrueType outline, the point between two
+                // integer controls can fall on a half unit. Rejoin those
+                // controls instead of snapping the implied point to the grid.
+                if let Some(PathEl::QuadTo(previous, _)) = curve.elements().last()
+                    && current != point(round(current))
+                    && *previous == point(round(*previous))
+                    && control == point(round(control))
+                    && current == previous.midpoint(control)
+                {
+                    let spline = pen.last_mut().unwrap();
+                    spline.pop();
+                    spline.extend([round(control), round(end)]);
+                } else {
+                    pen.push(vec![round(control), round(end)]);
+                }
+                current = end;
                 curve.quad_to(control, current);
-                pen.push(vec![round(control), round(current)]);
             }
             Segment::CurveTo {
                 x1,

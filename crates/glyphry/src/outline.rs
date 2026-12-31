@@ -7,7 +7,10 @@ mod source;
 pub mod spacing;
 mod svg;
 mod verify;
+pub(crate) use geometry::Drawing;
 use serde::Deserialize;
+pub(crate) use svg::parse as parse_svg;
+pub(crate) use verify::paths;
 
 /// Create a private editable project, with sample drawings for A and 0.
 pub fn init(dir: &Path, family: &str) -> Result<Value, String> {

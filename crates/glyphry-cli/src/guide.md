@@ -441,3 +441,34 @@ in the target app. The SVG uses only that face and never substitutes fonts.
 Commands emit JSON except show, help, guide and version. An unexpected comparison
 exits 1 with the full report on stdout. Other errors use stderr. Discovery
 never sends the project anywhere. Use synthetic strings in shared reports.
+
+# Redraw a licensed letter
+
+Start a static Regular TrueType derivative under a new family name.
+Check the original OFL notice, reserved names and attribution first.
+
+```sh
+glyphry init lights "Sea Lights" --from arcade/port/PortPicnic.ttf arcade/port/OFL.txt
+glyphry build lights
+glyphry redraw lights 0 zero.svg
+```
+
+Edit a copy of zero.svg. Preserve the page, viewBox, advance, left
+bearing and all four control bounds. Use one solid compound path. For
+locked Inkscape guides, use `glyphry redraw lights 0 master.svg --inkscape`
+and save the edit as Plain SVG. Keep the art separate until review.
+
+```sh
+glyphry propose lights 0 changed.svg > redraw.json
+glyphry preview lights redraw.json "O01-700" review.svg
+glyphry preview lights redraw.json --fonts trial
+glyphry compare lights/SeaLights.ttf trial/SeaLights.ttf
+glyphry compare-text lights/SeaLights.ttf trial/SeaLights.ttf "O01-700"
+```
+
+After review run `glyphry apply lights redraw.json`. Redraw again into a
+fresh file to reopen the accepted SVG. The source font stays intact.
+Only independent, unhinted glyphs are eligible. The tool rejects shared
+mappings, composites and their components, substitution outputs and
+unsupported rendering or point references. It leaves existing kerning
+and shape substitutions in place. Check the result in context.

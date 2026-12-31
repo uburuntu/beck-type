@@ -73,6 +73,10 @@ jobs:
           fi
           python3 tools/check_opentype.py target/debug/glyphry
           python3 tools/check_spacing.py target/debug/glyphry
+      - name: Reopen a curved zero twice without shifting the outer contours
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 meridian/june/replay.py "$RUNNER_TEMP/june"
       - name: Repair stress marks and preserve existing placements
         run: |
           python3 tools/check_protection.py target/debug/glyphry

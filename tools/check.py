@@ -114,6 +114,21 @@ def check_edits(binary):
             assert snapshot(cuts) == snapshot(family / group["directory"])
             assert len(snapshot(cuts)) == 4
             anchors = run(*prefix, "anchors", "arcade/port", "Оле́г И́ра", capture=True)
+            port = Path(tmp) / "repair"
+            run(*prefix, "init", port, "Fathom Flora", "--from", "arcade/port/PortPicnic.ttf",
+                "arcade/port/OFL.txt")
+            sheet = Path(tmp) / "zero.svg"
+            drawing = json.loads(run(*prefix, "redraw", port, "0", sheet, capture=True))
+            assert drawing.pop("file") == str(sheet)
+            assert drawing["width"] == 586 and drawing["bounds"] == [60, -12, 525, 631]
+            recut = Path(tmp) / "recut.json"
+            recut.write_text(run(*prefix, "propose", port, "0", "arcade/fathom/edits/lantern.svg",
+                                 "7", "arcade/fathom/edits/hook.svg", capture=True))
+            proposed, trial_face = try_fonts(prefix, port, recut)
+            change = json.loads(run(*prefix, "apply", port, recut, capture=True))
+            assert change["targets"] == ["0", "7"] and change["protected"] == 574
+            assert proposed["sha256"] == change["sha256"]
+            assert (trial_face / change["file"]).read_bytes() == (port / change["file"]).read_bytes()
             project = Path(tmp) / "weather"
             shutil.copytree(ROOT / "arcade/crest", project)
             patch = Path(tmp) / "arrows.patch"
@@ -126,6 +141,7 @@ def check_edits(binary):
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
             results.append((json.loads(adjust), editor.read_bytes(), trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
+                            drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),
                             (project / "CrestKiln.ttf").read_bytes()))
     if not results[0] == results[1] == results[2]:

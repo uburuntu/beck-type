@@ -10,6 +10,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   guide                            Read the drawing and web walkthroughs
   init NEW_DIR FAMILY              Start a private grid project
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
+  init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
+  redraw DIR CHAR NEW.svg [--inkscape]  Open an existing drawing for revision
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
   studio DIR [PATCH.json] NEW.html Draw grid or family tiles offline
@@ -139,7 +141,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -148,6 +150,18 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 .map(str::parse)
                 .collect::<Result<Vec<_>, _>>()?;
             glyphry::family::init(Path::new(dir), family, &styles)
+        }
+        ["init", dir, family, "--from", font, notice] => {
+            glyphry::repair::init(Path::new(dir), family, &read(font)?, &read(notice)?)
+        }
+        ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {
+            let character = c.parse().map_err(|_| "expected a single character")?;
+            let guided = !flags.is_empty();
+            let page = glyphry::repair::redraw::export(Path::new(dir), character, guided)?;
+            save_svg(dest, &page.svg)?;
+            Ok(
+                json!({"file":dest,"character":character,"width":page.width,"height":page.height,"baseline":page.baseline,"bounds":page.bounds,"inkscape":guided}),
+            )
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
@@ -240,7 +254,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
             &read(file)?
         )?)),
         ["propose", dir, pairs @ ..]
-            if pairs.len() >= 2 && glyphry::outline::is_outline(Path::new(dir))? =>
+            if pairs.len() >= 2
+                && (glyphry::outline::is_outline(Path::new(dir))?
+                    || glyphry::repair::is_repair(Path::new(dir))?) =>
         {
             let (changes, left) = pairs.as_chunks::<2>();
             if !left.is_empty() {
@@ -250,6 +266,22 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 .iter()
                 .map(|&[group, file]| Ok((group, read(file)?)))
                 .collect::<Result<Vec<_>, String>>()?;
+            if glyphry::repair::is_repair(Path::new(dir))? {
+                let edits = changes
+                    .into_iter()
+                    .map(|(key, data)| {
+                        Ok((
+                            key.parse::<char>()
+                                .map_err(|_| "expected one existing character per SVG")?,
+                            data,
+                        ))
+                    })
+                    .collect::<Result<Vec<_>, String>>()?;
+                return Ok(json!(glyphry::repair::redraw::propose(
+                    Path::new(dir),
+                    &edits
+                )?));
+            }
             let patches = glyphry::outline::propose_many(Path::new(dir), &changes)?;
             if let [single] = patches.as_slice() {
                 Ok(json!(single))
@@ -316,6 +348,7 @@ fn command_help(name: &str) -> Option<String> {
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
+        "redraw" => "# Redraw a licensed letter",
         "derive" => "# Derive related styles",
         "compose" | "accents" => "# Share accents",
         "preview" | "apply" | "propose" => "# Review a group",
@@ -344,6 +377,13 @@ fn command_help(name: &str) -> Option<String> {
             .find(|s| s.starts_with("Draw smooth letters"))
     {
         message.push_str(&format!("\n\n{outline}"));
+    }
+    if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
+        && let Some(repair) = guide
+            .split("\n\n# ")
+            .find(|s| s.starts_with("Redraw a licensed letter"))
+    {
+        message.push_str(&format!("\n\n{repair}"));
     }
     Some(message)
 }

@@ -194,7 +194,7 @@ fn prepare(
     data: &[u8],
 ) -> Result<Preview, String> {
     if p.kind == "repair" {
-        return crate::repair::anchors::prepare(dir, p, snapshot, data);
+        return crate::repair::prepare(dir, p, snapshot, data);
     }
     let document = Document::load(snapshot)?;
     let Checked { art, edits, .. } = checked(&document.art, data)?;
@@ -226,7 +226,7 @@ fn snapshot(dir: &Path, p: &crate::Project) -> Result<(&'static str, Vec<u8>), S
     Ok((name, read(dir, name)?))
 }
 
-/// Compile a grid, outline or anchor proposal for review without changing the project.
+/// Compile a grid, outline or repair proposal for review without changing the project.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
     preview_for(dir, &project(dir)?, data)
 }
@@ -299,7 +299,12 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
         before: &snapshot,
         after: &preview.source,
     };
-    install(dir, dir, &[changed], &preview, || Ok(()))
+    install(dir, dir, &[changed], &preview, || {
+        if p.kind == "repair" {
+            crate::repair::confirm(dir, &p, &snapshot)?;
+        }
+        Ok(())
+    })
 }
 
 pub(crate) struct Replacement<'a> {

@@ -1,6 +1,8 @@
 # Source digests and OFL copies must survive checkout on any platform.
 vendor/*/*.ttf binary
 vendor/*/OFL.txt -text -whitespace
+arcade/*/OFL.txt -text -whitespace
+meridian/OFL.txt -text -whitespace
 *.py text eol=lf
 *.js text eol=lf
 *.css text eol=lf

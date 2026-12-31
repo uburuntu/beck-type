@@ -124,6 +124,15 @@ currency symbol in the price. Each started as 22 editable SVG drawings.
 to start a private display face. [Keep groups and strokes in the originals](outlines/orbit/editor/)
 or [redraw three letters on a lemonade cart](outlines/fizz/).
 
+## Redraw a licensed letter
+
+[![A slashed zero between Latin O and Cyrillic О at 16, 32 and 64 px in June Port](meridian/june/first.png)](meridian/june/)
+
+[Open the zero in a vector editor](arcade/fathom/), try the cut in
+your game and come back for a second change. [June Port](meridian/june/)
+keeps the round bowl from JetBrains Mono. In [Fathom Flora](arcade/fathom/)
+a tiny lantern marks the zero in a submarine's hull number.
+
 ## Interactive type specimen
 
 [![A pixel octopus beside an English field guide with weight, size and OpenType controls](meridian/nori/desktop.png)](meridian/nori/)

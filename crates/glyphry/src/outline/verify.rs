@@ -35,6 +35,12 @@ impl OutlineBuilder for Paths {
     }
 }
 
+pub(crate) fn paths(face: &Face<'_>, id: ttf_parser::GlyphId) -> Vec<BezPath> {
+    let mut paths = Paths::default();
+    face.outline_glyph(id, &mut paths);
+    paths.0
+}
+
 pub(super) fn check(
     p: &Project,
     design: &Design,
@@ -67,9 +73,7 @@ pub(super) fn check(
             .glyph_index(c)
             .ok_or_else(|| format!("missing U+{:04X} after export", c as u32))?;
         let advance = check_glyph(&face, c, id)?;
-        let mut paths = Paths::default();
-        face.outline_glyph(id, &mut paths);
-        if paths.0 != d.paths
+        if paths(&face, id) != d.paths
             || advance != d.width
             || face.glyph_hor_side_bearing(id) != Some(d.left)
         {

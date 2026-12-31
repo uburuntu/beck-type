@@ -125,7 +125,7 @@ pub(super) fn page_width(page: &Page, root: Node<'_, '_>) -> Result<u16, String>
     Ok(width)
 }
 
-pub(super) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
+pub(crate) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
     if svg.len() > 256 * 1024 {
         return Err("SVG exceeds 256 KiB per glyph".into());
     }

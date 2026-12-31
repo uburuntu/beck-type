@@ -1,6 +1,9 @@
-//! Extend a pinned Regular TrueType font without overwriting existing letters.
+//! Extend a pinned Regular TrueType font. Existing letters are protected
+//! from additions. Only explicit redraws can replace a source outline.
 
 pub mod anchors;
+pub mod redraw;
+mod rows;
 use anchors::Anchor;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
@@ -12,9 +15,11 @@ struct Recipe {
     additions: Vec<Addition>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     anchors: Vec<Anchor>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    redraws: Vec<redraw::Edit>,
 }
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, PartialEq)]
 #[serde(untagged, deny_unknown_fields)]
 enum Addition {
     Copy {
@@ -105,17 +110,51 @@ impl Recipe {
 /// Nonspacing and enclosing marks may use a zero advance. All axes are
 /// pinned to their defaults. Optional anchors position individual marks
 /// after additions, without changing existing drawings or advances.
+/// For a static font, an explicit `redraws` array opts into retaining
+/// existing glyph slots and replacing only approved outlines. An empty
+/// array produces the baseline under the new family name.
 /// Review and carry the source license when distributing the result.
 pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, String> {
     let recipe: Recipe = super::parse(additions.as_bytes(), "additions.json")?;
-    if recipe.additions.is_empty() && recipe.anchors.is_empty() {
-        return Err("expected at least one addition or attachment".into());
+    if recipe.additions.is_empty() && recipe.anchors.is_empty() || !recipe.redraws.is_empty() {
+        redraw::source_face(source)?;
     }
-    let base = compile_base(source, family, &recipe)?;
+    let base = positioned(source, family, &recipe)?;
+    finalize(source, base, &recipe)
+}
+
+pub(crate) fn current(dir: &std::path::Path, p: &crate::Project) -> Result<Vec<u8>, String> {
+    let snapshot = crate::read(dir, "additions.json")?;
+    let font = build(
+        &crate::read(dir, "base.ttf")?,
+        &p.family,
+        std::str::from_utf8(&snapshot).map_err(|_| "invalid additions.json")?,
+    )?;
+    confirm(dir, p, &snapshot)?;
+    Ok(font)
+}
+
+fn positioned(source: &[u8], family: &str, recipe: &Recipe) -> Result<Vec<u8>, String> {
+    let base = compile_base(source, family, recipe)?;
     if recipe.anchors.is_empty() {
+        Ok(base)
+    } else {
+        anchors::place(&base, &recipe.anchors)
+    }
+}
+
+// Copy the original donors and attach marks before applying any redraws.
+// Every subsequent revision starts from this same positioned baseline.
+fn finalize(source: &[u8], base: Vec<u8>, recipe: &Recipe) -> Result<Vec<u8>, String> {
+    if recipe.redraws.is_empty() {
         return Ok(base);
     }
-    anchors::place(&base, &recipe.anchors)
+    let font = redraw::compile(source, base, &recipe.redraws)?;
+    if !recipe.anchors.is_empty() {
+        let face = rustybuzz::Face::from_slice(&font, 0).ok_or("invalid repaired font")?;
+        anchors::verify(&face, &recipe.anchors, true)?;
+    }
+    Ok(font)
 }
 
 // Resolve mark placement against the exact renamed, instantiated face,
@@ -170,6 +209,117 @@ fn compile_base(source: &[u8], family: &str, recipe: &Recipe) -> Result<Vec<u8>,
     Ok(output)
 }
 
+/// Does this directory hold a repair of an existing face?
+pub fn is_repair(dir: &std::path::Path) -> Result<bool, String> {
+    Ok(crate::project(dir)?.kind == "repair")
+}
+
+/// Create an editable derivative of a static OFL Regular TTF under a new
+/// family name. The caller must check attribution and reserved names.
+/// Both input files are retained verbatim. No drawing is replaced.
+pub fn init(
+    dir: &std::path::Path,
+    family: &str,
+    source: &[u8],
+    notice: &[u8],
+) -> Result<serde_json::Value, String> {
+    use crate::{digest, write};
+    use serde_json::json;
+    use ttf_parser::name_id;
+    crate::start_project(dir, family, |stage| {
+        if !String::from_utf8_lossy(notice).contains("SIL OPEN FONT LICENSE Version 1.1") {
+            return Err("provide the source's original OFL 1.1 notice".into());
+        }
+        let face = redraw::source_face(source)?;
+        let ps = format!("{}-Regular", family.replace(' ', ""));
+        if face.names().into_iter().any(|n| {
+            matches!(
+                n.name_id,
+                name_id::FAMILY | name_id::TYPOGRAPHIC_FAMILY | name_id::POST_SCRIPT_NAME
+            ) && n
+                .to_string()
+                .is_some_and(|s| s.eq_ignore_ascii_case(family) || s.eq_ignore_ascii_case(&ps))
+        }) {
+            return Err("choose a different family name for the derivative".into());
+        }
+        let required = crate::web::codes(&face)?
+            .into_iter()
+            .filter_map(char::from_u32)
+            .filter(|c| !c.is_control())
+            .find(|&c| {
+                face.glyph_index(c)
+                    .is_some_and(|id| crate::check_glyph(&face, c, id).is_ok())
+            })
+            .ok_or("no usable source mappings")?;
+        let project = json!({"family":family,"kind":"repair","required":required,"notice_sha256":digest(notice)});
+        let recipe = json!({"source_sha256":digest(source),"additions":[],"redraws":[]});
+        let data = serde_json::to_string_pretty(&recipe).unwrap();
+        let baseline = build(source, family, &data)?;
+        write(stage, "base.ttf", source)?;
+        write(stage, "OFL.txt", notice)?;
+        write(
+            stage,
+            "project.json",
+            &serde_json::to_vec_pretty(&project).unwrap(),
+        )?;
+        write(stage, "additions.json", data.as_bytes())?;
+        write(stage, "README.md", include_bytes!("repair/REDRAW.md"))?;
+        crate::project(stage)?.check(&baseline)?;
+        Ok("Run glyphry redraw on a single character. See README.md for a reversible review.")
+    })
+}
+
+fn fingerprint(
+    dir: &std::path::Path,
+    p: &crate::Project,
+    snapshot: &[u8],
+) -> Result<String, String> {
+    use crate::{digest, parse};
+    let settings = crate::read(dir, "project.json")?;
+    // project.json pins the OFL and additions.json pins base.ttf. Both
+    // pins are independently checked on every build.
+    if parse::<crate::Project>(&settings, "project.json")? != *p || p.kind != "repair" {
+        return Err("expected the original repair project".into());
+    }
+    Ok(digest(
+        [digest(&settings), digest(snapshot)].concat().as_bytes(),
+    ))
+}
+
+pub(crate) fn confirm(
+    dir: &std::path::Path,
+    p: &crate::Project,
+    snapshot: &[u8],
+) -> Result<(), String> {
+    use crate::{digest, parse, read};
+    let recipe: Recipe = parse(snapshot, "additions.json")?;
+    if crate::project(dir)? != *p
+        || read(dir, "additions.json")? != snapshot
+        || digest(&read(dir, "base.ttf")?) != recipe.source_sha256
+    {
+        return Err("conflict: repair inputs changed during build".into());
+    }
+    Ok(())
+}
+
+pub(crate) fn prepare(
+    dir: &std::path::Path,
+    p: &crate::Project,
+    snapshot: &[u8],
+    patch: &[u8],
+) -> Result<crate::revision::Preview, String> {
+    #[derive(Deserialize)]
+    #[serde(untagged)]
+    enum Proposal {
+        Draw(redraw::Proposal),
+        Attach(anchors::Proposal),
+    }
+    match crate::parse(patch, "repair proposal")? {
+        Proposal::Draw(changes) => redraw::prepare(dir, p, snapshot, &changes),
+        Proposal::Attach(anchors) => anchors::prepare(dir, p, snapshot, anchors),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -183,6 +333,7 @@ mod tests {
                 source_sha256: digest.clone(),
                 additions: vec![addition],
                 anchors: vec![],
+                redraws: vec![],
             }
             .validate(source)
         };

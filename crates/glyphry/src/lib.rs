@@ -236,12 +236,7 @@ pub fn build(dir: &Path) -> Result<Value, String> {
         "family" => return family::build(dir, &p),
         "outline" => return outline::build(dir, &p),
         "grid" => p.grid(&Document::load(&read(dir, "art.json")?)?.art)?,
-        "repair" => repair::build(
-            &read(dir, "base.ttf")?,
-            &p.family,
-            std::str::from_utf8(&read(dir, "additions.json")?)
-                .map_err(|_| "invalid additions.json")?,
-        )?,
+        "repair" => repair::current(dir, &p)?,
         _ => return Err("expected grid, family, outline or repair".into()),
     };
     p.check(&bytes)?;
@@ -318,26 +313,39 @@ fn start_with(
     kind: &str,
     seed: impl FnOnce(&Path) -> Result<&'static str, String>,
 ) -> Result<Value, String> {
+    start_project(dir, family, |stage| {
+        let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
+        let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
+        write(stage, "RIGHTS.txt", rights)?;
+        write(
+            stage,
+            "project.json",
+            &serde_json::to_vec_pretty(&project).unwrap(),
+        )?;
+        seed(stage)
+    })
+}
+
+fn start_project(
+    dir: &Path,
+    family: &str,
+    seed: impl FnOnce(&Path) -> Result<&'static str, String>,
+) -> Result<Value, String> {
     if !valid_family(family) {
         return Err("use 1–50 ASCII letters, digits and spaces; Base is reserved".into());
     }
-    if dir.exists() {
-        return Err("choose a new directory".into());
-    }
+    let fresh = || match dir.symlink_metadata() {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        _ => Err("choose a new directory"),
+    };
+    fresh()?;
     let parent = dir
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage in project parent")?;
-    let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
-    let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
-    write(stage.path(), "RIGHTS.txt", rights)?;
-    write(
-        stage.path(),
-        "project.json",
-        &serde_json::to_vec_pretty(&project).unwrap(),
-    )?;
     let next = seed(stage.path())?;
+    fresh()?;
     std::fs::rename(stage.path(), dir).map_err(|_| "cannot create project")?;
     Ok(json!({"family":family,"next":next}))
 }

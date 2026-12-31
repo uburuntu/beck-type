@@ -104,7 +104,10 @@ pub fn plan(dir: &Path, text: &str) -> Result<Proposal, String> {
     let data = read(dir, "additions.json")?;
     let recipe: Recipe = parse(&data, "additions.json")?;
     let source = read(dir, "base.ttf")?;
-    let bytes = compile_base(&source, &p.family, &recipe)?;
+    let mut bytes = compile_base(&source, &p.family, &recipe)?;
+    if !recipe.redraws.is_empty() {
+        bytes = super::redraw::compile(&source, bytes, &recipe.redraws)?;
+    }
     let face = rustybuzz::Face::from_slice(&bytes, 0).ok_or("invalid repair font")?;
     if face.tables().gpos.is_none() {
         return Err(protect::NO_GPOS.into());
@@ -152,7 +155,7 @@ pub fn plan(dir: &Path, text: &str) -> Result<Proposal, String> {
     verify(&face, &anchors, false)?;
     protect::scope(&face, &anchors)?;
     Ok(Proposal {
-        before_sha256: digest(&data),
+        before_sha256: super::fingerprint(dir, &p, &data)?,
         anchors,
         unchecked_marks,
         protected,
@@ -162,7 +165,11 @@ pub fn plan(dir: &Path, text: &str) -> Result<Proposal, String> {
 /// Resolve single, direct base and mark glyphs before writing GPOS. A
 /// precomposed substitution, an alias or a spacing accent would make the
 /// effect differ from the pair the creator saw.
-fn verify(face: &rustybuzz::Face<'_>, entries: &[Anchor], placed: bool) -> Result<(), String> {
+pub(super) fn verify(
+    face: &rustybuzz::Face<'_>,
+    entries: &[Anchor],
+    placed: bool,
+) -> Result<(), String> {
     let mut seen = BTreeSet::new();
     let mut aliases = BTreeMap::<GlyphId, Vec<char>>::new();
     for cp in codes(face)? {
@@ -259,76 +266,30 @@ pub(super) fn place(bytes: &[u8], entries: &[Anchor]) -> Result<Vec<u8>, String>
     Ok(font)
 }
 
-// Keep the hand-written addition list (including escapes, ordering and
-// whitespace) intact. Unselected placements retain their exact JSON values.
 fn replace(snapshot: &[u8], changes: &[Anchor]) -> Result<Vec<u8>, String> {
-    use serde_json::value::RawValue;
-    let recipe: Recipe = parse(snapshot, "additions.json")?;
-    let mut updates = BTreeMap::new();
-    for a in changes {
-        if updates.insert((a.base, a.mark), *a).is_some() {
-            return Err(format!("duplicate anchor for {}", pair(a.base, a.mark)));
-        }
-    }
-    let object: BTreeMap<String, &RawValue> =
-        serde_json::from_slice(snapshot).map_err(|_| "invalid additions.json")?;
-    let mut edits = Vec::new();
-    let nl = if snapshot.windows(2).any(|w| w == b"\r\n") {
-        "\r\n"
-    } else {
-        "\n"
-    };
-    let (end, prefix, tail) = if let Some(current) = object.get("anchors") {
-        let old: Vec<&RawValue> =
-            serde_json::from_str(current.get()).map_err(|_| "invalid anchors")?;
-        for (a, raw) in recipe.anchors.iter().zip(old) {
-            if let Some(new) = updates.remove(&(a.base, a.mark))
-                && new != *a
-            {
-                let i = raw.get().as_ptr() as usize - snapshot.as_ptr() as usize;
-                edits.push((i, i + raw.get().len(), serde_json::to_string(&new).unwrap()));
-            }
-        }
-        let end =
-            current.get().as_ptr() as usize - snapshot.as_ptr() as usize + current.get().len() - 1;
-        let comma = if recipe.anchors.is_empty() { "" } else { "," };
-        (end, comma.to_string(), String::new())
-    } else {
-        let end = snapshot
-            .iter()
-            .rposition(|&b| b == b'}')
-            .ok_or("invalid additions.json")?;
-        (end, format!(",{nl}  \"anchors\": ["), format!("{nl}  ]"))
-    };
-    if !updates.is_empty() {
-        let index = snapshot[..end]
-            .iter()
-            .rposition(|b| !b.is_ascii_whitespace())
-            .unwrap()
-            + 1;
-        let rows = updates
-            .values()
-            .map(|a| serde_json::to_string(a).unwrap())
-            .collect::<Vec<_>>()
-            .join(&format!(",{nl}    "));
-        edits.push((index, index, format!("{prefix}{nl}    {rows}{tail}")));
-    }
-    let mut bytes = snapshot.to_vec();
-    for (start, end, value) in edits.into_iter().rev() {
-        bytes.splice(start..end, value.bytes());
-    }
-    Ok(bytes)
+    let original: Recipe = parse(snapshot, "additions.json")?;
+    super::rows::replace(
+        snapshot,
+        "anchors",
+        &original.anchors,
+        changes,
+        |a| (a.base, a.mark),
+        |a| format!("duplicate anchor for {}", pair(a.base, a.mark)),
+    )
 }
 
 pub(crate) fn prepare(
     dir: &Path,
     p: &crate::Project,
     snapshot: &[u8],
-    patch: &[u8],
+    proposal: Proposal,
 ) -> Result<Preview, String> {
-    let proposal: Proposal = parse(patch, "anchor proposal")?;
-    if proposal.before_sha256 != digest(snapshot) {
-        return Err("conflict: additions.json changed since anchor proposal".into());
+    // Handwritten and earlier proposals used the recipe digest alone.
+    // New ones also bind the family, required text and source notice.
+    if proposal.before_sha256 != super::fingerprint(dir, p, snapshot)?
+        && proposal.before_sha256 != digest(snapshot)
+    {
+        return Err("conflict: repair project changed since anchor proposal".into());
     }
     if proposal.anchors.is_empty() {
         return Err("expected at least one mark attachment".into());

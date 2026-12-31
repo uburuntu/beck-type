@@ -1,0 +1,13 @@
+Fathom Flora • private game specimen
+
+The original Pixelify Sans drawings are by Stefie Justprince.
+Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans).
+Pixelify Sans is a trademark of Stefie Justprince.
+
+Based on Glyphry’s Port Picnic Regular, a static adaptation of Pixelify Sans with separate Cyrillic О and П. Upstream Pixelify Sans source revision
+39df74aba80df8157546034b878e8be1eb565ced. Port Picnic input SHA-256
+3a81a54714864d15b77b82c9e4a62dfdddd74b13fca94095ce88320f87634011.
+
+The Fathom Flora adaptation adds a lantern seed to digit zero, then a hook to seven. The font and modified drawings are licensed under the SIL Open Font License 1.1. See OFL.txt for the complete notice and terms. Keep this file and OFL.txt with all font copies. No endorsement is implied.
+
+The sample game, garden illustration and synthetic names were created for this private evaluation. The OFL applies to the font software.

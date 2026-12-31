@@ -290,3 +290,21 @@ fn compare_samples_keeps_private_text_out_of_results_and_diagnostics() {
         );
     }
 }
+
+#[test]
+fn redraw_help_explains_the_new_family_and_plain_svg_workflow() {
+    let output = run(&["redraw", "--help"]);
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for term in [
+        "--from",
+        "OFL.txt",
+        "--inkscape",
+        "Plain SVG",
+        "control bounds",
+        "glyphry preview",
+        "glyphry apply",
+    ] {
+        assert!(help.contains(term), "{term} missing");
+    }
+}
