@@ -1,0 +1,2 @@
+# Preserve upstream bytes for the notice digest.
+OFL.txt -text -diff
