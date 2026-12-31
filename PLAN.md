@@ -10,7 +10,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **What we learned.** [Apple Run](arcade/proof/) shows both faces covering the 132 game characters in Chromium on Linux. [Revision replay](arcade/replay.py) protects all 167 neighbors. The [second creator](arcade/README.md#revision-evidence) added an inventory tile through the CLI after the first exposed a stale export. Pip Orchard attribution and release terms still need owner confirmation.
 
-**Open question.** Can someone touch up one tile without hand-counting JSON rows? Try an offline brush with nearby letters at native size and a downloadable conditional patch. Keep the SDK responsible for validating the change.
+**Open question.** Can the creator verify another export without writing a separate audit script? A useful SDK report would catch a changed advance, lost mapping and altered outline while tolerating glyph ID reordering across a subset.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
@@ -18,7 +18,8 @@ Help people turn a brief into a font they can use, trust and refine in their own
 | C3 | Proven | A typed name keeps its intended appearance | [Meridian field study](meridian/) at two viewport widths restores Ł through delivery. The 79,832-byte kit retains ℤ too. [Clean replay](meridian/replay.py) checks all outputs, omission and source gaps. Persian and Han still fall back. |
 | C4 | Proven | A fresh agent delivers a usable web font | [Sprout Log](sprout/) carries the editable kit and browser evidence. A missing OFL notice failed before export. Reopened files matched all 578 outlines and metrics. The custom preview is a separate hand edit. |
 | C8 | Proven | A creator can start from an empty grid | A fresh agent drew [Jetty Signal](arcade/jetty/) with only the CLI and generated instructions. All figures advance 512 units. The beacon colon resembles two plus signs at 16 px. [Replay](arcade/replay.py) verifies the timer and shaped proof. |
-| C9 | Active | A creator redraws one detail visually | Exercise a small brush, proof, conditional export and safe CLI apply. Test linked neighbors, a stale edit, and opening the result again. |
+| C9 | Proven | A creator redraws one detail visually | [Offline studio](arcade/README.md#paint-instead-of-editing-rows) edits a real tile and exports conditional JSON. [Chromium](arcade/studio_test.py) reproduced the revised TTF, protected the linked donor, detached a dependent, caught a stale edit and added a symbol at phone width. |
+| C10 | Active | A creator can verify an export against a trusted baseline | Compare outline commands and horizontal metrics by mapping in the Rust SDK. Recheck both fonts, the revision and the web kit. Detect deliberate damage and an unexpected change outside the allowed set. |
 | C5 | Proven | One detail changes safely | [Replay](arcade/replay.py) checks every drawing and advance after moving the ! dot, applying a zero patch, rejecting the stale version and building again. Compare [the result](arcade/proof/revised-16.png) at native size. Single writer only. |
 | C7 | Next | A creator chooses to keep the result | With consent, observe real use and a return for a change. Record time to first useful preview, manual interventions, rejections, fallback incidents and whether the revised font stayed in use. Separate agent completion from human preference. |
 

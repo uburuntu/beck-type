@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Glyphry · Tile studio</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17383a;--paper:#fff9e9;--red:#bc4326;--mint:#a8e9bc}
+body{margin:0;background:#f1eddd;color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+header{background:var(--ink);color:var(--paper)}
+main,header>div{max-width:1090px;margin:auto;padding:22px 28px}
+header>div,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header strong{font-size:24px;letter-spacing:-1px}
+header strong::before{content:"";display:inline-block;width:9px;height:9px;background:var(--mint);box-shadow:10px 0 #ffca58,0 -10px #ff8054;margin-right:22px}
+header small,.label{font:bold 12px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.5px}
+header small{color:var(--mint)}
+h1{font-size:clamp(30px,4vw,48px);letter-spacing:-1.6px;margin:0 0 16px}
+h2{font-size:18px;margin:0}
+section{background:var(--paper);padding:20px;border:1px solid #c9c5b3;border-radius:14px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(260px,0.9fr) minmax(0,1.5fr);gap:18px}
+aside{display:grid;gap:16px;min-width:0;align-content:start}
+button,input{font:inherit;color:inherit;border:1px solid #b6b39e;background:#fffdf5;border-radius:7px;padding:8px 12px;min-width:0}
+button{cursor:pointer;font-weight:650}
+button:enabled:hover{background:#ffdc86;color:var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e88332;outline-offset:2px}
+input{width:100%;margin:6px 0}
+#code{color:var(--red);font-weight:bold}
+#grid{display:block;margin:auto;touch-action:none;cursor:crosshair}
+.pad{margin:16px 0;background:#e8e4d4;overflow:auto;padding:14px 0;border-radius:6px}
+#save{background:var(--ink);color:white}
+#save:hover:enabled{background:#286453}
+#tiles{margin-top:12px;max-height:185px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(35px,1fr));gap:4px}
+#tiles button{padding:0;height:36px;font-size:18px}
+#tiles [aria-pressed=true]{background:var(--ink);color:white}
+.swatch{overflow:auto;margin:9px 0;border-radius:6px;background:#ffdb7d;padding:13px}
+.swatch.dark{background:var(--ink)}
+.swatch canvas{display:block}
+#status{min-height:44px;margin:12px 0 0}
+.help{font-size:13px;margin-bottom:0}
+code{overflow-wrap:anywhere}
+@media(max-width:720px){.layout{grid-template-columns:1fr}main,header>div{padding:14px}section{padding:14px}#tiles{max-height:122px}}
+</style>
+<header><div><strong>Glyphry</strong><small>Tile studio &nbsp; / &nbsp; Offline</small></div></header>
+<main>
+<h1 id="family"></h1>
+<div class="layout">
+<section>
+<div class="bar"><h2 id="tile"></h2><span id="code"></span></div>
+<div class="pad"><canvas id="grid" tabindex="0" aria-label="Pixel editor. Arrow keys move, space toggles ink."></canvas></div>
+<div class="bar"><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save patch</button></div>
+<p id="status" role="status"></p>
+<p class="help">Drag to paint or erase. Use the arrow keys and Space for single pixels. The red line marks the baseline.</p>
+</section>
+<aside>
+<section>
+<div class="bar"><h2>Live lettering</h2><span class="label">1× &nbsp; 2× &nbsp; 4×</span></div>
+<input id="sample" aria-label="Sample text" maxlength="100" spellcheck="false">
+<div class="swatch"><canvas id="small"></canvas></div>
+<div class="swatch dark"><canvas id="medium"></canvas></div>
+<div class="swatch"><canvas id="large"></canvas></div>
+<div class="help">Grid preview before shaping. Red blocks mark missing tiles.</div>
+</section>
+<section>
+<div class="bar"><h2>Choose a tile</h2><span id="count" class="label"></span></div>
+<div id="tiles"></div>
+<div class="bar"><input id="new" placeholder="Type one character to find or add" aria-label="Find or add a character" style="flex:1"><button id="add">Open</button></div>
+<label>New tile width <input id="width" value="8" type="number" min="1" max="64" style="width:80px"></label>
+</section>
+</aside>
+</div>
+<p>Download one change at a time. Apply from the project folder with <code id="apply"></code>. Generate a new studio page to review the saved font source.</p>
+</main>
+<script id="project" type="application/json">GLYPHRY_DATA</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {family,tiles}=JSON.parse($("project").textContent);
+$("family").textContent=family;
+const chars=Object.keys(tiles).filter(c=>c.trim());
+$("count").textContent=chars.length+" drawings";
+const grid=$("grid"), ctx=grid.getContext("2d"), buttons=new Map(), drafts=new Map();
+const ink="#17383a", red="#f37148";
+let selected, rows, cell, historyStack, brush, cursor=[0,0], keyboard=false;
+const name=c=>"U+"+c.codePointAt(0).toString(16).toUpperCase().padStart(4,"0");
+function select(c){
+  if(!c || [...c].length!==1 || !c.trim()){
+    $("status").textContent="Choose one non-space character.";return;
+  }
+  const tile=tiles[c];
+  buttons.get(selected)?.setAttribute("aria-pressed","false");
+  selected=c;
+  buttons.get(c)?.setAttribute("aria-pressed","true");
+  let w=Math.min(64,Math.max(1,Math.round(Number($("width").value)||8)));
+  if(!drafts.has(c))drafts.set(c,{rows:tile?.resolved.slice()||Array(16).fill(".".repeat(w)),undo:[]});
+  const draft=drafts.get(c);
+  rows=draft.rows; historyStack=draft.undo;
+  cursor=[0,0];keyboard=false;
+  $("tile").textContent=c+"  ·  "+rows[0].length+" × 16";
+  $("code").textContent=name(c);
+  $("apply").textContent="glyphry apply . "+name(c)+".patch";
+  if(!$("sample").value.includes(c))$("sample").value=[chars[0]||c,c,chars.at(-1)||c," ",c,c,c].join("");
+  resize();
+}
+function resize(){
+  cell=Math.max(10,Math.min(26,Math.floor((grid.parentElement.clientWidth-16)/rows[0].length)));
+  grid.width=cell*rows[0].length;grid.height=cell*16;
+  render();
+}
+function paint(context,tile,x0,scale,color){
+  tile.forEach((line,y)=>[...line].forEach((value,x)=>{
+    if(value==="#"){context.fillStyle=color;context.fillRect(x0+x*scale,y*scale,scale,scale)}
+  }));
+}
+function preview(){
+  const word=[...$("sample").value.normalize("NFC")].map(c=>c===selected?rows:tiles[c]?.resolved);
+  for(const [id,scale] of [["small",1],["medium",2],["large",4]]){
+    const surface=$(id), pen=surface.getContext("2d");
+    surface.width=scale*word.reduce((sum,t)=>sum+(t?.[0].length??7)+1,0);
+    surface.height=scale*16;
+    let x=0;
+    for(const tile of word){
+      if(tile)paint(pen,tile,x,scale,id==="medium"?"#fff9e9":ink);
+      else{pen.fillStyle=red;pen.fillRect(x,scale*3,7*scale,9*scale)}
+      x+=scale*((tile?.[0].length??7)+1);
+    }
+  }
+}
+function render(){
+  ctx.fillStyle="#fffdf5";ctx.fillRect(0,0,grid.width,grid.height);
+  paint(ctx,rows,0,cell,ink);
+  ctx.fillStyle="#b8b6a677";
+  for(let y=0;y<16;y++)ctx.fillRect(0,y*cell,grid.width,1);
+  for(let x=0;x<rows[0].length;x++)ctx.fillRect(x*cell,0,1,grid.height);
+  ctx.fillStyle=red;ctx.fillRect(0,12*cell-1,grid.width,2);
+  if(keyboard){ctx.strokeStyle=red;ctx.lineWidth=2;ctx.strokeRect(cursor[0]*cell+2,cursor[1]*cell+2,cell-4,cell-4)}
+  const tile=tiles[selected];
+  const changed=rows.some((line,i)=>line!==tile?.resolved[i]);
+  $("save").disabled=!!tile?.linked||!changed||!rows.some(r=>r.includes("#"));
+  $("undo").disabled=!historyStack.length;
+  $("reset").disabled=!historyStack.length;
+  $("status").textContent=tile?.linked?"Shared with "+tile.linked+". Change those links first to protect their drawings.":
+    typeof tile?.before==="string"?"Linked to "+tile.before+". A patch gives this tile its own drawing.":
+    !tile?"New tile. Paint at least one pixel.":changed?"Only this drawing will change.":"Choose a cell to start drawing.";
+  preview();
+}
+function put(x,y,value){
+  const row=rows[y];
+  rows[y]=row.slice(0,x)+value+row.slice(x+1);
+}
+function point(e){
+  const r=grid.getBoundingClientRect();
+  return [Math.max(0,Math.min(rows[0].length-1,Math.floor((e.clientX-r.left)/cell))),Math.max(0,Math.min(15,Math.floor((e.clientY-r.top)/cell)))];
+}
+grid.onpointerdown=e=>{
+  if(brush || e.button!==0)return;
+  grid.setPointerCapture(e.pointerId);keyboard=false;
+  const [x,y]=point(e);
+  historyStack.push(rows.slice());brush={x,y,value:rows[y][x]==="#"?".":"#",id:e.pointerId};
+  put(x,y,brush.value);render();
+};
+grid.onpointermove=e=>{
+  if(!brush||brush.id!==e.pointerId)return;
+  const [x,y]=point(e),dx=x-brush.x,dy=y-brush.y,n=Math.max(Math.abs(dx),Math.abs(dy));
+  for(let i=1;i<=n;i++)put(Math.round(brush.x+dx*i/n),Math.round(brush.y+dy*i/n),brush.value);
+  brush.x=x;brush.y=y;render();
+};
+grid.onlostpointercapture=()=>{brush=null};
+grid.onkeydown=e=>{
+  const step={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!step && e.key!==" ")return;
+  e.preventDefault();keyboard=true;
+  if(step)cursor=cursor.map((v,i)=>Math.max(0,Math.min([rows[0].length,16][i]-1,v+step[i])));
+  else{historyStack.push(rows.slice());const [x,y]=cursor;put(x,y,rows[y][x]==="#"?".":"#")}
+  render();
+};
+$("undo").onclick=()=>{rows.splice(0,16,...historyStack.pop());render()};
+$("reset").onclick=()=>{drafts.delete(selected);select(selected)};
+$("sample").oninput=preview;
+$("save").onclick=()=>{
+  const tile=tiles[selected];
+  const patch={target:selected,before:tile?.before??null,resolved:tile?.resolved??null,after:rows};
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(patch,null,2)],{type:"application/json"}));
+  a.download=name(selected)+".patch";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+$("add").onclick=()=>select($("new").value);
+$("new").onkeydown=e=>{if(e.key==="Enter")$("add").click()};
+for(const c of chars){
+  const b=document.createElement("button");b.textContent=c;b.title=name(c);b.onclick=()=>select(c);
+  buttons.set(c,b);$("tiles").append(b);
+}
+$("sample").value=tiles["0"]?(tiles["О"]?"O0О  105080":"01:23  105080"):"";
+select(tiles["0"]?"0":chars[0]||"A");
+window.onresize=resize;
+</script>
+</html>

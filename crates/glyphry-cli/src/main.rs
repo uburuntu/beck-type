@@ -7,6 +7,7 @@ const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
   init NEW_DIR FAMILY              Start a private grid project
+  studio DIR NEW.html              Draw a grid patch offline
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
@@ -22,9 +23,18 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(
-            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","init","proof","build","inspect","propose","apply","web"]}),
+            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","init","studio","proof","build","inspect","propose","apply","web"]}),
         ),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["studio", dir, dest] => {
+            use std::io::Write;
+            let html = glyphry::studio::page(Path::new(dir))?;
+            fs::File::create_new(dest)
+                .map_err(|_| "choose a new HTML path")?
+                .write_all(html.as_bytes())
+                .map_err(|_| "cannot write HTML")?;
+            Ok(json!({"bytes":html.len(),"next":"Open the local HTML file and download a patch"}))
+        }
         ["proof", font, text, dest] => {
             use std::io::Write;
             let data = read(font)?;

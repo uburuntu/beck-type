@@ -27,3 +27,8 @@ This draft makes no rights claims. Before sharing, verify ownership and
 license. For an OFL project, supply the correct OFL.txt, update copyright,
 set draft to false and replace notice_sha256 with the SHA-256 of OFL.txt.
 Keep this folder with version history. Avoid simultaneous writers.
+
+For a visual brush run `glyphry studio . draw.html` and open draw.html
+locally. Download a patch, place it in the project and use
+`glyphry apply . U+0041.patch` for A. Use the actual downloaded filename
+for other characters. Regenerate the snapshot after applying.

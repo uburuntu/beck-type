@@ -4,6 +4,7 @@ use document::Document;
 pub mod grid;
 pub mod proof;
 pub mod repair;
+pub mod studio;
 pub mod web;
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};

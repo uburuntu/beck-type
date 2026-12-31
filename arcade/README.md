@@ -91,3 +91,23 @@ The proof traces shaped outlines directly, with no font installation,
 browser fallback or hinting. View at 100% to compare 16, 32 and 64 px.
 Red blocks indicate missing glyphs. The SVG contains the visible artwork.
 Use synthetic text for proofs that you plan to share.
+
+## Paint instead of editing rows
+
+```sh
+glyphry studio my-orchard orchard.html
+```
+
+Open orchard.html locally or serve its directory on loopback. Select a
+tile and drag to paint or erase. Type one character to find or add it.
+Try a name in the preview. Download a patch and move it beside art.json.
+For zero the file is U+0030.patch. Run
+`glyphry apply my-orchard my-orchard/U+0030.patch`, then open a new
+studio snapshot. See [a worked example](proof/studio.png).
+
+The page contains a snapshot of every drawing. It sends no requests
+and keeps unsaved changes only until reload. Each preview shows the
+selected edit against the saved neighbors. A shared donor cannot change
+through a single patch. Edit its dependent first to detach it, then
+regenerate the studio. Use the real TTF for shaping and browser proofs.
+Replay in Chromium with `python3 arcade/studio_test.py` using Playwright.

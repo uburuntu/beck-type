@@ -66,23 +66,28 @@ fn contours(rows: &[String]) -> Vec<Vec<Point>> {
     paths
 }
 
+pub(crate) fn validate(c: char, rows: &[String]) -> Result<(), String> {
+    if rows.len() != 16
+        || !(1..=64).contains(&rows[0].len())
+        || rows
+            .iter()
+            .any(|r| r.len() != rows[0].len() || !r.bytes().all(|b| matches!(b, b'#' | b'.')))
+        || rows.iter().any(|r| r.contains('#')) == c.is_whitespace()
+    {
+        return Err(format!(
+            "invalid U+{:04X}: expected 16 equal rows of 1-64 dots or # cells, ink except for whitespace",
+            c as u32
+        ));
+    }
+    Ok(())
+}
+
 /// Validate all cells and convert artwork into closed TrueType contours.
 pub fn compile(art: &Art, family: &str, copyright: &str) -> Result<Vec<u8>, String> {
     let mut glyphs = vec![];
     for &c in art.keys() {
         let rows = resolve(art, c)?;
-        if rows.len() != 16
-            || !(1..=64).contains(&rows[0].len())
-            || rows
-                .iter()
-                .any(|r| r.len() != rows[0].len() || !r.bytes().all(|b| matches!(b, b'#' | b'.')))
-            || rows.iter().any(|r| r.contains('#')) == c.is_whitespace()
-        {
-            return Err(format!(
-                "invalid U+{:04X}: expected 16 equal rows of 1-64 dots or # cells, ink except for whitespace",
-                c as u32
-            ));
-        }
+        validate(c, rows)?;
         glyphs.push((c as u32, rows[0].len() + 1, contours(rows)));
     }
     super::python(
