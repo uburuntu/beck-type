@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 1440 900" fill="none" stroke-linejoin="round" stroke-linecap="round"
+     role="img" aria-label="Mallow, a mouse with round glasses, reads a book in a sunny greenhouse.">
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#92d4cf"/><stop offset=".52" stop-color="#fef6b5"/><stop offset="1" stop-color="#ffcf77"/>
+  </linearGradient>
+  <linearGradient id="wood" x2=".2" y2="1">
+    <stop stop-color="#ffc060"/><stop offset=".2" stop-color="#e58744"/><stop offset="1" stop-color="#9a4334"/>
+  </linearGradient>
+  <linearGradient id="shelf" x2="0" y2="1">
+    <stop stop-color="#d98640"/><stop offset=".45" stop-color="#ae5838"/><stop offset="1" stop-color="#753934"/>
+  </linearGradient>
+  <linearGradient id="fur" x1=".45" x2=".52" y2="1">
+    <stop stop-color="#f6af63"/><stop offset="1" stop-color="#c86739"/>
+  </linearGradient>
+  <linearGradient id="snout" x2="0" y2="1">
+    <stop stop-color="#ffefbb"/><stop offset="1" stop-color="#ffd793"/>
+  </linearGradient>
+  <linearGradient id="blush" x2="0" y2="1">
+    <stop stop-color="#ff9f78"/><stop offset="1" stop-color="#f67b65"/>
+  </linearGradient>
+  <linearGradient id="teal" x1=".5" x2=".5" y2="1">
+    <stop stop-color="#44aaa0"/><stop offset="1" stop-color="#156867"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2=".6" y2=".7">
+    <stop stop-color="#c4d955"/><stop offset="1" stop-color="#57a64f"/>
+  </linearGradient>
+  <linearGradient id="fern" x1="0" y1="0" x2=".7" y2="1">
+    <stop stop-color="#77bf6a"/><stop offset="1" stop-color="#318362"/>
+  </linearGradient>
+  <radialGradient id="sun" cx=".52" cy=".4" r=".5">
+    <stop stop-color="#fffce1"/><stop offset=".32" stop-color="#fffede" stop-opacity=".5"/><stop offset="1" stop-color="#fff4a5" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="shade" rx=".5" ry=".5" r=".7">
+    <stop offset=".68" stop-color="#6b3416" stop-opacity="0"/><stop offset="1" stop-color="#522120" stop-opacity=".24"/>
+  </radialGradient>
+  <pattern id="bars" width="236" height="244" patternUnits="userSpaceOnUse">
+    <path d="M7 0V236H236" stroke="#aa7142" stroke-width="15"/>
+    <path d="M10 0V233H236" stroke="#f5ba60" stroke-width="10"/>
+    <path d="M14 0V229H236" stroke="#ffe999" stroke-width="4"/>
+  </pattern>
+  <g id="small-leaf">
+    <path fill="currentColor" d="M0 0C-18 -3 -44 -35 -21 -65Q-16 -72 0 -86C30 -59 41 -18 0 0Z"/>
+    <path fill="#fff3a0" opacity=".45" d="M0 0Q-11 -29 -1 -64Q-1 -36 0 0"/>
+  </g>
+  <g id="blade" stroke="#30654f" stroke-width="3.5">
+    <path fill="currentColor" d="M0 0C-40 -7 -68 -57 -33 -112Q-24 -128 -5 -146C36 -126 69 -35 0 0Z"/>
+    <path fill="#fff79e" opacity=".18" stroke="none" d="M-1 -7Q5 -56 -5 -144Q-75 -61 -1 -7"/>
+    <path d="M2 34Q-6 -14 -2 -105M-3 -34L20 -57M-3 -56L-24 -75"/>
+  </g>
+  <g id="branch">
+    <path d="M0 0Q-60 -120 -13 -244" stroke="#356046" stroke-width="7"/>
+    <use xlink:href="#blade" transform="translate(-12 -230) rotate(17) scale(.7)" color="#83c85b"/>
+    <use xlink:href="#blade" transform="translate(-31 -185) rotate(-49) scale(.76)" color="#70b45a"/>
+    <use xlink:href="#blade" transform="translate(-28 -155) rotate(42) scale(.83)" color="#9fca53"/>
+    <use xlink:href="#blade" transform="translate(-35 -93) rotate(-54) scale(.9)" color="#4d9c5b"/>
+    <use xlink:href="#blade" transform="translate(-24 -61) rotate(50) scale(.93)" color="#69b056"/>
+  </g>
+  <g id="vine" stroke="#31744c" stroke-width="5">
+    <path d="M0 0C-10 86 53 172 -21 275"/>
+    <use xlink:href="#small-leaf" transform="translate(0 23) rotate(125) scale(.93)" color="#478e47"/>
+    <use xlink:href="#small-leaf" transform="translate(5 41) rotate(-140) scale(1.04)" color="#589d4c"/>
+    <use xlink:href="#small-leaf" transform="translate(14 92) rotate(115) scale(1.09)" color="#73b440"/>
+    <use xlink:href="#small-leaf" transform="translate(17 110) rotate(-123) scale(.89)" color="#6eb548"/>
+    <use xlink:href="#small-leaf" transform="translate(15 161) rotate(135) scale(.8)" color="#91c948"/>
+    <use xlink:href="#small-leaf" transform="translate(14 192) rotate(-132) scale(.78)" color="#6eb147"/>
+    <use xlink:href="#small-leaf" transform="translate(3 234) rotate(143) scale(.71)" color="#9cc745"/>
+    <use xlink:href="#small-leaf" transform="translate(-13 260) rotate(-161) scale(.63)" color="#93bf50"/>
+  </g>
+  <g id="daisy" stroke="#89472a" stroke-width="3.9">
+    <path fill="currentColor" d="M-14 -30 C-12 -76 34 -65 24 -22 C60 -55 83 -5 36 4 C79 25 43 65 17 30 C20 78 -31 68 -17 31 C-52 64 -74 15 -34 3 C-81 -13 -47 -60 -14 -30Z"/>
+    <circle r="21" fill="#ffb51e"/><path d="M-12 -3Q-11 -10 -3 -11" stroke="#fff490" stroke-width="6"/>
+  </g>
+  <g id="spark" fill="#fffce2">
+    <path d="M0 -27Q2 -3 20 0Q2 4 0 27Q-2 4 -20 0Q-2 -3 0 -27Z"/>
+  </g>
+  <g id="flower-pot" stroke="#74392a" stroke-width="6">
+    <path fill="#dc6243" d="M-82 -94L-60 -8Q-55 4 -42 7H42Q55 4 60 -8L82 -94Z"/>
+    <path fill="#ff9760" d="M-91 -120Q-91 -134 -77 -134H77Q91 -134 91 -120V-99Q91 -85 77 -85H-77Q-91 -85 -91 -99Z"/>
+    <path fill="#883233" opacity=".32" stroke="none" d="M-78 -81H77L74 -61Q-50 -65 -42 0Q-59 3 -61 -15Z"/>
+    <path d="M56 -64L48 -31M44 -17L44 -15M-19 -108H69" stroke="#ffc077" stroke-width="10"/>
+  </g>
+  <g id="books" stroke="#6a3928" stroke-width="5">
+    <path fill="#e56a4c" d="M-95 0H78C132 0 132 -64 78 -64H-95Z"/>
+    <path fill="#ffefbc" d="M-90 -12H76C103 -12 103 -50 76 -50H-90Q-80 -31 -90 -12Z"/>
+    <path d="M76 -36H-39M13 -24H-80" stroke="#e4b56c" stroke-width="3"/>
+    <g transform="rotate(-5 79 -62)">
+      <path fill="#227969" d="M-120 -68H50C104 -68 104 -132 50 -132H-120Z"/>
+      <path fill="#ffe4a3" d="M-116 -80H49C75 -80 75 -119 49 -119H-116Q-105 -100 -116 -80Z"/>
+      <path d="M-106 -99H-53M-90 -89H-8" stroke="#deae64" stroke-width="3"/>
+      <path fill="#ed5351" d="M23 -99H55Q50 -80 61 -48L39 -57L28 -39Q15 -84 23 -99Z"/>
+    </g>
+  </g>
+  <g id="ear" stroke="#743925" stroke-width="7">
+    <path fill="url(#fur)" d="M47 74C-6 126 -90 76 -97 0C-106 -79 -22 -123 44 -82C100 -47 99 25 47 74Z"/>
+    <path fill="url(#blush)" d="M12 48C-22 77 -73 28 -68 -14C-64 -60 -7 -78 32 -39Q67 -2 12 48Z" stroke="#b35032" stroke-width="4"/>
+    <path d="M-78 -29Q-64 -70 -24 -77M-7 -78L3 -76" stroke="#ffd689" stroke-width="9"/>
+  </g>
+  <g id="lens">
+    <circle r="69" fill="#ffedc9" fill-opacity=".31" stroke="#5d3226" stroke-width="9"/>
+    <path d="M-63 26A68 68 0 0 0 63 26" stroke="#a85826" stroke-width="5"/>
+    <path d="M-53 -18Q-49 -36 -33 -45M-20 -52L-16 -53" stroke="#fff9d7" stroke-width="8"/>
+  </g>
+  <g id="eye" fill="#4b2a23" stroke="none">
+    <ellipse rx="17.5" ry="25"/>
+    <ellipse fill="#fffdfa" cx="-5" cy="-9" rx="6.2" ry="7"/>
+    <circle fill="#e68647" cx="7" cy="13" r="3.4"/>
+  </g>
+</defs>
+
+<!-- The window and sun -->
+<rect width="1440" height="900" fill="url(#sky)"/>
+<circle cx="379" cy="145" r="335" fill="url(#sun)"/>
+<path fill="#eeeec2" d="M0 293Q70 185 233 198T508 254Q612 126 831 201V613H0Z"/>
+<path fill="#afd367" d="M0 299Q106 263 203 337Q334 276 458 357Q602 221 824 307V674H0Z"/>
+<path fill="#82bf59" d="M0 462Q94 320 197 410Q286 334 406 449Q586 312 773 406V672H0Z"/>
+<rect width="1440" height="556" fill="url(#bars)" transform="translate(0 -30)"/>
+<g stroke="#90502d" stroke-width="7" fill="url(#wood)">
+  <path d="M-40 595V307A371 371 0 0 1 702 307V595H656V307A325 325 0 0 0 6 307V595Z"/>
+  <path d="M1350 -40H1452V570H1350Z"/>
+</g>
+<path d="M13 350V307A318 318 0 0 1 649 307V367" stroke="#fff2a8" stroke-width="10"/>
+<path d="M54 -10H160L413 550H259ZM206 -10H244L517 550H450Z" fill="#ffffda" opacity=".25"/>
+<g opacity=".68" fill="#fffce1">
+  <circle cx="84" cy="235" r="12"/><circle cx="125" cy="187" r="8"/><circle cx="231" cy="115" r="13"/>
+  <circle cx="466" cy="87" r="15"/><circle cx="525" cy="166" r="8"/><circle cx="568" cy="295" r="13"/>
+  <circle cx="207" cy="53" r="6"/><circle cx="471" cy="369" r="16"/><circle cx="100" cy="285" r="8"/>
+</g>
+<use xlink:href="#branch" transform="translate(49 551) rotate(4) scale(1.06)"/>
+<use xlink:href="#branch" transform="translate(608 564) rotate(9) scale(-.9 .9)"/>
+<use xlink:href="#branch" transform="translate(19 558) rotate(50) scale(.79)"/>
+<use xlink:href="#branch" transform="translate(644 548) rotate(-32) scale(.79)"/>
+<use xlink:href="#branch" transform="translate(1366 534) rotate(18) scale(.98)"/>
+<use xlink:href="#vine" transform="translate(21 -48) scale(1.1)"/>
+<use xlink:href="#vine" transform="translate(117 -106) rotate(11) scale(.93)"/>
+<use xlink:href="#vine" transform="translate(180 -137) rotate(-6) scale(.7)"/>
+<use xlink:href="#vine" transform="translate(551 -113) rotate(6) scale(-.78 .78)"/>
+<use xlink:href="#vine" transform="translate(632 -99) scale(-1.12 1.12)"/>
+<use xlink:href="#vine" transform="translate(700 -116) rotate(10) scale(.9)"/>
+<use xlink:href="#vine" transform="translate(1418 -120) rotate(-7) scale(-1.3 1.3)"/>
+<use xlink:href="#daisy" transform="translate(43 86) rotate(-4) scale(.54)" color="#fff8c0"/>
+<use xlink:href="#daisy" transform="translate(612 113) rotate(15) scale(.45)" color="#fff8c0"/>
+<use xlink:href="#spark" transform="translate(155 145) scale(.85)"/>
+<use xlink:href="#spark" transform="translate(451 54) scale(.55)"/>
+<use xlink:href="#spark" transform="translate(568 226) scale(.8)"/>
+<!-- Mallow -->
+<g stroke="#643323" stroke-width="7">
+  <path fill="url(#fur)" d="M178 569Q164 452 276 394L383 394Q488 446 472 569Z"/>
+  <path fill="url(#teal)" d="M216 572Q209 470 248 415L284 401Q268 458 285 486H372Q389 444 368 400L402 418Q456 468 433 572Z"/>
+  <path fill="#f87746" d="M239 415Q334 461 413 407Q443 442 369 471L329 516L249 466Q225 449 239 415Z"/>
+  <path fill="#ffa347" d="M411 441Q477 406 496 476Q438 514 403 468Q445 508 390 540Q354 480 411 441Z"/>
+  <use xlink:href="#ear" transform="translate(216 219) rotate(-7) scale(1.06)"/>
+  <use xlink:href="#ear" transform="translate(440 219) rotate(7) scale(-1.06 1.06)"/>
+  <path fill="url(#fur)" d="M173 263Q209 200 286 182Q274 172 257 170Q285 138 323 160Q331 140 365 136Q353 161 364 181C442 191 480 243 492 300Q536 336 506 380C464 444 374 456 301 449C214 442 149 401 145 356Q141 334 157 312Q151 304 136 306Q140 283 164 284Z"/>
+  <path d="M185 264Q204 221 261 205M274 200L282 198M391 198Q420 205 439 225" stroke="#ffcd7a" stroke-width="8"/>
+  <path fill="url(#snout)" stroke="none" d="M168 367Q200 355 233 370Q268 380 291 354Q329 317 368 355Q397 380 421 367Q456 353 486 367Q460 433 331 447Q203 435 168 367Z"/>
+  <g stroke="none" fill="#f08865">
+    <ellipse cx="205" cy="367" rx="36" ry="22"/><ellipse cx="455" cy="367" rx="36" ry="22"/>
+  </g>
+  <path d="M188 366L180 376M206 368L201 378M454 367L448 376M470 367L465 374" stroke="#ffbf95" stroke-width="5"/>
+  <path d="M171 314L145 300M488 314L513 300M302 313Q330 294 355 313" stroke-width="9"/>
+  <use xlink:href="#lens" transform="translate(235 306)"/>
+  <use xlink:href="#lens" transform="translate(423 306)"/>
+  <use xlink:href="#eye" transform="translate(252 317)"/>
+  <use xlink:href="#eye" transform="translate(406 317)"/>
+  <path d="M243 221Q253 213 266 218M388 218Q400 212 413 221" stroke="#753c26" stroke-width="7"/>
+  <path fill="#ee8271" stroke-width="5" d="M304 378Q329 395 354 378Q351 412 330 413Q308 411 304 378Z"/>
+  <path d="M293 378Q310 385 329 370Q348 385 365 378M329 361V370" stroke-width="5"/>
+  <path d="M310 348C305 337 352 337 349 348Q345 364 329 364Q315 363 310 348Z" fill="#572722" stroke-width="5"/>
+  <path d="M318 346L325 345" stroke="#ffccab" stroke-width="5"/>
+  <path d="M184 377Q140 367 106 353M187 391Q139 397 107 415M473 377Q523 363 548 354M470 391Q510 398 547 414" stroke-width="4"/>
+  <use xlink:href="#blade" transform="translate(201 207) rotate(-79) scale(.48)" color="#71ba55"/>
+  <use xlink:href="#blade" transform="translate(206 205) rotate(-24) scale(.55)" color="#89c75b"/>
+  <use xlink:href="#daisy" transform="translate(202 205) rotate(7) scale(.9)" color="#fff9e1"/>
+</g>
+<!-- Counter -->
+<rect y="545" width="1440" height="362" fill="url(#shelf)"/>
+<g stroke="#743e2a" stroke-width="6">
+  <path d="M-4 544H1444V647H-4Z" fill="url(#wood)"/>
+  <path d="M0 634H1440" stroke="#fab259" stroke-width="8"/>
+  <path d="M0 568H1440M0 615H1440" stroke-width="3" opacity=".45"/>
+  <path d="M0 676H1440M0 842H1440M346 676V842M675 676V842M1273 676V842"/>
+  <path d="M0 683H1440M0 849H1440M353 683V834M682 683V834M1280 683V834" stroke="#e6924d" stroke-width="4"/>
+  <path d="M24 699Q128 692 215 704M81 707L162 708M524 816Q616 810 647 824M70 882Q219 871 444 884M537 866L696 867M1309 881Q1372 873 1420 887" stroke-width="3" opacity=".6"/>
+</g>
+<ellipse cx="312" cy="575" rx="256" ry="38" fill="#9e4a31" opacity=".48"/>
+<use xlink:href="#books" transform="translate(62 583) rotate(2) scale(.88)"/>
+<g fill="none" stroke="#38694b" stroke-width="6">
+  <path d="M576 519Q517 476 537 414M572 522Q583 403 641 368M576 507Q618 470 616 432"/>
+  <use xlink:href="#blade" transform="translate(583 465) rotate(51) scale(.57)" color="#92b749"/>
+  <use xlink:href="#blade" transform="translate(587 438) rotate(-31) scale(.46)" color="#b4c851"/>
+  <use xlink:href="#daisy" transform="translate(629 373) rotate(-8) scale(.66)" color="#ffb637"/>
+  <use xlink:href="#daisy" transform="translate(538 412) rotate(18) scale(.5)" color="#fffade"/>
+  <use xlink:href="#daisy" transform="translate(619 452) rotate(18) scale(.47)" color="#ff7c53"/>
+</g>
+<use xlink:href="#flower-pot" transform="translate(590 581) scale(.84)"/>
+<!-- The seed ledger and tiny paws -->
+<g stroke="#603326" stroke-width="6">
+  <path fill="#218073" d="M111 431Q226 406 329 466Q428 405 545 430L494 570Q402 563 356 594H302Q245 564 163 570Z"/>
+  <path fill="#fed07b" d="M136 415Q242 384 329 459Q416 389 520 415L477 558Q396 552 329 584Q258 552 179 558Z"/>
+  <path fill="#fff5cd" d="M143 404Q246 384 329 457Q413 388 513 404L473 541Q385 537 329 579Q273 537 184 541Z"/>
+  <path d="M329 460V571" stroke="#d5a55a" stroke-width="4"/>
+  <path d="M194 435Q240 431 292 461M197 450Q244 447 293 476M209 471Q253 468 283 489M382 515Q411 504 451 505" stroke="#deb67c" stroke-width="6"/>
+  <path d="M410 488Q410 457 437 444M413 474Q399 457 380 457" stroke="#669b57" stroke-width="6"/>
+  <path d="M410 466Q412 427 458 427Q453 458 410 466M407 468Q375 479 367 446Q397 440 407 468Z" fill="#7da84c" stroke="#659444" stroke-width="3"/>
+  <path d="M259 514L279 520L299 610L280 594L263 607Z" fill="#ef684d" stroke-width="4"/>
+  <g fill="#ffb987">
+    <path d="M175 539C102 555 99 474 143 467Q166 459 167 476Q195 467 193 491Q222 490 209 518Q200 536 175 539Z"/>
+    <path d="M484 539C555 555 560 474 516 467Q491 459 492 476Q464 467 466 491Q437 490 450 518Q459 536 484 539Z"/>
+  </g>
+  <path d="M167 476L160 488M193 491L187 503M492 476L499 488M466 491L472 503" stroke-width="4"/>
+</g>
+<use xlink:href="#spark" transform="translate(96 312) scale(.75)"/>
+<use xlink:href="#spark" transform="translate(568 323) scale(.55)"/>
+<use xlink:href="#spark" transform="translate(81 394) scale(.38)"/>
+<use xlink:href="#spark" transform="translate(468 129) scale(.42)"/>
+<use xlink:href="#spark" transform="translate(429 432) scale(.45)"/>
+<!-- Foreground leaves -->
+<use xlink:href="#branch" transform="translate(-26 940) rotate(35) scale(.8)"/>
+<use xlink:href="#branch" transform="translate(7 890) rotate(-1) scale(.76)"/>
+<use xlink:href="#branch" transform="translate(1458 912) rotate(-29) scale(1)"/>
+<use xlink:href="#branch" transform="translate(1429 895) rotate(15) scale(-.74 .74)"/>
+<use xlink:href="#daisy" transform="translate(42 802) rotate(-22) scale(.73)" color="#ffb527"/>
+<use xlink:href="#daisy" transform="translate(1396 824) rotate(12) scale(.83)" color="#fff5c5"/>
+<rect width="1440" height="900" fill="url(#shade)"/>
+</svg>

@@ -14,7 +14,7 @@ Open `proof.svg`. Keep the original by doing nothing, or run `glyphry apply . ze
 
 Copy an SVG from `art/` to start. Use one solid compound path with closed contours, no transforms or strokes. Keep the page fixed. Inkscape users can convert strokes to paths, union overlapping shapes, combine the contours and save a Plain SVG copy. Check the holes at a small size.
 
-To keep groups and live transforms in your illustration file, try `glyphry prepare . ready alternate.svg`. Review the outline in `ready/` and use it in your proposal. Keep separate objects apart. Append `--inkscape` to expand straight-segment strokes with Inkscape on PATH. A normal build uses only the accepted pages.
+To keep groups and live transforms in your illustration file, try `glyphry prepare . ready alternate.svg`. Review the outline in `ready/` and use it in your proposal. For overlapping objects, circles or brush strokes, append `--unite`. Use one opaque ink. Add `--cutout white` if white objects should erase earlier ink. Keep the layered original. For separate straight-segment strokes, `--inkscape` uses Inkscape on PATH. A normal build uses only the accepted pages.
 
 Every 1000 units make one em. The baseline is at y=700. The left and right margins belong to the drawing, and the page width sets its advance. Match the viewBox to the page. For a new letter, save the drawing outside `art/` and try `glyphry propose . --add B bowl.svg > new.patch`. For a redraw, save the proposed SVG **outside** `art/` and use propose with the exact mapping key. Group characters only if they should always share a drawing.
 

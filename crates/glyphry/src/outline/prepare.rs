@@ -1,6 +1,12 @@
 //! Convert single-ink SVG pages into editable compound paths for review.
 //! Runs the locally installed Inkscape only for explicitly requested strokes.
-use super::{Page, contours, geometry, source, svg};
+mod shapes;
+mod unite;
+use super::{
+    Page, contours,
+    geometry::{self, PathMode},
+    source, svg,
+};
 use crate::{digest, project, read, write};
 use kurbo::{Affine, BezPath};
 use roxmltree::Node;
@@ -26,7 +32,7 @@ impl Style {
     fn get<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
         self.0.get(name).map(String::as_str).unwrap_or(default)
     }
-    fn derive(&self, node: Node) -> Check<Self> {
+    fn derive(&self, node: Node, primitives: bool) -> Check<Self> {
         let mut s = self.clone();
         let mut seen = BTreeSet::new();
         let mut set = |key: &str, value: &str| -> Check<()> {
@@ -68,6 +74,7 @@ impl Style {
             }
             match a.name() {
                 "d" if node.has_tag_name((NS, "path")) => (),
+                k if primitives && shapes::attribute(node.tag_name().name(), k) => (),
                 "id" | "style" | "transform" => (),
                 k => set(k, a.value().trim())?,
             }
@@ -108,6 +115,7 @@ struct Layer {
     matrix: Affine,
     path: BezPath,
     id: Option<String>,
+    cutter: bool,
 }
 struct Scene {
     page: Page,
@@ -118,8 +126,8 @@ struct Scene {
 fn inert(n: Node) -> bool {
     n.is_comment() || n.is_text() && n.text().unwrap_or_default().trim().is_empty()
 }
-fn read_path(d: &str, stroke: bool) -> Check<BezPath> {
-    geometry::check_commands(d, stroke)?;
+fn read_path(d: &str, mode: PathMode) -> Check<BezPath> {
+    geometry::check_commands(d, mode)?;
     let mut p = BezPath::new();
     for (i, cmd) in svgtypes::SimplifyingPathParser::from(d).enumerate() {
         if i >= 2048 {
@@ -149,7 +157,7 @@ fn read_path(d: &str, stroke: bool) -> Check<BezPath> {
     Ok(p)
 }
 impl Scene {
-    fn read(page: Page, source: &str) -> Check<Self> {
+    fn read(page: Page, source: &str, mode: &Method) -> Check<Self> {
         if source.len() > 256 * 1024 {
             return Err("SVG exceeds 256 KiB".into());
         }
@@ -172,13 +180,21 @@ impl Scene {
             layers: vec![],
             ink: String::new(),
         };
-        result.visit(root, Style::default(), Affine::IDENTITY, 0)?;
+        result.visit(root, Style::default(), Affine::IDENTITY, 0, mode)?;
         if result.layers.is_empty() {
             return Err("empty artwork".into());
         }
         Ok(result)
     }
-    fn visit(&mut self, node: Node, parent: Style, outer: Affine, depth: usize) -> Check<()> {
+    fn visit(
+        &mut self,
+        node: Node,
+        parent: Style,
+        outer: Affine,
+        depth: usize,
+        mode: &Method,
+    ) -> Check<()> {
+        let unite = matches!(mode, Method::Unite(_));
         if depth > 8 {
             return Err("too many nested groups".into());
         }
@@ -191,7 +207,12 @@ impl Scene {
             {
                 continue;
             }
-            let style = parent.derive(child)?;
+            if !unite && shapes::supported(child.tag_name().name()) {
+                return Err(
+                    "use --unite for basic SVG shapes or convert them to paths first".into(),
+                );
+            }
+            let style = parent.derive(child, unite)?;
             let mut matrix = outer;
             if let Some(t) = child.attribute("transform") {
                 let m = t
@@ -206,10 +227,12 @@ impl Scene {
                 }
             }
             if child.has_tag_name((NS, "g")) {
-                self.visit(child, style, matrix, depth + 1)?;
+                self.visit(child, style, matrix, depth + 1, mode)?;
                 continue;
             }
-            if !child.has_tag_name((NS, "path"))
+            let tag = child.tag_name();
+            if tag.namespace() != Some(NS)
+                || !(tag.name() == "path" || unite && shapes::supported(tag.name()))
                 || !child.children().all(inert)
                 || self.layers.len() >= 32
             {
@@ -221,16 +244,38 @@ impl Scene {
                 return Err(PROFILE.into());
             }
             let c = if stroke != "none" { stroke } else { fill };
-            if !self.ink.is_empty() && self.ink != c {
-                return Err("multiple inks. Cut holes into a compound path".into());
+            let cutter = matches!(mode, Method::Unite(Some(color)) if color == c);
+            if !cutter {
+                if !self.ink.is_empty() && self.ink != c {
+                    return Err(if unite {
+                        format!(
+                            "found both {} and {c}. Use one ink and choose an explicit --cutout COLOR for holes",
+                            self.ink
+                        )
+                    } else {
+                        "multiple inks. Cut holes into a compound path or use --unite --cutout COLOR".into()
+                    });
+                }
+                self.ink = c.to_owned();
             }
-            self.ink = c.to_owned();
-            let path = read_path(child.attribute("d").ok_or("missing d")?, stroke != "none")?;
+            let path = if tag.name() == "path" {
+                let policy = if stroke == "none" {
+                    PathMode::Filled
+                } else if unite {
+                    PathMode::Stroke
+                } else {
+                    PathMode::StraightStroke
+                };
+                read_path(child.attribute("d").ok_or("missing d")?, policy)?
+            } else {
+                shapes::path(child, stroke != "none", unite::tolerance(matrix)?)?
+            };
             self.layers.push(Layer {
                 style,
                 matrix,
                 path,
                 id: None,
+                cutter,
             });
         }
         Ok(())
@@ -254,7 +299,12 @@ impl Scene {
         }
         // Independent ink objects cannot overlap, touch, or fill another
         // object's ink. A separate island inside a counter is fine.
-        contours::validate(&all, false).map_err(|e| format!("check separate shapes: {e}"))?;
+        contours::validate(&all, false).map_err(|e| {
+            format!(
+                "check separate shapes: {}. To paint overlaps, try --unite",
+                e.svg(self.page.baseline)
+            )
+        })?;
         let (w, y, h, c) = (self.width, self.page.top, self.page.height, self.ink);
         let svg = format!(
             r#"<svg xmlns="{NS}" width="{w}" height="{h}" viewBox="0 {y} {w} {h}"><path fill="{c}" fill-rule="evenodd" d="{joined}"/></svg>"#
@@ -293,7 +343,7 @@ fn expand(scenes: &mut [Option<Scene>], strokes: Strokes) -> Check<BTreeMap<Stri
     }
     if strokes == Strokes::Reject {
         return Err(
-            "convert strokes to paths in your editor or opt into local Inkscape with --inkscape"
+            "try --unite for overlapping ink and curved strokes or --inkscape for separate straight strokes"
                 .into(),
         );
     }
@@ -343,7 +393,7 @@ fn expand(scenes: &mut [Option<Scene>], strokes: Strokes) -> Check<BTreeMap<Stri
         {
             return Err("unexpected Inkscape output".into());
         }
-        let style = Style::default().derive(child)?;
+        let style = Style::default().derive(child, false)?;
         let id = child.attribute("id").ok_or("missing stroke identity")?;
         if !expected.remove(id)
             || style.get("stroke", "none") != "none"
@@ -354,7 +404,10 @@ fn expand(scenes: &mut [Option<Scene>], strokes: Strokes) -> Check<BTreeMap<Stri
         }
         map.insert(
             id.to_owned(),
-            read_path(child.attribute("d").ok_or("missing stroke d")?, false)?,
+            read_path(
+                child.attribute("d").ok_or("missing stroke d")?,
+                PathMode::Filled,
+            )?,
         );
     }
     if !expected.is_empty() {
@@ -363,14 +416,28 @@ fn expand(scenes: &mut [Option<Scene>], strokes: Strokes) -> Check<BTreeMap<Stri
     Ok(map)
 }
 
-/// Expanding live strokes uses a separate program. Closed, filled artwork
-/// and previously prepared pages always work without it.
+/// Options for preparing disjoint paths. For overlapping artwork and
+/// native curve expansion use [unite] instead.
 #[derive(Clone, Copy, PartialEq, Eq, Default)]
 pub enum Strokes {
     #[default]
     Reject,
     /// Pass only reconstructed numeric paths to Inkscape on PATH.
     Inkscape,
+}
+
+enum Method {
+    Separate(Strokes),
+    Unite(Option<String>),
+}
+impl Method {
+    fn unite(cutout: Option<&str>) -> Check<Self> {
+        let cutter = cutout.map(color).transpose()?;
+        if cutter.as_deref() == Some("none") {
+            return Err("choose an opaque cutout color or omit --cutout".into());
+        }
+        Ok(Self::Unite(cutter))
+    }
 }
 
 /// One page for side-by-side review against the original source.
@@ -389,30 +456,54 @@ pub fn pages(
     sources: &BTreeMap<String, String>,
     strokes: Strokes,
 ) -> Check<BTreeMap<String, Prepared>> {
+    convert(page, sources, &Method::Separate(strokes))
+}
+
+/// Paint overlapping shapes in SVG order. All ink must have one opaque
+/// color. Objects painted in the optional cutout color remove earlier
+/// ink. Stroke expansion and curve operations run locally in Rust.
+pub fn unite(
+    page: Page,
+    sources: &BTreeMap<String, String>,
+    cutout: Option<&str>,
+) -> Check<BTreeMap<String, Prepared>> {
+    convert(page, sources, &Method::unite(cutout)?)
+}
+
+fn convert(
+    page: Page,
+    sources: &BTreeMap<String, String>,
+    mode: &Method,
+) -> Check<BTreeMap<String, Prepared>> {
     if !(1..=256).contains(&sources.len()) {
         return Err("prepare 1 to 256 SVG pages at a time".into());
     }
     let mut scenes = Vec::new();
     for (name, svg) in sources {
-        if svg::parse(&page, svg).is_ok() {
+        if matches!(mode, Method::Separate(_)) && svg::parse(&page, svg).is_ok() {
             scenes.push(None);
         } else {
             scenes.push(Some(
-                Scene::read(page, svg).map_err(|e| format!("{name}: {e}"))?,
+                Scene::read(page, svg, mode).map_err(|e| format!("{name}: {e}"))?,
             ));
         }
     }
-    let expanded = expand(&mut scenes, strokes)?;
+    let expanded = match mode {
+        Method::Separate(strokes) => expand(&mut scenes, *strokes)?,
+        Method::Unite(_) => BTreeMap::new(),
+    };
     let mut ready = BTreeMap::new();
     for ((name, original), scene) in sources.iter().zip(scenes) {
         let (drawing, used) = if let Some(scene) = scene {
-            let used = scene.layers.iter().any(|l| l.id.is_some());
-            (
-                scene
-                    .finish(&expanded)
-                    .map_err(|e| format!("{name}: {e}"))?,
-                used,
-            )
+            let used = scene
+                .layers
+                .iter()
+                .any(|l| l.style.get("stroke", "none") != "none");
+            let result = match mode {
+                Method::Separate(_) => scene.finish(&expanded),
+                Method::Unite(_) => unite::finish(&scene),
+            };
+            (result.map_err(|e| format!("{name}: {e}"))?, used)
         } else {
             (original.clone(), false)
         };
@@ -440,6 +531,21 @@ pub fn stage(
     inputs: &[impl AsRef<Path>],
     strokes: Strokes,
 ) -> Check<Value> {
+    save(dir, dest, inputs, &Method::Separate(strokes))
+}
+
+/// Stage [unite] output in a new directory. The accepted source and
+/// original SVG pages remain untouched during review.
+pub fn stage_united(
+    dir: &Path,
+    dest: &Path,
+    inputs: &[impl AsRef<Path>],
+    cutout: Option<&str>,
+) -> Check<Value> {
+    save(dir, dest, inputs, &Method::unite(cutout)?)
+}
+
+fn save(dir: &Path, dest: &Path, inputs: &[impl AsRef<Path>], mode: &Method) -> Check<Value> {
     if !(1..=256).contains(&inputs.len()) {
         return Err("prepare 1 to 256 SVG pages at a time".into());
     }
@@ -482,13 +588,13 @@ pub fn stage(
             fs::read_to_string(path).map_err(|_| format!("cannot read UTF-8 {name}"))?,
         );
     }
-    let drawings = pages(design.page, &sources, strokes)?;
+    let drawings = convert(design.page, &sources, mode)?;
     let parent = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
         .unwrap_or(Path::new("."));
     let stage = tempfile::tempdir_in(parent)
-        .map_err(|_| "cannot stage in the requested parent directory")?;
+        .map_err(|_| "cannot stage prepared pages. Choose a new directory inside an existing writable folder")?;
     let mut files = BTreeMap::new();
     for (name, drawing) in &drawings {
         write(stage.path(), name, drawing.svg.as_bytes())?;
@@ -517,7 +623,11 @@ pub fn stage(
     if dest.symlink_metadata().is_ok() || fs::rename(stage.path(), dest).is_err() {
         return Err("choose a new directory for the prepared pages".into());
     }
-    Ok(json!({"outline_sha256":digest(&manifest),"files":files}))
+    let mut result = json!({"outline_sha256":digest(&manifest),"files":files});
+    if let Method::Unite(cutout) = mode {
+        result["unite"] = json!({"cutout":cutout,"order":"document"});
+    }
+    Ok(result)
 }
 
 #[cfg(test)]

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0fb9d0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; img-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>SPLASH! · Duck rescue</title>
+<style>
+@font-face{font-family:Splash;src:url("data:font/ttf;base64,{{FONT}}") format("truetype");font-style:normal;font-weight:400;font-display:swap}
+{{STYLES}}
+</style>
+</head>
+<body data-scene="home">
+{{ART}}
+<svg width="0" height="0" id="icons" aria-hidden="true">
+  <defs>
+    <g id="i-play">
+      <path fill="currentColor" d="M5 5Q5 0 10 3L29 14Q32 16 29 19L10 30Q5 32 5 27Z"/>
+    </g>
+    <g id="i-pause" fill="currentColor"><rect x="5" y="3" rx="3.5" width="8.5" height="26"/><rect x="18.5" y="3" rx="3.5" width="8.5" height="26"/></g>
+    <g id="i-retry" fill="none" stroke="currentColor" stroke-width="4.6">
+      <path d="M5 10A12 12 0 1 1 5 22M4 3L4 12L13 12"/>
+    </g>
+    <g id="i-grid" fill="currentColor">
+      <rect x="2" y="2" rx="3" width="12" height="12"/><rect x="18" y="2" rx="3" width="12" height="12"/>
+      <rect x="2" y="18" rx="3" width="12" height="12"/><rect x="18" y="18" rx="3" width="12" height="12"/>
+    </g>
+    <g id="i-help" fill="none" stroke="currentColor" stroke-width="5.8">
+      <path d="M8 11C8 0 25 0 25 10C25 17 16 15 16 21M16 28v.5"/>
+    </g>
+    <g id="i-home" fill="currentColor"><path d="M2 15L14 3Q16 1 18 3L30 15Q32 18 28 18H27V27Q27 30 24 30H20V21H12V30H8Q5 30 5 27V18H4Q0 18 2 15"/></g>
+    <g id="i-back" fill="none" stroke="currentColor" stroke-width="5"><path d="M14 5L3 16L14 27M4 16H28"/></g>
+    <g id="i-lock"><path d="M9 16V10A7 7 0 1 1 23 10V16" fill="none" stroke="currentColor" stroke-width="4"/><rect x="4" y="13" width="24" height="17" rx="4" fill="currentColor"/><path stroke="#126696" stroke-width="4" d="M16 20v4"/></g>
+    <g id="i-next" fill="none" stroke="currentColor" stroke-width="6"><path d="M11 5L22 16L11 27"/></g>
+    <g id="badgeDuck"><use href="#soapGlass"/><use href="#duckArt"/><use href="#bow"/></g>
+  </defs>
+</svg>
+<div id="sea" aria-hidden="true">
+  <svg class="seascape" preserveAspectRatio="none" viewBox="0 0 1280 1440">
+    <rect width="1280" height="1440" fill="url(#water)"/>
+    <rect class="glow" width="1280" height="1440" fill="url(#seaGlow)"/>
+    <use href="#ocean"/>
+  </svg>
+  <svg class="school left" viewBox="-45 -60 200 130"><use href="#shoal"/></svg>
+  <svg class="school right" viewBox="-45 -60 200 130"><use href="#shoal"/></svg>
+  <svg class="reef r-left" viewBox="0 0 680 1440"><use href="#reefLeft"/></svg>
+  <svg class="reef r-right" viewBox="0 0 680 1440"><use href="#reefRight"/></svg>
+  <svg class="blueBubbles" viewBox="0 0 1280 1000" preserveAspectRatio="xMidYMid slice"><use href="#farBubbles"/></svg>
+  <div class="shade"></div>
+</div>
+
+<main id="viewport">
+  <section id="home" aria-labelledby="title">
+    <h1 id="title" class="sr" data-t="title">SPLASH! · Duck rescue</h1>
+    <div class="homeArt" aria-hidden="true">
+      <svg class="hero" viewBox="0 0 1280 1040">
+        <use href="#fizz"/>
+        <g class="homeWhale" transform="translate(-37 15)">
+          <g class="swim"><use href="#whaleArt"/></g>
+        </g>
+        <g class="homeTitle">
+          <use class="eng" href="#logoEn"/>
+          <use class="rus" href="#logoRu"/>
+        </g>
+      </svg>
+      <div class="mission"><span class="word">✦</span><span data-t="mission"></span><span class="word">✦</span></div>
+    </div>
+    <nav class="launchbar">
+      <button class="pearl round" data-action="map" data-label="map"><svg viewBox="0 0 32 32"><use href="#i-grid"/></svg></button>
+      <button class="gold major" id="play" data-action="play"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span data-t="play">Play</span></button>
+      <button class="pearl round" data-action="help" data-label="help"><svg viewBox="0 0 32 32"><use href="#i-help"/></svg></button>
+    </nav>
+  </section>
+
+  <section id="map" class="subscreen" aria-labelledby="mapTitle" hidden>
+    <button class="pearl round back" data-action="home" data-label="home"><svg viewBox="0 0 32 32"><use href="#i-back"/></svg></button>
+    <h2 id="mapTitle" class="headline" data-t="map"></h2>
+    <div id="levelGrid"></div>
+    <div id="collection"><svg viewBox="-50 -50 100 100"><use href="#starMedal"/></svg><span></span></div>
+  </section>
+
+  <section id="help" class="subscreen" aria-labelledby="helpTitle" hidden>
+    <button class="pearl round back" data-action="back" data-label="back"><svg viewBox="0 0 32 32"><use href="#i-back"/></svg></button>
+    <h2 id="helpTitle" class="headline" data-t="help"></h2>
+    <div class="guide">
+      <p><svg viewBox="-60 -60 120 120"><use href="#badgeDuck"/></svg><span data-t="howDucks"></span></p>
+      <p><svg viewBox="-60 -60 120 120"><use href="#starfish"/></svg><span data-t="howBanks"></span></p>
+      <p><svg viewBox="-60 -60 120 120"><use href="#warp"/></svg><span data-t="howShell"></span></p>
+      <p><svg viewBox="-45 -45 90 90"><use href="#starMedal"/></svg><span data-t="howPar"></span></p>
+      <p id="keys" data-t="keys"></p>
+      <details id="notice"><summary data-t="notice"></summary><div><span class="rus" lang="ru">Частный эскиз шрифта. Права на него и разрешение на распространение не подтверждены.<br></span><span lang="en">{{NOTICE}}</span></div></details>
+    </div>
+    <button class="gold major" data-action="go"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span data-t="play"></span></button>
+  </section>
+
+  <section id="playfield" hidden>
+    <svg class="brand" viewBox="0 0 1280 366" aria-hidden="true">
+      <use class="eng" href="#logoEn"/><use class="rus" href="#logoRu"/>
+    </svg>
+    <div id="hud">
+      <button data-action="pause" data-label="pause" class="pearl round"><svg viewBox="0 0 32 32"><use href="#i-pause"/></svg></button>
+      <div class="gauge">
+        <span id="stageNum"></span>
+        <span class="meter"><svg viewBox="-42 -35 84 70" aria-hidden="true"><use href="#duckArt"/></svg><span id="duckCount"></span></span>
+      </div>
+      <button data-action="retry" data-label="retry" class="pearl round"><svg viewBox="0 0 32 32"><use href="#i-retry"/></svg></button>
+    </div>
+    <div id="stage">
+      <div id="tip"></div>
+      <svg id="board" viewBox="-14 -5 668 794" aria-hidden="true">
+        <use href="#rails"/>
+        <g id="guide"></g><g id="shells"></g><g id="fish"></g><g id="targets"></g>
+        <g id="trails"></g>
+        <g id="launcher" transform="translate(320 616)"><g id="spring"><g id="tipper">
+          <g transform="rotate(23) scale(.192) translate(-235 -352)"><use href="#whaleArt"/></g>
+        </g></g></g>
+        <g id="missile"><use href="#shooter"/></g>
+        <g id="effects"></g>
+      </svg>
+      <div id="supply"><div id="shots"></div><div id="goal"></div></div>
+    </div>
+    <div tabindex="0" id="aim" role="button" aria-describedby="aimHelp" data-label="fire"></div>
+    <div class="sr" id="aimHelp" data-t="aimHelp"></div>
+  </section>
+
+  <section id="result" hidden aria-labelledby="resultTitle" class="subscreen">
+    <svg class="resultLogo" viewBox="0 0 1280 366" aria-hidden="true">
+      <use class="eng" href="#logoEn"/><use class="rus" href="#logoRu"/>
+    </svg>
+    <h2 id="resultTitle" class="headline"></h2>
+    <div id="rating" aria-hidden="true"></div>
+    <div id="summary"></div>
+    <nav class="launchbar">
+      <button class="pearl round" data-action="map" data-label="map"><svg viewBox="0 0 32 32"><use href="#i-grid"/></svg></button>
+      <button id="continue" class="gold major" data-action="continue"><svg viewBox="0 0 32 32"><use href="#i-play"/></svg><span></span></button>
+      <button id="aux" class="pearl round" data-action="aux" data-label="retry"><svg viewBox="0 0 32 32"><use href="#i-retry"/></svg></button>
+    </nav>
+    <button id="how" class="guideLink" data-action="help" data-t="help"></button>
+  </section>
+  <div id="language" role="group" aria-label="Language / Язык">
+    <button lang="en" aria-label="English" data-language="en" aria-pressed="true">EN</button>
+    <button lang="ru" aria-label="Русский" data-language="ru" aria-pressed="false">RU</button>
+  </div>
+  <div id="announce" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+'use strict';
+(() => {
+{{SCRIPT}}
+})();
+</script>
+</body>
+</html>

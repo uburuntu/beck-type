@@ -1,0 +1,267 @@
+//! Expand a stroke in its own coordinates, then paint closed ink and
+//! explicit cutouts in document order. Each SVG object has its own fill
+//! rule. Reflected shapes still paint even when their winding is reversed.
+use super::{Check, Layer, NS, Scene, Style, contours::validate, geometry::round, svg};
+use i_curve::{
+    CurveBuilder, FillRule, FloatCurveOverlay, FloatCurveSegment as Part, FloatCurveShape,
+    OverlayRule,
+};
+use kurbo::{Affine, BezPath, Cap, Join, PathEl, Point, Rect, Shape as _, Stroke, StrokeOpts};
+
+type Shape = FloatCurveShape<[f64; 2]>;
+const LIMIT: usize = 2048;
+const COMPLEX: &str = "simplify the artwork before uniting these objects";
+const COORDS: Rect = Rect::new(-16000., -16000., 16000., 16000.);
+
+// Max singular value of the 2×2 linear part. Scale tolerance so an
+// enlarged stroke or ellipse keeps its accuracy on the final page.
+pub(super) fn tolerance(matrix: Affine) -> Check<f64> {
+    let [a, b, c, d, ..] = matrix.as_coeffs();
+    let scale = ((a + d).hypot(b - c) + (a - d).hypot(b + c)) * 0.5;
+    if !scale.is_finite() || scale > 256. {
+        return Err("apply the large transform to your points before preparing the SVG".into());
+    }
+    Ok(0.025 / scale.max(1.))
+}
+
+fn expand(style: &Style, path: &BezPath, matrix: Affine) -> Check<BezPath> {
+    let cap = match style.get("stroke-linecap", "butt") {
+        "round" => Cap::Round,
+        "square" => Cap::Square,
+        "butt" => Cap::Butt,
+        _ => return Err("unsupported stroke cap".into()),
+    };
+    let join = match style.get("stroke-linejoin", "miter") {
+        "bevel" => Join::Bevel,
+        "round" => Join::Round,
+        "miter" => Join::Miter,
+        _ => return Err("unsupported stroke join".into()),
+    };
+    let width = style
+        .get("stroke-width", "1")
+        .parse()
+        .map_err(|_| "invalid stroke width")?;
+    let miter = style
+        .get("stroke-miterlimit", "4")
+        .parse()
+        .map_err(|_| "invalid miter limit")?;
+    let pen = Stroke::new(width)
+        .with_caps(cap)
+        .with_join(join)
+        .with_miter_limit(miter);
+    let expanded = kurbo::stroke(
+        path.iter(),
+        &pen,
+        &StrokeOpts::default(),
+        tolerance(matrix)?,
+    );
+    if expanded.elements().is_empty() {
+        return Err("the stroke has no visible extent".into());
+    }
+    // Kurbo's round caps return to their starting point without a Z.
+    // Close only generated stroke contours, never an artist's open fill.
+    let mut result = BezPath::new();
+    let mut start = Point::ZERO;
+    let mut iter = expanded.iter().peekable();
+    while let Some(mut el) = iter.next() {
+        if let PathEl::MoveTo(p) = el {
+            start = p;
+        }
+        let close = !matches!(el, PathEl::ClosePath)
+            && matches!(iter.peek(), None | Some(PathEl::MoveTo(_)));
+        if close {
+            match &mut el {
+                PathEl::LineTo(to) | PathEl::QuadTo(_, to) | PathEl::CurveTo(_, _, to)
+                    if to.distance(start) < 1e-9 =>
+                {
+                    *to = start
+                }
+                _ => (),
+            }
+        }
+        result.push(el);
+        if close {
+            result.close_path();
+        }
+    }
+    Ok(result)
+}
+
+fn operand(path: BezPath) -> Check<Shape> {
+    if path.elements().len() > LIMIT {
+        return Err(COMPLEX.into());
+    }
+    if !path.is_finite() || !COORDS.contains_rect(path.control_box()) {
+        return Err("check the transformed coordinates and stroke width".into());
+    }
+    let mut builder = CurveBuilder::new();
+    let xy = |p: Point| [p.x, p.y];
+    for (i, el) in path.iter().enumerate() {
+        match el {
+            PathEl::MoveTo(p) => builder.move_to(xy(p)),
+            PathEl::LineTo(p) => builder.line_to(xy(p)),
+            PathEl::QuadTo(q, p) => builder.quad_to(xy(q), xy(p)),
+            PathEl::CurveTo(q, r, p) => builder.cubic_to(xy(q), xy(r), xy(p)),
+            PathEl::ClosePath => builder.close_contour(),
+        }
+        .map_err(|_| format!("check the outline near segment {}", i + 1))?;
+    }
+    builder
+        .build()
+        .map_err(|_| "expected nonempty closed contours".into())
+}
+
+fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
+    let stroke = layer.style.get("stroke", "none") != "none";
+    let local = if stroke {
+        expand(&layer.style, &layer.path, layer.matrix)?
+    } else {
+        layer.path.clone()
+    };
+    let shape = operand(layer.matrix * local)?;
+    let rule = if !stroke && layer.style.get("fill-rule", "nonzero") == "evenodd" {
+        FillRule::EvenOdd
+    } else {
+        FillRule::NonZero
+    };
+    let op = FloatCurveOverlay::<[f64; 2], i32>::try_new(&ink, &shape)
+        .map_err(|_| "cannot resolve the coordinates of this object")?;
+    if op.conversion_report().has_degeneracies() {
+        return Err(
+            "an outline collapsed during conversion. Check for tiny segments or duplicate points"
+                .into(),
+        );
+    }
+    // The prior silhouette has disjoint faces with alternating winding,
+    // so either fill rule gives the same region on the left.
+    let next = op.overlay(
+        if layer.cutter {
+            OverlayRule::Difference
+        } else {
+            OverlayRule::Union
+        },
+        rule,
+    );
+    if next
+        .iter()
+        .flat_map(|shape| shape.iter())
+        .map(|path| path.len())
+        .sum::<usize>()
+        > LIMIT
+    {
+        return Err(COMPLEX.into());
+    }
+    Ok(next)
+}
+
+fn contours(ink: &[Shape]) -> Check<Vec<BezPath>> {
+    let point = |[x, y]: [f64; 2]| Point::new(x, y);
+    let mut paths = Vec::new();
+    for shape in ink {
+        for path in shape.iter() {
+            let mut out = BezPath::new();
+            out.move_to(point(path.start()));
+            for part in path.iter() {
+                match *part {
+                    Part::Line { to } => out.line_to(point(to)),
+                    Part::Quad { ctrl, to } => out.quad_to(point(ctrl), point(to)),
+                    Part::Cubic { ctrl0, ctrl1, to } => {
+                        out.curve_to(point(ctrl0), point(ctrl1), point(to))
+                    }
+                    Part::Arc { .. } => return Err("unexpected arc from polynomial path".into()),
+                }
+            }
+            out.close_path();
+            paths.push(out);
+        }
+    }
+    if paths.is_empty() {
+        return Err(
+            "the combined artwork has no ink. Check your cutout color and paint order".into(),
+        );
+    }
+    Ok(paths)
+}
+
+// A miter or boolean intersection can introduce short edges. When every
+// point of a segment rounds to one TrueType point, the whole segment is
+// redundant on the grid. Only do this on generated ink. Never discard a
+// loop by comparing its endpoints alone.
+fn condense(path: &BezPath) -> BezPath {
+    let mut result = BezPath::new();
+    let mut start = Point::ZERO;
+    let mut p = Point::ZERO;
+    for el in path.iter() {
+        let here = |q| round(p) == round(q);
+        match el {
+            PathEl::MoveTo(q) => {
+                start = q;
+                p = q;
+            }
+            PathEl::LineTo(q) if here(q) => continue,
+            PathEl::QuadTo(a, q) if here(a) && here(q) => continue,
+            PathEl::CurveTo(a, b, q) if here(a) && here(b) && here(q) => continue,
+            PathEl::LineTo(q) | PathEl::QuadTo(_, q) | PathEl::CurveTo(_, _, q) => p = q,
+            PathEl::ClosePath => {
+                if p != start
+                    && here(start)
+                    && let Some(PathEl::LineTo(q) | PathEl::QuadTo(_, q) | PathEl::CurveTo(_, _, q)) =
+                        result.elements_mut().last_mut()
+                {
+                    *q = start;
+                }
+            }
+        }
+        result.push(el);
+    }
+    result
+}
+
+fn compound(scene: &Scene, ink: &[Shape]) -> Check<BezPath> {
+    let base = f64::from(scene.page.baseline);
+    let flip = Affine::new([1., 0., 0., -1., 0., base]);
+    let original: Vec<_> = contours(ink)?.into_iter().map(|p| flip * p).collect();
+    let compact: Vec<_> = original.iter().map(condense).collect();
+    if original != compact {
+        let plan =
+            |paths: &[BezPath]| validate(paths, true).map_err(|e| e.svg(scene.page.baseline));
+        if plan(&original)? != plan(&compact)? {
+            return Err("contour nesting changed while joining repeated points".into());
+        }
+        let top = base - f64::from(scene.page.top);
+        let bounds = Rect::new(
+            0.,
+            top - f64::from(scene.page.height),
+            f64::from(scene.width),
+            top,
+        )
+        .inflate(1e-6, 1e-6);
+        if original
+            .iter()
+            .any(|p| !bounds.contains_rect(p.bounding_box()))
+        {
+            return Err("ink extends outside the SVG page".into());
+        }
+    }
+    let mut result = BezPath::new();
+    for p in compact {
+        result.extend((flip * p).iter());
+    }
+    Ok(result)
+}
+
+pub(super) fn finish(scene: &Scene) -> Check<String> {
+    let mut ink = Vec::new();
+    for (i, layer) in scene.layers.iter().enumerate() {
+        ink = draw(&ink, layer).map_err(|err| format!("object {}: {err}", i + 1))?;
+    }
+    let d = compound(scene, &ink)?.to_svg();
+    let (w, h, y, color) = (scene.width, scene.page.height, scene.page.top, &scene.ink);
+    let svg = format!(
+        r#"<svg xmlns="{NS}" width="{w}" height="{h}" viewBox="0 {y} {w} {h}"><path fill="{color}" fill-rule="evenodd" d="{d}"/></svg>"#
+    );
+    // Use the same checks on the final ink as on hand-produced compound
+    // paths, including containment after rounding to TrueType points.
+    svg::parse(&scene.page, &svg)?;
+    Ok(svg)
+}

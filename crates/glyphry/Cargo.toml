@@ -10,6 +10,7 @@ workspace = true
 
 [dependencies]
 base64 = { version = "0.22.1", default-features = false, features = ["alloc"] }
+i_curve = "0.2.2"
 kurbo = "0.13.2"
 language-tags = "0.3.2"
 roxmltree = "0.21.3"

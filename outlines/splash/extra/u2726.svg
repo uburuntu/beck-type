@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="800" viewBox="0 -50 700 800">
+  <title>✦</title>
+  <path d="M289 49 Q304 -5 345 -5 Q387 -5 404 49 C462 226 477 244 619 294 Q670 311 670 353 Q670 396 619 413 C476 458 457 480 407 641 Q388 700 346 700 Q303 700 285 640 C239 485 217 463 80 415 Q30 397 30 355 Q30 313 80 295 C216 250 231 219 289 49Z" fill="#071622"/>
+  <circle cx="102" cy="97" r="67" fill="#071622"/>
+  <circle cx="597" cy="601" r="69" fill="#071622"/>
+  <ellipse cx="315" cy="158" rx="27" ry="62" transform="rotate(19 315 158)" fill="#ffffff"/>
+  <ellipse cx="351" cy="72" rx="20" ry="20" transform="rotate(0 351 72)" fill="#ffffff"/>
+</svg>

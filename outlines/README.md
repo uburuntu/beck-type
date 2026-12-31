@@ -66,10 +66,12 @@ protect its advance. To draw a letter yourself, follow these steps.
    700 is the baseline. The page extends from −50 to 750. Keep the ink
    inside the page. To make a wider letter, set the page width and the
    third number of the viewBox together.
-2. Save one opaque, closed compound path in **Plain SVG**. Convert live strokes
-   to paths before ungrouping transformed artwork. Union overlapping ink,
-   subtract cutouts and apply transforms to the points. Check the silhouette.
-   A white object over a dark one does not make a hole in a font.
+2. Save one opaque, closed compound path in **Plain SVG**, or keep
+   your brush strokes and shapes in a separate drawing. To merge overlaps
+   and knock white highlights out of the ink, try
+   `glyphry prepare flare ready sketch.svg --unite --cutout white`.
+   Inspect `ready/sketch.svg` and use that copy in your proposal.
+   [Compare two versions of a bubbly title](splash/).
 3. Keep new drawings outside `art/` through review. Use one
    [`--add GROUP FILE`](#add-new-characters) per new page. The patch
    reserves a filename, registers the mapping and extends the required

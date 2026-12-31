@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="679" height="800" viewBox="0 -50 679 800">
+  <title>H</title>
+  <path d="M159 126 L144 585" fill="none" stroke="#071622" stroke-linecap="round" stroke-linejoin="round" stroke-width="240"/>
+  <path d="M526 121 L536 576" fill="none" stroke="#071622" stroke-linecap="round" stroke-linejoin="round" stroke-width="244"/>
+  <path d="M188 370 L477 344" fill="none" stroke="#071622" stroke-linecap="round" stroke-linejoin="round" stroke-width="202"/>
+  <ellipse cx="104" cy="83" rx="26" ry="50" transform="rotate(45 104 83)" fill="#ffffff"/>
+<ellipse cx="161" cy="44" rx="16" ry="16" transform="rotate(0 161 44)" fill="#ffffff"/>
+</svg>

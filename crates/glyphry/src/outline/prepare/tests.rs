@@ -148,3 +148,120 @@ fn expand_in_local_coordinates_and_keep_identity() {
     let measured: Vec<_> = p.iter().map(|s| measure(PAGE, s).unwrap()).collect();
     assert_eq!(measured, vec![(500, 120, 1), (500, 65, 1), (500, 60, 3)]);
 }
+
+fn paint(body: &str, cutter: Option<&str>) -> Result<super::Prepared, String> {
+    let sources = BTreeMap::from([("art.svg".to_owned(), scene(body))]);
+    Ok(super::unite(PAGE, &sources, cutter)?
+        .remove("art.svg")
+        .unwrap())
+}
+
+#[test]
+fn opaque_ink_paints_each_object_under_its_own_fill_rule() {
+    use kurbo::Shape;
+    let source = r##"
+        <g fill="#000">
+            <rect x="20" y="30" width="270" height="490"/>
+            <g transform="translate(480 0) scale(-1,1)">
+                <path d="M0 30H270V520H0Z"/>
+            </g>
+        </g>
+        <path fill-rule="evenodd" fill="white" d="M80 80H420V460H80Z M200 110H300V180H200Z"/>
+        <rect fill="black" x="225" y="250" width="50" height="50"/>
+    "##;
+    assert!(paint(source, None).err().unwrap().contains("--cutout"));
+    let p = paint(source, Some("#FFF")).unwrap();
+    assert_eq!((p.advance, p.left, p.contours), (500, 20, 4));
+    assert!(!p.expanded);
+    let drawing = super::svg::parse(&PAGE, &p.svg).unwrap();
+    let ink = |x, y| {
+        drawing
+            .paths
+            .iter()
+            .map(|path| path.winding((x, 700. - y).into()))
+            .sum::<i32>()
+            != 0
+    };
+    assert!(ink(250., 50.), "reflection must not cancel the overlap");
+    assert!(ink(250., 140.), "hole in cutter leaves an island");
+    assert!(ink(250., 265.), "later ink survives");
+    assert!(!ink(110., 120.));
+    assert!(!ink(250., 370.));
+    assert_eq!(p.svg, paint(source, Some("white")).unwrap().svg);
+    assert_eq!(
+        batch(std::slice::from_ref(&p.svg), Strokes::Reject).unwrap()[0],
+        p.svg
+    );
+}
+
+#[test]
+fn round_strokes_expand_before_scale_and_keep_curves() {
+    let body = r#"<g stroke="black" stroke-linecap="round" fill="none" transform="scale(2 1)">
+        <line stroke-width="40px" x1="50" y1="150" x2="190" y2="150"/>
+        <path stroke-width="20" d="M120 100 Q160 95 100 400"/>
+    </g>"#;
+    let p = paint(body, None).unwrap();
+    assert!(p.expanded && p.svg.contains('C'));
+    assert_eq!((p.left, p.contours), (60, 1));
+}
+
+#[test]
+fn report_page_coordinates_and_only_join_redundant_generated_points() {
+    let can = r#"<path d="M424 349 C409 38 708 48 751 232 Q787 375 665 436" stroke="black" stroke-width="85" stroke-linecap="round" fill="none"/>"#;
+    let pages = BTreeMap::from([("can.svg".to_owned(), scene(can).replace("500", "840"))]);
+    let ready = super::unite(PAGE, &pages, None).unwrap();
+    assert_eq!(ready["can.svg"].contours, 1);
+    let near = r#"<path d="M100 100H200V200H100Z M200.1 160H400V300H200.1Z"/>"#;
+    let message = paint(near, None).err().unwrap();
+    assert!(
+        message.contains("after rounding") && message.contains("SVG x=200.00"),
+        "{message}"
+    );
+    let tiny = r#"<path d="M100 100L100.1 100 L400 100 V400 H100 Z"/>"#;
+    assert!(one(tiny).is_err());
+    let hole = r#"<path d="M20 20H430V590H20Z M50 40H50.3V300H50Z" fill-rule="evenodd"/>"#;
+    assert!(
+        paint(hole, None).is_err(),
+        "must not erase a collapsed counter"
+    );
+}
+
+#[test]
+fn unsupported_ink_and_partial_batches_leave_no_result() {
+    let square = r#"<rect x="50" y="50" width="300" height="300"/>"#;
+    let white = square.replace("<rect", r#"<rect fill="white""#);
+    assert!(paint(&white, None).unwrap().svg.contains("#ffffff"));
+    assert!(paint(&white, Some("none")).is_err());
+    assert!(paint(&format!("{square}{white}"), Some("white")).is_err());
+    assert!(paint(&format!("{white}{square}"), Some("white")).is_ok());
+    for invalid in [
+        r#"<path d="M10 10H20V30"/>"#,
+        r#"<rect x="0" width="120" height="300" opacity="0.6"/>"#,
+        r#"<rect x="-1" width="240" height="300"/>"#,
+        r#"<circle r="25" cx="180" cy="200" stroke="white"/>"#,
+        r#"<circle r="80" cx="220" cy="300" style="mix-blend-mode:darken"/>"#,
+        r#"<g transform="scale(10000)"><circle r="0.03" cx="0.03" cy="0.03"/></g>"#,
+        r#"<path fill="none" stroke="black" stroke-width="NaN" d="M50 10V600"/>"#,
+    ] {
+        assert!(
+            paint(&format!("{square}{invalid}"), Some("white")).is_err(),
+            "{invalid}"
+        );
+    }
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path().join("draft");
+    let dest = temp.path().join("candidate");
+    crate::outline::init_empty(&dir, "Bonbon").unwrap();
+    let a = temp.path().join("a.svg");
+    let b = temp.path().join("b.svg");
+    let source = scene(square);
+    fs::write(&a, &source).unwrap();
+    fs::write(&b, scene(&white)).unwrap();
+    let result = super::stage_united(&dir, &dest, &[&a, &b], Some("#fff")).unwrap_err();
+    assert!(result.contains("b.svg") && !dest.exists());
+    let report = super::stage_united(&dir, &dest, &[&a, &b], None).unwrap();
+    assert!(report["unite"]["cutout"].is_null());
+    assert_eq!(fs::read_to_string(a).unwrap(), source);
+    assert!(!dir.join("art/a.svg").exists());
+    assert_eq!(report["files"]["b.svg"]["contours"], 1);
+}

@@ -22,6 +22,6 @@ Open the proof and try the candidate font. To keep it run `glyphry apply . first
 
 - Repeat `--add GROUP FILE` in the same proposal to add multiple pages. A group like `OО` shares one page across scripts. To fit neighbors, use `glyphry spacing . first.patch review.html`.
 - For a score, use `--tabular 0123456789` when adding all ten digits. Give them equal page widths. The spacing editor lets you inspect locked pairs.
-- Use a single solid path with closed contours. To try an editor export on this canvas before adding it, see `glyphry prepare --help`.
+- For a drawing built from overlapping shapes and strokes, use `glyphry prepare . ready ../ell.svg --unite`. Add `--cutout white` to erase earlier ink under white shapes. Check `ready/ell.svg` and propose that copy. Keep the layered original beside your project for future edits.
 - For a second pass, copy the accepted page with `glyphry redraw . L work.svg`, edit it and use `glyphry propose . L work.svg > second.patch`. Keep its page width. Leave the accepted page in place until you apply.
 - Keep the notice with the font. Confirm distribution rights before sharing any draft.

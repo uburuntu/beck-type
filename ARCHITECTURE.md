@@ -17,6 +17,8 @@ The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit 
 
 The [illustration studies](outlines/) keep SVG pages editable in an external editor. The SDK uses [roxmltree](https://crates.io/crates/roxmltree/0.21.3) for XML, [svgtypes](https://crates.io/crates/svgtypes/0.16.2) for path commands and [kurbo](https://crates.io/crates/kurbo/0.13.2) for Bézier geometry. These Cargo dependencies offer MIT or Apache 2.0 terms. Rust checks contour relationships before and after rounding, sends numeric contours to FontTools, then reopens and compares the result. A proposal names all characters that use the drawing and covers the complete set of mapped inputs.
 
+For [overlapping ink](outlines/splash/), `kurbo` expands strokes in local coordinates before applying each transform. [i_curve](https://crates.io/crates/i_curve/0.2.2) combines the filled Béziers in paint order. White is ordinary ink unless the caller names it as a cutout. The SDK may join generated edges whose entire control hull rounds to a single point. It checks nesting on both sides of this step and validates the result as an ordinary outline. [Dependency notices](crates/glyphry/THIRD_PARTY.md) cover the six iShape-Rust crates in Cargo.lock.
+
 The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
 
 ## What the first projects should teach us
@@ -59,6 +61,7 @@ the generated delivery directory.
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
+| [Prepare strokes and layered SVG objects](outlines/splash/) | `outline::prepare::unite`, `outline::prepare::stage_united` | `prepare --unite`, `--cutout COLOR` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Separate one member of a shared outline and refit adjacent letters | `outline::redraw`, `outline::propose_set`, `outline::Request` | `redraw`, `propose --detach`, `propose --kern` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |

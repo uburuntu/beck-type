@@ -41,6 +41,10 @@ before applying the group's transform. This order matters. A stretched
 180-unit stroke in the trial narrowed to about 125 units when ungrouped
 before expansion.
 
+For overlapping ink, white cutouts and curved strokes,
+[use `--unite` instead](../../splash/). The limits below describe
+the separate-object and Inkscape workflows.
+
 Use up to 256 distinct SVG filenames. The [page rules](../../#bring-a-drawing)
 apply. Each drawing can have up to 32 paths with a single opaque ink,
 eight levels of nested groups and finite transforms. Keep separate objects

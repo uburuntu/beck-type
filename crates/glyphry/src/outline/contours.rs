@@ -2,14 +2,46 @@
 //! Validate the source and the rounded outline in the same order. Require equal
 //! results before applying the reversals. Fail closed on unresolved near contacts.
 
-use kurbo::{BezPath, CubicBez, ParamCurve, PathEl, Rect, Shape};
+use kurbo::{BezPath, CubicBez, ParamCurve, PathEl, Point, Rect, Shape};
 
 // Comparisons use font units. The importer imposes tighter page bounds.
 const EPS: f64 = 1e-7;
 const LIMITS: Rect = Rect::new(-32768., -32768., 32767., 32767.);
 const MAX_PIECES: usize = 2048;
 const TOO_COMPLEX: &str = "outline too complex to check for intersections";
-type Check<T> = Result<T, &'static str>;
+type Check<T> = Result<T, Problem>;
+
+#[derive(Debug, PartialEq)]
+pub(super) struct Problem {
+    reason: &'static str,
+    at: Option<Point>,
+}
+impl From<&'static str> for Problem {
+    fn from(reason: &'static str) -> Self {
+        Self { reason, at: None }
+    }
+}
+
+impl Problem {
+    fn near(reason: &'static str, point: Point) -> Self {
+        Self {
+            reason,
+            at: Some(point),
+        }
+    }
+
+    pub(super) fn svg(self, baseline: i16) -> String {
+        match self.at {
+            None => self.reason.to_string(),
+            Some(p) => format!(
+                "{} near SVG x={:.2}, y={:.2}",
+                self.reason,
+                p.x,
+                f64::from(baseline) - p.y
+            ),
+        }
+    }
+}
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub struct Orientation {
@@ -18,31 +50,31 @@ pub struct Orientation {
     inside: u32,
 }
 
-pub fn validate(paths: &[BezPath], even_odd: bool) -> Check<Vec<Orientation>> {
+pub(super) fn validate(paths: &[BezPath], even_odd: bool) -> Check<Vec<Orientation>> {
     if !(1..=32).contains(&paths.len()) {
-        return Err("expected 1 to 32 contours");
+        return Err("expected 1 to 32 contours".into());
     }
     let mut pieces = Vec::new();
     let mut starts = Vec::new();
     for path in paths {
         let [PathEl::MoveTo(p), body @ .., PathEl::ClosePath] = path.elements() else {
-            return Err("close each contour");
+            return Err("close each contour".into());
         };
         if body.len() > MAX_PIECES {
-            return Err(TOO_COMPLEX);
+            return Err(TOO_COMPLEX.into());
         }
         if body
             .iter()
             .any(|e| matches!(e, PathEl::MoveTo(_) | PathEl::ClosePath))
         {
-            return Err("expected one subpath per contour");
+            return Err("expected one subpath per contour".into());
         }
         if !path.is_finite() || !LIMITS.contains_rect(path.control_box()) {
-            return Err("contour coordinates outside the font range");
+            return Err("contour coordinates outside the font range".into());
         }
         let area = path.area();
         if area.abs() < 1.0 {
-            return Err("contour area below one square font unit");
+            return Err(Problem::near("contour area below one square font unit", *p));
         }
         starts.push((*p, area > 0.));
         let first = pieces.len();
@@ -75,9 +107,10 @@ pub fn validate(paths: &[BezPath], even_odd: bool) -> Check<Vec<Orientation>> {
         }
         let sign = if ccw { 1 } else { -1 };
         if !even_odd && outside != 0 && outside + sign != 0 {
-            return Err(
+            return Err(Problem::near(
                 "nonzero fill inks both sides of a contour. Unite the shapes or correct the winding",
-            );
+                p,
+            ));
         }
         // TrueType uses clockwise exteriors and counterclockwise holes.
         result.push(Orientation {
@@ -92,7 +125,7 @@ pub fn validate(paths: &[BezPath], even_odd: bool) -> Check<Vec<Orientation>> {
 // ruling out a loop even within one cubic. Refine when this test is inconclusive.
 fn split(c: CubicBez, depth: u8, pieces: &mut Vec<(CubicBez, usize)>) -> Check<()> {
     if pieces.len() >= MAX_PIECES {
-        return Err(TOO_COMPLEX);
+        return Err(TOO_COMPLEX.into());
     }
     let d = c.p3 - c.p0;
     let steps = [c.p1 - c.p0, c.p2 - c.p1, c.p3 - c.p2];
@@ -101,7 +134,7 @@ fn split(c: CubicBez, depth: u8, pieces: &mut Vec<(CubicBez, usize)>) -> Check<(
         return Ok(());
     }
     if depth == 0 || steps.iter().all(|v| v.hypot() <= EPS) {
-        return Err("collapsed or ambiguous curve");
+        return Err(Problem::near("collapsed or ambiguous curve", c.p0));
     }
     let (a, b) = c.subdivide();
     split(a, depth - 1, pieces)?;
@@ -151,7 +184,10 @@ fn separate(
         return Ok(());
     }
     if depth == 0 {
-        return Err("contours cross, touch, or come too close to distinguish");
+        return Err(Problem::near(
+            "contours cross, touch, or come too close to distinguish",
+            x.center(),
+        ));
     }
     let (a, b, ab, ba) = if x.width() + x.height() > y.width() + y.height() {
         (a, b, ab, ba)
@@ -215,7 +251,7 @@ mod tests {
             "M0 0Q10 20 20 0Z",
             "M0 0H10H20V20H0Z",
         ] {
-            validate(&[path(d)], false).unwrap_or_else(|e| panic!("{d}: {e}"));
+            validate(&[path(d)], false).unwrap_or_else(|e| panic!("{d}: {e:?}"));
         }
     }
 
@@ -266,7 +302,7 @@ mod tests {
             long.line_to((10., 0.));
         }
         long.close_path();
-        assert_eq!(validate(&[long], false), Err(TOO_COMPLEX));
+        assert_eq!(validate(&[long], false), Err(TOO_COMPLEX.into()));
         let mut invalid = square;
         invalid.pop();
         invalid.line_to((f64::NAN, 1.));

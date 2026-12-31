@@ -19,7 +19,7 @@ pub(crate) struct Drawing {
     pub paths: Vec<BezPath>,
 }
 
-fn round(p: Point) -> Coord {
+pub(super) fn round(p: Point) -> Coord {
     [(p.x + 0.5).floor() as i16, (p.y + 0.5).floor() as i16]
 }
 fn point([x, y]: Coord) -> Point {
@@ -67,7 +67,14 @@ fn outline(pen: &Pen) -> BezPath {
     path
 }
 
-pub(super) fn check_commands(d: &str, stroke: bool) -> Result<(), String> {
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum PathMode {
+    Filled,
+    StraightStroke,
+    Stroke,
+}
+
+pub(super) fn check_commands(d: &str, mode: PathMode) -> Result<(), String> {
     // svgtypes accepts some trailing commas and inserts implicit moves after
     // closePath. A malformed inner contour must not turn into a filled glyph.
     if d.split(',').skip(1).any(|s| {
@@ -82,10 +89,10 @@ pub(super) fn check_commands(d: &str, stroke: bool) -> Result<(), String> {
             return Err("too many path commands".into());
         }
         let raw = op.map_err(|_| "invalid SVG path data")?;
-        if open == matches!(raw, Raw::MoveTo { .. }) {
+        if open == matches!(raw, Raw::MoveTo { .. }) && !(open && mode == PathMode::Stroke) {
             return Err("start each contour with M and close it with Z".into());
         }
-        if stroke
+        if mode == PathMode::StraightStroke
             && (matches!(raw, Raw::MoveTo { .. }) && i > 0
                 || !matches!(
                     raw,
@@ -96,7 +103,7 @@ pub(super) fn check_commands(d: &str, stroke: bool) -> Result<(), String> {
                         | Raw::ClosePath { .. }
                 ))
         {
-            return Err("use one straight-segment centerline per stroke. Convert curved strokes to paths in the editor".into());
+            return Err("use one straight-segment centerline per stroke. Use --unite for curved strokes or convert them to paths in the editor".into());
         }
         if let Raw::EllipticalArc {
             rx,
@@ -115,14 +122,14 @@ pub(super) fn check_commands(d: &str, stroke: bool) -> Result<(), String> {
         }
         open = !matches!(raw, Raw::ClosePath { .. });
     }
-    if open && !stroke {
+    if open && mode == PathMode::Filled {
         return Err("close each path with Z".into());
     }
     Ok(())
 }
 
 pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<Drawing, String> {
-    check_commands(d, false)?;
+    check_commands(d, PathMode::Filled)?;
     let convert = |x: f64, y: f64| -> Result<Point, String> {
         let p = Point::new(x, f64::from(page.baseline) - y);
         if !p.is_finite() || p.x.abs() > 16000. || p.y.abs() > 16000. {
@@ -222,9 +229,11 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
             }
         }
     }
-    let before = contours::validate(&exact, even_odd)?;
+    let check =
+        |paths: &[BezPath], rule| contours::validate(paths, rule).map_err(|e| e.svg(page.baseline));
+    let before = check(&exact, even_odd)?;
     let mut paths: Vec<_> = pens.iter().map(outline).collect();
-    let after = contours::validate(&paths, even_odd).map_err(|e| format!("after rounding: {e}"))?;
+    let after = check(&paths, even_odd).map_err(|e| format!("after rounding: {e}"))?;
     if before != after {
         return Err("contour nesting changed after rounding".into());
     }
@@ -243,7 +252,7 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
             paths[i] = outline(&pens[i]);
         }
     }
-    if contours::validate(&paths, false)?.iter().any(|c| c.reverse) {
+    if check(&paths, false)?.iter().any(|c| c.reverse) {
         return Err("cannot normalize contour direction".into());
     }
     let left = pens

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Splash! Плюх! · Lettering study</title>
+  <style>
+    @font-face { font-family: First; src: url("{{FONT}}") format("truetype"); }
+    body { margin: 0; background: #101643; color: #f8fbea; font: 15px/20px system-ui, sans-serif; }
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      gap: 12px;
+    }
+    svg { max-width: 100%; width: auto; height: auto; max-height: calc(100svh - 120px); }
+    nav { display: flex; gap: 5px; padding: 4px; border-radius: 99px; background: #293865; }
+    button {
+      font: inherit;
+      font-weight: 650;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 99px;
+      padding: 10px min(4vw, 18px);
+      cursor: pointer;
+    }
+    button[aria-pressed="true"] { background: #7ef3df; color: #20155a; }
+    button:focus-visible { outline: 3px solid #ffdd42; outline-offset: 3px; }
+    small { padding: 0 16px; text-align: center; color: #bccbe1; font-size: 12px; line-height: 16px; }
+  </style>
+</head>
+<body>
+  <main>
+    {{ART}}
+    <nav aria-label="Compare hand lettering">
+      <button value="First" aria-pressed="false">First drawing</button>
+      <button value="Splash" aria-pressed="true">Water drops</button>
+    </nav>
+    <small>{{NOTICE}}</small>
+  </main>
+  <script type="module">
+    const buttons = document.querySelectorAll('button');
+    // Set the family on the actual text so SVG copies update. The stars keep the final font.
+    for (const choice of buttons) {
+      choice.addEventListener('click', () => {
+        for (const word of document.querySelectorAll('#en, #ru')) word.style.fontFamily = choice.value;
+        for (const button of buttons) button.setAttribute('aria-pressed', button === choice);
+      });
+    }
+  </script>
+</body>
+</html>

@@ -92,7 +92,7 @@ jobs:
           python3 arcade/rally/build.py "$RUNNER_TEMP/rally.html" --binary ./target/debug/glyphry
       - name: Draw, download and reopen single-style and family Studio edits
         run: |
-          python3 -m pip install playwright==1.62.0
+          python3 -m pip install playwright==1.62.0 pillow==13.0.0
           python3 -m playwright install --with-deps --only-shell chromium
           python3 arcade/studio_test.py
           python3 arcade/family_studio_test.py
@@ -135,6 +135,16 @@ jobs:
           python3 arcade/cafe/test_game.py "$RUNNER_TEMP/winter/Moon-Cafe.html"
           python3 arcade/cafe/summit/replay.py "$RUNNER_TEMP/winter" "$RUNNER_TEMP/summit" --browser
           python3 arcade/cafe/test_game.py "$RUNNER_TEMP/summit/Moon-Cafe.html"
+      - name: Rebuild layered letters and icons, then rescue the ducks and pack five orders
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B outlines/splash/replay.py "$RUNNER_TEMP/drops" --browser
+          python3 -B arcade/splash/build.py "$RUNNER_TEMP/drops/final" "$RUNNER_TEMP/splash.html"
+          node arcade/splash/checks/solver.js --check
+          python3 -B arcade/splash/checks/play.py "$RUNNER_TEMP/splash.html"
+          python3 -B arcade/splash/checks/layout.py "$RUNNER_TEMP/splash.html"
+          python3 -B arcade/seed/build.py "$RUNNER_TEMP/library"
+          python3 -B arcade/seed/verify.py "$RUNNER_TEMP/library"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

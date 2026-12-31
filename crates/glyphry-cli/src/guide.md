@@ -90,10 +90,20 @@ For grouped artwork with transforms, make a review copy first.
     glyphry prepare flare ready arch.svg
     glyphry propose flare A ready/arch.svg > arch.json
 
-Include more SVG files in the prepare command to convert them together.
-Use one opaque ink and keep separate shapes apart. Append --inkscape
-to expand straight-segment strokes using Inkscape on PATH. Check the
-prepared pages against the originals before accepting the proposal.
+For overlapping shapes or brush strokes choose --unite. To cut white
+highlights out of earlier ink, name white as the cutout. Later ink can
+paint over a cutout. A single white drawing is ink by default.
+
+    glyphry prepare flare shapes drop.svg star.svg --unite --cutout white
+    glyphry propose flare --add D shapes/drop.svg --add ✦ shapes/star.svg > set.patch
+
+Use one opaque ink per page. Plain paths, rectangles, circles, ellipses,
+polygons and stroked lines or polylines work. Choose a closed fill or a
+stroke with fill="none" per object. Keep the layered originals to revise
+later. Compare the new pages and the font with them before applying.
+The default mode keeps separate objects apart. Append --inkscape to
+expand straight-segment strokes with Inkscape on PATH instead.
+
 To add drawings, save the SVGs outside art/. Name each new group once.
 For a timer in an outline project without digits, try
 

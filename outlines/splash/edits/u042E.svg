@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="911" height="800" viewBox="0 -50 911 800">
+  <title>Ю</title>
+  <path d="M145 129 L148 579" fill="none" stroke="#071622" stroke-linecap="round" stroke-linejoin="round" stroke-width="246"/>
+  <path d="M211 353 L411 350" fill="none" stroke="#071622" stroke-linecap="round" stroke-linejoin="round" stroke-width="194"/>
+  <path d="M582 -12 C800 -14 882 147 890 342 C900 565 789 714 593 715 C381 716 302 555 302 351 C303 142 390 -9 582 -12Z" fill="#071622"/>
+  <path fill="#ffffff" transform="translate(594,375) scale(1.62,1.83)" d="M-64 10 C-64 -35 -14 -95 0 -95 C14 -95 64 -35 64 10 C64 101 -64 101 -64 10Z"/>
+  <ellipse cx="92" cy="87" rx="26" ry="50" transform="rotate(45 92 87)" fill="#ffffff"/>
+<ellipse cx="149" cy="48" rx="16" ry="16" transform="rotate(0 149 48)" fill="#ffffff"/>
+  <ellipse cx="478" cy="103" rx="23" ry="40" transform="rotate(49 478 103)" fill="#ffffff"/>
+</svg>

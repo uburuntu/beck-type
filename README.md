@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/) · [Splash!](arcade/splash/) · [Seed Library](arcade/seed/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -154,6 +154,34 @@ the last flavor you used for a bonus star.
 [See it on a phone](arcade/cafe/portrait.png) ·
 [Set the register timer](arcade/cafe/#follow-the-lettering-from-the-window-to-the-receipt) ·
 [Compare 1 and 7 on the receipt](arcade/cafe/#return-for-one-change)
+
+### Splash! · Splish Splash
+
+[![A purple narwhal balances a yellow duck under bright bubble lettering in a coral reef](arcade/splash/home-desktop.png)](arcade/splash/)
+
+[Free the ducks](arcade/splash/). Drag to aim and release to shoot.
+Bounce off starfish and send the star through paired shells.
+Can you earn all 36 stars in twelve levels?
+
+```sh
+python3 -B outlines/splash/replay.py Drops
+python3 -B arcade/splash/build.py Drops/final Splash.html
+```
+
+[See a later puzzle](arcade/splash/level-6.png) ·
+[See the Russian phone layout](arcade/splash/opening-phone-ru.png) ·
+[Follow the title from brush strokes to a bubble-bath label](outlines/splash/)
+
+### Seed Library · Mallow Cache
+
+[![A bespectacled mouse waits by an order for seeds, a watering can and a lantern](arcade/seed/ready-to-pack.png)](arcade/seed/)
+
+[Pack five greenhouse orders](arcade/seed/). Run
+`python3 -B arcade/seed/build.py Greenhouse` and open
+**Greenhouse/Seed-Library.html**. Tap a tile or press **1–8**.
+One small font draws every object in the tray.
+[See the phone layout](arcade/seed/phone.png) ·
+[Compare the two lanterns at five sizes](arcade/seed/specimen.png)
 
 ### Make your own
 

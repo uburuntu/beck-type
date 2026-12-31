@@ -28,6 +28,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
+  prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
@@ -329,12 +330,20 @@ fn run(args: &[&str]) -> Result<Value, String> {
             &read(changes)?
         )?)),
         ["prepare", dir, dest, inputs @ ..] if !inputs.is_empty() => {
-            use glyphry::outline::prepare::{Strokes, stage};
-            let (files, strokes) = match inputs {
-                [files @ .., "--inkscape"] => (files, Strokes::Inkscape),
-                _ => (inputs, Strokes::Reject),
-            };
-            stage(Path::new(dir), Path::new(dest), files, strokes)
+            use glyphry::outline::prepare::{Strokes, stage, stage_united};
+            let (dir, dest) = (Path::new(dir), Path::new(dest));
+            let count = inputs.iter().take_while(|s| !s.starts_with("--")).count();
+            let (files, flags) = inputs.split_at(count);
+            match flags {
+                [] => stage(dir, dest, files, Strokes::Reject),
+                ["--inkscape"] => stage(dir, dest, files, Strokes::Inkscape),
+                ["--unite"] => stage_united(dir, dest, files, None),
+                ["--unite", "--cutout", color] => stage_united(dir, dest, files, Some(color)),
+                _ => Err(
+                    "after the SVG files, use --inkscape or --unite with optional --cutout COLOR"
+                        .into(),
+                ),
+            }
         }
         ["kern", dir, file] => Ok(json!(glyphry::outline::spacing::propose(
             Path::new(dir),
