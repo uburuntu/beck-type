@@ -151,20 +151,62 @@ pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
         json!({"sha256":fingerprint,"missing_direct":missing,"glyphs":glyphs,"shaped_missing":run.glyph_infos().iter().any(|g|g.glyph_id==0),"upem":face.units_per_em()}),
     )
 }
+
+// Check the intended character, even when id belongs to a donor. A mark
+// may legitimately have no advance. A spacing letter copied from it may not.
+fn check_advance(c: char, advance: Option<u16>) -> Result<u16, String> {
+    use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
+    let advance = advance.ok_or_else(|| format!("missing advance for U+{:04X}", c as u32))?;
+    if advance == 0
+        && !matches!(
+            c.general_category(),
+            GeneralCategory::NonspacingMark | GeneralCategory::EnclosingMark
+        )
+    {
+        return Err(format!(
+            "expected a positive advance for U+{:04X}",
+            c as u32
+        ));
+    }
+    Ok(advance)
+}
+
+fn check_ink(c: char, has_ink: bool) -> Result<(), String> {
+    if has_ink == c.is_whitespace() {
+        let expected = if has_ink {
+            "a blank space"
+        } else {
+            "a nonempty outline"
+        };
+        return Err(format!("expected {expected} for U+{:04X}", c as u32));
+    }
+    Ok(())
+}
+
+fn check_glyph(
+    face: &ttf_parser::Face<'_>,
+    c: char,
+    id: ttf_parser::GlyphId,
+) -> Result<u16, String> {
+    if id.0 == 0 {
+        return Err(format!("missing or unusable U+{:04X}", c as u32));
+    }
+    let has_ink = face
+        .glyph_bounding_box(id)
+        .is_some_and(|b| b.x_min < b.x_max && b.y_min < b.y_max);
+    check_ink(c, has_ink)?;
+    check_advance(c, face.glyph_hor_advance(id))
+}
+
 impl Project {
     fn check(&self, bytes: &[u8]) -> Result<(), String> {
         let face = ttf_parser::Face::parse(bytes, 0).map_err(|_| "invalid TTF")?;
         let mut width = None;
         for c in self.required.chars().chain(self.tabular.chars()) {
-            let fail = || format!("missing or unusable U+{:04X}", c as u32);
-            let id = face.glyph_index(c).ok_or_else(fail)?;
-            let advance = face
-                .glyph_hor_advance(id)
-                .filter(|a| *a > 0)
-                .ok_or_else(fail)?;
-            if id.0 == 0 || (!c.is_whitespace() && face.glyph_bounding_box(id).is_none()) {
-                return Err(fail());
-            }
+            let id = face
+                .glyph_index(c)
+                .ok_or_else(|| format!("missing or unusable U+{:04X}", c as u32))?;
+            let advance = check_glyph(&face, c, id)?;
             if self.tabular.contains(c) && *width.get_or_insert(advance) != advance {
                 return Err("unequal tabular advances".into());
             }

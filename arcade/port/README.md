@@ -33,6 +33,13 @@ metrics donor plus one clockwise polygon in 1000-unit, y-up coordinates.
 Keep the leftmost x at the donor's left bearing. For example, moving both
 inner roof points down ten units thickens the new П without touching п.
 
+Every added character is checked, including those outside the project's
+required set. Copy a donor with an outline for a visible character.
+Whitespace stays blank. A space can supply metrics for a drawing. A spacing
+character needs a positive advance. Nonspacing and enclosing marks can
+keep a zero advance. Check mark placement in a proof because this recipe
+does not add positioning rules.
+
 ## Credits and terms
 
 Copyright 2021 The Pixelify Sans Project Authors (https://github.com/eifetx/Pixelify-Sans).

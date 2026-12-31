@@ -36,6 +36,43 @@ def drawings(path):
     return values
 
 
+def check_repair(project, font):
+    # Extra characters outside the project's required set still need usable
+    # drawings and metrics. A bad addition must leave the last export intact.
+    old = font.read_bytes()
+    recipe = project / "additions.json"
+    data = json.loads(recipe.read_bytes())
+    for character, donor, error in [
+        ("Ә", " ", "outline for U+04D8"),
+        ("\u2009", ".", "blank space for U+2009"),
+        ("Җ", "\u0300", "advance for U+0496"),
+    ]:
+        test = {"character": character, "copy": donor}
+        recipe.write_text(json.dumps({**data, "additions": [*data["additions"], test]}))
+        run("build", project, error=error)
+        assert font.read_bytes() == old
+
+    # A thin space, one dot leader and combining dot below exercise all
+    # three legitimate cases. Include the mark in required as well.
+    data["additions"].extend([
+        {"character": "\u2009", "copy": " "},
+        {"character": "\u2024", "copy": "."},
+        {"character": "\u0323", "metrics": "\u0300",
+         "outline": [[60, -140], [60, -40], [160, -40], [160, -140]]},
+    ])
+    recipe.write_text(json.dumps(data))
+    manifest = project / "project.json"
+    config = json.loads(manifest.read_bytes())
+    config["required"] += "\u2009\u2024\u0323"
+    manifest.write_text(json.dumps(config))
+    run("build", project)
+    result = drawings(font)
+    assert result["\u2009"] == result[" "]
+    assert result["\u2024"] == result["."]
+    metrics, outline = result["\u0323"]
+    assert metrics == (0, 60) and outline
+
+
 with TemporaryDirectory() as tmp:
     for kind in ("port", "pip"):
         project = Path(tmp) / kind
@@ -52,6 +89,8 @@ with TemporaryDirectory() as tmp:
         run("build", project, error="OFL.txt")
         assert font.read_bytes() == (ROOT / kind / font.name).read_bytes()
         (project / "hidden").rename(notice)
+        if kind == "port":
+            check_repair(project, font)
 
     patch = project / "zero.patch"
     patch.write_text(json.dumps(run("propose", project, "0", project / "alt.json")))

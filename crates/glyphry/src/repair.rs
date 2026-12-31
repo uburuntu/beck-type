@@ -65,14 +65,23 @@ impl Recipe {
             let id = face
                 .glyph_index(donor)
                 .ok_or_else(|| format!("missing donor U+{:04X}", donor as u32))?;
-            if let Addition::Draw { outline, .. } = addition
-                && outline.iter().map(|p| p[0]).min() != face.glyph_hor_side_bearing(id)
-            {
-                return Err(format!(
-                    "U+{:04X} must retain the donor left bearing {:?}",
-                    character as u32,
-                    face.glyph_hor_side_bearing(id)
-                ));
+            match addition {
+                Addition::Copy { .. } => {
+                    super::check_glyph(&face, character, id)?;
+                }
+                Addition::Draw { outline, .. } => {
+                    // Only metrics are borrowed. A space can supply a valid
+                    // advance and bearing for a new, visible drawing.
+                    super::check_ink(character, true)?;
+                    super::check_advance(character, face.glyph_hor_advance(id))?;
+                    if outline.iter().map(|p| p[0]).min() != face.glyph_hor_side_bearing(id) {
+                        return Err(format!(
+                            "U+{:04X} must retain the donor left bearing {:?}",
+                            character as u32,
+                            face.glyph_hor_side_bearing(id)
+                        ));
+                    }
+                }
             }
             if !(0x20..0xffff).contains(&(character as u32)) || !seen.insert(character) {
                 return Err(format!(
@@ -91,6 +100,8 @@ impl Recipe {
 ///
 /// Pass the contents of an additions.json recipe. Each addition either copies
 /// a letter or draws one clockwise polygon using a donor's horizontal metrics.
+/// Whitespace must stay blank and other additions need a nonempty outline.
+/// Nonspacing and enclosing marks may use a zero advance.
 /// Review and carry the source license when distributing the result.
 pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, String> {
     let recipe: Recipe = super::parse(additions.as_bytes(), "additions.json")?;
@@ -120,12 +131,73 @@ pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, St
     if super::compare::fonts(source, &output)?.changes != expected {
         return Err("unexpected change to mapped drawings or metrics during repair".into());
     }
+    // A new mapping by itself does not prove the new letter is usable.
+    let reopened = ttf_parser::Face::parse(&output, 0).map_err(|_| "invalid repaired font")?;
+    for c in expected.added {
+        let id = reopened
+            .glyph_index(c)
+            .ok_or_else(|| format!("missing addition U+{:04X}", c as u32))?;
+        super::check_glyph(&reopened, c, id)?;
+    }
     Ok(output)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn validate_ink_and_spacing_against_the_target() {
+        let source = include_bytes!("../../../arcade/port/base.ttf");
+        let digest = crate::digest(source);
+        let validate = |addition| {
+            Recipe {
+                source_sha256: digest.clone(),
+                additions: vec![addition],
+            }
+            .validate(source)
+        };
+        let copy = |character, copy| validate(Addition::Copy { character, copy });
+        let draw = |character, metrics, left| {
+            validate(Addition::Draw {
+                character,
+                metrics,
+                outline: vec![[left, 0], [left, 80], [left + 80, 80], [left + 80, 0]],
+            })
+        };
+        // Whitespace and punctuation are valid targets. A blank donor is
+        // also fine when the recipe supplies its own outline.
+        copy('\u{2009}', ' ').unwrap();
+        assert!(copy('\u{2009}', '.').unwrap_err().contains("blank space"));
+        assert!(
+            draw('\u{2009}', ' ', 0)
+                .unwrap_err()
+                .contains("blank space")
+        );
+        copy('\u{2024}', '.').unwrap();
+        draw('Ә', ' ', 0).unwrap();
+        assert!(copy('Ә', ' ').unwrap_err().contains("outline for U+04D8"));
+        assert!(
+            copy('Ә', '\u{00A0}')
+                .unwrap_err()
+                .contains("outline for U+04D8")
+        );
+        // The grave mark has a zero advance and a left bearing of 60.
+        let grave = '\u{0300}';
+        copy('\u{0340}', grave).unwrap();
+        draw('\u{0323}', grave, 60).unwrap();
+        assert!(copy('Җ', grave).unwrap_err().contains("advance for U+0496"));
+        assert!(
+            draw('Җ', grave, 60)
+                .unwrap_err()
+                .contains("advance for U+0496")
+        );
+        assert!(
+            copy('\u{2024}', grave)
+                .unwrap_err()
+                .contains("advance for U+2024")
+        );
+    }
 
     #[test]
     fn protect_source_and_drawings_before_invoking_compiler() {
