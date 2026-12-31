@@ -1,0 +1,115 @@
+//! Grid artwork. Coordinates start at the upper left, baseline after row twelve.
+use serde::{Deserialize, Serialize};
+use std::collections::{BTreeMap, BTreeSet};
+
+/// A local drawing or a live link to another character.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+#[serde(untagged)]
+pub enum Drawing {
+    Rows(Vec<String>),
+    Link(char),
+}
+pub type Art = BTreeMap<char, Drawing>;
+type Point = (i32, i32);
+
+/// Resolve links and reject cycles before drawing.
+pub fn resolve(art: &Art, mut key: char) -> Result<&[String], String> {
+    let mut seen = BTreeSet::new();
+    loop {
+        if !seen.insert(key) {
+            return Err(format!("cyclic link U+{:04X}", key as u32));
+        }
+        match art.get(&key) {
+            None => return Err(format!("missing drawing U+{:04X}", key as u32)),
+            Some(Drawing::Link(c)) => key = *c,
+            Some(Drawing::Rows(rows)) => return Ok(rows),
+        }
+    }
+}
+
+// Directed exposed edges keep ink on the right. At diagonal contact, turn
+// right first so a pair of isolated pixels never becomes a bow tie.
+fn contours(rows: &[String]) -> Vec<Vec<Point>> {
+    let mut edges = BTreeSet::new();
+    for (y, row) in rows.iter().enumerate() {
+        for (x, cell) in row.bytes().enumerate() {
+            if cell != b'#' {
+                continue;
+            }
+            let (x, y) = (x as i32, 12 - y as i32);
+            let corners = [(x, y), (x + 1, y), (x + 1, y - 1), (x, y - 1), (x, y)];
+            for edge in corners.windows(2) {
+                if !edges.remove(&(edge[1], edge[0])) {
+                    edges.insert((edge[0], edge[1]));
+                }
+            }
+        }
+    }
+    let mut paths = Vec::new();
+    while let Some((start, mut at)) = edges.pop_first() {
+        let mut path = vec![start];
+        let mut dir = (at.0 - start.0, at.1 - start.1);
+        while at != start {
+            let (dx, dy) = dir;
+            let step = [(dy, -dx), dir, (-dy, dx)]
+                .into_iter()
+                .find(|s| edges.remove(&(at, (at.0 + s.0, at.1 + s.1))))
+                .expect("closed boundary");
+            if step != dir {
+                path.push(at)
+            }
+            dir = step;
+            at = (at.0 + step.0, at.1 + step.1);
+        }
+        paths.push(path);
+    }
+    paths
+}
+
+/// Validate all cells and convert artwork into closed TrueType contours.
+pub fn compile(art: &Art, family: &str, copyright: &str) -> Result<Vec<u8>, String> {
+    let mut glyphs = vec![];
+    for &c in art.keys() {
+        let rows = resolve(art, c)?;
+        if rows.len() != 16
+            || !(1..=64).contains(&rows[0].len())
+            || rows
+                .iter()
+                .any(|r| r.len() != rows[0].len() || !r.bytes().all(|b| matches!(b, b'#' | b'.')))
+            || rows.iter().any(|r| r.contains('#')) == c.is_whitespace()
+        {
+            return Err(format!(
+                "invalid U+{:04X}: expected 16 equal rows of 1-64 dots or # cells, ink except for whitespace",
+                c as u32
+            ));
+        }
+        glyphs.push((c as u32, rows[0].len() + 1, contours(rows)));
+    }
+    super::python(
+        include_str!("serialize.py"),
+        &serde_json::to_vec(&(family, copyright, glyphs)).unwrap(),
+    )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn boundaries() {
+        let paths = |s: &str| contours(&s.lines().map(String::from).collect::<Vec<_>>());
+        assert_eq!(paths("##\n##")[0].len(), 4);
+        assert_eq!(paths("#.\n.#").len(), 2);
+        let ring = paths("###\n#.#\n###");
+        assert_eq!(ring.len(), 2);
+        let area: i32 = ring
+            .iter()
+            .map(|p| {
+                p.iter()
+                    .zip(p.iter().cycle().skip(1))
+                    .map(|(a, b)| a.0 * b.1 - a.1 * b.0)
+                    .sum::<i32>()
+            })
+            .sum();
+        assert_eq!(area, -16);
+    }
+}

@@ -8,6 +8,8 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **Current brief.** “Make a cheerful pixel font for my game. Let players type their names in English and Russian. Keep the score steady.” [The game trial](references/PIXEL_GAME.md) pairs original work on a blank grid with adaptation of a licensed face. Both belong in the first experiment. A creator can [adapt, compose and draw](INTENTS.md#adapt-compose-and-draw) in one project.
 
+**First exports.** [Pip Orchard and Port Picnic](arcade/) pass the independent 132-character check. The static repair preserves outlines and widths across all 574 existing mappings. Test actual game rendering and a returning creator next.
+
 **Open question.** Can an external agent produce two genuinely useful results through the Rust tools, see the actual text at play size and return for one safe edit? A [reference experiment](references/PIXEL_GAME.md#independent-reference-measurements) found two missing capitals in Pixelify Sans. It gives us a failing control. The original face tests whether the tools allow a distinctive design without an existing font.
 
 | ID | State | Creator outcome | Acceptance check |

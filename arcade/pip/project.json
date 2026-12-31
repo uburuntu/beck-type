@@ -1,0 +1,8 @@
+{
+  "family": "Pip Orchard",
+  "kind": "grid",
+  "copyright": "Copyright 2026 Pip Orchard contributors",
+  "required": " ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzАБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюя0123456789!:-",
+  "tabular": "0123456789",
+  "notice_sha256": "e9e7842301a8ee3a71dad265cbf59181e6c48430d1091ca0029a2a330b73af7a"
+}

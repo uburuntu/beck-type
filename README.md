@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Develop Glyphry
 
-The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Font creation still uses the [working collection tools](#beck-type) below.
+The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Build and revise two [editable game fonts](arcade/) with the same binary.
 
 With [rustup](https://rustup.rs/) installed, Cargo picks up the [pinned toolchain](rust-toolchain.toml) in this checkout.
 
@@ -341,6 +341,8 @@ The Python pilot subsets a Roman variable font, pins its axes, retains the layou
 Pairwise reading profiles include basic Latin text and selected accents and symbols. Missing characters can trigger fallback. Settings can change the width of text. Browser tests do not establish rendering equivalence in every application. The reading pilot builds at weight 400 and pins Inter's optical size to 14.
 
 ## Sources and licensing
+
+See [Port Picnic](arcade/port/README.md) for the Pixelify Sans source, OFL and repair details, and [Pip Orchard](arcade/pip/README.md) for original artwork and pending rights confirmation.
 
 | Original | Upstream file | License |
 |---|---|---|

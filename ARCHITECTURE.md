@@ -13,7 +13,7 @@ Glyphry helps an external agent turn a creative choice into a working font. The 
 | Workbench and agent skills | Present and teach operations available on a particular surface. Preserve access to conventional sources and tools. |
 | Beck Type | Ship example families and use them to exercise the tools. A new project should work without the collection checkout. |
 
-Today the Rust workspace supports discovery. Font delivery and editing still run through the [Beck tools](toolkit/README.md). Use “Made with Glyphry” on examples once they can be built with the new tools.
+The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit checks and reopened font inspection. Embedded adapters invoke isolated Python and FontTools for serialization and instancing. The project supplies data only. Rustybuzz shapes individual script runs. The [Beck tools](toolkit/README.md) remain independent.
 
 ## What the first projects should teach us
 
