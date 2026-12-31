@@ -98,6 +98,10 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
+      - name: Recut the ticket star and play Wren Express
+        run: |
+          python3 arcade/wren/build.py "$RUNNER_TEMP/wren.html" --binary ./target/debug/glyphry
+          python3 arcade/wren/check.py "$RUNNER_TEMP/wren.html"
       - name: Fit a heading without shifting the score
         run: python3 outlines/spacing/replay.py
       - name: Check line clipping and deliver six letters in Chromium

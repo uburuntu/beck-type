@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="586"
+   height="1200"
+   viewBox="0 0 586 1200"
+   version="1.1"
+   id="svg5"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs5" />
+  <title
+     id="title1">Wren Express · U+0030</title>
+  <!-- Baseline y=920. Preserve the page and the four outer control bounds. -->
+  <path
+     id="art"
+     fill="#122e40"
+     fill-rule="evenodd"
+     d="M151 289 L433 289 L433 380 L525 380 L525 842 L433 842 L433 932 L151 932 L151 842 L60 842 L60 380 L151 380 L151 289 Z M161 390 L161 832 L423 832 L423 390 L161 390 Z M292 459 Q326 562 377 611 Q326 660 292 763 Q258 660 207 611 Q258 562 292 459 Z" />
+</svg>

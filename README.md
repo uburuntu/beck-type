@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -101,6 +101,17 @@ and follow the numbers in order. The bee and lettering came from a
 
 Run `python3 arcade/nectar/build.py nectar.html`. Drag from the bee,
 use the arrow keys or tap the dotted rings. Press **H** for a hint.
+
+### Wren Express · Night train
+
+[![A moonlit train ticket and three possible ticket codes. A star distinguishes each zero from the letters.](arcade/wren/desktop.png)](arcade/wren/)
+
+[Ride five stops to Port](arcade/wren/). Punch the ticket that fits
+each clue. The opening code mixes Latin **O**, Cyrillic **О** and
+a zero cut twice for [a clearer star at small sizes](arcade/wren/ticket.png).
+Run `python3 arcade/wren/build.py Wren-Express.html`. Press **1**, **2**
+or **3**, or tap a ticket. [Portrait](arcade/wren/phone.png) ·
+[Landscape](arcade/wren/landscape.png)
 
 ### Make your own
 

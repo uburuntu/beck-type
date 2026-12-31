@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wren Express</title>
+<style>
+@STYLE@
+</style>
+<body>
+<svg id="sky" aria-hidden="true" viewBox="0 0 1400 820" preserveAspectRatio="xMidYMax slice">
+ <g fill="#275058">
+  <path d="M0 410 88 505 134 476 360 707 798 820H0ZM1400 470 1320 526 1276 505 1040 749 782 820H1400Z"/>
+ </g>
+ <path fill="#1d4047" d="M0 476 117 579 165 565 380 759 799 820H0ZM1400 520 1223 642 1198 630 926 820H1400Z"/>
+ <g fill="#102930">
+  <path d="M0 714 270 800 405 820H0ZM1400 714 1130 800 995 820H1400Z"/>
+  <g id="trees"><use href="#pine" transform="translate(19 813) scale(2.55)"/><use href="#pine" transform="translate(75 822) scale(1.86)"/><use href="#pine" transform="translate(128 840) scale(2.52)"/><use href="#pine" transform="translate(169 832) scale(1.46)"/><use href="#pine" transform="translate(218 854) scale(1.84)"/><use href="#pine" transform="translate(266 860) scale(1.2)"/></g>
+  <use href="#trees" transform="translate(1400 0) scale(-1 1)"/>
+ </g>
+ <g fill="#f5ad48"><use href="#spark" transform="translate(120 162) scale(.1)"/><use href="#spark" transform="translate(50 293) scale(.044)"/><use href="#spark" transform="translate(1300 356) scale(.08)"/><use href="#spark" transform="translate(1360 123) scale(.05)"/></g>
+ <g fill="#86c3b1"><use href="#spark" transform="translate(68 95) scale(.04)"/><use href="#spark" transform="translate(143 329) scale(.05)"/><use href="#spark" transform="translate(1264 176) scale(.05)"/><use href="#spark" transform="translate(1355 401) scale(.04)"/></g>
+</svg>
+<main>
+ <header>
+  <h1><svg viewBox="0 0 70 44" aria-hidden="true"><use href="#spark" transform="translate(52 22) scale(.132)"/><path d="M0 9H43L40 14H5ZM10 20H36V25H15ZM20 31H40L43 36H25Z"/></svg>WREN EXPRESS</h1>
+  <nav>
+   <button id="language"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><ellipse cx="10" cy="10" rx="4" ry="9"/><path d="M1 10H19"/></svg><span></span></button>
+   <button id="help" aria-haspopup="dialog">?</button>
+  </nav>
+ </header>
+ <ol id="route"></ol>
+ <section class="paper departure">
+  {{TRAIN}}
+  <div class="order">
+   <p id="leg" class="label"></p>
+   <h2 id="clue"></h2>
+   <p class="key"><b>0</b><span id="zero"></span><b id="o">O</b><span id="letter"></span></p>
+  </div>
+  <div class="seal" aria-hidden="true"><span class="label">Night line</span><b>0</b><span class="label" lang="ru">Ночной рейс</span></div>
+ </section>
+ <p class="label line" id="punch"></p>
+ <div id="tickets" role="group" aria-labelledby="clue"></div>
+ <div id="status"><span role="status"></span><button id="advance" hidden></button></div>
+ <noscript>Enable JavaScript to play. Включите JavaScript, чтобы начать игру.</noscript>
+</main>
+<dialog aria-labelledby="instructions">
+ <header><h3 id="instructions"></h3><form method="dialog"><button class="close">×</button></form></header>
+ <p id="rules"></p>
+ <p id="keys"></p>
+ <details>
+  <summary id="credits"></summary>
+  <p id="source"></p>
+  <pre lang="en">{{OFL}}</pre>
+ </details>
+</dialog>
+<script>
+@SCRIPT@
+</script>
+</body>
+</html>
