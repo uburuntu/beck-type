@@ -35,7 +35,9 @@ input{width:100%;margin:6px 0}
 #tiles{margin-top:12px;max-height:185px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(35px,1fr));gap:4px}
 #tiles button{padding:0;height:36px;font-size:18px}
 #tiles button[data-change]{box-shadow:inset 0 -4px var(--red)}
-#tiles [aria-pressed=true]{background:var(--ink);color:white}
+#pending{overflow-x:auto;white-space:nowrap;margin-bottom:12px;scroll-margin-top:10px}
+#pending button{height:44px;min-width:44px;font-size:18px;margin-right:6px}
+#pending [aria-pressed=true],#tiles [aria-pressed=true]{background:var(--ink);color:white}
 .swatch{overflow:auto;margin:9px 0;border-radius:6px;background:#ffdb7d;padding:13px}
 .swatch.dark{background:var(--ink)}
 .swatch canvas{display:block}
@@ -72,6 +74,7 @@ dialog footer button,#reviewButton{width:100%}
 <p id="incoming" hidden>Review a proposal before applying it. Underlines mark all pending changes. Reset returns this tile to the proposal.</p>
 <div class="layout">
 <section>
+<div id="pending" role="group" aria-label="Proposed tiles" hidden></div>
 <div class="bar"><h2 id="tile"></h2><span id="code"></span></div>
 <div class="pad"><canvas id="grid" tabindex="0" aria-label="Pixel editor. Arrow keys move, space toggles ink."></canvas></div>
 <div class="bar"><button id="undo">Undo</button><button id="reset">Reset</button><button id="save">Save one tile</button></div>

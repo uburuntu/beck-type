@@ -205,6 +205,15 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
     open_studio("handoff.html", patch)
     assert source.read_bytes() == saved
     assert page.is_visible("#incoming") and not page.is_visible("#save")
+    assert page.locator("#pending button").count() == 5
+    page.get_by_role("button", name="Review ✦ (U+2726)").tap()
+    assert "U+2726" in page.inner_text("#code")
+    cell = grid.bounding_box()["height"] / 16
+    grid.click(position={"x": cell * 2.5, "y": cell * 2.5})
+    grid.press("ArrowDown")
+    grid.press("Space")
+    assert page.evaluate("rows.slice(2,4)") == ["..#.....", "..#....."]
+    page.click("#reset")
     assert page.locator("#tiles [data-change]").count() == 5
     page.click('[title="U+004F"]')
     assert page.evaluate("rows[0]") == "......##"

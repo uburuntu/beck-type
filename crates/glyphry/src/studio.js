@@ -72,7 +72,7 @@ function openTile(c) {
   }
   grid.focus({ preventScroll: true });
   if (grid.getBoundingClientRect().top < 0 || grid.getBoundingClientRect().bottom > innerHeight) {
-    $("tile").scrollIntoView({ block: "start" });
+    $(incoming.size ? "pending" : "tile").scrollIntoView({ block: "start" });
   }
 }
 function select(c) {
@@ -82,6 +82,8 @@ function select(c) {
   }
   buttons.get(selected)?.setAttribute("aria-pressed", "false");
   selected = c;
+  for (const b of $("pending").children)
+    b.setAttribute("aria-pressed", String(b.textContent === c));
   $("new").value = "";
   $("new").setCustomValidity("");
   if (!buttons.has(c)) tileButton(c);
@@ -216,6 +218,7 @@ grid.onpointerdown = (e) => {
   grid.setPointerCapture(e.pointerId);
   keyboard = false;
   const [x, y] = point(e);
+  cursor = [x, y];
   remember();
   brush = { x, y, value: rows[y][x] === "#" ? "." : "#", id: e.pointerId };
   put(x, y, brush.value);
@@ -231,6 +234,7 @@ grid.onpointermove = (e) => {
     put(Math.round(brush.x + (dx * i) / n), Math.round(brush.y + (dy * i) / n), brush.value);
   brush.x = x;
   brush.y = y;
+  cursor = [x, y];
   update();
 };
 grid.onlostpointercapture = () => {
@@ -390,6 +394,15 @@ $("new").onkeydown = (e) => {
 for (const c of chars) tileButton(c);
 $("sample").value = tiles["0"] ? (tiles["О"] ? "O0О  105080" : "01:23  105080") : "";
 if (incoming.size) {
+  $("pending").hidden = false;
+  for (const c of incoming.keys()) {
+    if (!c.trim()) continue;
+    const b = document.createElement("button");
+    b.textContent = c;
+    b.setAttribute("aria-label", "Review " + identify(c));
+    b.onclick = () => openTile(c);
+    $("pending").append(b);
+  }
   $("sample").value = [...incoming.keys()].slice(0, 16).join(" ");
   for (const edit of edits()) saved.set(edit.target, JSON.stringify(edit));
 }
