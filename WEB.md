@@ -35,3 +35,30 @@ See the [Sprout Log handoff](sprout/) for a second creator's static
 Regular kit with customized preview, installation steps and font checks.
 The generator never overwrites an existing destination. Carry custom
 preview changes forward separately.
+
+## Choose OpenType features
+
+The optional `layout` field selects which features the subsetter should
+keep. The default is `"all"`. Supplying a profile explicitly also reports
+`features` and `omitted_features` from the decoded WOFF2 and the source.
+A retained tag can cover fewer letters than in the original. Check your
+own strings, language and feature settings after delivery.
+
+| Layout | Features requested | Full Meridian · 1,363 mappings |
+| --- | --- | ---: |
+| `all` | All source features | 79,832 B |
+| `code` | FontTools defaults, required script features and slashed zero | 72,940 B |
+| `text` | The code selection without contextual alternates (`calt`) | 58,444 B |
+
+The compact profiles can omit stylistic sets, character variants and
+other optional features. For JetBrains Mono, `text` keeps the slashed
+zero and accent placement in the tested labels. It changes how code
+such as `->` and `!=` looks. If the source requires `calt`, the compiler
+rejects `text`. To show the alternate zero, request
+`font-feature-settings: "zero" 1` in CSS on the relevant labels. Check
+that the selected font provides it.
+
+[Run the profile comparison](meridian/profiles.py) with
+`python3 meridian/profiles.py`. It checks the decoded fonts at weights
+400, 500 and 600, including code operators, localized forms, individual
+marks and stacked accents.

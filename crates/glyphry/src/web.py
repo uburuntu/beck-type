@@ -8,7 +8,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 from fontTools.varLib.instancer import instantiateVariableFont
 
-selection = json.loads(sys.stdin.buffer.readline())
+selection, layout = json.loads(sys.stdin.buffer.readline())
 font = TTFont(BytesIO(sys.stdin.buffer.read()), recalcTimestamp=False)
 font.cfg[USE_HARFBUZZ_REPACKER] = True
 if "fvar" in font:
@@ -25,7 +25,12 @@ else:
 options = subset.Options()
 options.name_IDs = ["*"]
 options.name_languages = ["*"]
-options.layout_features = ["*"]
+if layout is None:
+    options.layout_features = ["*"]
+else:
+    options.layout_features = sorted(
+        (set(options.layout_features) | set(layout["include"])) - set(layout["exclude"])
+    )
 options.notdef_outline = True
 subsetter = subset.Subsetter(options=options)
 subsetter.populate(unicodes=selection)

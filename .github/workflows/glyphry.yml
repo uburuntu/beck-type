@@ -46,3 +46,4 @@ jobs:
         run: |
           python3 -m pip install brotli==1.2.1 uharfbuzz==0.55.0
           python3 meridian/replay.py
+          python3 meridian/profiles.py

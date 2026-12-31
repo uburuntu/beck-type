@@ -13,6 +13,54 @@ struct Recipe {
     notice_sha256: String,
     ranges: Vec<[u32; 2]>,
     required: String,
+    #[serde(default, deserialize_with = "explicit")]
+    layout: Option<String>,
+}
+
+// An omitted option preserves the legacy recipe. Explicit null is not a profile.
+fn explicit<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Option<String>, D::Error> {
+    String::deserialize(d).map(Some)
+}
+
+fn feature_tags(face: &Face<'_>) -> BTreeSet<String> {
+    [face.tables().gsub, face.tables().gpos]
+        .into_iter()
+        .flatten()
+        .flat_map(|table| table.features)
+        .map(|feature| feature.tag.to_string())
+        .collect()
+}
+
+// Compact profiles adjust the locked FontTools defaults. Include any feature
+// explicitly required by a script's default or named language system.
+fn layout_filter(face: &Face<'_>, profile: Option<&str>) -> Result<Value, String> {
+    let exclude = match profile {
+        None | Some("all") => return Ok(Value::Null),
+        Some("code") => &[][..],
+        Some("text") => &["calt"][..],
+        _ => return Err("expected layout all, text or code".into()),
+    };
+    let mut include = BTreeSet::from(["zero".to_owned()]);
+    for table in [face.tables().gsub, face.tables().gpos]
+        .into_iter()
+        .flatten()
+    {
+        for script in table.scripts {
+            for lang in script.default_language.into_iter().chain(script.languages) {
+                if let Some(index) = lang.required_feature {
+                    let feature = table
+                        .features
+                        .get(index)
+                        .ok_or("invalid required feature")?;
+                    include.insert(feature.tag.to_string());
+                }
+            }
+        }
+    }
+    if exclude.iter().any(|tag| include.contains(*tag)) {
+        return Err("source requires calt, choose layout code or all".into());
+    }
+    Ok(json!({"include": include, "exclude": exclude}))
 }
 
 pub(crate) fn decode(bytes: &[u8]) -> Result<Vec<u8>, String> {
@@ -63,6 +111,9 @@ fn ranges(set: &BTreeSet<u32>) -> String {
 
 /// Read base.ttf, OFL.txt and a JSON recipe. Stage the complete kit before
 /// creating a new destination directory. Existing directories are left alone.
+/// Optional `layout` selects all features (`all`, the default), FontTools
+/// defaults plus `zero` (`code`), or the latter without `calt` (`text`).
+/// Explicit profiles report the delivered and omitted GSUB/GPOS feature tags.
 pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
     let dir = recipe.parent().ok_or("expected a recipe file")?;
     let data = std::fs::read(recipe).map_err(|_| "cannot read web recipe")?;
@@ -88,6 +139,7 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
         return Err("invalid Unicode range".into());
     }
     let face = Face::parse(&source, 0).map_err(|_| "invalid base.ttf")?;
+    let filter = layout_filter(&face, r.layout.as_deref())?;
     let mut selected = codes(&face)?;
     for c in r.required.chars() {
         if !selected.contains(&(c as u32)) {
@@ -103,7 +155,7 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
             return Err(format!("ranges omit U+{:04X}", c as u32));
         }
     }
-    let mut input = serde_json::to_vec(&selected).unwrap();
+    let mut input = serde_json::to_vec(&(&selected, filter)).unwrap();
     input.push(b'\n');
     input.extend_from_slice(&source);
     let font = python(include_str!("web.py"), &input)?;
@@ -130,7 +182,17 @@ pub fn export(recipe: &Path, dest: &Path) -> Result<Value, String> {
 <p contenteditable="true" spellcheck="false">O0 1Il 105080</p>
 <a href="OFL.txt">License</a>"#
     );
-    let report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(&source),"recipe_sha256":digest(&data),"notice_sha256":digest(&notice)});
+    let mut report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(&source),"recipe_sha256":digest(&data),"notice_sha256":digest(&notice)});
+    if let Some(layout) = r.layout {
+        let delivered = feature_tags(&reopened);
+        report["layout"] = json!(layout);
+        report["features"] = json!(delivered);
+        report["omitted_features"] = json!(
+            feature_tags(&face)
+                .difference(&delivered)
+                .collect::<Vec<_>>()
+        );
+    }
     let parent = dest
         .parent()
         .filter(|p| !p.as_os_str().is_empty())
