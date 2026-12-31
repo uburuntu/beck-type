@@ -15,6 +15,13 @@ supply a locally installed face covering Arabic and European digits.
 Use a new filename for each proof. Pass the same flags after the SVG
 path in `glyphry preview` to review a pending edit.
 
+[![North Quay ferry tickets in English, Arabic and Hebrew](labels/tern/tickets.png)](labels/tern/)
+
+[Build the Tern Line ticket desk](labels/tern/) and choose **Compare
+labels**. Change the direction and watch the position of the clock and
+fare. The live row uses a locally installed font. The outlines keep their
+original shapes even when the browser cannot find that font.
+
 ## Read what happened
 
 Check the SVG at 100% and the JSON on stdout. A successful command can

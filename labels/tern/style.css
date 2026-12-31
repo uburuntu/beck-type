@@ -1,0 +1,102 @@
+@font-face{font-family:Test;src:local("DejaVu Sans");font-weight:400}
+:root{--paper:#dfd8c8;--cream:#fff7df;--ink:#122e46;--muted:#486069;--coral:#fa875d;--aqua:#6ccbc5;--gold:#f9bd48;--rule:#14354f44}
+*{box-sizing:border-box}
+body{margin:0;background-color:var(--paper);background-image:radial-gradient(#653c100c 0.6px, transparent .8px);background-size:3px 3px;color:var(--ink);font:15px/1.25 Test,"DejaVu Sans",sans-serif}
+h1,h2,p,header,footer{margin:0}
+svg{display:block;max-width:100%}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none;border:none;padding:0}
+button:focus-visible,select:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.desk{max-width:1210px;margin:0 auto;padding:32px 48px 24px}
+.top,.brand,nav,button.print,.silk,.main header,.stub,.foot,.heading,.head,.head>span,.proofhead,.meta,.settings{display:flex;align-items:center}
+.top{padding:0 0 21px;border-bottom:1.5px solid var(--ink);margin-bottom:27px}
+.brand{gap:11px}
+.brand svg{width:62px}
+h1,h2{font-family:Georgia,"Liberation Serif",serif;font-weight:bold;letter-spacing:-.04em;line-height:1.04}
+h1{font-size:50px;letter-spacing:-.055em;font-style:italic}
+.tiny,.silk,.meta,label,.gate{font:600 11px/1.45 'DejaVu Sans Mono',monospace;letter-spacing:.13em;text-transform:uppercase}
+.service{padding-left:24px;border-left:1px solid var(--rule);margin-left:24px}
+nav{margin-left:auto;gap:26px}
+nav button{font-size:14px}
+.print{background:var(--ink);color:var(--cream);border-radius:6px;gap:11px;padding:12px 17px}
+.print svg{height:15px}
+.print:hover{background:#285674}
+.textbutton{border-bottom:1px solid var(--ink);padding:3px 0}
+.textbutton:hover{color:#ad3d1a}
+main{display:grid;grid-template-columns:2fr 1fr;gap:26px}
+.tickets{display:grid;gap:20px}
+.color0{--tone:var(--coral)}
+.color1{--tone:var(--aqua)}
+.color2{--tone:var(--gold)}
+.ticket{display:grid;grid-template-columns:32.5% 49% 18.5%;background:var(--cream);height:196px;position:relative;overflow:hidden;border-radius:5px;box-shadow:0 2px 1px #49331324,0 5px 11px #59492417}
+.plate{overflow:hidden}
+.plate svg{width:100%;height:100%}
+.main{min-width:0;display:flex;flex-direction:column;justify-content:space-between;padding:17px 23px}
+.main header,.foot,.heading,.head,.silk,.proofhead,.meta{justify-content:space-between}
+.main header,.main .foot{line-height:21px;white-space:nowrap}
+.main .foot{padding-top:8px;border-top:1px solid var(--rule)}
+.wave{background:var(--tone);display:inline-flex;justify-content:center;width:26px;border-radius:3px;height:16px;color:transparent;font:0/0 sans-serif;vertical-align:middle;position:relative;top:-1px}
+.wave::before{content:"";display:block;width:17px;height:6px;margin-top:4px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='6' viewBox='0 0 18 6'%3E%3Cpath d='M0 4Q3 0 6 4Q9 0 12 4Q15 0 18 4' stroke='%23122e46' stroke-width='1.5' fill='none'/%3E%3C/svg%3E")}
+.main h2{font-size:clamp(32px,3.4vw,42px);white-space:nowrap}
+.name{display:inline-block;margin-top:4px;font:23px/1.23 Test,'DejaVu Sans',sans-serif;color:#334f62}
+.aka{font:italic 23px/1.23 Georgia,'Liberation Serif',serif}
+.stub{background:var(--tone);border-left:2px dashed #17324488;flex-direction:column;justify-content:space-between;padding:17px 5px;position:relative}
+.stub::before,.stub::after{position:absolute;content:'';width:22px;height:22px;background:var(--paper);border-radius:50%;left:-12px}
+.stub::before{top:-11px}
+.stub::after{bottom:-11px}
+.stub strong,.price{font:700 31px/1.1 "DejaVu Sans Mono",monospace;letter-spacing:-.07em}
+.gate{white-space:nowrap;font-size:13px;letter-spacing:.025em;border:1.5px solid var(--ink);border-radius:3px;padding:3px 10px}
+.price{font-size:20px;letter-spacing:-.04em}
+.board{overflow:hidden;display:flex;flex-direction:column;background:var(--ink);color:var(--cream);padding-top:28px;border-radius:5px;box-shadow:0 2px 1px #49331324,0 5px 11px #59492417}
+.heading,.board h2,.times{margin:0 26px}
+.heading{color:#98dcd1;letter-spacing:.16em}
+.flag{width:23px;height:14px;background:var(--coral);clip-path:polygon(100% 0,70% 50%,100% 100%,0% 100%,0 0)}
+.board h2{font-size:48px;margin:9px 26px 7px}
+.sea{overflow:hidden;height:111px}
+.sea svg{width:100%;height:100%}
+.times{flex:1;display:flex;flex-direction:column}
+.sailing{flex:1;display:block;color:var(--cream);width:100%;text-align:left;padding:15px 0 12px}
+.sailing+.sailing{border-top:1px solid #ffffff45}
+.sailing:hover .head>span{text-decoration:underline;text-underline-offset:3px}
+.sailing svg{width:100%;margin-top:11px}
+.head>span{font:bold 24px/1 Georgia,"Liberation Serif",serif;letter-spacing:-.03em;gap:10px}
+.head i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--tone)}
+.head time{font:12px/1.3 'DejaVu Sans Mono',monospace;color:#9ad8cf}
+.board footer{padding:16px 10px;text-align:center;color:var(--gold);border-top:1px dashed #91b3ba99;letter-spacing:.09em}
+.silk{margin-top:23px;color:#39505e;font-size:10px;letter-spacing:.105em}
+dialog{color:var(--ink);background:var(--cream);width:min(920px,calc(100% - 24px));border:0;border-radius:10px;padding:27px;box-shadow:0 7px 28px #0003}
+dialog::backdrop{background:#071e32be}
+.proofhead h2{font-size:34px}
+.close{font-size:30px;line-height:1;padding:0 7px 2px}
+.settings{gap:14px;flex-wrap:wrap;margin:18px 0 6px}
+label{flex:1;min-width:180px}
+select{display:block;margin-top:5px;padding:9px 12px;border-radius:4px;border:1px solid var(--rule);background:#fffdf5;width:100%;font:14px/1.4 Test,sans-serif}
+.meta{padding:17px 0 6px}
+.sample{background:#faeed2;overflow:hidden;position:relative}
+.sample svg{position:absolute;left:0;top:0}
+#brow{font-size:0;line-height:0;position:absolute;transform-origin:0 0;white-space:pre;width:max-content}
+#label{font:64px/1.75 Test,'DejaVu Sans',sans-serif;text-rendering:geometricPrecision;display:inline-block}
+#baseline{width:0;height:0;display:inline-block}
+#hint{font-size:15px;line-height:1.45;padding:15px 18px;margin:18px 0 12px;background:#c6e7db;border-radius:4px}
+#hint.warning{background:#fed5bd}
+details{font-size:14px;line-height:1.5}
+details p{margin:.6em 0}
+summary{cursor:pointer}
+@media(max-width:1100px){
+  main{gap:18px}.desk{padding:24px}.stub strong{font-size:27px}.main{padding:17px}.board h2,.heading,.times{margin-left:20px;margin-right:20px}.head>span{font-size:21px}
+}
+@media(max-width:944px){
+  .desk{max-width:760px;padding:24px}.service{display:none}main{grid-template-columns:1fr}.main h2{font-size:38px}.board{display:grid;grid-template-columns:40% 60%;grid-template-rows:auto auto 1fr auto;align-self:start}
+  .times{grid-column:2;grid-row:1/4;margin-bottom:20px}.sea{align-self:end}.board footer{grid-column:1/3}.board h2{font-size:42px}.heading{margin-top:11px}
+}
+@media(max-width:660px){
+  .desk{padding:17px 12px}.top{margin-bottom:17px;padding-bottom:15px}.brand{gap:6px}.brand svg{width:35px}h1{font-size:30px}nav{gap:12px}nav button{font-size:12px}.print{padding:8px 9px}.print svg{display:none}
+  .tickets{gap:12px}.ticket{height:145px;grid-template-columns:28% 50% 22%}.main{padding:11px}.tiny{font-size:9px;letter-spacing:.025em}.main h2{font-size:clamp(20px,5vw,32px)}.name,.aka{font-size:17px}.main .foot{padding-top:4px}.wave{display:none}.stub{padding:12px 4px}.stub strong{font-size:clamp(17px,4.8vw,24px)}.price{font-size:15px}.gate{font-size:10px;padding:2px 4px;letter-spacing:0}.board{display:flex;padding-top:14px;max-width:470px;justify-self:center;width:100%}.heading,.board footer{font-size:11px}.times{margin:0 20px}
+  .silk{flex-direction:column;gap:6px;font-size:9px}dialog{padding:16px}.settings{gap:8px}.proofhead h2{font-size:26px}.meta{font-size:10px;letter-spacing:.03em}
+}
+@media(max-width:380px){.ticket{grid-template-columns:25% 52% 23%}.main{padding:9px}.main h2{font-size:19px}.brand svg{display:none}.gate{font-size:9px;padding:2px 3px}.name,.aka{font-size:15px}.tiny{letter-spacing:0}.main header,.main .foot{font-size:8px}}
+@page{size:A4 landscape;margin:9mm}
+@media print{
+  *{print-color-adjust:exact !important;-webkit-print-color-adjust:exact !important}
+  :root{--paper:white}body{background:none}.desk{max-width:100%;padding:0}.top{padding-bottom:10px;margin-bottom:15px}.top nav,.silk,dialog{display:none!important}
+  main{display:grid;grid-template-columns:2fr 1fr;gap:14px}.tickets{gap:13px}.ticket{height:185px;box-shadow:none;outline:1px solid #999}.board{display:flex;align-self:stretch;box-shadow:none}.times{margin-bottom:0}
+}
