@@ -64,6 +64,22 @@ def check_clients():
         print("Skipped binding export tests. See glyphry doctor for the FontTools pin.")
 
 
+def snapshot(folder):
+    return {f.relative_to(folder): f.read_bytes() for f in folder.rglob("*") if f.is_file()}
+
+
+def try_fonts(prefix, project, patch):
+    before = snapshot(project)
+    dest = project.with_suffix(".preview")
+    report = json.loads(run(*prefix, "preview", project, patch, "--fonts", dest, capture=True))
+    if snapshot(project) != before or report.pop("directory") != str(dest):
+        raise SystemExit("Preview changed the project or reported the wrong directory")
+    notice = report["notice"]
+    if (dest / notice).read_bytes() != (project / notice).read_bytes():
+        raise SystemExit("Preview notice differs from the project's notice")
+    return report, dest
+
+
 def check_edits(binary):
     results = []
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
@@ -73,8 +89,11 @@ def check_edits(binary):
             run(*prefix, "init", curves, "Flare", "--outline")
             redraw = Path(tmp) / "outline.patch"
             redraw.write_text(run(*prefix, "propose", curves, "0", curves / "diamond.svg", capture=True))
+            trial, candidate = try_fonts(prefix, curves, redraw)
             report = run(*prefix, "apply", curves, redraw, capture=True)
             outline = json.loads(report), (curves / "Flare.ttf").read_bytes()
+            assert trial["sha256"] == outline[0]["sha256"]
+            assert (candidate / trial["file"]).read_bytes() == outline[1]
             family = Path(tmp) / "family"
             run(*prefix, "init", family, "Harbor", "--styles", "Regular,Bold")
             drafts = Path(tmp) / "family-changes.json"
@@ -82,7 +101,11 @@ def check_edits(binary):
             mixed = run(*prefix, "propose", family, drafts, capture=True)
             family_patch = Path(tmp) / "family.patch"
             family_patch.write_text(mixed)
-            group = run(*prefix, "apply", family, family_patch, capture=True)
+            draft, cuts = try_fonts(prefix, family, family_patch)
+            group = json.loads(run(*prefix, "apply", family, family_patch, capture=True))
+            assert draft == {k: v for k, v in group.items() if k != "directory"}
+            assert snapshot(cuts) == snapshot(family / group["directory"])
+            assert len(snapshot(cuts)) == 4
             anchors = run(*prefix, "anchors", "arcade/port", "Оле́г И́ра", capture=True)
             project = Path(tmp) / "weather"
             shutil.copytree(ROOT / "arcade/crest", project)
@@ -90,8 +113,12 @@ def check_edits(binary):
             patch.write_text(run(*prefix, "propose", project, project / "arrows.json", capture=True))
             proof = Path(tmp) / "pending.svg"
             preview = run(*prefix, "preview", project, patch, "↑→↓←", proof, capture=True)
+            grid, page = try_fonts(prefix, project, patch)
             applied = run(*prefix, "apply", project, patch, capture=True)
-            results.append((outline, json.loads(mixed), json.loads(group), json.loads(anchors), json.loads(preview), proof.read_bytes(), json.loads(applied),
+            assert grid["sha256"] == json.loads(applied)["sha256"]
+            assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
+            results.append((trial, outline, json.loads(mixed), group, json.loads(anchors), grid,
+                            json.loads(preview), proof.read_bytes(), json.loads(applied),
                             (project / "CrestKiln.ttf").read_bytes()))
     if not results[0] == results[1] == results[2]:
         raise SystemExit("CLI, Python and Node disagree about grouped edits")

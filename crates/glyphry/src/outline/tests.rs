@@ -354,3 +354,35 @@ fn fixed_line_metrics_reserve_descenders_and_cover_off_curve_controls() {
     assert!(test(&config).unwrap_err().contains("descent"));
     assert_eq!(accepted, crate::read(&dir, "Flare.ttf").unwrap());
 }
+
+#[test]
+fn try_the_exact_candidate_font_in_an_app() {
+    use crate::revision::preview_fonts;
+    let (parent, dir) = draft();
+    let proposal = patch(&dir);
+    let output = parent.path().join("candidate");
+    let original = crate::read(&dir, "art/zero.svg").unwrap();
+    let report = preview_fonts(&dir, &proposal, &output).unwrap();
+    let data = crate::read(&output, "Flare.ttf").unwrap();
+    assert_eq!(digest(&data), report["sha256"]);
+    assert_eq!(crate::read(&dir, "art/zero.svg").unwrap(), original);
+    assert!(!dir.join("Flare.ttf").exists());
+    assert_eq!(
+        crate::read(&output, "RIGHTS.txt"),
+        crate::read(&dir, "RIGHTS.txt")
+    );
+    assert_eq!(std::fs::read_dir(&output).unwrap().count(), 2);
+    assert!(preview_fonts(&dir, &proposal, &output).is_err());
+    assert_eq!(crate::read(&output, "Flare.ttf").unwrap(), data);
+
+    let accepted = crate::apply(&dir, &proposal).unwrap();
+    assert_eq!(report["sha256"], accepted["sha256"]);
+    assert_eq!(data, crate::read(&dir, "Flare.ttf").unwrap());
+    let stale = parent.path().join("stale");
+    assert!(
+        preview_fonts(&dir, &proposal, &stale)
+            .unwrap_err()
+            .contains("conflict")
+    );
+    assert!(!stale.exists());
+}

@@ -22,7 +22,29 @@ def check_type(page):
     session.detach()
 
 
+def counter_box(page):
+    # Turn a spare tile. A real move updates both the board and the counter.
+    return page.evaluate("""() => {
+        const spare = document.querySelectorAll('.tile')[3];
+        const el = document.querySelector('output');
+        const boxes = new Set();
+        for (let i=0; i<100; i++) {
+            if (i) spare.click();
+            if (el.textContent !== String(i).padStart(2,'0')) throw Error('Turn failed');
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            const b = range.getBoundingClientRect();
+            if (!b.width || !b.height) throw Error('Hidden counter');
+            boxes.add([b.x,b.y,b.width,b.height].join(','));
+        }
+        document.querySelector('#reset').click();
+        if (boxes.size !== 1) throw Error('Moving counter');
+        return [...boxes][0];
+    }""")
+
+
 def check_layout(page, proofs):
+    readings = {}
     for language in ["en", "ru"]:
         if page.locator("html").get_attribute("lang") != language:
             page.locator("#language").click()
@@ -63,24 +85,14 @@ def check_layout(page, proofs):
             if proofs and width in [1280, 390]:
                 suffix = "-phone" if width == 390 else ""
                 page.screenshot(path=proofs / (language + suffix + ".png"))
+            readings[language, width, height] = counter_box(page)
+    return readings
 
 
 def play(page, proofs):
     tiles = page.locator(".tile")
     counter = page.locator("output")
     assert tiles.count() == 16 and counter.inner_text() == "00"
-    widths = counter.evaluate("""node => {
-        const saved = node.textContent;
-        const widths = Array.from({length: 100}, (_, value) => {
-            node.textContent = String(value).padStart(2, '0');
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            return range.getBoundingClientRect().width;
-        });
-        node.textContent = saved;
-        return widths;
-    }""")
-    assert len(set(widths)) == 1 and widths[0] > 0, widths
     assert tiles.first.is_disabled() and tiles.last.is_disabled()
     # Deliberately make a mistake. Switching language must preserve the board.
     tiles.nth(3).tap()
@@ -143,6 +155,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("html", type=Path)
     parser.add_argument("--proofs", type=Path)
+    parser.add_argument(
+        "--candidate",
+        type=Path,
+        help="compare every counter and replay each route with another build",
+    )
     parser.add_argument("--browser", default=which("chromium"))
     args = parser.parse_args()
     if args.proofs:
@@ -150,15 +167,25 @@ def main():
     failures = []
     with sync_playwright() as p:
         browser = p.chromium.launch(executable_path=args.browser)
-        page = browser.new_page(offline=True, reduced_motion="reduce", has_touch=True)
-        page.on("pageerror", lambda exc: failures.append(str(exc)))
-        page.on(
-            "request", lambda req: failures.append(req.url) if req.url.startswith("http") else None
-        )
-        page.set_content(args.html.read_text(encoding="utf-8"))
-        page.evaluate("document.fonts.ready")
-        check_layout(page, args.proofs)
-        play(page, args.proofs)
+
+        def check(html, proofs=None):
+            page = browser.new_page(offline=True, reduced_motion="reduce", has_touch=True)
+            page.on("pageerror", lambda exc: failures.append(str(exc)))
+            page.on(
+                "request",
+                lambda req: failures.append(req.url) if req.url.startswith("http") else None,
+            )
+            page.set_content(html.read_text(encoding="utf-8"))
+            page.evaluate("document.fonts.ready")
+            readings = check_layout(page, proofs)
+            play(page, proofs)
+            page.close()
+            return readings
+
+        original = check(args.html, args.proofs)
+        if args.candidate:
+            assert original == check(args.candidate)
+            print("Matched 00–99 across both games, six viewport sizes and two languages.")
         browser.close()
     assert not failures, failures
     print(

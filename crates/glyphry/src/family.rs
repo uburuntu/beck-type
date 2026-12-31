@@ -6,8 +6,8 @@
 mod derive;
 pub use derive::{Rule, Rules, derive};
 mod edit;
-pub(crate) use edit::apply_locked;
 pub use edit::{Proposal, preview, propose};
+pub(crate) use edit::{apply_locked, preview_for};
 mod output;
 mod source;
 mod studio;

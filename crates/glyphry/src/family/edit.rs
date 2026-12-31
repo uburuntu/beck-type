@@ -217,7 +217,11 @@ fn prepare(dir: &Path, p: &Project, proposal: &Proposal) -> Result<Preview, Stri
 
 /// Validate and compile every cut without writing a file.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
-    prepare(dir, &project(dir)?, &crate::parse(data, "family proposal")?)
+    preview_for(dir, &project(dir)?, data)
+}
+
+pub(crate) fn preview_for(dir: &Path, p: &Project, data: &[u8]) -> Result<Preview, String> {
+    prepare(dir, p, &crate::parse(data, "family proposal")?)
 }
 
 pub(crate) fn apply_locked(dir: &Path, p: &Project, data: &[u8]) -> Result<Value, String> {

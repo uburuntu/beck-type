@@ -220,12 +220,57 @@ fn snapshot(dir: &Path, p: &crate::Project) -> Result<(&'static str, Vec<u8>), S
 
 /// Compile a grid, outline or anchor proposal for review without changing the project.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
-    let p = project(dir)?;
+    preview_for(dir, &project(dir)?, data)
+}
+
+fn preview_for(dir: &Path, p: &crate::Project, data: &[u8]) -> Result<Preview, String> {
     if p.kind == "outline" {
-        return crate::outline::preview(dir, &p, data);
+        return crate::outline::preview(dir, p, data);
     }
-    let (_, snapshot) = snapshot(dir, &p)?;
-    prepare(dir, &p, &snapshot, data)
+    let (_, snapshot) = snapshot(dir, p)?;
+    prepare(dir, p, &snapshot, data)
+}
+
+/// Try a proposal in the target app before accepting it. Writes the
+/// checked TTFs and notice together in a fresh directory. Families also
+/// include the same stylesheet as an accepted build. Leaves the project,
+/// installed exports and proposal untouched. Keep drafts private.
+pub fn preview_fonts(dir: &Path, data: &[u8], dest: &Path) -> Result<Value, String> {
+    let fresh = || match dest.symlink_metadata() {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        _ => Err("choose a new preview directory"),
+    };
+    fresh()?;
+    let p = project(dir)?;
+    let parent = dest
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage preview fonts")?;
+    let save = |name: &str, bytes: &[u8]| crate::write(stage.path(), name, bytes);
+    let mut report = if p.kind == "family" {
+        let candidate = crate::family::preview_for(dir, &p, data)?;
+        for (name, bytes) in candidate.files() {
+            save(name, bytes)?;
+        }
+        candidate.report()
+    } else {
+        let candidate = preview_for(dir, &p, data)?;
+        save(&candidate.file, &candidate.font)?;
+        candidate.report()
+    };
+    let name = p.notice_name();
+    let notice = read(dir, name)?;
+    if digest(&notice) != p.notice_sha256 || project(dir)? != p {
+        return Err("conflict: notice or project changed during preview".into());
+    }
+    save(name, &notice)?;
+    report["notice"] = json!(name);
+    report["notice_sha256"] = json!(p.notice_sha256);
+    report["directory"] = json!(dest.to_str().ok_or("choose a UTF-8 preview path")?);
+    fresh()?;
+    std::fs::rename(stage.path(), dest).map_err(|_| "cannot create preview directory")?;
+    Ok(report)
 }
 
 /// Apply a single edit or a list of edits to the current artwork. Conflicts

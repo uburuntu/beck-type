@@ -115,6 +115,15 @@ To let a second artist finish a group, open it before applying it.
 Open review.html offline. Change any drawings, then choose Review edits
 and download reviewed.patch. Reset returns a tile to its proposed state.
 Review the final SVG with preview and apply only the approved file.
+To try a pending change in a game, web page or design tool, use
+
+    glyphry preview . group.patch --fonts try-it
+
+Choose a new folder for each option. It gets the actual candidate TTF and
+the rights or license notice. A family includes all cuts and family.css.
+The original source and previous build stay untouched. Keep draft fonts
+private. After apply, compare the reported sha256 for each font with the
+one you tested.
 Recheck against the current project whenever the source changes.
 
 # Share accents

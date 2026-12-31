@@ -129,6 +129,11 @@ def replay(binary, root):
     patch = save(root / "approved.patch", pending)
     tested = run("preview", project, patch, NAMES, root / "approved.svg", "--language", "ru")
     assert not tested["sample"]["mark_review"]
+    folder = root / "trial"
+    check = run("preview", project, patch, "--fonts", folder)
+    assert check["notice"] == "OFL.txt"
+    assert sha(folder / "OFL.txt") == check["notice_sha256"] == sha(project / "OFL.txt")
+    assert sha(folder / NAME) == check["sha256"] == tested["sha256"]
     assert source.read_bytes() == original and sha(font) == sha(before)
     result = run("apply", project, patch)
     assert result["sha256"] == tested["sha256"] == sha(font)

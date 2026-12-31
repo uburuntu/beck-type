@@ -32,6 +32,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   accents DIR TEXT                 Plan missing letters and shared marks
   compose DIR MARKS.json [LAST.patch]  Propose a set from bases and marks
   preview DIR PATCH.json TEXT NEW.svg  Review pending edits without applying
+  preview DIR PATCH.json --fonts NEW_DIR  Try the proposed fonts in your app
   apply DIR PATCH.json             Update the project and export TTF
   -V, --version
   -h, --help
@@ -248,6 +249,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 &read(file)?,
                 reference.as_deref()
             )?))
+        }
+        ["preview", dir, file, "--fonts", dest] => {
+            glyphry::revision::preview_fonts(Path::new(dir), &read(file)?, Path::new(dest))
         }
         ["preview", dir, file, text, dest, flags @ ..] => {
             let options = label_options(flags)?;

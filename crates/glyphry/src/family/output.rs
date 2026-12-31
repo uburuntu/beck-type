@@ -111,7 +111,7 @@ impl Preview {
             reports.insert(style,json!({"file":name,"weight":weight,"style":slant,"sha256":digest(&ttf),"bytes":ttf.len(),"targets":targets,"protected":n-targets.len(),"mappings":n}));
             fonts.insert(style, ttf);
         }
-        let notice = if p.draft { "RIGHTS.txt" } else { "OFL.txt" }.to_string();
+        let notice = p.notice_name().to_string();
         let mut report = json!({"family":p.family,"styles":reports,"source_sha256":digest(&data),"notice":notice,"notice_sha256":p.notice_sha256,"css_sha256":digest(css.as_bytes())});
         // The output identity describes the files. A clean rebuild and a
         // preview with target annotations must yield the same paths.
@@ -138,17 +138,8 @@ impl Preview {
         self.report.clone()
     }
 
-    pub(super) fn publish(&self, dir: &Path) -> Result<(), String> {
-        let parent = dir.join("dist");
-        let dest = dir.join(&self.folder);
-        let notice = read(dir, &self.notice)?;
-        if self.report["notice_sha256"] != digest(&notice) {
-            return Err("conflict: notice changed during build".into());
-        }
-        let mut files = vec![
-            ("family.css", self.css.as_bytes()),
-            (self.notice.as_str(), notice.as_slice()),
-        ];
+    pub(crate) fn files(&self) -> Vec<(&str, &[u8])> {
+        let mut files = vec![("family.css", self.css.as_bytes())];
         for (style, font) in &self.fonts {
             files.push((
                 self.report["styles"][format!("{style:?}")]["file"]
@@ -157,6 +148,18 @@ impl Preview {
                 font,
             ));
         }
+        files
+    }
+
+    pub(super) fn publish(&self, dir: &Path) -> Result<(), String> {
+        let parent = dir.join("dist");
+        let dest = dir.join(&self.folder);
+        let notice = read(dir, &self.notice)?;
+        if self.report["notice_sha256"] != digest(&notice) {
+            return Err("conflict: notice changed during build".into());
+        }
+        let mut files = self.files();
+        files.push((&self.notice, &notice));
         if let Err(error) = fs::create_dir(&parent)
             && error.kind() != std::io::ErrorKind::AlreadyExists
         {

@@ -93,7 +93,8 @@ and try the [Russian phone layout](arcade/snail/ru-phone.png).
 and keeps the move counter steady from **00** to **99**.
 
 Run `python3 arcade/snail/build.py snail-mail.html` and open the new file.
-Tap the globe to switch languages mid-puzzle.
+Tap the globe to switch languages mid-puzzle. Try [a leaf in the zero](arcade/snail/#try-a-change-before-accepting-it)
+and compare both counters at phone size.
 
 ## From illustration to type
 

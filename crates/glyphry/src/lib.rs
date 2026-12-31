@@ -110,16 +110,22 @@ fn valid_family(name: &str) -> bool {
         && !name.replace(' ', "").eq_ignore_ascii_case("base")
         && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b' ')
 }
+impl Project {
+    fn notice_name(&self) -> &'static str {
+        if self.draft && matches!(self.kind.as_str(), "grid" | "family" | "outline") {
+            "RIGHTS.txt"
+        } else {
+            "OFL.txt"
+        }
+    }
+}
+
 fn project(dir: &Path) -> Result<Project, String> {
     let p: Project = parse(&read(dir, "project.json")?, "project.json")?;
     if !valid_family(&p.family) || p.required.is_empty() {
         return Err("expected ASCII family name and required characters".into());
     }
-    let notice = if p.draft && matches!(p.kind.as_str(), "grid" | "family" | "outline") {
-        read(dir, "RIGHTS.txt")?
-    } else {
-        read(dir, "OFL.txt")?
-    };
+    let notice = read(dir, p.notice_name())?;
     if p.notice_sha256.is_empty() || digest(&notice) != p.notice_sha256 {
         return Err("check OFL.txt or draft RIGHTS.txt against notice_sha256".into());
     }
