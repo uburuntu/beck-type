@@ -128,3 +128,9 @@ while still receiving the full report on stdout. Omitted groups must be
 empty. Use `{}` for unchanged artwork. Glyph IDs may differ. Contour
 order matters. Check names, shaping, hinting, variation and unencoded
 alternates separately.
+
+Glyphry writers take a nonblocking lock on project.json. A second build
+or apply fails while another writer holds the file. External text editors
+may ignore this lock. Save and close the file before applying a patch.
+The two file replacements are individually atomic. After an interruption
+between them, rerun build to export from the saved artwork.

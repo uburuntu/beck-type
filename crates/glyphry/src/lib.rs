@@ -1,4 +1,24 @@
-//! Build and revise editable pixel fonts. See the arcade projects for examples.
+//! Build and revise editable pixel fonts.
+//!
+//! Use [init] to start a private grid project and [studio::page] for a local
+//! editor. [propose] captures a single drawing. Serialize that proposal with
+//! serde_json and pass it to [apply] against the current directory.
+//! [build] handles grid and repair projects. [web::export] builds a WOFF2 kit.
+//!
+//! All writes are local. Font compilation uses an isolated python3 on PATH
+//! with FontTools. Web exports also use Brotli and uharfbuzz. [doctor]
+//! checks the installed versions. Inspection of TTFs uses Rust only.
+//!
+//! ```
+//! use glyphry::{compare, inspect};
+//! let original = include_bytes!("../../../arcade/pip/PipOrchard.ttf");
+//! let revised = include_bytes!("../../../arcade/pip/revised.ttf");
+//! let report = compare::fonts(original, revised).unwrap();
+//! assert_eq!(report.unchanged, 166);
+//! assert!(report.changes.metrics.is_empty());
+//! let result = inspect(revised, "Але\u{308}на").unwrap();
+//! assert_eq!(result["shaped_missing"], false);
+//! ```
 mod document;
 use document::Document;
 pub mod compare;
@@ -159,8 +179,18 @@ impl Project {
     }
 }
 
+// Lock a stable project file, not art.json which is replaced by rename.
+// This coordinates CLI and SDK writers. External editors need not honor it.
+fn writer(dir: &Path) -> Result<fs::File, String> {
+    let file = fs::File::open(dir.join("project.json")).map_err(|_| "cannot read project.json")?;
+    file.try_lock()
+        .map_err(|_| "cannot lock project.json, check for another writer")?;
+    Ok(file)
+}
+
 /// Build beside the sources. A failed check leaves the previous TTF in place.
 pub fn build(dir: &Path) -> Result<Value, String> {
+    let _guard = writer(dir)?;
     let p = project(dir)?;
     let bytes = match p.kind.as_str() {
         "grid" => p.grid(&Document::load(&read(dir, "art.json")?)?.art)?,
@@ -174,9 +204,6 @@ pub fn build(dir: &Path) -> Result<Value, String> {
     };
     p.check(&bytes)?;
     let name = format!("{}.ttf", p.family.replace(' ', ""));
-    if name.eq_ignore_ascii_case("base.ttf") {
-        return Err("reserved name Base".into());
-    }
     write(dir, &name, &bytes)?;
     Ok(json!({"file":name,"sha256":digest(&bytes),"bytes":bytes.len()}))
 }
@@ -190,6 +217,8 @@ pub struct Patch {
     pub resolved: Option<Vec<String>>,
     pub after: Vec<String>,
 }
+/// Prepare a conditional addition or redraw from a JSON array of rows.
+/// Validation against the current project and font compilation happen in [apply].
 pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
     let art: grid::Art = Document::load(&read(dir, "art.json")?)?.art;
     Ok(Patch {
@@ -205,6 +234,7 @@ pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
 /// Apply against the latest artwork, keeping every other resolved drawing fixed.
 pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let patch: Patch = parse(data, "patch")?;
+    let _guard = writer(dir)?;
     let p = project(dir)?;
     let snapshot = read(dir, "art.json")?;
     let document = Document::load(&snapshot)?;
@@ -237,9 +267,6 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
         return Err("conflict: project changed during build".into());
     }
     let name = format!("{}.ttf", p.family.replace(' ', ""));
-    if name.eq_ignore_ascii_case("base.ttf") {
-        return Err("reserved name Base".into());
-    }
     write(dir, "art.json", &revised)?;
     if let Err(e) = write(dir, &name, &font) {
         if read(dir, "art.json")? == revised {
@@ -303,4 +330,25 @@ pub fn doctor() -> Value {
         "interpreter":"python3 -I",
         "native":["init","studio","show","inspect TTF","proof TTF","compare TTF"]
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn concurrent_writers_cannot_replace_the_source() {
+        let parent = tempfile::tempdir().unwrap();
+        let dir = parent.path().join("sample");
+        init(&dir, "Sample").unwrap();
+        let original = read(&dir, "art.json").unwrap();
+        let pending = propose(&dir, 'A', &read(&dir, "tile.json").unwrap()).unwrap();
+        let data = serde_json::to_vec(&pending).unwrap();
+        let guard = writer(&dir).unwrap();
+        assert!(apply(&dir, &data).unwrap_err().contains("lock"));
+        assert!(build(&dir).unwrap_err().contains("lock"));
+        drop(guard);
+        assert!(apply(&dir, &data).unwrap_err().contains("invalid U+0041"));
+        assert_eq!(original, read(&dir, "art.json").unwrap());
+    }
 }
