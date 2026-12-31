@@ -1,6 +1,6 @@
 # Glyphry
 
-**Turn a brief into a font you can use, trust and refine.**
+**Your personal type foundry.** Turn a brief into a font you can use, trust and refine.
 
 > Make a cheerful pixel font for my game. When someone names their character Алёна, keep the same style. Tomorrow I might want to redraw just the zero.
 

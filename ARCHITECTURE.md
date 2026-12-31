@@ -13,7 +13,7 @@ Glyphry helps an external agent turn a creative choice into a working font. The 
 | Workbench and agent skills | Present and teach operations available on a particular surface. Preserve access to conventional sources and tools. |
 | Beck Type | Ship example families and use them to exercise the tools. A new project should work without the collection checkout. |
 
-Today the Rust workspace supports discovery. Font delivery and editing still run through the [Beck tools](toolkit/README.md). The rest of this document describes where new capabilities belong.
+Today the Rust workspace supports discovery. Font delivery and editing still run through the [Beck tools](toolkit/README.md). Use “Made with Glyphry” on examples once they can be built with the new tools.
 
 ## The first boundary to exercise
 

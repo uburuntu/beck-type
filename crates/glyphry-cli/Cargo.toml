@@ -8,6 +8,8 @@ description = "Command-line interface to the Glyphry SDK"
 [[bin]]
 name = "glyphry"
 path = "src/main.rs"
+# The SDK owns the glyphry/ rustdoc path. CLI usage lives in --help.
+doc = false
 
 [dependencies]
 glyphry = { path = "../glyphry" }

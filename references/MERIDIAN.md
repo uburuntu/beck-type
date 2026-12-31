@@ -41,7 +41,11 @@ After decoding the expanded WOFF2, HarfBuzz 10.2.0 at the default weight produce
 3. After the text appears and `document.fonts.ready` resolves, inspect the actual fonts used by a visible text node. In Chromium use a Playwright CDP session with `DOM.enable`, `CSS.enable`, `DOM.getDocument`, `DOM.querySelector` and [CSS.getPlatformFontsForNode](https://chromedevtools.github.io/devtools-protocol/tot/CSS/#method-getPlatformFontsForNode). Record family, PostScript name, custom-font flag and glyph count against the intended faces. Check the response URLs and digests as well. A locally installed copy can conceal a failed web font.
 4. The protocol reports usage per font for child text nodes. A field value may require a visible mirror with identical computed typography. Label it as a proxy and inspect the actual field visually. Test whole names in isolation as well as in the preview. Avoid splitting joining sequences or combining marks. [FontFaceSet.check](https://developer.mozilla.org/en-US/docs/Web/API/FontFaceSet/check) alone cannot prove coverage.
 5. Intentionally remove the Cyrillic face or narrow [unicode-range](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/unicode-range) while leaving the underlying font intact. The test must report unexpected substitution on Russian input while Latin controls pass. Restore the font and confirm recovery. Distinguish a deliberate companion from unplanned system fallback.
-6. Save a manual edit, reopen, and make the zero distinctive without changing the remaining glyphs, widths or the user's edit. Show the before/after names at reading size. Keep a record of what actually ran and which other platforms remain unverified.
+6. Show one stylistic choice at reading size. For instance, compare lowercase l, capital I and digit 1 in the preview and explain the choice. Record any changes to appearance, dimensions or legibility.
+
+## A later revision
+
+[Milestone C5](../PLAN.md#current-sequence) tests a separate request after a usable kit exists. Save a manual edit to the exclamation mark, reopen the project and make the zero distinctive without changing the remaining glyphs, widths or the user's edit. Show the before/after names at reading size. Keep a record of what actually ran and which other platforms remain unverified.
 
 ## A second, different test
 
