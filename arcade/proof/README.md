@@ -52,3 +52,18 @@ of Port Picnic loses П and needs one fallback in Олег и Паша. The orig
 Pixelify Sans input needs two. Both candidates cover that phrase and both
 need a fallback for Ә in Әлия. The fallback font itself varies by system.
 These results cover this browser configuration and the tested strings.
+
+## Exact grid check
+
+[Raster comparison](raster.json) covers all 168 characters in both
+Pip exports. At aligned origins in FreeType 2.14.3 and a Chromium 156
+canvas at DPR 1, all 1,344 masks at 16 and 32 px matched the source
+cells exactly, including blank margins, accents and descenders. All
+advances matched. At 20 px a cell spans 1.25 pixels. All 167 inked
+characters picked up partially covered pixels in both renderers. Keep
+the effective size an integer multiple of 16 for a crisp edge.
+Port Picnic has a different design grid and is outside this comparison.
+
+Run `python3 arcade/raster.py` with Pillow and Playwright installed.
+Each glyph is drawn separately, so this catches outline and bearing
+errors independently from the game shaping and fallback checks.

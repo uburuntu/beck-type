@@ -1,0 +1,84 @@
+{
+  "chromium": "156.0.8078.79",
+  "freetype": "2.14.3",
+  "original": {
+    "sha256": "30757c4f75241f29baad42a5452c9e2502ef40e58e54f7f2ea9f96611d502da8",
+    "characters": 168,
+    "16": {
+      "FreeType": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      },
+      "Chromium": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      }
+    },
+    "20": {
+      "FreeType": {
+        "partial_alpha": 167,
+        "advance_mismatch": 0,
+        "different_masks": null
+      },
+      "Chromium": {
+        "partial_alpha": 167,
+        "advance_mismatch": 0,
+        "different_masks": null
+      }
+    },
+    "32": {
+      "FreeType": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      },
+      "Chromium": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      }
+    }
+  },
+  "revision": {
+    "sha256": "d7825ca52c8b8dfaaece8745b213a67c54548b0130503315f1b1397bca521cac",
+    "characters": 168,
+    "16": {
+      "FreeType": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      },
+      "Chromium": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      }
+    },
+    "20": {
+      "FreeType": {
+        "partial_alpha": 167,
+        "advance_mismatch": 0,
+        "different_masks": null
+      },
+      "Chromium": {
+        "partial_alpha": 167,
+        "advance_mismatch": 0,
+        "different_masks": null
+      }
+    },
+    "32": {
+      "FreeType": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      },
+      "Chromium": {
+        "partial_alpha": 0,
+        "advance_mismatch": 0,
+        "different_masks": []
+      }
+    }
+  }
+}
