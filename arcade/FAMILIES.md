@@ -159,6 +159,44 @@ Review advances separately in the ordinary style reports. The
 [replay](rally/replay.py) restores upright T on the next pass and checks
 that the entire Italic file stays byte-identical.
 
+### See the related cuts while drawing
+
+[![Three versions of a bee in Studio](comb/studio.png)](comb/)
+
+For an accepted family open its checked rules directly. If you already
+have a patch from `derive`, open the patch instead. It carries the rules.
+
+```sh
+glyphry studio arcade/comb/fonts --cuts arcade/comb/cuts.json bee.html
+```
+
+Enter **U+E071** in the letter field and choose **Open**. The [Comb Club
+loading sign](comb/) keeps its bee there. In **Live lettering** type
+**РОЙ / SWARM** followed by a space and choose **Insert U+E071**.
+Studio shows `[U+E071]` in the input. The live preview draws the bee.
+Use the actual character in a game.
+
+1. In Regular change one cell of the wing. Watch Bold and Italic change
+   with it. Review the three drawings together.
+2. Touch up the bee in Italic. It will now keep its own drawing when
+   Regular changes. **Undo** or **Reset** in Italic makes it follow
+   Regular again.
+3. Under **Review edits** confirm the changes. If a drawing has become
+   independent, download the updated `cuts.json` and save it alongside
+   the patch. Keep the old rules until you accept the edit. If you
+   detached the last drawing, retire the old rules.
+4. Preview and apply `family.patch` in a copy. On the next pass, open
+   that copy with the updated rules. The CLI checks that every tracked
+   drawing still matches. A patch from a previously opened proposal is
+   called `reviewed.patch`.
+
+[Replay the two Studio trials](derive_studio_test.py) with
+`python3 arcade/derive_studio_test.py`. In Berry Rally, edit Regular
+**O**, give Italic **O** its own drawing, then revise Regular again.
+Both local Cyrillic links survive. The corrected Italic file stays
+byte-identical. In Comb Club, compare the bee buttons with the source
+ink in all three styles.
+
 ### Write a rule
 
 Give each related style one source and an explicit list of characters

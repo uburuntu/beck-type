@@ -6,19 +6,28 @@ use std::{collections::BTreeMap, path::Path};
 
 /// Draw against a snapshot of the current project.
 pub fn page(dir: &Path) -> Result<String, String> {
-    snapshot(dir, None)
+    snapshot(dir, None, None)
 }
 
 /// Open an existing proposal for review and further drawing, without
 /// applying it. Recheck the original targets, advances and affected links.
 pub fn review(dir: &Path, patch: &[u8]) -> Result<String, String> {
-    snapshot(dir, Some(patch))
+    snapshot(dir, Some(patch), None)
 }
 
-fn snapshot(dir: &Path, patch: Option<&[u8]>) -> Result<String, String> {
+/// Draw in an accepted family with explicit relationships between styles.
+/// Each tracked tile must already agree with its donor and rule.
+pub fn with_rules(dir: &Path, recipe: &[u8]) -> Result<String, String> {
+    snapshot(dir, None, Some(recipe))
+}
+
+fn snapshot(dir: &Path, patch: Option<&[u8]>, recipe: Option<&[u8]>) -> Result<String, String> {
     let project = project(dir)?;
     if project.kind == "family" {
-        return crate::family::studio_snapshot(dir, &project, patch).map(page_html);
+        return crate::family::studio_snapshot(dir, &project, patch, recipe).map(page_html);
+    }
+    if recipe.is_some() {
+        return Err("style rules need a family project".into());
     }
     if project.kind != "grid" {
         return Err("studio requires a grid or family project".into());

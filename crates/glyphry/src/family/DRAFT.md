@@ -62,6 +62,12 @@ Preview lists existing links that change and independent drawings
 that stay put. Inspect `check_strokes` for possible broken joins or
 closed gaps. Build always uses your accepted `family.json`.
 
+Run `glyphry studio . --cuts cuts.json edit.html` on an accepted set
+to see all related drawings change while you work. Painting directly
+on a derived drawing makes it independent. Review shared edits and
+save the updated rules with the patch. Use them after applying.
+To open a symbol by code, enter a value like U+E071.
+
 ## Draw another character
 
 Copy `changes.json` to a new file. Change the A key in every style to

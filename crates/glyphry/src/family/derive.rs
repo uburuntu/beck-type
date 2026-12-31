@@ -49,13 +49,16 @@ fn distinct<'de, D: serde::Deserializer<'de>>(d: D) -> Result<BTreeMap<Style, Ru
 /// it. Local links that would change are named in the resulting proposal.
 /// No files are written and no font compiler is required.
 pub fn derive(dir: &Path, recipe: &[u8], changes: &[u8]) -> Result<Proposal, String> {
-    let rules = serde_json::from_slice(recipe).map_err(|e| {
+    edit::prepare_edits(dir, changes, Some(read_rules(recipe)?))
+}
+
+pub(super) fn read_rules(recipe: &[u8]) -> Result<Rules, String> {
+    serde_json::from_slice(recipe).map_err(|e| {
         format!(
             "expected distinct style rules with from and track. Check 16 offsets, pad and embolden at line {} column {}",
             e.line(), e.column()
         )
-    })?;
-    edit::prepare_edits(dir, changes, Some(rules))
+    })
 }
 
 impl Rule {

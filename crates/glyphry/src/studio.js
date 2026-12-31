@@ -22,6 +22,38 @@ let active = first,
   cursor = [0, 0],
   keyboard = false,
   customSample = false;
+// A private-use symbol has no reliable shape in a system font. Draw its
+// current grid at thumbnail size, keeping the code point as its name.
+function isPrivate(c) {
+  return /\p{Private_Use}/u.test(c);
+}
+function encodeSample(text) {
+  const readable = text.replace(/\p{Private_Use}/gu, (c) => "[" + name(c) + "]");
+  return readable.length <= $("sample").maxLength ? readable : text;
+}
+function sampleText() {
+  return $("sample").value.replace(/\[U\+([0-9A-F]{4,6})\]/gi, (token, hex) => {
+    const code = Number.parseInt(hex, 16);
+    const c = code <= 0x10ffff ? String.fromCodePoint(code) : "";
+    return isPrivate(c) && buttons.has(c) ? c : token;
+  });
+}
+function drawIcon(b, c) {
+  const art = active.drawing(c) ?? first.drawing(c);
+  const canvas = b.querySelector("canvas") ?? document.createElement("canvas");
+  if (!art) {
+    canvas.remove();
+    return;
+  }
+  const scale = art[0].length <= 16 ? 2 : 1;
+  canvas.width = art[0].length * scale;
+  canvas.height = 16 * scale;
+  paint(canvas.getContext("2d"), art, 0, scale, c === selected ? "#fffaf1" : ink);
+  if (!canvas.parentElement) {
+    canvas.setAttribute("aria-hidden", "true");
+    b.append(canvas);
+  }
+}
 function tileButton(c) {
   const b = document.createElement("button");
   b.textContent = c;
@@ -32,7 +64,7 @@ function tileButton(c) {
 }
 function activate(cut, c, newWidth = false) {
   if (!validCharacter(c)) {
-    $("new").setCustomValidity("Choose one non-space character.");
+    $("new").setCustomValidity("Enter one non-space character or a code like U+E071.");
     $("new").reportValidity();
     return;
   }
@@ -63,18 +95,28 @@ function select(c, previousWidth) {
   cursor = [0, 0];
   keyboard = false;
   $("tile").textContent =
-    c + "  ·  " + rows[0].length + " × 16" + (multiple ? "  ·  " + active.label : "");
+    (isPrivate(c) ? "Symbol" : c) +
+    "  ·  " +
+    rows[0].length +
+    " × 16" +
+    (multiple ? "  ·  " + active.label : "");
   $("code").textContent = name(c);
-  if (!customSample && !$("sample").value.includes(c)) {
-    $("sample").value = [chars[0] || c, c, chars.at(-1) || c, " ", c, c, c].join("");
+  $("insert").hidden = !isPrivate(c);
+  if (isPrivate(c)) $("insert").textContent = "Insert " + name(c);
+  if (!customSample && !sampleText().includes(c)) {
+    $("sample").value = encodeSample([chars[0] || c, c, chars.at(-1) || c, " ", c, c, c].join(""));
   }
   resize();
 }
 function remember() {
   active.remember(selected);
 }
+function invalidateStyles() {
+  for (const cut of cuts.values()) cut.preview.clear();
+}
 function update() {
   active.update(selected, rows);
+  invalidateStyles();
   render();
 }
 function resize() {
@@ -137,7 +179,7 @@ function drawText(surface, cut, word, scale, dark) {
   }
 }
 function preview() {
-  const word = [...$("sample").value.normalize("NFC")];
+  const word = [...sampleText().normalize("NFC")];
   drawText($("small"), active, word, 1, false);
   if (multiple && $("peek").offsetWidth) drawText($("mini"), active, word, 1, false);
   drawText($("large"), active, word, Number($("zoom").value), false);
@@ -173,7 +215,7 @@ function start() {
       b.onclick = () => activate(cut, c);
       $("pending").append(b);
     }
-    $("sample").value = [...pending].slice(0, 16).join(" ");
+    $("sample").value = encodeSample([...pending].slice(0, 16).join(" "));
   }
   savedFamily = JSON.stringify(patch);
   const initial = changes.find((e) => validCharacter(e.target));
@@ -201,10 +243,17 @@ function render() {
     changed = active.overrides.has(selected);
   const { changes } = collect();
   const updated = new Set(changes.map((e) => e.target));
+  for (const b of $("pending").children) {
+    if (isPrivate(b.textContent)) drawIcon(b, b.textContent);
+  }
   for (const [c, b] of buttons) {
+    if (isPrivate(c)) drawIcon(b, c);
     if (b.hasAttribute("data-change") === updated.has(c) && b.hasAttribute("aria-label")) continue;
     b.toggleAttribute("data-change", updated.has(c));
-    b.setAttribute("aria-label", c + " " + name(c) + (updated.has(c) ? " changed" : ""));
+    b.setAttribute(
+      "aria-label",
+      (isPrivate(c) ? "Symbol" : c) + " " + name(c) + (updated.has(c) ? " changed" : ""),
+    );
   }
   $("count").textContent = buttons.size + " tiles";
   $("reviewButton").textContent = "Review edits (" + changes.length + ")";
@@ -234,6 +283,11 @@ function render() {
                   ? "Review this drawing with the other styles."
                   : "Ready to save alone or review with the set."
                 : "Choose a cell to start drawing.";
+  if (active.tracked.has(selected) && hasInk(rows)) {
+    $("status").textContent = changed
+      ? "Local drawing. Reset to follow " + active.rule.from + " again."
+      : "Derived from " + active.rule.from + ". Drawing here makes it independent.";
+  }
   if (multiple) renderFamily(changes);
   preview();
 }
@@ -306,12 +360,38 @@ $("reset").onclick = () => {
   active.restore(selected, true);
   select(selected, active.drafts.get(selected).blank[0].length);
 };
+$("insert").onclick = () => {
+  const input = $("sample");
+  const token = "[" + name(selected) + "]";
+  if (
+    input.value.length - (input.selectionEnd - input.selectionStart) + token.length >
+    input.maxLength
+  ) {
+    input.setCustomValidity("Shorten the sample before inserting a symbol.");
+    input.reportValidity();
+    return;
+  }
+  input.setRangeText(token, input.selectionStart, input.selectionEnd, "end");
+  input.focus();
+  input.oninput();
+};
+$("sample").onblur = () => {
+  $("sample").value = encodeSample($("sample").value);
+  preview();
+};
 $("sample").oninput = () => {
+  $("sample").setCustomValidity("");
   customSample = true;
   preview();
 };
 $("new").oninput = () => $("new").setCustomValidity("");
-$("add").onclick = () => activate(active, $("new").value, true);
+$("new").title = "Enter one character or a code like U+E071.";
+$("add").onclick = () => {
+  const input = $("new").value;
+  const code = /^U\+([0-9a-f]{4,6})$/i.exec(input);
+  const point = code ? Number.parseInt(code[1], 16) : NaN;
+  activate(active, point <= 0x10ffff ? String.fromCodePoint(point) : input, true);
+};
 $("new").onkeydown = (e) => {
   if (e.key === "Enter") $("add").click();
 };

@@ -23,6 +23,16 @@ function collect() {
   let patch = composition ? { edits: gridEdits, composition } : gridEdits;
   if (multiple) {
     patch = { ...project.patch, styles };
+    if (patch.derivation) {
+      const rules = {};
+      for (const cut of cuts.values()) {
+        if (!cut.rule) continue;
+        const track = [...cut.tracked].filter((c) => !cut.overrides.has(c)).join("");
+        if (track) rules[cut.key] = { ...cut.rule, track };
+      }
+      if (Object.keys(rules).length) patch.derivation = rules;
+      else delete patch.derivation;
+    }
     if (Object.keys(spacing).length) patch.spacing = spacing;
   }
   return { patch, changes };
@@ -71,6 +81,19 @@ $("save").onclick = () =>
 
 function problem(changes) {
   // A new glyph can be painted one cut at a time, but all must ship together.
+  for (const cut of cuts.values()) {
+    for (const c of cut.tracked) {
+      if (!cut.overrides.has(c) && cut.derived(c).clipped)
+        return (
+          cut.label +
+          " · " +
+          identify(c) +
+          " clips ink. Undo the change to " +
+          cut.rule.from +
+          " or adjust pad and derive again."
+        );
+    }
+  }
   const affected = new Set(changes.map((change) => change.target));
   for (const c of affected) {
     for (const cut of cuts.values()) {
@@ -127,7 +150,8 @@ function reviewRow({ cut, target: c, edit }) {
     info = document.createElement("div");
   const open = document.createElement("button"),
     detail = document.createElement("small");
-  open.textContent = (multiple ? cut.label + " · " : "") + c + "  " + name(c);
+  open.textContent =
+    (multiple ? cut.label + " · " : "") + (isPrivate(c) ? "Symbol" : c) + "  " + name(c);
   const after = edit?.after,
     result = edit?.result,
     resolved = cut.tiles[c]?.resolved;
@@ -144,6 +168,10 @@ function reviewRow({ cut, target: c, edit }) {
         : typeof cut.tiles[c].before === "string"
           ? "Detach from " + identify(cut.tiles[c].before)
           : "Redraw";
+  if (cut.tracked.has(c))
+    detail.textContent = cut.overrides.has(c)
+      ? "Local drawing · stops following " + cut.rule.from
+      : "Derived from " + cut.rule.from;
   open.append(detail);
   open.onclick = () => {
     $("changes").close();
@@ -158,6 +186,7 @@ function reviewRow({ cut, target: c, edit }) {
       cut.open(c, resolved[0].length);
       cut.remember(c);
       cut.overrides.set(c, resolved.slice());
+      invalidateStyles();
       select(selected);
       review();
     };
@@ -177,15 +206,32 @@ function review() {
     header.append(tag);
   }
   panel.replaceChildren(header, ...changes.map(reviewRow));
-  const shared = changes.some(({ cut, edit }) => edit?.result || (!edit && cut.match));
+  const detached = [...cuts.values()].some((cut) =>
+    [...cut.tracked].some((c) => cut.overrides.has(c)),
+  );
+  const shared =
+    detached ||
+    changes.some(
+      ({ cut, target, edit }) => edit?.result || cut.tracked.has(target) || (!edit && cut.match),
+    );
+  $("ruleNotice").hidden = !detached;
+  $("saveRules").hidden = !detached || !patch.derivation;
+  if (detached) {
+    $("ruleNotice").textContent = patch.derivation
+      ? "A hand edit leaves the rule. Keep the updated cuts.json for your next revision."
+      : "The last tracked drawing is now independent. Retire the old rules and use propose next time.";
+    $("saveRules").onclick = () => saveJSON(patch.derivation, "cuts.json");
+  }
   $("confirm").hidden = !shared;
   if (multiple)
-    $("confirmText").textContent = "I’ve checked the linked drawings and shared advances.";
+    $("confirmText").textContent = detached
+      ? "I’ve checked the new independent drawings and all shared changes."
+      : "I’ve checked the linked drawings and shared advances.";
   $("accept").checked = false;
   const issue = problem(changes);
   $("problem").textContent = issue;
   function check() {
-    $("group").disabled = !!issue || (shared && !$("accept").checked);
+    $("group").disabled = $("saveRules").disabled = !!issue || (shared && !$("accept").checked);
   }
   $("accept").onchange = check;
   check();

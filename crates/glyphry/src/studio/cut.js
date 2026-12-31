@@ -20,6 +20,9 @@ class Cut {
     this.start = data.spacing ?? {};
     this.spacing = { ...this.start };
     this.match = data.match;
+    this.rule = project.patch?.derivation?.[this.key];
+    this.tracked = new Set(this.rule?.track);
+    this.preview = new Map();
   }
   base(c) {
     return this.incoming.get(c)?.after ?? this.tiles[c]?.before;
@@ -27,9 +30,34 @@ class Cut {
   link(c) {
     return typeof this.base(c) === "string" && !this.overrides.has(c);
   }
+  // The SDK rechecks these previews at the proposal boundary. Never crop
+  // a stroke to fit the rule without marking the proposal incomplete.
+  derived(c) {
+    const { from, offsets, pad, embolden } = this.rule;
+    const source = cuts.get(from).drawing(c);
+    const width = source[0].length + embolden + (pad ?? Math.max(...offsets));
+    let clipped = false;
+    const rows = source.map((line, y) => {
+      const row = Array(width).fill(".");
+      for (let x = 0; x < line.length; x++) {
+        if (line[x] !== "#") continue;
+        const left = x + offsets[y];
+        const end = left + embolden + 1;
+        if (end > width) clipped = true;
+        row.fill("#", left, end);
+      }
+      return row.join("");
+    });
+    return { rows, clipped };
+  }
+  proposed(c) {
+    if (!this.tracked.has(c)) return this.base(c);
+    if (!this.preview.has(c)) this.preview.set(c, this.derived(c));
+    return this.preview.get(c).rows;
+  }
   drawing(c) {
     while (this.link(c)) c = this.base(c);
-    return this.overrides.get(c) ?? this.base(c);
+    return this.overrides.get(c) ?? this.proposed(c);
   }
   metric(c, before = false) {
     if (this.match) return [cuts.get(this.match).metric(c, before)[0], 0];
@@ -50,6 +78,7 @@ class Cut {
       .undo.push({ after: this.overrides.get(c)?.slice(), metric: this.spacing[c] });
   }
   restore(c, original = false) {
+    invalidateStyles();
     const stack = this.drafts.get(c).undo;
     const state = original ? { metric: this.start[c] } : stack.pop();
     if (original) stack.length = 0;
@@ -59,7 +88,7 @@ class Cut {
     else delete this.spacing[c];
   }
   update(c, rows) {
-    const donor = typeof this.base(c) === "string" ? this.drawing(this.base(c)) : this.base(c);
+    const donor = typeof this.base(c) === "string" ? this.drawing(this.base(c)) : this.proposed(c);
     if (equal(rows, donor) || (!donor && !hasInk(rows))) this.overrides.delete(c);
     else this.overrides.set(c, rows);
   }
@@ -71,8 +100,14 @@ class Cut {
       ...Object.keys(this.tiles),
     ]);
     for (const target of targets) {
-      if (!this.overrides.has(target) && !this.incoming.has(target) && !this.link(target)) continue;
-      const after = this.overrides.get(target) ?? this.base(target);
+      if (
+        !this.tracked.has(target) &&
+        !this.overrides.has(target) &&
+        !this.incoming.has(target) &&
+        !this.link(target)
+      )
+        continue;
+      const after = this.overrides.get(target) ?? this.proposed(target);
       const before = this.tiles[target]?.before ?? null;
       const resolved = this.tiles[target]?.resolved ?? null;
       if (typeof after === "string") {

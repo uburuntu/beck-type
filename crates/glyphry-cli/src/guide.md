@@ -210,6 +210,17 @@ groups of edge-connected ink in the source and result. Joined_rows
 lists rows with fewer ink runs, counting from 1 at the top. Intentional
 joins are fine. Inspect the result in a proof.
 
+To paint a related set, open a derive patch in Studio. For accepted
+drawings, open the rules without a pending proposal.
+
+    glyphry studio . --cuts cuts.json draw.html
+
+Try a private-use symbol by entering its code, such as U+E071. Select
+Insert to put the symbol in your sample. Derived drawings follow the
+source as you paint. Editing one directly makes it independent.
+Review the shared changes and download the updated cuts.json if offered.
+Keep the new rules with the accepted patch for the next edit.
+
 # Attach an existing mark in a licensed face
 
 Start in a repair project with base.ttf, OFL.txt, project.json and

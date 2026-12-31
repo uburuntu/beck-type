@@ -1,0 +1,29 @@
+{
+  "Bold": {
+    "from": "Regular",
+    "embolden": 1,
+    "track": "POЙSARM/\ue071"
+  },
+  "Italic": {
+    "from": "Regular",
+    "track": "POЙSWARM/\ue071",
+    "offsets": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  }
+}

@@ -9,6 +9,7 @@ pub(crate) fn snapshot(
     dir: &Path,
     project: &Project,
     patch: Option<&[u8]>,
+    recipe: Option<&[u8]>,
 ) -> Result<Value, String> {
     let (before, next, proposal) = if let Some(data) = patch {
         let proposal: Proposal = parse(data, "family proposal")?;
@@ -54,7 +55,14 @@ pub(crate) fn snapshot(
         "tabular":project.tabular,
         "reviewing":proposal.is_some()
     });
-    if let Some(rules) = proposal.and_then(|proposal| proposal.derivation) {
+    let rules = if let Some(recipe) = recipe {
+        let rules = super::derive::read_rules(recipe)?;
+        rules.check(&original, true)?;
+        Some(rules)
+    } else {
+        proposal.and_then(|proposal| proposal.derivation)
+    };
+    if let Some(rules) = rules {
         state["patch"]["derivation"] = json!(rules);
     }
     Ok(state)

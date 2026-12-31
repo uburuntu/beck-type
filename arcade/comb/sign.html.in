@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=1168">
+<meta name="rights" content="{{rights}}">
+<title>Comb Club · Swarm sign</title>
+<style>
+/* family.css */
+* { box-sizing: border-box }
+:root {
+  --ink: #163331;
+  --cream: #fff8d9;
+  --green: #276756;
+  --honey: #ffd165;
+  --bee: #ed7b42;
+  --line: #c1c7ad;
+}
+html { background: #eee9d1; color: var(--ink); font: 16px/1.35 system-ui, sans-serif }
+body { width: 1136px; margin: 0 auto }
+header, footer, .heading { display: flex; align-items: center; justify-content: space-between }
+header { height: 106px }
+h1 { font-size: 43px; letter-spacing: -2.5px; margin: 0; font-weight: 900; line-height: 1 }
+.code, .label, .index { font: 700 13px/1.2 monospace; letter-spacing: 1.2px; text-transform: uppercase }
+header .code { margin: 3px 0 0 16px; border-left: 1px solid var(--line); padding: 6px 16px }
+.dots {
+  background: var(--green);
+  height: 14px;
+  width: 14px;
+  box-shadow: -18px 0 var(--bee), -36px 0 var(--honey);
+  margin-right: 3px;
+}
+.face { font-family: "Comb Club"; font-synthesis: none; line-height: 1; white-space: pre }
+.bold { font-weight: 700 }
+.italic { font-style: italic }
+.first { font-family: "First" }
+
+section {
+  height: 328px;
+  position: relative;
+  background-color: var(--ink);
+  background-image: radial-gradient(#41645888 .8px, transparent .8px);
+  background-size: 13px 13px;
+  color: var(--cream);
+  border: 6px solid var(--ink);
+  border-radius: 28px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 5px 0 #b9bca0;
+}
+section .face {
+  font-size: 128px;
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  margin-top: 3px;
+  text-shadow: 0 8px #327664, 0 13px #102927;
+}
+#coin {
+  display: grid;
+  place-items: center;
+  text-align: center;
+  width: 196px;
+  height: 148px;
+  background: #ffcf58;
+  color: var(--ink);
+  border-radius: 80px;
+  box-shadow: 0 7px #e37938, 0 12px #102927;
+  padding: 26px 0 0 10px;
+  text-shadow: none;
+}
+.caption { position: absolute; top: 28px; left: 34px; right: 34px; color: #a6d6ad }
+.caption span:last-child { color: var(--honey) }
+.progress { position: absolute; bottom: 32px; width: 340px; display: flex; gap: 6px }
+.progress i { flex: 1; height: 11px; background: var(--honey) }
+.progress i:nth-last-child(-n+4) { background: #3e6459 }
+.plus { height: 6px; width: 18px; background: var(--honey); position: absolute; left: 42px; bottom: 33px }
+.plus::before {
+  content: "";
+  display: block;
+  width: 6px;
+  height: 18px;
+  background: inherit;
+  position: absolute;
+  top: -6px;
+  left: 6px;
+}
+.plus.second { left: auto; right: 42px }
+
+.columns { display: grid; grid-template-columns: 1fr 355px; column-gap: 44px }
+.columns .heading { margin: 38px 0 10px }
+h2 { margin: 0; font-size: 23px; letter-spacing: -.5px }
+.row, .index { display: grid; align-items: center; grid-template-columns: 163px 1fr 150px }
+.index { height: 40px; color: #457368; border-bottom: 2px solid var(--ink); font-size: 12px }
+.row { height: 97px; border-bottom: 1px solid var(--line) }
+.label { font-size: 14px; display: grid; gap: 4px }
+small { color: #5c7465; font: 14px/1.3 system-ui; text-transform: none; letter-spacing: 0 }
+.row .face { font-size: 48px; margin-top: 7px }
+.row .face:last-child { font-size: 16px; margin-top: 3px }
+.wings .row, .wings .index { grid-template-columns: 1fr 56px 1fr; text-align: center }
+.wings .row .face { font-size: 80px; margin-top: 14px }
+.wings .row .face:last-child { color: #9c4b1f }
+.wings .row b { font-size: 24px; color: var(--green) }
+footer { margin-top: 30px; color: var(--green) }
+footer span { display: flex; align-items: center; gap: 14px }
+footer span:first-child::before { content: ""; background: var(--bee); width: 12px; height: 12px }
+</style>
+
+<header>
+  <div class="heading"><h1>Comb Club</h1><span class="code">Game type · private proof</span></div>
+  <div class="dots"></div>
+</header>
+<section aria-label="Loading sign">
+  <div class="caption code heading">
+    <span>Swarm &nbsp; / &nbsp; Loading</span>
+    <span>Level 03 &nbsp; + &nbsp; Honey run</span>
+  </div>
+  <div class="face italic">
+    <span id="hero">РОЙ / SWARM</span>
+    <span id="coin" role="img" aria-label="Bee coin">&#xe071;</span>
+  </div>
+  <div class="plus"></div><div class="plus second"></div>
+  <div class="progress" aria-hidden="true">
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+  </div>
+</section>
+
+<div class="columns">
+  <div class="proof">
+    <div class="heading"><h2>Loading sign</h2><span class="code">Revision 02</span></div>
+    <div class="index"><span>Style</span><span>48 px</span><span>16 px</span></div>
+    <div class="row">
+      <div class="label">Regular<small>Upright</small></div>
+      <div class="face regular">РОЙ / SWARM &#xe071;</div>
+      <div class="face regular">РОЙ / SWARM &#xe071;</div>
+    </div>
+    <div class="row">
+      <div class="label">Bold<small>Split tail</small></div>
+      <div class="face bold">РОЙ / SWARM &#xe071;</div>
+      <div class="face bold">РОЙ / SWARM &#xe071;</div>
+    </div>
+    <div class="row">
+      <div class="label">Italic<small>Racing cut</small></div>
+      <div class="face italic">РОЙ / SWARM &#xe071;</div>
+      <div class="face italic">РОЙ / SWARM &#xe071;</div>
+    </div>
+  </div>
+  <div class="wings">
+    <div class="heading"><h2>Wing study</h2><span class="code">U+E071</span></div>
+    <div class="index"><span>First</span><span></span><span>Revised</span></div>
+    <div class="row">
+      <div class="face first regular">&#xe071;</div><b>→</b><div class="face regular">&#xe071;</div>
+    </div>
+    <div class="row">
+      <div class="face first bold">&#xe071;</div><b>→</b><div class="face bold">&#xe071;</div>
+    </div>
+    <div class="row">
+      <div class="face first italic">&#xe071;</div><b>→</b><div class="face italic">&#xe071;</div>
+    </div>
+  </div>
+</div>
+<footer class="code">
+  <span>Hand-cut Bold W</span>
+  <span>Р ← P &nbsp; &nbsp; О ← O</span>
+  <span>3 static TTFs &nbsp; / &nbsp; 13 glyph mappings each</span>
+</footer>
+</html>

@@ -105,6 +105,10 @@ on the cup. All 20 labels stayed in place. Run
 [offline editor](arcade/lamp/studio.png) on the original lettering.
 Save a private draft at any point, then reopen it with **Resume**.
 
+[Try a wing edit on the Comb Club loading sign](arcade/FAMILIES.md#see-the-related-cuts-while-drawing).
+Draw on the [bee in Regular](arcade/comb/studio.png) and compare its
+[three styles at game size](arcade/comb/comb-club.png).
+
 ## Develop Glyphry
 
 Install [rustup](https://rustup.rs/) and [uv](https://docs.astral.sh/uv/).

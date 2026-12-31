@@ -12,6 +12,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
   studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
+  studio DIR --cuts CUTS.json NEW.html Draw with live relationships between styles
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate and export TTFs
   web-plan RECIPE.json             Measure coverage, features and byte budgets
@@ -119,12 +120,14 @@ fn run(args: &[&str]) -> Result<Value, String> {
             glyphry::family::init(Path::new(dir), family, &styles)
         }
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
-        ["studio", dir, files @ .., dest] if files.len() <= 1 => {
+        ["studio", dir, files @ .., dest] => {
             use std::io::Write;
-            let html = if let [patch] = files {
-                glyphry::studio::review(Path::new(dir), &read(patch)?)?
-            } else {
-                glyphry::studio::page(Path::new(dir))?
+            let path = Path::new(dir);
+            let html = match files {
+                [] => glyphry::studio::page(path)?,
+                ["--cuts", recipe] => glyphry::studio::with_rules(path, &read(recipe)?)?,
+                [patch] if *patch != "--cuts" => glyphry::studio::review(path, &read(patch)?)?,
+                _ => return Err("invalid_arguments".into()),
             };
             fs::File::create_new(dest)
                 .map_err(|_| "choose a new HTML path")?

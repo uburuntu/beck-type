@@ -48,7 +48,7 @@ the generated delivery directory.
 
 | Task | SDK call | CLI |
 | --- | --- | --- |
-| Start or open a drawing page | `init`, `studio::page`, `studio::review` | `init`, `studio` |
+| Start or open a drawing page | `init`, `studio::page`, `studio::review`, `studio::with_rules` | `init`, `studio`, `studio --cuts` |
 | Preview a direct tile | `grid::terminal` | `show` |
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |

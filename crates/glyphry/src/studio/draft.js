@@ -114,6 +114,7 @@ function applyDraft({ data, states, selectedCut }) {
     cut.overrides = state.overrides;
     cut.spacing = state.spacing;
   }
+  invalidateStyles();
   const visible = new Set(chars);
   for (const cut of cuts.values()) for (const c of cut.drafts.keys()) visible.add(c);
   $("tiles").replaceChildren();

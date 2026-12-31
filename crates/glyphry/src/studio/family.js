@@ -45,6 +45,11 @@ function prepareFamily() {
 
   $("incoming").textContent =
     "Review all styles together. Reset returns the current drawing and spacing to the proposal.";
+  if (project.patch.derivation) {
+    $("incoming").hidden = false;
+    $("incoming").textContent =
+      "Linked styles update as you draw. Editing a derived tile makes it independent. Review edits to save the updated rules.";
+  }
   $("cuts").style.setProperty("--cuts", cuts.size);
   for (const cut of cuts.values()) {
     const button = document.createElement("button");
@@ -167,6 +172,7 @@ $("copyDrawing").onclick = () => {
   if (!active.match && $("copySpacing").checked)
     active.spacing[selected] = source.metric(selected).slice();
   active.update(selected, rows);
+  invalidateStyles();
   select(selected);
   grid.focus({ preventScroll: true });
 };
