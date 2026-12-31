@@ -4,7 +4,7 @@
 use super::Glyph;
 use serde::Serialize;
 use unicode_normalization::char::canonical_combining_class;
-use unicode_script::{Script, UnicodeScript};
+use unicode_script::{Script, ScriptExtension, UnicodeScript};
 
 #[derive(Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
@@ -36,6 +36,7 @@ pub(crate) fn simple_pair(text: &str) -> Option<(char, char)> {
             Script::Cyrillic | Script::Greek | Script::Latin
         )
         && matches!(canonical_combining_class(mark), 220 | 230)
+        && !ScriptExtension::for_str(text).is_empty()
     {
         Some((base, mark))
     } else {
@@ -75,4 +76,16 @@ pub(super) fn review(text: &str, glyphs: &[Glyph]) -> Vec<MarkReview> {
         });
     }
     notes
+}
+
+/// Ranges of combining sequences outside the two-glyph placement check.
+/// A missing mark and a composed result are reported separately.
+pub(crate) fn unchecked(text: &str) -> Vec<[usize; 2]> {
+    use unicode_segmentation::UnicodeSegmentation;
+    text.grapheme_indices(true)
+        .filter(|(_, g)| {
+            g.chars().any(|c| canonical_combining_class(c) != 0) && simple_pair(g).is_none()
+        })
+        .map(|(i, g)| [i, i + g.len()])
+        .collect()
 }

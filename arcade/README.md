@@ -28,6 +28,10 @@ loads each TTF from bytes and checks the shaped name with system fallback
 disabled. Compare with [Apple Run in Chromium](proof/), where a system
 font can mask a missing character.
 
+In [Forest Express](stress/), the name Оле́г has all the right letters
+but the accent sits on г. Compare the repaired font on a passenger list
+and a phone ticket, then adjust just one placement.
+
 ## Take a project with you
 
 Copy [pip](pip/) or [port](port/) anywhere. Keep project.json with the

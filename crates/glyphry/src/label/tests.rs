@@ -189,3 +189,24 @@ fn review_compares_ink_without_penalizing_a_negative_bearing() {
         );
     }
 }
+
+#[test]
+fn mixed_samples_disclose_unchecked_marks_by_byte_range() {
+    let sample = "x а\u{327} и\u{301}\u{301} е\u{301}";
+    let report = inspect(SANS, sample, Options::default()).unwrap();
+    let items: Vec<_> = report
+        .unchecked_marks
+        .iter()
+        .map(|[i, j]| &sample[*i..*j])
+        .collect();
+    assert_eq!(items, ["а\u{327}", "и\u{301}\u{301}"]);
+}
+
+#[test]
+fn incompatible_scripts_do_not_offer_geometry_edits() {
+    let pair = "и\u{654}";
+    let report = inspect(SANS, pair, Options::default()).unwrap();
+    assert_eq!(report.script_conflicts, [0]);
+    assert_eq!(report.unchecked_marks, [[0, pair.len()]]);
+    assert!(report.mark_review.is_empty());
+}

@@ -86,6 +86,8 @@ pub struct Report {
     pub unrendered: Vec<usize>,
     /// Geometric review of simple above/below marks in Latin, Greek and Cyrillic.
     pub mark_review: Vec<MarkReview>,
+    /// Byte ranges of nonzero combining-class sequences outside this check.
+    pub unchecked_marks: Vec<[usize; 2]>,
 }
 
 /// Shape an explicit label, optionally specifying paragraph direction and
@@ -152,6 +154,7 @@ pub(crate) fn layout(
         shaped_missing: false,
         unrendered: Vec::new(),
         mark_review: Vec::new(),
+        unchecked_marks: placement::unchecked(text),
     };
     if text.is_empty() {
         return Ok(report);

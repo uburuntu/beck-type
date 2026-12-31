@@ -34,6 +34,7 @@ still describe an incomplete label.
 | `unrendered` or an orange frame | The listed glyph indices have no drawable outline. Check the target renderer for bitmap or color support. |
 | `script_conflicts` | Inspect those UTF-8 byte positions. A single grapheme has conflicting script requirements. The base kept its script. |
 | `mark_review` | `beside_base` means the mark has no horizontal overlap with its letter. For `check_clearance`, inspect the gap above or below it. |
+| `unchecked_marks` | These byte ranges contain combining sequences outside the geometric check, such as stacked or attached marks. |
 | All glyphs draw | Check placement and the font actually used by the target browser or game. |
 
 The SVG draws outlines at 16, 32 and 64 px without raster hinting. It
@@ -65,7 +66,8 @@ The acute maps correctly but lies entirely over the next letter. The
 review compares ink bounds for simple Latin, Cyrillic and Greek pairs
 with one separately shaped above or below mark. It skips stacks and
 precomposed glyphs. Overlapping bounds call for review and can be
-intentional.
+intentional. [Forest Express](arcade/stress/) walks through a repair,
+including optical corrections and the browser comparison.
 
 ## Choose context
 

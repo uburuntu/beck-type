@@ -38,10 +38,9 @@ def compile_font(source, family, additions):
     if "glyf" not in font or font["OS/2"].usWeightClass != 400:
         sys.exit("Expected a Regular TrueType source.")
     if "fvar" in font:
-        if [(a.axisTag, a.defaultValue) for a in font["fvar"].axes] != [("wght", 400)]:
-            sys.exit("Expected a single weight axis with default 400.")
+        defaults = {a.axisTag: a.defaultValue for a in font["fvar"].axes}
         instantiateVariableFont(
-            font, {"wght": 400}, static=True, inplace=True,
+            font, defaults, static=True, inplace=True,
             overlap=OverlapMode.KEEP_AND_DONT_SET_FLAGS,
         )
     # Never let optional Python packages change the layout table order.

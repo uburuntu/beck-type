@@ -70,3 +70,23 @@ fn web_help_explains_selection_cost_and_installation() {
         }
     }
 }
+
+#[test]
+fn anchor_help_supplies_a_complete_repair_project() {
+    let output = run(&["anchors", "--help"]);
+    assert!(output.status.success());
+    let text = String::from_utf8(output.stdout).unwrap();
+    for word in [
+        "additions.json",
+        "notice_sha256",
+        "source_sha256",
+        "unchecked_marks",
+        "preview",
+    ] {
+        assert!(text.contains(word), "{word}");
+    }
+    assert_eq!(
+        text,
+        String::from_utf8(run(&["help", "anchors"]).stdout).unwrap()
+    );
+}

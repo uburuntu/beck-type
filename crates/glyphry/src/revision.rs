@@ -178,8 +178,15 @@ pub(crate) fn checked(old: &Art, data: &[u8]) -> Result<Checked, String> {
     })
 }
 
-fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> {
-    let p = project(dir)?;
+fn prepare(
+    dir: &Path,
+    p: &crate::Project,
+    snapshot: &[u8],
+    data: &[u8],
+) -> Result<Preview, String> {
+    if p.kind == "repair" {
+        return crate::repair::anchors::prepare(dir, p, snapshot, data);
+    }
     let document = Document::load(snapshot)?;
     let Checked { art, edits, .. } = checked(&document.art, data)?;
     let changes = edits
@@ -200,24 +207,35 @@ fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> 
     })
 }
 
-/// Compile a patch or list of patches for review without changing the project.
+fn snapshot(dir: &Path) -> Result<(crate::Project, &'static str, Vec<u8>), String> {
+    let p = project(dir)?;
+    let name = match p.kind.as_str() {
+        "repair" => "additions.json",
+        "grid" => "art.json",
+        _ => return Err("expected grid or repair".into()),
+    };
+    Ok((p, name, read(dir, name)?))
+}
+
+/// Compile a grid or anchor proposal for review without changing the project.
 pub fn preview(dir: &Path, data: &[u8]) -> Result<Preview, String> {
-    prepare(dir, &read(dir, "art.json")?, data)
+    let (p, _, snapshot) = snapshot(dir)?;
+    prepare(dir, &p, &snapshot, data)
 }
 
 /// Apply a single edit or a list of edits to the current artwork. Conflicts
 /// and validation errors reject the entire proposal before either file changes.
 pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let _guard = writer(dir)?;
-    let snapshot = read(dir, "art.json")?;
-    let preview = prepare(dir, &snapshot, data)?;
-    if read(dir, "art.json")? != snapshot {
+    let (p, name, snapshot) = snapshot(dir)?;
+    let preview = prepare(dir, &p, &snapshot, data)?;
+    if read(dir, name)? != snapshot {
         return Err("conflict: project changed during build".into());
     }
-    write(dir, "art.json", &preview.source)?;
+    write(dir, name, &preview.source)?;
     if let Err(e) = write(dir, &preview.file, &preview.font) {
-        if read(dir, "art.json")? == preview.source {
-            write(dir, "art.json", &snapshot)?;
+        if read(dir, name)? == preview.source {
+            write(dir, name, &snapshot)?;
         }
         return Err(e);
     }

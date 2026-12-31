@@ -1,5 +1,7 @@
 //! Extend a pinned Regular TrueType font without overwriting existing letters.
 
+pub mod anchors;
+use anchors::Anchor;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeSet;
 
@@ -8,6 +10,8 @@ use std::collections::BTreeSet;
 struct Recipe {
     source_sha256: String,
     additions: Vec<Addition>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    anchors: Vec<Anchor>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -28,9 +32,6 @@ impl Recipe {
     fn validate(&self, source: &[u8]) -> Result<(), String> {
         if super::digest(source) != self.source_sha256 {
             return Err("source digest differs from additions.json".into());
-        }
-        if self.additions.is_empty() {
-            return Err("expected at least one addition".into());
         }
         let face = ttf_parser::Face::parse(source, 0).map_err(|_| "invalid source font")?;
         let mut seen = BTreeSet::new();
@@ -94,18 +95,45 @@ impl Recipe {
     }
 }
 
-/// Add missing characters to a static Regular or a weight-only variable font
+/// Add characters or mark attachments to a static Regular or a variable font
 /// with a Regular default. Returns a renamed static TTF. Requires python3 with
 /// FontTools installed in the interpreter environment (see the workspace lock).
 ///
 /// Pass the contents of an additions.json recipe. Each addition either copies
 /// a letter or draws one clockwise polygon using a donor's horizontal metrics.
 /// Whitespace must stay blank and other additions need a nonempty outline.
-/// Nonspacing and enclosing marks may use a zero advance.
+/// Nonspacing and enclosing marks may use a zero advance. All axes are
+/// pinned to their defaults. Optional anchors position individual marks
+/// after additions, without changing existing drawings or advances.
 /// Review and carry the source license when distributing the result.
 pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, String> {
     let recipe: Recipe = super::parse(additions.as_bytes(), "additions.json")?;
+    if recipe.additions.is_empty() && recipe.anchors.is_empty() {
+        return Err("expected at least one addition or attachment".into());
+    }
+    let base = compile_base(source, family, &recipe)?;
+    if recipe.anchors.is_empty() {
+        return Ok(base);
+    }
+    anchors::place(&base, &recipe.anchors)
+}
+
+// Resolve mark placement against the exact renamed, instantiated face,
+// after adding any new bases or marks.
+fn compile_base(source: &[u8], family: &str, recipe: &Recipe) -> Result<Vec<u8>, String> {
     recipe.validate(source)?;
+    let face = ttf_parser::Face::parse(source, 0).map_err(|_| "invalid source font")?;
+    if face.tables().glyf.is_none() || face.tables().os2.is_none() {
+        return Err("expected a TrueType source with glyf and OS/2 tables".into());
+    }
+    if face.weight().to_number() != 400
+        || face
+            .variation_axes()
+            .into_iter()
+            .any(|axis| axis.tag == ttf_parser::Tag::from_bytes(b"wght") && axis.def_value != 400.0)
+    {
+        return Err("repair requires a Regular face with default weight 400".into());
+    }
     if family.trim().is_empty()
         || family.len() > 55
         || !family
@@ -124,7 +152,7 @@ pub fn build(source: &[u8], family: &str, additions: &str) -> Result<Vec<u8>, St
             .collect(),
         ..Default::default()
     };
-    let mut input = serde_json::to_vec(&(family, recipe.additions)).unwrap();
+    let mut input = serde_json::to_vec(&(family, &recipe.additions)).unwrap();
     input.push(b'\n');
     input.extend_from_slice(source);
     let output = super::python(include_str!("repair.py"), &input)?;
@@ -154,6 +182,7 @@ mod tests {
             Recipe {
                 source_sha256: digest.clone(),
                 additions: vec![addition],
+                anchors: vec![],
             }
             .validate(source)
         };

@@ -52,6 +52,7 @@ the generated delivery directory.
 | Preview a direct tile | `grid::terminal` | `show` |
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
+| Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |

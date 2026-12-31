@@ -56,3 +56,8 @@ jobs:
           else
             python3 tools/check_layout.py target/debug/glyphry
           fi
+      - name: Repair stress marks and preserve existing placements
+        run: |
+          python3 tools/check_protection.py target/debug/glyphry
+          python3 arcade/stress/replay.py
+          python3 arcade/stress/inter.py

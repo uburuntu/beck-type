@@ -19,10 +19,11 @@ const HELP: &str = "Usage: glyphry COMMAND
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR CHANGES.json         Propose a set of drawings together
+  anchors DIR TEXT                 Place detached marks in a repair project
   accents DIR TEXT                 Plan missing letters and shared marks
   compose DIR MARKS.json [LAST.patch]  Propose a set from bases and marks
   preview DIR PATCH.json TEXT NEW.svg  Review pending edits without applying
-  apply DIR PATCH.json             Update art.json and export TTF
+  apply DIR PATCH.json             Update the project and export TTF
   -V, --version
   -h, --help
 
@@ -76,7 +77,7 @@ fn proof(
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
@@ -124,6 +125,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Path::new(dir),
             &read(file)?
         )?)),
+        ["anchors", dir, text] => Ok(json!(glyphry::repair::anchors::plan(Path::new(dir), text)?)),
         ["accents", dir, text] => Ok(json!(glyphry::marks::plan(Path::new(dir), text)?)),
         ["compose", dir, file, last @ ..] if last.len() <= 1 => {
             let reference = last.first().map(|name| read(name)).transpose()?;
@@ -144,6 +146,33 @@ fn run(args: &[&str]) -> Result<Value, String> {
         _ => Err("invalid_arguments".into()),
     }
 }
+fn command_help(name: &str) -> bool {
+    let usage: Vec<_> = HELP
+        .lines()
+        .filter(|s| s.split_whitespace().next() == Some(name))
+        .map(str::trim)
+        .collect();
+    if usage.is_empty() || name.starts_with('-') {
+        return false;
+    }
+    let topic = match name {
+        "web-plan" | "web" => "# Web kit",
+        "inspect" | "proof" => "# Reports",
+        "anchors" => "# Attach an existing mark",
+        "compose" | "accents" => "# Share accents",
+        "preview" | "apply" | "propose" => "# Review a group",
+        _ => "# From a blank grid",
+    };
+    println!("Usage: glyphry {}", usage.join("\n       glyphry "));
+    let text = include_str!("guide.md")
+        .split("\n\n# ")
+        .map(|s| s.trim_start_matches("# "))
+        .find(|s| s.starts_with(topic.trim_start_matches("# ")))
+        .unwrap_or("See glyphry guide.");
+    println!("\n{text}");
+    true
+}
+
 fn main() -> ExitCode {
     let raw: Vec<_> = env::args_os().skip(1).collect();
     let args: Vec<_> = raw.iter().map(|a| a.to_str().unwrap_or("")).collect();
@@ -161,22 +190,10 @@ fn main() -> ExitCode {
         },
         ["guide"] => print!("{}", include_str!("guide.md")),
         ["--help" | "-h"] => println!("{HELP}"),
-        ["web-plan" | "web", "--help" | "-h"] => {
-            let guide = include_str!("guide.md");
-            print!(
-                "{}",
-                guide
-                    .split_once("# Web kit")
-                    .unwrap()
-                    .1
-                    .split_once("# Reports")
-                    .unwrap()
-                    .0
-            );
-        }
+        [name, "--help" | "-h"] | ["help", name] if command_help(name) => {}
         _ => match run(&args) {
             Ok(v) => {
-                if args.first() == Some(&"accents") {
+                if matches!(args.first(), Some(&"accents" | &"anchors")) {
                     println!("{v:#}");
                 } else {
                     println!("{v}");

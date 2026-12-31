@@ -61,6 +61,7 @@ def check_edits(binary):
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
                    ["node", "bindings/node/smoke.mjs", binary]):
         with TemporaryDirectory() as tmp:
+            anchors = run(*prefix, "anchors", "arcade/port", "Оле́г И́ра", capture=True)
             project = Path(tmp) / "weather"
             shutil.copytree(ROOT / "arcade/crest", project)
             patch = Path(tmp) / "arrows.patch"
@@ -68,7 +69,7 @@ def check_edits(binary):
             proof = Path(tmp) / "pending.svg"
             preview = run(*prefix, "preview", project, patch, "↑→↓←", proof, capture=True)
             applied = run(*prefix, "apply", project, patch, capture=True)
-            results.append((json.loads(preview), proof.read_bytes(), json.loads(applied),
+            results.append((json.loads(anchors), json.loads(preview), proof.read_bytes(), json.loads(applied),
                             (project / "CrestKiln.ttf").read_bytes()))
     if not results[0] == results[1] == results[2]:
         raise SystemExit("CLI, Python and Node disagree about grouped edits")

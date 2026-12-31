@@ -38,7 +38,8 @@ required set. Copy a donor with an outline for a visible character.
 Whitespace stays blank. A space can supply metrics for a drawing. A spacing
 character needs a positive advance. Nonspacing and enclosing marks can
 keep a zero advance. Check mark placement in a proof because this recipe
-does not add positioning rules.
+leaves positioning rules unchanged. [Forest Express](../stress/) adds
+18 explicit stress placements in a separate editable copy.
 
 ## Credits and terms
 

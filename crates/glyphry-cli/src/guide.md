@@ -98,6 +98,41 @@ An empty edits array requires no apply. A changed base can invalidate a
 pending group. After a base edit, compose again to refresh the flat rows
 in art.json. Use new patch filenames to avoid overwriting the old ones.
 
+# Attach an existing mark in a licensed face
+
+Start in a repair project with base.ttf, OFL.txt, project.json and
+additions.json. Keep the source and notice intact. For a new OFL project,
+review naming terms, choose a new family and replace both digests below
+with the output of sha256sum base.ttf OFL.txt. Use a Regular TrueType
+source at weight 400. The static result pins each axis to its default.
+
+project.json
+    {"kind":"repair","family":"Train Almanac","required":"Оле́г Ма́ша Ю́ля","notice_sha256":"..."}
+
+additions.json
+    {"source_sha256":"...","additions":[]}
+
+    glyphry anchors . "Оле́г Ма́ша Ю́ля" > stress.patch
+    glyphry preview . stress.patch "Оле́г Ма́ша Ю́ля" proof.svg
+    glyphry apply . stress.patch
+    glyphry build .
+
+Use base letters followed by a separate combining mark. This edit needs
+an existing OpenType positioning table (GPOS). Adding a first one can
+disable automatic placement elsewhere. The planner picks
+detached or crowded pairs in Latin, Greek and Cyrillic and returns earlier
+placements for the requested pairs. Edit "at" to align the mark's "origin"
+with that point on the base. Measurements are [x,y] font units, positive
+right and up. Review the size and gap for every letter. Preview and apply
+reject a stale additions.json or an unreachable placement. Check
+unchecked_marks for unsupported clusters, including stacked or attached
+accents. Ranges are UTF-8 byte offsets.
+Review protected for existing source placements omitted from the edit.
+
+Re-run anchors for just one pair and adjust "at" again. Other accepted
+anchors stay in additions.json. Compare checks mapped drawings and metrics.
+Check placement separately with inspect or proof.
+
 # Web kit
 
 Use an OFL Regular TTF or single-axis weight font spanning 400–600.

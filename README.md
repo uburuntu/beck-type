@@ -51,7 +51,7 @@ and open the file offline.
 keeps its thin bar. Run `python3 arcade/grove/build.py market.html` with
 Glyphry installed. [See the phone layout](arcade/grove/phone.png).
 
-[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
+[Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
 
 Keep Pip Orchard playtests private pending owner review of its proposed
 terms. Port Picnic is an OFL derivative.

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Лесной экспресс / Port Picnic</title>
+<style>
+@font-face{font-family:Old;src:url(data:font/ttf;base64,{{BEFORE}})}
+@font-face{font-family:New;src:url(data:font/ttf;base64,{{AFTER}})}
+@font-face{font-family:Kit;src:url(data:font/woff2;base64,{{WEB}})}
+*{box-sizing:border-box}
+:root{--night:#17182f;--pale:#fff3cc;--gold:#ffbd60;--mint:#83dfba}
+body{background:var(--night);color:var(--pale);margin:0;font:16px/24px New,monospace;font-synthesis:none}
+header{position:relative;text-align:center;height:280px;overflow:hidden;color:var(--pale)}
+canvas{position:absolute;z-index:-1;top:0;left:50%;margin-left:-640px;width:1280px;height:296px;image-rendering:pixelated}
+h1{margin:0;padding:18px 0 0;font:64px/80px New;text-shadow:0 5px #412950}
+main,footer,pre{width:min(960px,100% - 48px);margin:auto}
+main{display:grid;grid-template-columns:1fr 336px;gap:40px;margin-top:20px}
+.labels,button{display:grid;grid-template-columns:20% 39% 41%;align-items:center;text-align:left;padding:0 20px}
+.labels{height:40px;color:#bdbee0;letter-spacing:1px}
+.labels span:last-child,.after{color:var(--mint)}
+button{background:#272944;border:0;border-left:4px solid transparent;margin-bottom:6px;
+  padding-left:16px;width:100%;height:68px;cursor:pointer;color:inherit;font:40px/48px New;touch-action:manipulation}
+button:hover{background:#37395a}
+button[aria-pressed=true]{border-left-color:var(--gold);background:#3e3657}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--mint);outline-offset:1px}
+.seat{font:20px New;color:#bdbee0}
+[aria-pressed=true] .seat{color:var(--gold)}
+.before{font-family:Old}
+.after{font-family:New}
+article{background:#ffe4ab;color:var(--night);text-align:center;position:relative;font-family:Kit;align-self:center;
+  box-shadow:0 6px #d78054;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 8px,100% 8px,
+  100% calc(100% - 2px),calc(100% - 8px) calc(100% - 2px),calc(100% - 8px) calc(100% + 6px),8px calc(100% + 6px),
+  8px calc(100% - 2px),0 calc(100% - 2px),0 8px,8px 8px)}
+.tag,footer{display:flex;align-items:center;justify-content:space-between}
+.tag{background:var(--gold);padding:12px 22px;letter-spacing:1px}
+output{display:block;font:64px/84px Kit;margin-top:8px}
+#clue{font:28px/44px Kit}
+mark{color:var(--pale);background:#9b3739;padding:0 4px}
+#hint{margin:6px 0 22px;color:#6c3745}
+.stub{position:relative;border-top:3px dashed #d59662;padding:18px 4px}
+.stub::before,.stub::after{content:"";position:absolute;top:-10px;width:12px;height:18px;background:var(--night)}
+.stub::before{left:0}.stub::after{right:0}
+footer{margin-top:24px;border-top:2px solid #383856;padding:18px 0 8px;color:#bdbee0}
+kbd{display:inline-block;font:16px/24px monospace;color:var(--pale);background:#383856;padding:0 8px;border-bottom:2px solid #595a7e}
+summary{cursor:pointer;width:fit-content}
+pre{padding:20px 0;font:14px/22px monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--pale)}
+@media(min-width:1281px){header{max-width:1280px;margin:auto}}
+@media(max-width:850px){
+  header{height:208px}
+  canvas{width:960px;height:222px;margin-left:-480px}
+  h1{font:40px/48px New;padding-top:14px}
+  main,footer,pre{width:min(500px,100% - 32px)}
+  main{grid-template-columns:100%;gap:16px;margin-top:8px}
+  button{height:56px;margin-bottom:4px;font-size:32px}
+  .labels,button{grid-template-columns:20% 40% 40%;padding-right:4px}
+  .labels{font-size:16px;letter-spacing:0}
+  .tag{padding:8px 16px}
+  output{margin-top:0;font:48px/66px Kit}
+  #clue{font:24px/36px Kit}
+  #hint{margin:4px 0 12px}
+  .stub{padding:10px 0}
+  footer{margin-top:22px;padding-top:10px}
+  kbd{display:none}
+}
+@media(max-width:370px){h1{font-size:32px}button{font-size:24px}.labels,.seat{font-size:14px}}
+</style>
+<header>
+  <canvas width="320" height="74" aria-hidden="true"></canvas>
+  <h1>Лесной экспресс</h1>
+</header>
+<main>
+  <section aria-label="Выберите пассажира">
+    <div class="labels"><span>МЕСТО</span><span>ДО / TTF</span><span>ПОСЛЕ / TTF</span></div>
+  </section>
+  <article aria-live="polite">
+    <div class="tag"><span>БИЛЕТ / WOFF2</span><span id="place"></span></div>
+    <output></output>
+    <div id="clue"></div>
+    <p id="hint"></p>
+    <div class="stub">16 px &nbsp; Оле́г &nbsp; Мари́я &nbsp; И́ра &nbsp; Пётр</div>
+  </article>
+</main>
+<footer>
+  <span><kbd>↑</kbd> <kbd>↓</kbd> Выберите имя</span>
+  <details lang="en"><summary>Port Picnic / OFL</summary></details>
+</footer>
+<pre hidden>{{NOTICE}}</pre>
+<script>
+{{SCENE}}
+
+const passengers = [
+  ["Оле́г", "О-<mark>ЛЕГ</mark>", "Ударение на Е"],
+  ["Мари́я", "МА-<mark>РИ</mark>-Я", "Ударение на И"],
+  ["И́ра", "<mark>И</mark>-РА", "Ударение на И"],
+  ["Пётр", "<mark>ПЁТР</mark>", "Ё уже под ударением"]
+]
+function select(index) {
+  rows.forEach((row,i) => row.setAttribute("aria-pressed", i===index))
+  const [name, syllables, clue] = passengers[index]
+  document.querySelector("output").textContent = name
+  document.querySelector("#place").textContent = "МЕСТО 0" + (index+1)
+  document.querySelector("#clue").innerHTML = syllables
+  document.querySelector("#hint").textContent = clue
+}
+const rows = passengers.map(([name], i) => {
+  const row = document.createElement("button")
+  row.innerHTML = `<span class="seat">0${i+1}</span><span class="before">${name}</span><span class="after">${name}</span>`
+  row.setAttribute("aria-label",name)
+  row.onclick = () => select(i)
+  document.querySelector("section").append(row)
+  return row
+})
+select(0)
+document.addEventListener("keydown",event => {
+  if (!["ArrowDown","ArrowUp"].includes(event.key) || document.querySelector("details").open) return
+  event.preventDefault()
+  const current = rows.findIndex(row => row.getAttribute("aria-pressed")==="true")
+  const next = (current + (event.key==="ArrowDown" ? 1 : -1) + rows.length) % rows.length
+  rows[next].focus()
+  rows[next].click()
+})
+document.querySelector("details").ontoggle = event => document.querySelector("pre").hidden = !event.target.open
+</script>
+</html>
