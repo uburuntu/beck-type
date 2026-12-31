@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Moon Bazaar</title>
+    <style>
+      @font-face {
+        font-family: Pip;
+        src: url("data:font/ttf;base64,__FONT__") format("truetype");
+      }
+      body {
+        margin: 0;
+        background: #110f26;
+        color: #fff1be;
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+      }
+      main {
+        width: min(100%, 960px, 178svh);
+        margin: auto;
+      }
+      #game,
+      #scene {
+        position: relative;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: auto;
+        image-rendering: pixelated;
+      }
+      button {
+        color: inherit;
+        border: 0;
+        background: none;
+        font: 16px Pip;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff1be;
+        outline-offset: 2px;
+      }
+      button:disabled {
+        cursor: default;
+      }
+      .potion {
+        position: absolute;
+        width: 22%;
+        height: 43%;
+        top: 37%;
+      }
+      #red {
+        left: 27%;
+      }
+      #blue {
+        left: 51%;
+      }
+      #controls {
+        position: absolute;
+        inset: 86% 20% 4%;
+        display: flex;
+        justify-content: space-evenly;
+        align-items: center;
+        gap: 6px;
+      }
+      #controls button {
+        flex: 1;
+        height: 100%;
+        background: #34244e;
+        border: 3px solid #140f2b;
+        box-shadow: 0 3px #140f2b;
+      }
+      #controls button:enabled:hover {
+        background: #58375b;
+      }
+      #controls button:enabled:active {
+        transform: translateY(2px);
+      }
+      #controls button:disabled {
+        color: #c6a8ce;
+      }
+      kbd {
+        font: inherit;
+        color: #ffc063;
+      }
+      output {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      details {
+        font-size: 14px;
+        color: #cebddb;
+        padding: 1rem;
+      }
+      summary {
+        cursor: pointer;
+      }
+      pre {
+        font: inherit;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      @media (min-width: 900px) and (min-height: 510px) {
+        #controls button {
+          font-size: 32px;
+        }
+      }
+      @media (max-width: 760px), (max-height: 420px) {
+        main {
+          width: min(100%, 176svh - 96px);
+        }
+        #controls {
+          inset: auto;
+          position: relative;
+          margin: 0 8px;
+        }
+        #controls button {
+          min-height: 48px;
+        }
+        kbd {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section id="game" aria-label="Moon Bazaar">
+        <div id="scene">
+          <canvas
+            width="480"
+            height="270"
+            aria-label="MOON and МООН under a night sky. A red potion and a blue potion are for sale."
+          ></canvas>
+          <button type="button" class="potion" id="red" aria-label="Red potion, 30 coins"></button>
+          <button
+            type="button"
+            class="potion"
+            id="blue"
+            aria-label="Blue potion, 70 coins"
+          ></button>
+        </div>
+        <div id="controls">
+          <button type="button" id="pick" aria-keyshortcuts="ArrowLeft ArrowRight">
+            <kbd>&lt; &gt;</kbd> PICK
+          </button>
+          <button type="button" id="buy" aria-keyshortcuts="Enter"><kbd>ENTER</kbd> BUY</button>
+          <button type="button" id="reset" aria-keyshortcuts="r"><kbd>R</kbd> RESET</button>
+        </div>
+        <output aria-live="polite">Loading Pip Orchard…</output>
+      </section>
+      <details>
+        <summary>Pip Orchard · Draft for local review</summary>
+        <p>
+          Tap a potion or use the arrow keys to select it. Buy with Enter and reset with R. The
+          synthetic labels MOON and <span lang="ru">МООН</span> share a drawing for O and О.
+        </p>
+        <p>
+          This is a modified build of Pip Orchard. Its notice is proposed. Confirm attribution,
+          rights and license terms before distribution.
+        </p>
+        <pre>__NOTICE__</pre>
+      </details>
+    </main>
+    <script>
+      const cv = document.querySelector("canvas"),
+        c = cv.getContext("2d");
+      const ink = "#140f2b",
+        cream = "#fff1be",
+        gold = "#ffc063",
+        rose = "#ff8f79";
+      const potions = [...document.querySelectorAll(".potion")];
+      const prices = [30, 70];
+      const buyButton = document.getElementById("buy");
+      let choice = 0,
+        money = 120,
+        stock = [true, true],
+        seed = 63;
+      // Redraw the same windows, stars and shadows on every interaction.
+      const rng = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+      function rect(x, y, w, h, col) {
+        c.fillStyle = col;
+        c.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+      }
+
+      function grad(x, y, w, h, colors) {
+        const g = c.createLinearGradient(0, y, 0, y + h);
+        colors.forEach((k, i) => g.addColorStop(i / (colors.length - 1), k));
+        rect(x, y, w, h, g);
+      }
+
+      function box(x, y, w, h, col, r = 2) {
+        rect(x + r, y, w - 2 * r, h, col);
+        rect(x, y + r, w, h - 2 * r, col);
+        if (r > 2) rect(x + 1, y + 1, w - 2, h - 2, col);
+      }
+
+      function shadow(x, y, w, h, col) {
+        for (let j = -h; j <= h; j++) {
+          let a = Math.round(w * Math.sqrt(1 - (j * j) / h / h));
+          rect(x - a, y + j, a * 2, 1, col);
+        }
+      }
+
+      function glow(x, y, r, col) {
+        const g = c.createRadialGradient(x, y, 0, x, y, r);
+        g.addColorStop(0, col + "ad");
+        g.addColorStop(1, col + "00");
+        rect(x - r, y - r, r * 2, r * 2, g);
+      }
+
+      function glint(x, y, d, col) {
+        rect(x - d, y, 2 * d + 1, 1, col);
+        rect(x, y - d, 1, 2 * d + 1, col);
+        if (d >= 3) rect(x - 1, y - 1, 3, 3, col);
+      }
+
+      function label(str, x, y, col, size = 1) {
+        c.font = 16 * size + "px Pip";
+        let w = c.measureText(str).width;
+        let a = Math.round(x - w / 2);
+        c.fillStyle = ink;
+        c.fillText(str, a, y + size);
+        c.fillStyle = col;
+        c.fillText(str, a, y);
+      }
+
+      function tower(x, y, w, nearby) {
+        let dark = nearby ? "#382459" : "#67447b",
+          high = nearby ? "#584080" : "#876194";
+        rect(x, y, w, 205 - y, dark);
+        rect(x, y, 3, 204 - y, high);
+        if (w > 20) {
+          for (let j = 0; j < 13; j++) {
+            let half = Math.round(w * 0.55 * Math.pow(1 - j / 13, 0.54));
+            rect(x + w / 2 - half, y - j, 2 * half, 1, dark);
+            rect(x + w / 2 - half, y - j, Math.floor(half * 0.5), 1, high);
+          }
+          rect(x + w / 2, y - 22, 1, 10, dark);
+          glint(Math.round(x + w / 2), y - 22, 1, gold);
+        } else {
+          rect(x + 1, y - 15, w - 2, 16, dark);
+          rect(x + 2, y - 18, w - 4, 4, dark);
+          rect(x + w / 2, y - 28, 1, 11, dark);
+          rect(x + 3, y - 12, 2, 7, gold);
+          rect(x + w - 5, y - 12, 2, 7, gold);
+        }
+        rect(x - 2, y - 1, w + 4, 2, high);
+        rect(x - 2, y + 1, w + 4, 2, dark);
+        for (let i = 0; i < Math.floor(w / 7); i++)
+          for (let j = y + 8; j < 195; j += 12)
+            if (rng() > 0.3) box(x + 3 + i * 7, j, 3, 6, rng() > 0.49 ? "#fca577" : "#b66486", 1);
+      }
+
+      function backdrop() {
+        seed = 63;
+        grad(0, 0, 480, 206, ["#161543", "#393780", "#975fa1", "#ff9b83", "#ec7269"]);
+        for (let j = 0; j < 185; j++) {
+          let x = Math.floor(rng() * 480),
+            y = Math.floor(rng() * 120);
+          if (j % 17 === 0) glint(x, y, 1, cream);
+          else rect(x, y, 1, 1, ["#ae90d3", "#8da7db", cream][j % 3]);
+        }
+        for (let j = 0; j < 21; j++)
+          rect(rng() * 480, 81 + rng() * 48, 8 + rng() * 39, 1 + rng() * 2, "#ffc9bf33");
+        for (let x = -6; x < 480; x += 16) tower(x, 122 + rng() * 32, 24, false);
+        for (let a of [
+          [-11, 117, 32],
+          [26, 88, 13],
+          [43, 122, 48],
+          [73, 105, 16],
+          [386, 112, 35],
+          [416, 85, 13],
+          [429, 123, 42],
+          [467, 102, 15],
+        ])
+          tower(...a, true);
+        grad(0, 180, 480, 90, ["#75457e", "#392756", "#22193b"]);
+        for (let j = 0; j < 260; j++) {
+          let x = rng() * 480,
+            y = 182 + rng() * 87;
+          rect(x, y, rng() * 17, 1 + rng(), rng() > 0.6 ? "#ee859232" : "#170e332d");
+        }
+        for (let side of [0, 1]) {
+          c.save();
+          if (side) {
+            c.translate(480, 0);
+            c.scale(-1, 1);
+          }
+          rect(0, 140, 24, 69, "#2a1d45");
+          rect(0, 130, 19, 11, "#422557");
+          rect(0, 130, 7, 79, "#171531");
+          for (let k = 0; k < 8; k++) {
+            let x = 1 + k * 9,
+              y = 156 + k * 3;
+            rect(x, y, 7, 43, "#29183f");
+            rect(x + 1, y, 5, 2, "#723a66");
+          }
+          for (let j = 0; j < 45; j++) {
+            const x = Math.floor(rng() * 65),
+              y = 197 + rng() * 30;
+            shadow(x, y, 5 + rng() * 8, 6 + rng() * 6, "#1b1535");
+            rect(x, y - 6, 3, 2, "#473261");
+          }
+          for (let i = 0; i < 10; i++) shadow(i * 6, 244 - (i % 4) * 4, 11 + (i % 2) * 7, 23, ink);
+          rect(0, 242, 44, 28, ink);
+          for (let j = 0; j < 14; j++)
+            rect(rng() * 60, 219 + rng() * 17, 2, 2, j % 3 ? "#cc6280" : gold);
+          c.restore();
+        }
+        shadow(240, 223, 175, 12, "#28183d");
+        shadow(240, 220, 145, 8, "#190f2b");
+      }
+
+      function lantern(x, y) {
+        rect(x - 1, y - 23, 2, 26, "#a15d68");
+        glow(x, y + 7, 28, "#fe803e");
+        box(x - 6, y, 13, 17, ink);
+        rect(x - 5, y + 2, 11, 13, "#e7524e");
+        rect(x - 4, y + 3, 9, 11, "#fc8c4c");
+        rect(x - 2, y + 3, 5, 10, "#ffd76e");
+        rect(x, y + 4, 1, 8, cream);
+        rect(x - 3, y - 1, 7, 2, gold);
+        rect(x - 3, y + 15, 7, 2, gold);
+        rect(x, y + 17, 1, 4, "#d9644c");
+        rect(x - 1, y + 21, 3, 3, rose);
+      }
+
+      function market() {
+        for (let x of [102, 365]) {
+          rect(x - 3, 47, 19, 174, ink);
+          rect(x, 47, 13, 171, "#86415d");
+          rect(x + 2, 58, 3, 161, "#e68164");
+          rect(x + 10, 48, 3, 171, "#4a254f");
+          for (let y of [80, 152, 205]) {
+            rect(x - 3, y, 19, 7, ink);
+            rect(x - 2, y + 1, 17, 3, gold);
+            rect(x - 1, y + 4, 15, 1, "#b45a49");
+          }
+        }
+        grad(118, 68, 244, 95, ["#150f2a", "#2c1a47", "#543262"]);
+        for (let x of [119, 346]) rect(x, 68, 15, 95, "#39194a");
+        for (let x of [137, 343]) lantern(x, 107);
+        for (let j = 0; j < 14; j++) {
+          let x = 86 + j * 22,
+            lit = j % 2;
+          box(x, 68, 22, 23, ink, 4);
+          box(x + 1, 69, 20, 19, lit ? "#e85c6b" : "#923464", 4);
+          rect(x + 3, 84, 16, 2, lit ? "#ffc268" : "#d2666a");
+          rect(x + 1, 71, 2, 11, lit ? "#fa9972" : "#b2496a");
+          rect(x + 10, 87, 2, 4, gold);
+        }
+        for (let j = 0; j < 32; j++) {
+          let x = 117 - j,
+            w = 246 + j * 2;
+          rect(x - 3, 39 + j, w + 6, 1, ink);
+          for (let k = 0; k < 14; k++) {
+            let l = Math.round((k * w) / 14),
+              r = Math.round(((k + 1) * w) / 14);
+            rect(x + l, 39 + j, r - l, 1, k % 2 ? "#ec676d" : "#8b3162");
+            rect(x + l, 39 + j, 3, 1, k % 2 ? "#ff9976" : "#b4466e");
+            rect(x + r - 2, 39 + j, 2, 1, k % 2 ? "#c14464" : "#642857");
+          }
+        }
+        rect(83, 70, 314, 5, ink);
+        rect(84, 70, 312, 2, gold);
+        rect(84, 72, 312, 1, "#bc5c55");
+        for (let x of [105, 375]) {
+          rect(x - 1, 28, 3, 15, ink);
+          glint(x, 26, 4, gold);
+          glint(x, 26, 1, cream);
+        }
+        for (let x of [92, 388]) lantern(x, 96);
+        box(113, 19, 254, 45, ink, 4);
+        box(116, 21, 248, 39, "#bc6161", 4);
+        box(117, 21, 246, 37, gold, 4);
+        box(119, 23, 242, 33, "#291b46", 4);
+        rect(126, 25, 228, 1, "#714063");
+        rect(126, 53, 228, 1, "#5f335d");
+        label("☾", 139, 48, gold, 2);
+        label("MOON", 192, 48, cream, 2);
+        glint(240, 39, 4, rose);
+        glint(240, 39, 1, cream);
+        label("МООН", 289, 48, cream, 2);
+        label("☾", 342, 48, gold, 2);
+        for (let x of [126, 353]) for (let y of [30, 49]) rect(x, y, 2, 2, gold);
+        box(97, 156, 286, 67, ink, 3);
+        rect(100, 162, 280, 57, "#6c3451");
+        for (let x = 101; x < 375; x += 20) {
+          rect(x, 164, 17, 53, "#8c4359");
+          rect(x + 1, 164, 2, 52, "#bf5a57");
+          rect(x + 13, 164, 2, 50, "#70304a");
+        }
+        box(88, 152, 304, 18, ink, 3);
+        rect(91, 154, 298, 5, "#f09267");
+        rect(91, 159, 298, 7, "#9c4354");
+        rect(92, 154, 296, 2, "#ffcf7d");
+        rect(92, 161, 296, 2, "#c86256");
+        rect(100, 216, 280, 5, "#491e3e");
+        rect(100, 216, 280, 1, "#de7260");
+        for (let x of [109, 371]) {
+          glint(x, 192, 4, "#f0a351");
+          glint(x, 192, 2, "#721e44");
+        }
+      }
+
+      function potion(x, b) {
+        const col = b
+          ? ["#21497d", "#2198b7", "#35d9da", "#9dffef"]
+          : ["#87204d", "#e63d61", "#ff836b", "#ffdb97"];
+        shadow(x, 156, 22, 2, "#723153");
+        if (!stock[b]) return;
+        glow(x, 138, 42, col[1]);
+        for (let i = 0; i < 4; i++)
+          glint(
+            x + (i % 2 ? -1 : 1) * (21 + i * 2),
+            [124, 117, 145, 136][i],
+            i % 2 ? 1 : 2,
+            col[3],
+          );
+        const rows = [
+          "......ddddd......",
+          "......dgagd......",
+          "......dbbbd......",
+          ".....dwwwwwd.....",
+          ".....d33333d.....",
+          "......d0.1d......",
+          "......d1.0d......",
+          ".....d3..01d.....",
+          "...d33....01dd...",
+          "..d3.....11101d..",
+          ".d3.11112222210d.",
+          ".dw122222222211d.",
+          "d3w2222222222110d",
+          "d3w2222222212110d",
+          "d311222222222110d",
+          ".d1111222222110d.",
+          ".d0111111111100d.",
+          "..d30000000003d..",
+          "...d333333333d...",
+          "....ddddddddd....",
+        ];
+        const palette = { d: ink, w: "#fffbda", a: "#e28a4e", b: "#bc6c45", g: "#ffce72", ...col };
+        rows.forEach((row, j) =>
+          [...row].forEach((q, i) => {
+            if (q !== ".") rect(x - 17 + i * 2, 116 + j * 2, 2, 2, palette[q]);
+          }),
+        );
+        glint(x - 8, 138, 2, cream);
+        if (b === choice) {
+          for (let i = 0; i < 6; i++) rect(x - 6 + i, 102 + i, 13 - 2 * i, 1, gold);
+          rect(x - 6, 102, 13, 1, cream);
+        }
+      }
+
+      function price(x, b) {
+        const selected = choice === b;
+        box(x - 48, 171, 96, 43, ink, 4);
+        box(x - 46, 173, 92, 38, selected ? gold : "#ab5b65", 4);
+        box(x - 44, 175, 88, 34, selected ? "#543054" : "#291b44", 3);
+        if (stock[b]) {
+          label("🪙", x - 22, 201, gold, 2);
+          label(String(prices[b]), x + 14, 201, selected ? cream : "#ffc383", 2);
+        } else label("SOLD", x, 197, rose, 1);
+        if (selected) for (let i of [-1, 1]) glint(x + 47 * i, 192, 3, cream);
+      }
+
+      function hud() {
+        box(11, 9, 74, 28, ink, 4);
+        box(13, 11, 70, 24, "#322148", 3);
+        label("♥♥♥", 49, 30, "#ff6874", 2);
+        box(392, 9, 77, 28, ink, 4);
+        box(394, 11, 73, 24, "#322148", 3);
+        label("🪙", 407, 27, gold);
+        label(("00" + money).slice(-3), 441, 27, cream);
+      }
+
+      function draw() {
+        backdrop();
+        market();
+        for (let n = 0; n < 2; n++) {
+          const pos = 183 + 114 * n;
+          potion(pos, n);
+          price(pos, n);
+          potions[n].setAttribute("aria-pressed", String(n === choice));
+          potions[n].setAttribute(
+            "aria-label",
+            (n ? "Blue" : "Red") + " potion, " + (stock[n] ? prices[n] + " coins" : "sold"),
+          );
+        }
+        hud();
+        buyButton.disabled = !stock[choice] || money < prices[choice];
+        document.querySelector("output").textContent =
+          money +
+          " coins. " +
+          (choice ? "Blue" : "Red") +
+          " potion " +
+          (stock[choice] ? "selected." : "sold.");
+      }
+
+      function pick(index) {
+        choice = index;
+        draw();
+      }
+
+      function buy() {
+        if (!stock[choice] || money < prices[choice]) return;
+        stock[choice] = false;
+        money -= prices[choice];
+        draw();
+      }
+
+      function reset() {
+        money = 120;
+        stock = [true, true];
+        pick(0);
+      }
+
+      async function start() {
+        const faces = await document.fonts.load("16px Pip", "☾ MOON МООН 🪙120");
+        if (!faces.length) throw new Error("Pip Orchard unavailable");
+        potions.forEach((button, index) => (button.onclick = () => pick(index)));
+        document.getElementById("pick").onclick = () => pick(1 - choice);
+        document.getElementById("reset").onclick = reset;
+        buyButton.onclick = buy;
+        document.addEventListener("keydown", (event) => {
+          if (event.ctrlKey || event.altKey || event.metaKey || event.target.closest("details"))
+            return;
+          switch (event.key) {
+            case "r":
+            case "R":
+              event.target.blur();
+              reset();
+              break;
+            case "ArrowLeft":
+            case "ArrowRight":
+              event.target.blur();
+              pick(event.key === "ArrowLeft" ? 0 : 1);
+              break;
+            case "Enter":
+              if (event.target.matches("button:focus-visible")) return;
+              buy();
+              break;
+            default:
+              return;
+          }
+          event.preventDefault();
+        });
+        draw();
+      }
+      start().catch((error) => {
+        document.querySelector("output").textContent = error.message;
+        throw error;
+      });
+    </script>
+  </body>
+</html>

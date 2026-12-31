@@ -38,6 +38,7 @@ jobs:
         run: |
           python3 arcade/replay.py
           python3 arcade/crest/replay.py
+          python3 arcade/bazaar/build.py "$RUNNER_TEMP/moon.html" --binary ./target/debug/glyphry
           python3 qa/pixel_game.py arcade/pip/PipOrchard.ttf
           python3 qa/pixel_game.py --pixelify arcade/port/base.ttf arcade/port/PortPicnic.ttf
       - name: Reopen and reproduce the Meridian web kits

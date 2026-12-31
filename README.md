@@ -30,6 +30,18 @@ You can type a name, change the score and switch between four fonts.
 Both letters appear in **Олег и Паша**. Press **S** to watch the score
 change while its edges stay put.
 
+### Moon Bazaar · Studio edits
+
+[![Two potions for sale under a crescent sign with gold coins and pixel prices](arcade/bazaar/bazaar.png)](arcade/bazaar/)
+
+[Pick a potion and spend your coins](arcade/bazaar/). A creator drew
+the crescent and coin in Studio. The Latin O in **MOON** and Cyrillic О
+in the test word **МООН** share a drawing. A second pass on a phone
+changed both letters and kept the seed in each price.
+
+With Glyphry installed, run `python3 arcade/bazaar/build.py moon.html`
+and open the file offline.
+
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
 
 Keep Pip Orchard playtests private pending owner review of its proposed

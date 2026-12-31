@@ -124,6 +124,9 @@ Apply either the group or individual patches once per snapshot. The
 page keeps unsaved edits in memory only. A fresh Studio page reads the
 updated project.
 
+[Moon Bazaar](bazaar/) uses two Studio downloads. Play it offline
+and compare the moon, coin and price lettering with the source cells.
+
 ### Hand off a proposal
 
 Give another artist a self-contained review file before applying the
