@@ -184,7 +184,9 @@ def exercise(page, shots):
                 }""",
                     prefix,
                 )
-                assert result == [i, 1 + (split if prefix == route[:split] else len(route))], result
+                assert result == [i, 1 + (split if prefix == route[:split] else len(route))], (
+                    locale, i, prefix, result
+                )
                 if prefix == route[:split]:
                     if i == 8 and locale == "en":
                         capture("play-en")
@@ -198,10 +200,28 @@ def exercise(page, shots):
                 if locale == "en":
                     capture("final-en")
             press("Enter")
+            check("level===" + str((i + 1) % len(ROUTES)) + " && path.length===1")
         check("level===0 && path.length===1 && done.length===levels.length")
         press("Escape")
         check("!game")
         print("Passed all routes and replay in", locale, flush=True)
+
+    # Reproduce a fast transition without a repaint between activation and
+    # the next key. A hidden Play button used to restart level one here.
+    assert page.evaluate("""() => {
+        $("play").focus();
+        $("play").click();
+        if (document.activeElement !== game.start.el) return false;
+        for (const key of ["ArrowLeft", "ArrowLeft", "ArrowDown"]) {
+            document.activeElement.dispatchEvent(new KeyboardEvent("keydown", {key,bubbles:true}));
+            if (document.activeElement !== path.at(-1).el) return false;
+        }
+        const enter = new KeyboardEvent("keydown",{key:"Enter",bubbles:true,cancelable:true});
+        document.activeElement.dispatchEvent(enter);
+        return enter.defaultPrevented && level===1 && document.activeElement===game.start.el;
+    }""")
+    press("Escape")
+    check('!game && document.activeElement===$("play")')
 
     # Boundaries for small screens. Use actual rendered hit areas.
     for w, h in [

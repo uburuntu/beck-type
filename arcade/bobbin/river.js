@@ -61,6 +61,7 @@ function label(el, text) {
 }
 
 function title() {
+  const leavingBoard = Boolean(game);
   game = drag = null;
   stage.className = '';
   delete stage.dataset.chapter;
@@ -76,6 +77,7 @@ function title() {
   label(language,lang === 'en' ? 'Русский' : 'English');
   label($('play'),message('play'));
   coverLayout(lang);
+  if (leavingBoard) $('play').focus({preventScroll:true});
 }
 
 function say(action='') {
@@ -196,6 +198,9 @@ function play(n) {
   $('map').querySelector('span').textContent = `${level+1}/${levels.length}`;
   $('next').querySelector('span').textContent = message(final()?'again':'next');
   resize();
+  // Hidden buttons can retain focus until the next paint. A quick Enter
+  // must go to the new board, even when the old Play button is still focused.
+  game.start.el.focus({preventScroll:true});
 }
 
 // Sample the straight segments between events too, so quick swipes on a
@@ -282,6 +287,7 @@ document.addEventListener('keydown', e => {
   if (dirs[key]) {
     const [dx,dy] = dirs[key], p=path.at(-1);
     step(game.spools.find(q => q.x===p.x+dx && q.y===p.y+dy));
+    path.at(-1).el.focus({preventScroll:true});
   } else if (key==='Escape') title();
   else if (key==='Backspace' || e.code==='KeyZ') $('undo').click();
   else if (e.code==='KeyR') $('restart').click();
