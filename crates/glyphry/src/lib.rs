@@ -88,7 +88,7 @@ fn python(script: &str, input: &[u8]) -> Result<Vec<u8>, String> {
     Ok(output.stdout)
 }
 
-#[derive(Deserialize, PartialEq, Eq)]
+#[derive(Clone, Deserialize, PartialEq, Eq)]
 #[serde(deny_unknown_fields)]
 struct Project {
     family: String,
@@ -219,9 +219,10 @@ impl Project {
     }
 }
 
-// Lock a stable project file, not art.json which is replaced by rename.
-// This coordinates CLI and SDK writers. External editors need not honor it.
-struct Writer(fs::File);
+// Outline additions can replace project.json. Also hold the project's
+// unchanged notice across every rename and any rollback. External editors
+// need not honor these locks.
+struct Writer(fs::File, Option<fs::File>);
 
 impl Drop for Writer {
     fn drop(&mut self) {
@@ -230,6 +231,9 @@ impl Drop for Writer {
         // Closing just ours need not release the lock in time for the
         // next SDK call. Release it explicitly at the end of our scope.
         let _ = self.0.unlock();
+        if let Some(notice) = &self.1 {
+            let _ = notice.unlock();
+        }
     }
 }
 
@@ -237,7 +241,17 @@ fn writer(dir: &Path) -> Result<Writer, String> {
     let file = fs::File::open(dir.join("project.json")).map_err(|_| "cannot read project.json")?;
     file.try_lock()
         .map_err(|_| "cannot lock project.json, check for another writer")?;
-    Ok(Writer(file))
+    let mut guard = Writer(file, None);
+    let p: Project = parse(&read(dir, "project.json")?, "project.json")?;
+    if p.kind == "outline" {
+        let notice = fs::File::open(dir.join(p.notice_name()))
+            .map_err(|_| format!("cannot read {}", p.notice_name()))?;
+        notice
+            .try_lock()
+            .map_err(|_| "cannot lock outline project, check for another writer")?;
+        guard.1 = Some(notice);
+    }
+    Ok(guard)
 }
 
 /// Build beside the sources. A failed check leaves the previous TTF in place.

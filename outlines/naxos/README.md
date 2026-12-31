@@ -7,6 +7,8 @@ for Latin **O** (U+004F) and Greek **Ο** (U+039F). A returning illustrator
 echoed the glints on the water in [Greek omicron](star.svg). Widening the
 bowl gave the star room but left too little space beside sigma.
 
+[Continue to the island map](islands/) to add eleven letters and try all eight names in context.
+
 ## Review two options
 
 From the repository root with [Glyphry installed](../../README.md#develop-glyphry),

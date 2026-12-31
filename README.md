@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/) · [Moon Café](arcade/cafe/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -142,6 +142,19 @@ with a key or tap. Take your time or chain quick steps for a bonus.
 **←** and **→** to compare five drawings. Check the 16 px score too.
 The lightning bolt nearly fills the opening.
 
+### Moon Café · Toovo
+
+[![A fox, a hare and a bear order cocoa under the northern lights. Six bright jars sit on the counter.](arcade/cafe/desktop.png)](arcade/cafe/)
+
+[Serve a five-star table](arcade/cafe/). Run
+`python3 -B arcade/cafe/build.py Winter` and open **Winter/Moon-Cafe.html**.
+Follow one guest’s order from left to right. Start the next cup with
+the last flavor you used for a bonus star.
+[Try the Russian rush](arcade/cafe/rush.png) ·
+[See it on a phone](arcade/cafe/portrait.png) ·
+[Set the register timer](arcade/cafe/#follow-the-lettering-from-the-window-to-the-receipt) ·
+[Compare 1 and 7 on the receipt](arcade/cafe/#return-for-one-change)
+
 ### Make your own
 
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
@@ -177,6 +190,12 @@ measures the ink as you move it.
 [Give Greek Ο its own drawing](outlines/naxos/). The artist picked up
 a sparkle from the water and left the Latin O alone. [Adjust the fit](outlines/naxos/editor.png)
 and save the drawing and both spacing changes in one proposal.
+
+[![A Greek island map with sunny lettering, fishing boats and a windmill](outlines/naxos/islands/map.png)](outlines/naxos/islands/)
+
+[Travel on to Paros, Ios and Milos](outlines/naxos/islands/). Eight
+drawings add eleven letters. Tap an island for its postcard or try
+the names at five sizes.
 
 ## Redraw a licensed letter
 

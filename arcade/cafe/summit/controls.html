@@ -1,0 +1,36 @@
+<script>
+(function () {
+ const cases = {
+    default: ['0327', '0123456789',180,240,75],
+    mixed: ['1717','1717171717',171,117,711],
+    ones: ['1111','1111111111',111,111,111],
+    zero: ['0101','1010101010',101,101,101]
+ };
+ function setSerial(serial=q('.serial').textContent){
+    if(document.body.dataset.size==='64'){
+        q('.serial').replaceChildren(serial.slice(0,5),document.createElement('wbr'),serial.slice(5));
+    }else q('.serial').textContent=serial;
+ }
+ function fill(k) {
+    const [time,serial,...items] = cases[k];
+    document.querySelectorAll('.ticket .line:not(.time) b').forEach((b,i)=>{
+       b.textContent = items[i] ?? items.reduce((a,b)=>a+b,0);
+    });
+    setSerial(serial);
+    base=Number(time.slice(0,2))*60+Number(time.slice(-2));
+    reset();
+ }
+ for (const kind of ['face','size','fill']) {
+   const group = document.querySelectorAll('.tools [data-'+kind+']');
+   group.forEach(button=>button.addEventListener('click',()=>{
+      group.forEach(b=>b.setAttribute('aria-pressed',String(button===b)));
+      const value = button.dataset[kind];
+      if(kind==='fill') return fill(value);
+      document.body.dataset[kind]=value;
+      if(kind==='size')setSerial();
+      if(kind==='size')document.body.style.setProperty('--test-size',value==='native'?'36px':value+'px');
+   }));
+ }
+ fill('mixed');
+})();
+</script>

@@ -101,6 +101,27 @@ def check_split(prefix, tmp):
     return shared, page.read_bytes(), json.loads(patch.read_bytes()), trial, after, snapshot(project)
 
 
+def check_additions(prefix, tmp):
+    digits = ROOT / "arcade/cafe/digits"
+    project = shutil.copytree(ROOT / "outlines/toovo/project", tmp / "cafe")
+    patch = tmp / "timer.patch"
+    patch.write_text(run(*prefix, "propose", project, "--add", "0", digits / "0.svg",
+                         "--add", "1", digits / "1.svg", "--add", ":", digits / "colon.svg",
+                         "--tabular", "01", capture=True))
+    labels = tmp / "clock.json"
+    labels.write_text('[{"text":"01:10","guard":true}]')
+    report = json.loads(run(*prefix, "clearance", project, patch, "--samples", labels,
+                            capture=True))
+    assert report["baseline_additions"] == "01:" and not report["protected_scores_moved"]
+    trial, fonts = try_fonts(prefix, project, patch)
+    result = json.loads(run(*prefix, "apply", project, patch, capture=True))
+    assert result["targets"] == ["0", "1", ":"] and result["protected"] == 7
+    assert result["sha256"] == trial["sha256"] == report["candidate_sha256"]
+    assert (project / "Toovo.ttf").read_bytes() == (fonts / "Toovo.ttf").read_bytes()
+    assert json.loads((project / "project.json").read_bytes())["tabular"] == "01"
+    return json.loads(patch.read_bytes()), trial, result, report, snapshot(project)
+
+
 def check_edits(binary):
     results = []
     for prefix in ([binary], [sys.executable, "bindings/python/smoke.py", binary],
@@ -171,7 +192,8 @@ def check_edits(binary):
             assert grid["sha256"] == json.loads(applied)["sha256"]
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
             split = check_split(prefix, Path(tmp))
-            results.append((split, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
+            additions = check_additions(prefix, Path(tmp))
+            results.append((split, additions, json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
                             drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),

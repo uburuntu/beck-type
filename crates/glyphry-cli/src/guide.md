@@ -38,6 +38,16 @@ tabular in project.json for the final repertoire and fixed-width digits.
 
 # Draw smooth letters
 
+If you have artwork already, skip both sample letters. Set your own
+widths on the first proposal, before building a font.
+
+    glyphry init logo "Logo" --outline --empty
+    glyphry propose logo --add A arch.svg --add B bowl.svg > logo.patch
+    glyphry preview logo logo.patch "ABBA" first.svg
+    glyphry apply logo logo.patch
+
+To learn with a ready-made A and zero, use the sample project instead.
+
     glyphry init flare "Flare" --outline
     glyphry build flare
     glyphry propose flare 0 flare/diamond.svg > zero.json
@@ -84,7 +94,22 @@ Include more SVG files in the prepare command to convert them together.
 Use one opaque ink and keep separate shapes apart. Append --inkscape
 to expand straight-segment strokes using Inkscape on PATH. Check the
 prepared pages against the originals before accepting the proposal.
-Read the generated README.md for spacing, new letters and kerning.
+To add drawings, save the SVGs outside art/. Name each new group once.
+For a timer in an outline project without digits, try
+
+    glyphry propose cafe --add 0 zero.svg --add 1 one.svg --add : colon.svg --tabular 01 > time.patch
+    glyphry preview cafe time.patch "10:01" timer.svg
+    glyphry preview cafe time.patch --fonts game
+    glyphry spacing cafe time.patch review.html
+    glyphry apply cafe time.patch
+
+Use --add PΡ page.svg to give Latin P and Greek rho one new drawing.
+Repeat --add for each page. Combine with --detach or redraws as needed.
+Supply --kern FILE last to include spacing for new or existing letters.
+Applying adds the characters to required. Only newly added characters
+may join tabular via --tabular. These must all share the existing fixed
+width if any. Keep them out of kerning pairs. Inspect locked pairs in
+spacing and redraw the SVG to change the ink inside its advance.
 
 # Adjust pairs
 
@@ -107,6 +132,10 @@ labels protect digit and tabular character positions. The page blocks
 a download while any protected position moves. Save a patch with Review
 edits. The patch keeps proposed SVGs, changed pairs and the original
 fingerprint. Your labels and pins stay in the editor.
+
+With new drawings, B shows Base. This is the old artwork and spacing
+with the new pages at their natural widths. It lets you test labels
+that would be missing from the original font.
 
 You can also specify absolute values in font units. For the first line
 of this example, save {"TA":-125,"ТА":-115} as values.json. To remove
@@ -147,6 +176,10 @@ checks for unexpected contact. min_gap sets a minimum in font units
 (1,000 per em). In joins, name pairs that should touch or overlap in
 this label. An opened join counts as a concern. guard checks that digits
 and tabular characters stay put. Use --samples - for stdin.
+
+For additions, the comparison font includes the new drawings before
+pair adjustments. The report lists them in baseline_additions. The
+font_sha256 field then describes that comparison font.
 
 Check the current project alone, or add a pending drawing or kerning
 patch. Neither command writes the project. The report measures the

@@ -58,6 +58,7 @@ the generated delivery directory.
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
+| [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Separate one member of a shared outline and refit adjacent letters | `outline::redraw`, `outline::propose_set`, `outline::Request` | `redraw`, `propose --detach`, `propose --kern` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
@@ -79,7 +80,9 @@ The grid source is authoritative. A conditional proposal records the
 target and resolved rows. Apply compares both with the current source,
 checks every other tile after resolving links, compiles in memory and
 reopens the result. It replaces only the target JSON value or inserts a
-new key. Writers lock project.json while active. This lock is advisory,
+new key. Writers lock project.json while active. Outline writers also
+lock the unchanged notice because new characters can replace project.json.
+The locks are advisory,
 and source and export have separate file replacements. After a crash
 rebuild from art.json. External edits to a binary alone do not survive a
 build. Use separate destinations for releases and compare their files.

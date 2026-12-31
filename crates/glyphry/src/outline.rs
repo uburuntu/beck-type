@@ -26,6 +26,24 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
     })
 }
 
+/// Start without mapped drawings. The first proposal chooses every
+/// advance, including those of A and zero. Prepare accepts this canvas
+/// before any font exists.
+pub fn init_empty(dir: &Path, family: &str) -> Result<Value, String> {
+    crate::start_with(dir, family, "outline", |stage| {
+        let art = stage.join("art");
+        std::fs::create_dir(&art).map_err(|_| "cannot create art directory")?;
+        write(
+            &art,
+            "README.md",
+            b"Accepted SVG pages live here. Keep this directory with outline.json.\n",
+        )?;
+        write(stage, "outline.json", include_bytes!("outline/empty.json"))?;
+        write(stage, "README.md", include_bytes!("outline/EMPTY.md"))?;
+        Ok("Propose your first SVG pages with --add. See README.md for the page and baseline")
+    })
+}
+
 /// Distinguish outline artwork from grid rows for the propose command.
 pub fn is_outline(dir: &Path) -> Result<bool, String> {
     Ok(project(dir)?.kind == "outline")
@@ -82,7 +100,8 @@ pub(crate) fn build(dir: &Path, p: &Project) -> Result<Value, String> {
 mod edit;
 mod manifest;
 pub use edit::{
-    Detached, Item, Page as Redraw, Proposal, Request, propose, propose_many, propose_set, redraw,
+    Addition, Detached, Item, Page as Redraw, Proposal, Request, propose, propose_many,
+    propose_set, redraw,
 };
 pub(crate) use edit::{apply_locked, preview};
 

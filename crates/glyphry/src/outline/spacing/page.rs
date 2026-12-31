@@ -30,18 +30,19 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
     let fingerprint = source.fingerprint.clone();
-    let mut bytes = compile(&p, &source)?;
-    source.confirm(dir, &p)?;
-    let mut layout = Layout::load(&source, &p, &bytes, samples)?;
-    // The baseline positions remain valid for a redraw. The SDK rejects
-    // any SVG that changes the advance. Embed the actual earlier shapes
-    // separately so the artist can toggle both spacing and artwork.
-    let mut drawings = Vec::new();
+    let mut drawings = patch.map(edit::items).transpose()?.unwrap_or_default();
+    let super::Baseline {
+        mut bytes,
+        mut layout,
+        added,
+        tabular,
+    } = super::baseline(dir, &p, &source, &drawings, samples)?;
+    // A redraw keeps the advance. Embed the actual earlier shapes
+    // separately so the artist can compare spacing and artwork.
     let mut pending = BTreeMap::new();
     let mut original_ink = None;
     let mut baseline = String::new();
-    if let Some(patch) = patch {
-        drawings = edit::items(patch)?;
+    if patch.is_some() {
         let plan = edit::Plan::new(dir, &p, source, &drawings)?;
         pending = plan.pairs;
         let targets = plan
@@ -60,7 +61,7 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         if samples.is_none() {
             layout.include_edits(&bytes, &plan.edited, &pending)?;
         }
-        let candidate = compile(&p, &plan.source)?;
+        let candidate = compile(&plan.project, &plan.source)?;
         verify(&candidate, &pending)?;
         plan.source.confirm(dir, &p)?;
         drawings.retain(|item| !matches!(item, Item::Spacing(_)));
@@ -82,7 +83,7 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         ..
     } = layout;
     let ink = ink(&bytes, advance.keys().copied())?;
-    let data = json!({"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":p.tabular,"scripts":scripts,"scores":scores,
+    let data = json!({"ink":ink,"originalInk":original_ink,"drawings":drawings,"pending":pending,"name":p.family,"tabular":tabular,"added":added,"scripts":scripts,"scores":scores,
         "advance":advance,"kern":pairs,"labels":labels,"upem":1000,"source_sha256":fingerprint});
     Ok(include_str!("page.html")
         .replacen("{{BASELINE}}", &baseline, 1)

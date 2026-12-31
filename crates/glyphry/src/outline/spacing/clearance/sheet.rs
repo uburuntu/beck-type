@@ -207,13 +207,18 @@ pub(super) fn render(review: &Review) -> String {
         let scores = if n == 1 { "score" } else { "scores" };
         write!(summary, " · {n} {scores} moved").unwrap();
     }
+    let comparison = if report.baseline_additions.is_empty() {
+        "CURRENT"
+    } else {
+        "CURRENT + NEW DRAWINGS"
+    };
     writeln!(
         svg,
         r##"</defs>
 <rect width="{w}" height="{h}" fill="#24243b"/>
 <g fill="#fffbe9" font-weight="bold">
 <text x="31" y="48" font-size="28">Ink clearance</text>
-<text x="31" y="91" font-size="15" letter-spacing="1.6">CURRENT</text>
+<text x="31" y="91" font-size="15" letter-spacing="1.6">{comparison}</text>
 <text x="{}" y="46" text-anchor="end" font-size="16" fill="#dcfb86">{summary}</text>"##,
         w - 31
     )

@@ -414,4 +414,5 @@ fn preserve_half_unit_joins_in_a_run_of_quadratics() {
     )));
 }
 
+mod add;
 mod detach;

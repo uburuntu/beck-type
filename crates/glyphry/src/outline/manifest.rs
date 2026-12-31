@@ -86,5 +86,58 @@ pub(super) fn split(
     Ok(out.into_bytes())
 }
 
+/// Use the last entry's indentation and colon spacing, including in a
+/// compact one-line manifest. A blank project has no prior keys to copy.
+pub(super) fn append<'a>(
+    raw: &[u8],
+    pages: impl Iterator<Item = (&'a str, &'a str)>,
+) -> Result<Vec<u8>, String> {
+    let text = std::str::from_utf8(raw).map_err(|_| "expected UTF-8 outline.json")?;
+    let root = object(text)?;
+    let drawings = root
+        .get("drawings")
+        .ok_or("missing drawings in outline.json")?;
+    let mut values: Vec<_> = object(drawings.get())?.into_values().collect();
+    values.sort_unstable_by_key(|v| start(text, v));
+    let Some(last) = values.pop() else {
+        let end = start(text, drawings) + 1;
+        let nl = if text.contains("\r\n") { "\r\n" } else { "\n" };
+        let mut out = text[..end].to_string();
+        for (i, (group, file)) in pages.enumerate() {
+            if i > 0 {
+                out.push(',');
+            }
+            out.push_str(nl);
+            out.push_str("    ");
+            out.push_str(&serde_json::to_string(group).unwrap());
+            out.push_str(": ");
+            out.push_str(&serde_json::to_string(file).unwrap());
+        }
+        out.push_str(nl);
+        out.push_str("  ");
+        out.push_str(&text[end..]);
+        return Ok(out.into_bytes());
+    };
+    let pos = start(text, last);
+    let end = pos + last.get().len();
+    let begin = values.last().map_or(start(text, drawings) + 1, |v| {
+        start(text, v) + v.get().len()
+    });
+    let header = &text[begin..pos];
+    let (prefix, rest) = header.split_once('"').ok_or("missing drawing name")?;
+    let (_, colon) = rest.rsplit_once('"').ok_or("missing drawing name")?;
+    let pad = prefix.rsplit(',').next().unwrap();
+    let mut out = text[..end].to_string();
+    for (group, file) in pages {
+        out.push(',');
+        out.push_str(pad);
+        out.push_str(&serde_json::to_string(group).unwrap());
+        out.push_str(colon);
+        out.push_str(&serde_json::to_string(file).unwrap());
+    }
+    out.push_str(&text[end..]);
+    Ok(out.into_bytes())
+}
+
 #[cfg(test)]
 mod tests;

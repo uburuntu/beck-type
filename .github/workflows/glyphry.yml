@@ -126,6 +126,15 @@ jobs:
           python3 arcade/spin/score/check.py "$RUNNER_TEMP/card.html"
           python3 outlines/naxos/replay.py "$RUNNER_TEMP/stamp" --browser
           python3 outlines/naxos/editor.py "$RUNNER_TEMP/stamp"
+          python3 -B outlines/naxos/islands/replay.py "$RUNNER_TEMP/stamp/after" "$RUNNER_TEMP/trip" --browser
+      - name: Add a café timer and return for a new 1
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B arcade/cafe/build.py "$RUNNER_TEMP/winter"
+          python3 -B arcade/cafe/check.py "$RUNNER_TEMP/winter"
+          python3 arcade/cafe/test_game.py "$RUNNER_TEMP/winter/Moon-Cafe.html"
+          python3 arcade/cafe/summit/replay.py "$RUNNER_TEMP/winter" "$RUNNER_TEMP/summit" --browser
+          python3 arcade/cafe/test_game.py "$RUNNER_TEMP/summit/Moon-Cafe.html"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

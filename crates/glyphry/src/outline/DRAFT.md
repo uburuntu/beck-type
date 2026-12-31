@@ -16,7 +16,7 @@ Copy an SVG from `art/` to start. Use one solid compound path with closed contou
 
 To keep groups and live transforms in your illustration file, try `glyphry prepare . ready alternate.svg`. Review the outline in `ready/` and use it in your proposal. Keep separate objects apart. Append `--inkscape` to expand straight-segment strokes with Inkscape on PATH. A normal build uses only the accepted pages.
 
-Every 1000 units make one em. The baseline is at y=700. The left and right margins belong to the drawing, and the page width sets its advance. Match the viewBox to the page. For a new letter, put its file inside `art/`, add the mapping to `drawings` in `outline.json`, then build. For a redraw, save the proposed SVG **outside** `art/` and use propose with the exact mapping key. Group characters only if they should always share a drawing.
+Every 1000 units make one em. The baseline is at y=700. The left and right margins belong to the drawing, and the page width sets its advance. Match the viewBox to the page. For a new letter, save the drawing outside `art/` and try `glyphry propose . --add B bowl.svg > new.patch`. For a redraw, save the proposed SVG **outside** `art/` and use propose with the exact mapping key. Group characters only if they should always share a drawing.
 
 A key such as `"AА"` shares a drawing between Latin A and Cyrillic А. Repeat the group and file to change several pages together, for example `glyphry propose . AА alternate.svg 0 diamond.svg > both.json` when your project uses that shared key. Preview and apply the entire file once.
 
@@ -31,6 +31,18 @@ A drawing can touch its neighbor even if both advances stay fixed. Run `glyphry 
 To try a proposed edit in your own app before applying, run `glyphry preview . pairs.patch --fonts candidate`. Keep the notice with the font.
 
 This is a private draft. Verify the rights to every source before distribution.
+
+## Add new drawings together
+
+Use one `--add GROUP FILE` per page. For example, draw two new figures and a colon with the figures on equal-width pages. Save these files beside the project.
+
+```sh
+glyphry propose . --add 1 ../one.svg --add 2 ../two.svg --add : ../colon.svg --tabular 12 > timer.json
+glyphry preview . timer.json "12:21" timer.svg
+glyphry spacing . timer.json timer.html
+```
+
+Open the proof and inspect the locked pairs. The Base view includes new characters at their natural widths and keeps the earlier drawings and spacing. Use `glyphry apply . timer.json` to add the pages, mappings and required characters. The tabular list grows by `12`. Both advances must match any earlier tabular figures. Use `glyphry redraw . 1 alternate.svg` to start a second pass.
 
 ## Give a shared character its own page
 

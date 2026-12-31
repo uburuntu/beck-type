@@ -10,6 +10,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   guide                            Read the drawing and web walkthroughs
   init NEW_DIR FAMILY              Start a private grid project
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
+  init NEW_DIR FAMILY --outline --empty  Set every width with your own drawings
   init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
   redraw DIR CHAR NEW.svg [--inkscape]  Open an outline or licensed drawing for revision
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
@@ -32,6 +33,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
+  propose DIR --add GROUP NEW.svg [--add GROUP NEW.svg ...] [--tabular CHARS] [--kern FILE]  Extend an outline
   propose DIR --detach CHAR NEW.svg [--kern FILE]  Give one shared character its own page
   propose DIR CHANGES.json         Propose a set of drawings together
   derive DIR CUTS.json CHANGES.json  Update related family styles and their links
@@ -148,28 +150,31 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
         other => (other, None),
     };
     let mut inputs = Vec::new();
+    let mut requests = Vec::new();
     while !args.is_empty() {
-        let (detach,key,file,rest)=match args {
-            ["--detach",key,file,rest @ ..] => (true,*key,*file,rest),
-            [key,file,rest @ ..] if !matches!(*key,"--detach"|"--kern") => (false,*key,*file,rest),
-            _=>return Err("expected GROUP NEW.svg or --detach CHAR NEW.svg, with optional --kern FILE at the end".into())
+        let (mode, key, file, rest) = match args {
+            ["--tabular", chars, rest @ ..] => {
+                requests.push(Request::Tabular(chars));
+                args = rest;
+                continue;
+            }
+            [mode @ ("--detach" | "--add"), key, file, rest @ ..] => (*mode, *key, *file, rest),
+            [key, file, rest @ ..] if !key.starts_with("--") => ("", *key, *file, rest),
+            _ => return Err("expected GROUP NEW.svg, --add GROUP NEW.svg or --detach CHAR NEW.svg, with optional --tabular CHARS and --kern FILE at the end".into())
         };
-        inputs.push((detach, key, read(file)?));
+        inputs.push((mode, key, read(file)?));
         args = rest;
     }
-    let requests = inputs
-        .iter()
-        .map(|(detach, key, svg)| {
-            Ok(if *detach {
-                Request::Detach(
-                    key.parse().map_err(|_| "detach one character at a time")?,
-                    svg,
-                )
-            } else {
-                Request::Redraw(key, svg)
-            })
-        })
-        .collect::<Result<Vec<_>, String>>()?;
+    for (mode, key, svg) in &inputs {
+        requests.push(match *mode {
+            "--detach" => Request::Detach(
+                key.parse().map_err(|_| "detach one character at a time")?,
+                svg,
+            ),
+            "--add" => Request::Add(key, svg),
+            _ => Request::Redraw(key, svg),
+        });
+    }
     let items = outline::propose_set(dir, &requests, values.as_deref())?;
     if let [single] = items.as_slice() {
         Ok(json!(single))
@@ -214,6 +219,9 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Ok(
                 json!({"file":dest,"character":character,"width":page.width,"height":page.height,"baseline":page.baseline,"bounds":page.bounds,"inkscape":guided}),
             )
+        }
+        ["init", dir, family, "--outline", "--empty"] => {
+            glyphry::outline::init_empty(Path::new(dir), family)
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),

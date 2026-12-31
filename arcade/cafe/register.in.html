@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night shift · Toovo Moon Café</title>
+<meta name="rights" content="@NOTICE@">
+<style>
+@font-face{font-family:Toovo;src:url("data:font/ttf;base64,@FONT@") format("truetype")}
+:root{color-scheme:dark;--letter:#fff3bd;--dark:#183041;--emerald:#19464e;--ruby:#a63e33}
+*{box-sizing:border-box}
+body{margin:0;background:#242a3e;color:#fff0c0;font-family:"DejaVu Sans",Arial,sans-serif;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid white;outline-offset:5px}
+.scene{position:relative;display:grid;place-items:center;min-height:100svh;isolation:isolate;padding:65px 28px 68px;overflow:hidden}
+.night{position:absolute;inset:0;width:100%;height:100%;z-index:-6}
+.ledge,.wood{position:absolute;z-index:-4;left:0;right:0;bottom:0;height:35%;background:linear-gradient(#723e37,#462833);border-top:7px solid #bd6a40;box-shadow:0 -3px #301e2c,0 -7px #f29258,0 -15px #512f33,0 -18px #301e2c}
+.wood{height:29%;z-index:-3;border-top:4px solid #df9051;background:
+  repeating-linear-gradient(177deg,transparent 0 10px,#642e311c 11px 13px,transparent 15px 26px),
+  repeating-linear-gradient(0deg,transparent 0 65px,#351f28a6 67px 69px,#f699594f 70px 71px,transparent 72px 78px),
+  radial-gradient(ellipse at 48% 0%,#e29054 0%,#a9533c 75%,#7c3737);box-shadow:0 -4px #5f2c2b,0 -11px 21px #180f2966}
+.counter{display:flex;gap:68px;align-items:center;justify-content:center;position:relative;width:min(958px,100%)}
+.machine{width:min(512px,100%);position:relative;text-align:center;filter:drop-shadow(0 26px 12px #24142388)}
+.crest{width:69%;margin:0 auto -36px;position:relative;border-radius:54% 54% 0 0/68% 68% 0 0;padding:17px 0 63px;z-index:-1;background:linear-gradient(90deg,#123641,#217677 10%,#36837f 34%,#165b61 89%,#0e404c);box-shadow:0 -3px 0 #a25935,0 -8px 0 #ffce72,0 -12px 0 #68352e, inset 4px 1px 4px #88c4ab}
+.crest .logo{font-size:45px;text-shadow:0 3px #963d2e,0 5px #401f29}
+.t{font:36px/1 Toovo;letter-spacing:0;font-kerning:normal;font-synthesis:none}
+.caption,.tag{font-weight:bold;text-transform:uppercase;letter-spacing:.21em;font-size:12px}
+.crest .caption{margin-top:6px;font-size:11px;color:#ffcf81}
+.bolt{position:absolute;display:block;width:16px;height:16px;border-radius:100%;background:linear-gradient(135deg,#fff7b7 10%,#ffc16d 40%,#bb6634 61%,#ffd78c 85%);box-shadow:0 2px 1px #281a2e,inset 0 0 1px 1px #ffe6a3}
+.bolt:after{content:'';position:absolute;top:7px;left:2px;width:12px;height:2px;border-radius:50%;background:#83402f;transform:rotate(-40deg)}
+.bolt:nth-child(even):after{transform:rotate(38deg)}
+.face{position:relative;margin:0 9px;border-radius:48px 48px 24px 24px;padding:32px 40px 26px;background:linear-gradient(135deg,#398887 0%,#237171 18%,#185c64 53%,#0f414d);box-shadow:inset 2px 5px 3px #80c4aa, inset -6px -12px 7px #093443,0 -5px 0 #2e484b,0 -9px 0 #ffd686,0 -13px 0 #81402c,0 0 0 4px #0f2e37,0 23px 0 #0b2836}
+.face:before{content:'';position:absolute;inset:12px 11px 17px;border:1px solid #8dd3b974;border-radius:37px 37px 20px 20px;pointer-events:none}
+.face>.bolt:nth-child(1){top:21px;left:21px}.face>.bolt:nth-child(2){top:21px;right:21px}
+.face>.bolt:nth-child(3){bottom:23px;left:21px}.face>.bolt:nth-child(4){bottom:23px;right:21px}
+.screen{position:relative;overflow:hidden;border-radius:26px;margin:0 12px;background:linear-gradient(115deg,#ffffff05 27%,#ffffff0a 27% 35%,transparent 35% 40%,#ffffff08 40% 43%,transparent 43%),radial-gradient(ellipse at 40% 85%,#323755,#181d37 83%);box-shadow:0 0 0 4px #ffda91,0 4px 0 5px #aa4f2b,0 5px 0 7px #0d3b46,inset 0 5px 8px #121525;color:var(--letter);padding:17px 0 14px}
+.screen .caption{color:#ffc878;font-size:11px;line-height:18px}
+.clock{display:block;font:64px/1 Toovo;font-kerning:normal;margin:6px 0 5px;text-shadow:0 0 14px #ffbb4e70,0 3px #8c3e36}
+#guide{display:block;color:#b9eae2;font-size:12px;line-height:18px;font-weight:500}
+.keys{margin:33px auto 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px 12px}
+.key,.action{border:none;position:relative;display:flex;justify-content:center;align-items:center}
+.key{background:linear-gradient(#fef5d1,#ffe8b5);border-radius:19px;height:62px;color:#23374a;box-shadow:inset 0 3px #fffbdc,0 2px #e1a663,0 7px #b56842,0 9px #853d33,0 11px 1px 2px #10323c,0 12px 1px 3px #6fb4a354}
+.key:hover{background:#fffbe1}
+.key:active,.key.hit{transform:translateY(6px);box-shadow:0 3px #b56842,0 5px 1px 2px #10323c}
+.actions{margin:32px 0 0;display:flex;gap:14px}
+.action{border-radius:14px;font-weight:700;height:50px;gap:11px;background:linear-gradient(#ff8658,#d64b36);box-shadow:inset 0 3px #ffb377,0 6px #893032,0 9px 1px 2px #10323c;flex:5;font-size:15px;color:#fff8d8;text-shadow:0 2px #8a3627}
+.action.alt{flex:3;background:linear-gradient(#469794,#236969);box-shadow:inset 0 3px #82c6ae,0 6px #193c47,0 9px 1px 2px #10323c;text-shadow:0 2px #14434a}
+.action:hover{filter:brightness(1.13)}
+.action:active{transform:translateY(5px);box-shadow:0 3px 1px 2px #10323c}
+.action svg{width:17px;height:17px}
+.instructions{font-size:12px;line-height:19px;margin:22px 0 3px;color:#c2eee1}
+.drawer{position:relative;margin:6px 0 11px;height:70px;border-radius:9px 9px 18px 18px;background:linear-gradient(90deg,#8c3d2d,#ffd479 5%,#eba75c 8%,#ffda8b 50%,#f0a255 94%,#8b452e);box-shadow:inset 0 4px #ffedb0,0 3px #bd6a36,0 8px #39202b,0 13px #172636;padding:8px 4px 6px}
+.drawer:before{content:'';display:block;height:100%;border-radius:3px 3px 14px 14px;background:linear-gradient(#214c52,#176067 62%,#0b353f);box-shadow:inset 0 3px #0f3842}
+.drawer .bolt:nth-child(1){top:27px;left:29px}
+.drawer .bolt:nth-child(2){top:27px;right:29px}
+.handle{position:absolute;left:32%;top:22px;width:36%;height:24px;background:linear-gradient(#954629,#ffdc8c 11%,#fff0b0 28%,#e8a04d 62%,#ab5830 91%);border-radius:12px;box-shadow:0 4px #7f3932,0 8px 5px #102631}
+.handle:before,.handle:after{position:absolute;content:'';width:24px;top:-5px;height:34px;border-radius:9px;border:1px solid #83472e;background:inherit;box-shadow:0 2px #924929}
+.handle:before{left:0}.handle:after{right:0}
+.paper{position:relative;width:min(378px,100%);filter:drop-shadow(0 15px 9px #42152485)}
+.ticket{position:relative;text-align:center;padding:29px 31px 25px;clip-path:polygon(@EDGE@);color:#273044;background:linear-gradient(102deg,#bb643413,#fffef070 26%,transparent 69%,#d59a5625 94%,#fffded42),#fff1cf}
+.ticket:before{content:'';position:absolute;inset:8px 11px;border-inline:2px dotted #b66e4c55;pointer-events:none}
+.emblem{display:block;width:213px;height:76px;margin:auto}
+.ticket .logo{font-size:57px;color:var(--ruby);text-shadow:0 2px #efba88}
+.ticket .tag{font-size:11px;line-height:20px;letter-spacing:.13em;}
+.ticket .ru{font-size:26px;color:#256e74;padding-top:6px}
+.flourish{display:flex;align-items:center;gap:15px;justify-content:center}
+.flourish:before,.flourish:after{content:'';height:4px;width:47px;background:currentColor;border-radius:50%}
+.sep{height:1px;border:0;border-top:2px dashed #95523a77;margin:11px 0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px}
+.line span{font-size:16px;font-weight:600}
+.line .tag{font-size:13px}
+.due .t{color:var(--ruby)}
+.ticket .header{margin:10px 0 0;min-height:28px}
+.ticket .header span{font-size:11px}
+.line b.t{font-weight:normal}
+.time{background:#f1ca932c;border:2px solid #296c6a;border-radius:12px;padding:10px 15px;color:#21615c;min-height:65px}
+.time span{font-size:13px;text-align:left;letter-spacing:.11em}
+.serial{padding:8px 0 3px;width:100%;white-space:nowrap}
+.footnote{font-size:12px;padding-top:5px;line-height:1.6;color:#8b4736}
+.legal{position:absolute;bottom:15px;left:0;right:0;text-align:center;color:#ffefd7;font-size:11px;letter-spacing:.07em;text-shadow:0 1px 2px #5d2330}
+@media(max-width:1040px){.counter{gap:39px;width:min(874px,100%)}.scene{padding-inline:22px}.machine{width:min(456px,100%)}.face{padding-inline:33px}}
+@media(max-width:922px){
+.scene{padding-inline:16px}.counter{flex-direction:column;gap:52px;width:100%}.wood{height:54.5%}.ledge{height:56.5%}.night{height:58%}.machine{width:min(486px,100%)}}
+@media(max-width:448px){
+.scene{padding-inline:11px}.face{margin:0 4px;padding:31px 20px 25px}.keys{gap:19px 8px}.key{height:55px;border-radius:15px}.screen{margin:0 6px}.face>.bolt{display:none}.action{gap:6px}.ticket{padding-inline:24px}.crest .logo{font-size:39px}.instructions{font-size:11px}.caption{letter-spacing:.12em}}
+@media(max-width:349px){.scene{padding-inline:5px}.screen{margin-inline:3px}.keys{gap:18px 5px}.face{padding-inline:16px}.action{font-size:13px}.ticket{padding-inline:18px}.ticket .header span{font-size:10px}.drawer .bolt{display:none}.ticket .logo{font-size:48px}.line span{font-size:13px}.ticket .time span{font-size:11px}.ticket .time{padding-inline:10px}.action svg{width:14px}}
+@media print{
+@page{size:110mm 192mm;margin:0}
+.scene{display:block;padding:0;min-height:0}body{background:white}
+.ledge,.machine,.night,.legal,.wood{display:none}.ticket{background:white}.paper{filter:none}}
+</style></head>
+<body>
+<main class="scene">
+@SCENERY@<div class="ledge"></div><div class="wood"></div>
+<div class="counter">
+<section class="machine" aria-label="Moon Café register">
+  <div class="crest"><div class="t logo">TOOVO</div><div class="caption">Moon Café</div></div>
+  <div class="face">
+    <i class="bolt"></i><i class="bolt"></i><i class="bolt"></i><i class="bolt"></i>
+    <div class="screen">
+      <div class="caption">✦ &nbsp; Brew timer &nbsp; ✦</div>
+      <output class="clock" role="timer" aria-live="off">03:27</output>
+      <span id="guide" role="status">Ready to brew</span>
+    </div>
+    <div class="keys" aria-label="Number pad">@KEYS@</div>
+    <div class="actions">
+      <button class="action alt" id="reset">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 6a7.5 7.5 0 1 1 -1 7 M4 1V7H10" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+        Reset
+      </button>
+      <button class="action" id="play"><svg viewBox="0 0 16 16" aria-hidden="true"><path id="icon" fill="currentColor" d="M2 1L15 8L2 15Z"/></svg><span>Start</span></button>
+    </div>
+    <div class="instructions">Use the keys to set minutes and seconds</div>
+  </div>
+  <div class="drawer"><i class="bolt"></i><i class="bolt"></i><div class="handle"></div></div>
+</section>
+<div class="paper">
+<article class="ticket" aria-label="Moon Café receipt">
+  <svg class="emblem" viewBox="0 0 240 88" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <path id="twinkle" d="M0 -10Q1 -1 9 0Q1 1 0 10Q-1 1 -9 0Q-1 -1 0 -10" fill="#b34a32"/>
+      <path id="snow" d="M0 -12V12 M-10 -6L10 6 M-10 6L10 -6" stroke="#267373" stroke-width="3" stroke-linecap="round"/>
+    </defs>
+    <use href="#twinkle" x="54" y="32"/><use href="#twinkle" x="186" y="32"/>
+    <use href="#snow" x="23" y="48"/><use href="#snow" x="217" y="48"/>
+    <path d="M40 59Q55 54 75 60Q60 60 40 59M200 59Q185 54 165 60Q180 60 200 59" fill="#aa3f33"/>
+    <path fill="#eca343" d="M125 5C67 37 130 99 158 41Q159 80 115 84C63 80 64 1 125 5Z"/>
+    <g fill="none" stroke="#733c37" stroke-width="3" stroke-linecap="round"><path d="M79 41Q84 47 89 41M91 49Q94 52 96 49"/></g>
+    <ellipse cx="81" cy="50" rx="4" ry="2" fill="#d05a35"/>
+    <path d="M145 38C167 32 157 56 143 56" fill="none" stroke="#933b31" stroke-width="4"/>
+    <path d="M105 40H149Q149 65 128 65Q107 65 105 40" fill="#b74333"/>
+    <ellipse cx="127" cy="40" rx="22" ry="5.5" fill="#733533" stroke="#fff1cf" stroke-width="2.3"/>
+    <path d="M99 63Q127 68 155 63Q127 85 99 63" fill="#264854" stroke="#fff1cf" stroke-width="2"/>
+    <path fill="#287273" d="M123 34C129 24 109 25 122 11C119 20 134 24 123 34M131 33C141 20 119 14 136 1C131 15 148 22 131 33"/>
+    <use href="#twinkle" x="153" y="16"/>
+  </svg>
+  <div class="logo t">TOOVO</div><div class="ru t flourish" lang="ru">ТООВО</div>
+  <div class="line header"><span class="tag">Moon Café</span><span class="tag">Лунное кафе</span></div>
+  <hr class="sep">
+  <div class="line"><span>Spiced cocoa</span><b class="t">180</b></div>
+  <div class="line"><span>Cloud cake</span><b class="t">240</b></div>
+  <div class="line"><span>Ginger star</span><b class="t">75</b></div>
+  <hr class="sep">
+  <div class="line due"><span class="tag">Total coins</span><b class="t">495</b></div>
+  <hr class="sep">
+  <div class="line time"><span class="tag">Brew<br>timer</span><b id="echo" class="t">03:27</b></div>
+  <hr class="sep">
+  <div class="tag">Ticket number</div>
+  <div class="serial t">0123456789</div>
+  <div class="footnote">Warm hands, happy travels</div>
+</article></div></div>
+<div class="legal">Private type trial &nbsp; · &nbsp; Register 64 px &nbsp; · &nbsp; Receipt 36 px</div>
+</main>
+<script>
+  const q=s=>document.querySelector(s), play=q('#play'), info=q('#guide');
+  const two=n=>String(n).padStart(2,'0');
+  let entry='0327', typing=false, active=false, deadline=0, base=207, milliseconds=207000, tick;
+  function paint(){
+    const visible=entry.slice(0,2)+':'+entry.slice(2);
+    q('.clock').textContent=q('#echo').textContent=visible;
+    q('#play span').textContent=active?'Pause':(milliseconds>0&&!typing&&milliseconds<base*1000?'Resume':'Start');
+    q('#icon').setAttribute('d',active?'M2 1H6V15H2Z M10 1H14V15H10Z':'M2 1L15 8L2 15Z');
+  }
+  function stop(){clearTimeout(tick);active=false}
+  function update(){
+    if(!active)return;
+    milliseconds=Math.max(0,deadline-performance.now());
+    const left=Math.ceil(milliseconds/1000);
+    entry=two(Math.floor(left/60))+two(left%60);
+    if(!left){stop();info.textContent='Your order is ready!'}
+    else tick=setTimeout(update,Math.ceil(milliseconds-(left-1)*1000)+1);
+    paint()
+  }
+  function type(n){
+    stop();
+    if(!typing)entry='0000';
+    entry=n==='erase'?('0'+entry.slice(0,-1)):(entry+n).slice(-4);
+    typing=true;
+    info.textContent=+entry.slice(-2)>59?'Use 00–59 for the seconds':'Setting the timer';
+    paint()
+  }
+  function toggle(){
+    if(active){update();stop();if(milliseconds>0)info.textContent='Paused';paint();return}
+    if(typing){
+      if(+entry.slice(-2)>59){info.textContent='Use 00–59 for the seconds';return}
+      let t=(+entry.slice(0,2))*60+(+entry.slice(-2));
+      if(!t){info.textContent='Enter at least one second';return}
+      base=t;milliseconds=base*1000;typing=false
+    }
+    if(!milliseconds)milliseconds=base*1000;
+    deadline=performance.now()+milliseconds;active=true;info.textContent='Brewing…';update()
+  }
+  function reset(){
+    stop();typing=false;milliseconds=base*1000;entry=two(Math.floor(base/60))+two(base%60);
+    info.textContent='Ready to brew';paint()
+  }
+  play.onclick=toggle;
+  q('#reset').onclick=reset;
+  document.querySelectorAll('.key').forEach(b=>b.onclick=()=>type(b.textContent));
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(/^\d$/.test(e.key)){type(e.key);let b=q('[data-key="'+e.key+'"]');b.classList.add('hit');setTimeout(()=>b.classList.remove('hit'),110)}
+    else if(e.key==='Backspace')type('erase');
+    else if(e.key==='Escape')reset();
+    else if((e.key===' '||e.key==='Enter')&&e.target.nodeName!=='BUTTON')toggle();
+    else return;
+    e.preventDefault()
+  });
+</script>
+</body></html>

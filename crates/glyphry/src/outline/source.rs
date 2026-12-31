@@ -23,6 +23,7 @@ pub(super) struct Design {
 
 pub(super) struct Source {
     pub design: Design,
+    pub settings: Vec<u8>,
     pub manifest: Vec<u8>,
     pub files: BTreeMap<String, String>,
     pub fingerprint: String,
@@ -76,8 +77,8 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
             }
         }
     }
-    if seen.len() < 2 || seen.len() >= 65535 {
-        return Err("expected 1 to 65533 mapped drawings".into());
+    if seen.len() >= 65535 {
+        return Err("expected at most 65533 mapped drawings".into());
     }
     if let Some(kern) = &spec.kern {
         for (pair, &delta) in &kern.0 {
@@ -154,6 +155,7 @@ impl Source {
             digest(&serde_json::to_vec(&(digest(&project), digest(&manifest), digests)).unwrap());
         Ok(Self {
             design,
+            settings: project,
             manifest,
             files,
             fingerprint,
@@ -170,6 +172,9 @@ impl Source {
     }
 
     pub fn drawings(&self) -> Result<BTreeMap<char, Drawing>, String> {
+        if self.design.drawings.0.is_empty() {
+            return Err("empty outline project. Start with glyphry propose DIR --add GROUP NEW.svg and preview the resulting patch before applying it".into());
+        }
         let mut art = BTreeMap::from([(
             ' ',
             Drawing {

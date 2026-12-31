@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Four stops in the Cyclades · Aegean Float</title>
+<style>
+@font-face{font-family:Float;src:url(data:font/ttf;base64,{{FONT}}) format("truetype");font-display:block}
+:root{--navy:#092f52;--paper:#fff0c9;--gold:#ffdb61;--wave:#75e4d2;--label:32px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:radial-gradient(ellipse at 50% 37%,#125f75,#092f52 80%);color:var(--paper);min-height:100svh;font-family:Arial,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button{border:0;background:none;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #ff7158;outline-offset:4px}
+header,main{width:min(calc(100% - 40px),max(860px,115svh));margin:auto}
+header{height:84px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.eyebrow,small{font-size:11px;letter-spacing:.16em;font-weight:800;text-transform:uppercase;color:var(--wave)}
+h1,h2,p{margin:0}h1,h2{font:italic bold 31px/1 Georgia,serif;letter-spacing:-.9px}h1{margin-top:4px}
+nav,.sizes{display:flex;gap:4px;padding:4px;border-radius:28px;color:#ffedbe;background:#042743}
+nav button,.sizes button{font-size:15px;font-weight:700;padding:9px 19px;border-radius:22px}
+button[aria-pressed="true"]{color:var(--navy);background:var(--gold)}
+#map{position:relative;width:min(100%,max(610px,(100svh - 132px)*1.19));margin:auto;filter:drop-shadow(0 15px 20px #00263d65)}
+#map>svg{display:block;width:100%;height:auto;border-radius:3.8%}
+.spot{position:absolute;width:37%;height:41%;border-radius:35%;transition:background-color .15s,box-shadow .15s}
+.spot:hover,.spot:focus-visible{background:#ffefaa0e;box-shadow:0 0 25px 19px #ffefa923,inset 0 0 35px 5px #ffefa928}
+.spot:nth-of-type(1){left:56%;top:12%}
+.spot:nth-of-type(2){left:55%;top:54%}
+.spot:nth-of-type(3){left:7%;top:60%;height:36%}
+.spot:nth-of-type(4){left:7%;top:15%}
+#hint{text-align:center;font-size:14px;padding:13px 0 15px;color:#cff2e1}
+#proof{max-width:880px;margin:auto;padding:14px 0 30px}
+.toolbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+.sizes button{padding:7px 14px}
+.live{font:normal var(--label)/1.14 Float, sans-serif;font-kerning:normal;text-rendering:optimizeLegibility;font-synthesis:none}
+.pair{display:grid;grid-template-columns:repeat(2,1fr);align-items:center;padding:13px 8px;color:#ffdb61;text-align:center;border-top:1px solid #61c0b654;gap:6px}
+.pair [lang=el]{color:var(--paper)}
+#drawings{background:var(--paper);color:var(--navy);padding:22px 24px;border-radius:18px;margin-top:22px}
+#drawings h2{font-size:24px}
+#drawings p,dialog p{font-size:15px;line-height:1.46;margin-top:9px}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px;margin:12px 0 4px}
+.files a{display:flex;gap:10px;align-items:center;text-decoration:none;border-bottom:1px solid #0c457627;padding:8px 1px;font-size:14px;font-weight:bold}
+.files a:hover{color:#bf362e}
+.files b{font-size:32px;width:40px;text-align:center}
+.files small{display:block;font-size:10px;color:#2b6480;letter-spacing:.06em;margin-top:2px}
+.files svg{margin-left:auto}
+footer{font-size:12px;color:#bde2df;padding-top:13px}
+dialog{width:min(calc(100% - 30px),480px);padding:0;background:var(--paper);border:8px solid var(--paper);border-radius:23px;color:var(--navy);box-shadow:0 20px 40px #002a4b62}
+dialog::backdrop{background:#042743b9;backdrop-filter:blur(4px)}
+#postcard-art{border-radius:14px;display:block;width:100%;aspect-ratio:620/560;background:#0786a5}
+.close{position:absolute;right:9px;top:10px;width:36px;height:36px;background:var(--paper);border-radius:50%;display:grid;place-items:center;box-shadow:0 4px 6px #02345040}
+.info{padding:17px 14px 9px}
+.info .eyebrow{color:#196a77;font-size:11px}
+.info h2{font-size:26px;margin-top:6px}
+.actions{display:flex;align-items:center;justify-content:space-between;margin-top:17px}
+.actions button{color:#164570;font-weight:bold;font-size:14px;padding:11px 14px}
+#next{background:var(--navy);color:var(--paper);border-radius:22px;padding:11px 18px}
+@media (max-width:700px){
+header,main{width:calc(100% - 22px)}
+h1{font-size:24px}.eyebrow{font-size:9px}
+nav button{font-size:13px;padding:8px 12px}#hint{font-size:13px}
+.sizes button{font-size:14px;padding:7px 11px}
+#drawings{padding:17px}
+.files{grid-template-columns:1fr}
+.pair{padding:11px 2px}
+#proof[data-large=true] .pair{grid-template-columns:1fr}
+}
+@media(max-height:700px){dialog{width:min(calc(100% - 30px),412px)}}
+@media(max-width:380px){h1{font-size:21px}header{gap:4px}nav button{padding:8px 10px}.toolbar{align-items:flex-start;flex-direction:column;gap:9px}}
+#island-list{display:none}
+@media (max-width:640px) {
+ #island-list{display:block;margin:12px 6px 15px}
+ #hint{margin:9px auto 0}
+ #island-list button{display:grid;grid-template-columns:25px 90px minmax(0,1fr) 20px;gap:8px;text-align:left;align-items:center;width:100%;padding:16px 5px;border-top:1px solid #45afae61}
+ #island-list .live{font-size:23px;color:var(--gold)}
+ #island-list .name{font-size:13px;line-height:1.3}
+ #island-list small{font-size:10px}
+}
+</style>
+<header><div><div class="eyebrow">Aegean Float · Cyclades</div><h1>Island hopping</h1></div>
+<nav aria-label="View"><button id="mapView" type="button" aria-pressed="true">Map</button><button id="proofView" type="button" aria-pressed="false">Labels</button></nav></header>
+<main>
+<section id="atlas" aria-label="Island map"><div id="map">{{POSTER}}
+<button class="spot" aria-label="Naxos · ΝΑΞΟΣ"></button><button class="spot" aria-label="Ios · ΙΟΣ"></button><button class="spot" aria-label="Milos · ΜΗΛΟΣ"></button><button class="spot" aria-label="Paros · ΠΑΡΟΣ"></button>
+</div><p id="hint">Private draft · Choose an island to open its postcard.</p><div id="island-list"></div></section>
+<section id="proof" hidden aria-label="Lettering samples">
+<div class="toolbar"><div class="eyebrow">Type size in pixels</div><div class="sizes" role="group" aria-label="Font size"><button aria-pressed="false">16</button><button aria-pressed="false">20</button><button aria-pressed="true">32</button><button aria-pressed="false">48</button><button aria-pressed="false">64</button></div></div>
+{{ROWS}}
+<aside id="drawings"><h2>Eight new drawings</h2><p>Download a letter as an editable SVG. Two codes mean the drawing is shared. Include the code in your feedback if only one character should change.</p><div class="files">{{DRAWINGS}}</div></aside>
+<footer>{{NOTICE}}</footer>
+</section>
+</main>
+<dialog aria-labelledby="landmark" id="postcard">
+<svg id="postcard-art" xmlns="http://www.w3.org/2000/svg" viewBox="802 113 620 560" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><use href="#coast"/><use href="#port0" id="selected-port"/><use href="#glints"/></g></svg>
+<button class="close" aria-label="Close postcard" autofocus><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5L19 19M19 5L5 19" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
+<div class="info"><div class="eyebrow" id="stop" aria-live="polite"></div><h2 id="landmark"></h2><p id="caption"></p><div class="actions"><button id="prev">← Previous</button><button id="next"></button></div></div>
+</dialog>
+<script>
+const $ = s=>document.querySelector(s)
+const stops=[
+['Naxos','Portara','Look through the marble doorway on the islet of Palatia. It once marked the entrance to an unfinished ancient temple.',802,120],
+['Ios','Above Chora','Climb the steps through Chora’s whitewashed lanes to the hilltop chapels. Watch for a flash of blue above the rooftops.',792,657],
+['Milos','The boat houses of Klima','Look for the brightly painted doors at the water’s edge. Fishing boats once sheltered behind them, just below the living quarters.',80,657],
+['Paros','The windmills of Parikia','Follow the wind toward Parikia’s waterfront. A white windmill stands by the ferry landing, ready to greet arriving travelers.',80,166]]
+stops.forEach(([island,title],i)=>{
+ const button=document.createElement('button')
+ button.innerHTML='<small>0'+(i+1)+'</small><span class="live">'+island.toUpperCase()+'</span><span class="name">'+title+'</span><span aria-hidden="true">→</span>'
+ button.onclick=()=>show(i)
+ $('#island-list').append(button)
+})
+let active=0
+const dialog=$('#postcard')
+function show(index){
+ active=(index+stops.length)%stops.length
+ const [island,title,note,x,y]=stops[active]
+ $('#stop').textContent='Stop 0'+(active+1)+' / 04 · '+island
+ $('#landmark').textContent=title
+ $('#caption').textContent=note
+ $('#next').textContent=stops[(active+1)%4][0]+' →'
+ $('#selected-port').setAttribute('href','#port'+active)
+ $('#postcard-art').setAttribute('viewBox',x+' '+y+' 620 560')
+ if(!dialog.open) dialog.showModal()
+}
+document.querySelectorAll('.spot').forEach((btn,i)=>btn.onclick=()=>show(i))
+$('.close').onclick=()=>dialog.close()
+$('#next').onclick=()=>show(active+1)
+$('#prev').onclick=()=>show(active-1)
+dialog.onkeydown=e=>{if(e.key==='ArrowLeft')show(active-1);if(e.key==='ArrowRight')show(active+1)}
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function proof(open){
+ $('#atlas').hidden=open
+ $('#proof').hidden=!open
+ $('#mapView').setAttribute('aria-pressed',String(!open))
+ $('#proofView').setAttribute('aria-pressed',String(open))
+}
+$('#mapView').onclick=()=>proof(false)
+$('#proofView').onclick=()=>proof(true)
+document.querySelectorAll('.sizes button').forEach(btn=>btn.onclick=()=>{
+ document.documentElement.style.setProperty('--label',btn.textContent+'px')
+ $('#proof').dataset.large=String(+btn.textContent>=48)
+ document.querySelectorAll('.sizes button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
+})
+</script>
+</html>

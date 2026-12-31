@@ -111,11 +111,19 @@ fn labels(
         }
     }
     if !scores.is_empty() && !result.iter().any(|l| l.guard) {
-        result.push(Label {
-            text: scores.chars().take(10).collect(),
-            guard: true,
-            ..Default::default()
-        });
+        // A shared tabular page can serve several scripts. Keep the
+        // automatic score examples within the same limits as typed text.
+        let mut runs = BTreeMap::new();
+        for c in scores.chars() {
+            runs.entry(script(c)).or_insert_with(String::new).push(c);
+        }
+        for run in runs.into_values() {
+            result.push(Label {
+                text: run.chars().take(10).collect(),
+                guard: true,
+                ..Default::default()
+            });
+        }
     }
     Ok(result)
 }

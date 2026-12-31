@@ -55,7 +55,7 @@ pub fn redraw(dir: &Path, c: char) -> Result<Page, String> {
     })
 }
 
-fn available(dir: &Path, c: char) -> Result<String, String> {
+pub(super) fn available(dir: &Path, c: char) -> Result<String, String> {
     let mut taken = BTreeSet::new();
     for entry in fs::read_dir(dir.join("art")).map_err(|_| "cannot list artwork")? {
         let name = entry.map_err(|_| "cannot list artwork")?.file_name();

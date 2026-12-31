@@ -1,10 +1,12 @@
 //! Confirm one source snapshot for all edits before preparing the font.
+mod add;
 mod detach;
 use super::{Source, compile, manifest, measure, source::Design, spacing};
 use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
 };
+pub use add::Addition;
 pub use detach::{Detached, Page, redraw};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -40,7 +42,7 @@ impl Source {
                 })
                 .collect();
             return Err(match candidates.as_slice() {
-                [] => "choose an existing drawing from outline.json".into(),
+                [] => "choose an existing drawing from outline.json or use --add GROUP NEW.svg for new characters".into(),
                 [shared] if group.chars().count() == 1 => format!(
                     "name the whole group {shared} exactly as in outline.json, or use --detach CHAR NEW.svg to change one member"
                 ),
@@ -105,6 +107,10 @@ pub fn propose_many(
 pub enum Request<'a> {
     Redraw(&'a str, &'a [u8]),
     Detach(char, &'a [u8]),
+    /// Add a new group to the required repertoire.
+    Add(&'a str, &'a [u8]),
+    /// Pick a fixed-width subset of the new characters in this batch.
+    Tabular(&'a str),
 }
 
 /// A flat list also lets a caller combine independently saved proposals.
@@ -114,6 +120,7 @@ pub enum Request<'a> {
 pub enum Item {
     Drawing(Proposal),
     Detach(Detached),
+    Addition(Addition),
     Spacing(spacing::Proposal),
 }
 
@@ -127,9 +134,19 @@ pub fn propose_set(
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
     let mut items = Vec::new();
+    let mut tabular = BTreeSet::new();
+    for request in requests {
+        if let Request::Tabular(chars) = request
+            && (chars.is_empty() || !chars.chars().all(|c| tabular.insert(c)))
+        {
+            return Err("list each new tabular character once".into());
+        }
+    }
+    let fixed = tabular.iter().collect::<String>();
     for request in requests {
         let bytes = match request {
-            Request::Redraw(_, b) | Request::Detach(_, b) => b,
+            Request::Redraw(_, b) | Request::Detach(_, b) | Request::Add(_, b) => b,
+            Request::Tabular(_) => continue,
         };
         let svg = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 SVG data")?;
         items.push(match request {
@@ -140,13 +157,42 @@ pub fn propose_set(
                 svg: svg.into(),
             }),
             Request::Detach(c, _) => Item::Detach(Detached::new(dir, &p, &source, *c, svg)?),
+            Request::Add(group, _) => {
+                for c in group.chars() {
+                    tabular.remove(&c);
+                }
+                Item::Addition(Addition::new(dir, &p, &source, group, svg, &fixed)?)
+            }
+            Request::Tabular(_) => unreachable!(),
         });
+    }
+    if let Some(&c) = tabular.first() {
+        return Err(format!(
+            "--tabular requires a new drawing for U+{:04X} in the same proposal",
+            c as u32
+        ));
     }
     if let Some(data) = kerning {
         items.push(Item::Spacing(spacing::capture(&source, data)?));
     }
     let plan = Plan::new(dir, &p, source, &items)?;
-    plan.source.drawings()?;
+    let drawings = plan.source.drawings()?;
+    if !fixed.is_empty() {
+        let mut width = None;
+        for c in plan.project.tabular.chars() {
+            let next = drawings
+                .get(&c)
+                .ok_or_else(|| format!("missing tabular U+{:04X}", c as u32))?
+                .width;
+            let common = *width.get_or_insert(next);
+            if common != next {
+                return Err(format!(
+                    "unequal tabular advances. U+{:04X} has {next}, expected {common}",
+                    c as u32
+                ));
+            }
+        }
+    }
     plan.source.confirm(dir, &p)?;
     Ok(items)
 }
@@ -166,6 +212,8 @@ pub(super) fn items(data: &[u8]) -> Result<Vec<Item>, String> {
 
 pub(super) struct Plan {
     pub source: Source,
+    pub project: Project,
+    settings: Option<Vec<u8>>,
     originals: BTreeMap<String, Option<String>>,
     manifest: Option<Vec<u8>>,
     pub edited: BTreeSet<char>,
@@ -186,8 +234,18 @@ impl Plan {
         let mut edited = BTreeSet::new();
         let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
         let mut spacing = None;
+        let mut additions = BTreeMap::new();
         for item in edits {
             match item {
+                Item::Addition(page) => {
+                    page.check(dir, p, &source)?;
+                    if !page.add.chars().all(|c| edited.insert(c)) {
+                        return Err("duplicate SVG edit. Add each new character once".into());
+                    }
+                    additions.insert(page.add.as_str(), page);
+                    source.files.insert(page.file.clone(), page.svg.clone());
+                    originals.insert(page.file.clone(), None);
+                }
                 Item::Spacing(patch) => {
                     if spacing.replace(patch).is_some() {
                         return Err("combine all pair adjustments in one spacing proposal".into());
@@ -218,9 +276,9 @@ impl Plan {
                 }
             }
         }
-        let mut manifest = spacing
-            .map(|patch| spacing::revise(&mut source, p, patch))
-            .transpose()?;
+        let mut project = p.clone();
+        let mut manifest = None;
+        let mut settings = None;
         if !groups.is_empty() {
             for (group, parts) in &mut groups {
                 let remaining: String = group.chars().filter(|c| !edited.contains(c)).collect();
@@ -231,14 +289,34 @@ impl Plan {
                 parts.sort_by_key(|(c, _)| group.find(c.as_str()));
                 parts.insert(0, (remaining, donor));
             }
-            let revised = manifest::split(manifest.as_ref().unwrap_or(&source.manifest), &groups)?;
-            source.design = Design::load(&revised, p)?;
-            manifest = Some(revised);
+            manifest = Some(manifest::split(&source.manifest, &groups)?);
+        }
+        if !additions.is_empty() {
+            let data = add::extend(&source.settings, &mut project, &additions)?;
+            if data != source.settings {
+                settings = Some(data);
+            }
+            manifest = Some(manifest::append(
+                manifest.as_ref().unwrap_or(&source.manifest),
+                additions.iter().map(|(&group, a)| (group, a.file.as_str())),
+            )?);
+        }
+        if let Some(patch) = spacing {
+            manifest = Some(spacing::revise(
+                &mut source,
+                &project,
+                patch,
+                manifest.as_deref(),
+            )?);
+        } else if let Some(data) = &manifest {
+            source.design = Design::load(data, &project)?;
         }
         let pairs = spacing.map(|s| s.edits.clone()).unwrap_or_default();
         Ok(Self {
             source,
             originals,
+            project,
+            settings,
             manifest,
             edited,
             pairs,
@@ -259,6 +337,9 @@ impl Plan {
                 "outline.json".into(),
                 std::str::from_utf8(manifest).unwrap(),
             );
+            if let Some(data) = &self.settings {
+                entries.insert("project.json".into(), std::str::from_utf8(data).unwrap());
+            }
             serde_json::to_vec(&entries).unwrap()
         } else if self.originals.len() == 1 {
             self.source.files[self.originals.keys().next().unwrap()]
@@ -275,7 +356,7 @@ impl Plan {
     }
 
     fn preview(&self, dir: &Path, p: &Project) -> Result<Preview, String> {
-        let font = compile(p, &self.source)?;
+        let font = compile(&self.project, &self.source)?;
         if !self.pairs.is_empty() {
             spacing::verify(&font, &self.pairs)?;
         }
@@ -322,6 +403,13 @@ pub(crate) fn apply_locked(
             name: "outline.json",
             before: Some(&plan.source.manifest),
             after: manifest,
+        });
+    }
+    if let Some(settings) = &plan.settings {
+        changes.push(Replacement {
+            name: "project.json",
+            before: Some(&plan.source.settings),
+            after: settings,
         });
     }
     crate::revision::install(dir, &changes, &preview, || plan.source.confirm(dir, p))

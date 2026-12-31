@@ -47,6 +47,20 @@ Review both results before updating a pinned digest.
 
 ## Bring a drawing
 
+**Starting from finished artwork?** Use an empty project so even A and
+zero take their widths from your pages. From the repository root try
+
+```sh
+glyphry init trial "First Snow" --outline --empty
+glyphry propose trial --add 0 arcade/cafe/digits/0.svg --add 1 arcade/cafe/digits/1.svg --tabular 01 > numbers.patch
+glyphry preview trial numbers.patch "0101" numbers.svg
+glyphry apply trial numbers.patch
+```
+
+The empty canvas accepts `prepare` immediately. Start with `propose`
+and `preview` to try a first font. Once a page is mapped, revisions
+protect its advance. To draw a letter yourself, follow these steps.
+
 1. Copy a page in `flare/art/` and open the copy in your editor. The starter
    uses 1,000 units per em. A y value of 0 sits at the top of capitals and
    700 is the baseline. The page extends from −50 to 750. Keep the ink
@@ -56,10 +70,10 @@ Review both results before updating a pinned digest.
    to paths before ungrouping transformed artwork. Union overlapping ink,
    subtract cutouts and apply transforms to the points. Check the silhouette.
    A white object over a dark one does not make a hole in a font.
-3. Put a new letter in `art/` with a simple filename like `wave-A.svg`. Add
-   its mapping in `outline.json` and build again. Keep filenames distinct
-   even on a case-insensitive filesystem. List the characters you need in
-   `project.json` under `required` and any fixed-width digits in `tabular`.
+3. Keep new drawings outside `art/` through review. Use one
+   [`--add GROUP FILE`](#add-new-characters) per new page. The patch
+   reserves a filename, registers the mapping and extends the required
+   coverage on approval. Keep the originals in place until then.
 4. For a revision, save the alternate outside `art/`, keeping the existing
    page width. Use the proposal workflow above. Recreate the proposal if
    any mapped drawing or settings file changed, even just its whitespace.
@@ -78,8 +92,7 @@ deep letter. Test `line-height: normal` or `1.2` at the intended size.
 A pair `"TI": -10` brings those letters ten units closer. Keep tabular
 figures out of kerning pairs. To share artwork across characters, use one
 key like `"OО"` for that drawing. Both characters get individual mappings.
-Use the full key in a proposal. To let them diverge, give each a separate
-file and entry in the manifest and rebuild.
+Use the full key in a proposal. To let them diverge, [detach one member](#give-one-character-its-own-page).
 
 **Scope.** One static Regular TTF. Each page has whole pixel dimensions and
 a matching viewBox starting at x=0 and the project's `page.top`. Use one
@@ -91,6 +104,41 @@ rounding can fail. The SDK checks the shape before and after conversion
 to quadratic curves, then verifies the exported points and metrics.
 Review delicate curves and spacing by eye at the intended size. The pixel
 Studio edits grid projects and families.
+
+## Add new characters
+
+The [café timer](../arcade/cafe/) adds ten equal-width figures and a
+narrower colon. Try a smaller batch from inside this directory, starting
+with a copy of the original sign.
+
+```sh
+cp -R toovo/project sign
+digits=../arcade/cafe/digits
+glyphry propose sign --add 1 "$digits/1.svg" --add 7 "$digits/7.svg" --add : "$digits/colon.svg" --tabular 17 > time.patch
+glyphry preview sign time.patch "17:11" preview.svg
+glyphry spacing sign time.patch fit.html
+glyphry preview sign time.patch --fonts game
+```
+
+To accept, run `glyphry apply sign time.patch`. The proposal extends
+`required` and optionally `tabular` in `project.json`. A new tabular
+character must have the same advance as all the others. You can inspect
+its neighbors in the editor. For closer spacing, redraw the ink inside
+its fixed page. The CLI rejects kerning on either side of that character.
+
+New groups can share a page. [Island hopping](naxos/islands/) adds Latin P
+and Greek Ρ together, then gives rho a separate drawing on the next visit.
+Combine additions with ordinary redraws, `--detach` and a final `--kern`
+file. Order the groups however you like. A patch cannot replace a mapped
+letter via `--add` or overwrite a newly occupied filename.
+
+A label with new characters has no original rendering. **Base** in the
+editor and **Current + new drawings** in the clearance proof show the
+existing artwork and spacing with the new letters at their natural widths.
+For these comparisons, `baseline_additions` names the new characters and
+`font_sha256` identifies this expanded comparison font. A guarded score
+reports shifts relative to those origins. Verify the old labels separately
+with `compare-text` against the approved TTF.
 
 ## Revise more than one page
 

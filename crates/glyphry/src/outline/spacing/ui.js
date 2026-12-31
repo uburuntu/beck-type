@@ -36,7 +36,7 @@ function tag(name, text = "", cls = "") {
 const code = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
 const countChanges = () => edits.size + model.drawings.length;
 if (model.drawings.length) {
-  const names = model.drawings.map((d) => d.detach || d.group);
+  const names = model.drawings.map((d) => d.detach || d.group || d.add);
   $("pendingArt").hidden = false;
   $("artSummary").textContent = "Proposed artwork · " + names.join(" · ");
   $("artReview").hidden = false;
@@ -44,12 +44,27 @@ if (model.drawings.length) {
     .map((d) =>
       d.detach
         ? d.detach + " (" + code(d.detach) + ") gets its own page, separate from " + d.from + "."
-        : "Replace the drawing for " + d.group + ".",
+        : d.add
+          ? "Add " +
+            [...d.add].map((c) => c + " (" + code(c) + ")").join(", ") +
+            (d.tabular ? " · fixed width for " + d.tabular : "") +
+            "."
+          : "Replace the drawing for " + d.group + ".",
     )
     .join(" ");
   $("privacy").textContent =
     "The patch includes the proposed SVG artwork, pair edits and source fingerprint. Labels and pins stay in this session.";
   $("before").title = "Toggle original artwork and spacing (B)";
+  if (model.added) {
+    $("before").querySelector("span").textContent = "Base";
+    $("before").title = "Toggle base spacing with new drawings (B)";
+    $("artHelp").textContent =
+      "Base keeps the old artwork and spacing, plus new characters at their natural widths.";
+    $("compare").querySelector("thead th:nth-child(2)").textContent = "Base";
+    $("compare").style.setProperty("--before-label", '"Base"');
+    $("guardHelp").textContent =
+      "Open a label to edit it. Score checks use the digit positions in Base.";
+  }
   $("before").setAttribute("aria-label", $("before").title);
 }
 const source = (key) => model.kern[key] ?? 0;
@@ -59,6 +74,7 @@ const px = (n, size = 24) =>
   (n < 0 ? "−" : n > 0 ? "+" : "") + ((Math.abs(n) * size) / model.upem).toFixed(2) + " px";
 const scope = (key) =>
   [...key].map((c) => model.scripts[c]).find((s) => s !== "Symbols") || "Symbols";
+const fixed = (key) => Array.from(key).some((c) => model.tabular.includes(c));
 function pairs(text) {
   const chars = Array.from(text),
     choices = new Set();
@@ -66,7 +82,7 @@ function pairs(text) {
     const a = chars[i - 1],
       b = chars[i],
       key = a + b;
-    if (key.includes(" ") || model.tabular.includes(a) || model.tabular.includes(b)) continue;
+    if (key.includes(" ")) continue;
     choices.add(key);
   }
   return [...choices];
@@ -231,9 +247,12 @@ function ensureSelected() {
       choices.find((key) => edits.has(key)) ||
       choices.find((key) => assess(key).state === "review") ||
       choices.find((key) =>
-        model.drawings.some((d) => Array.from(d.group || d.detach).some((c) => key.includes(c))),
+        model.drawings.some((d) =>
+          Array.from(d.group || d.detach || d.add).some((c) => key.includes(c)),
+        ),
       ) ||
       choices.find((key) => source(key)) ||
+      choices.find((k) => !fixed(k)) ||
       choices[0] ||
       "";
 }
@@ -318,6 +337,10 @@ function renderHero() {
       (pins.has(key) ? " · pinned" : "");
     const fit = assess(key, original);
     btn.dataset.check = fit.state;
+    if (fixed(key)) {
+      btn.title += " · fixed width";
+      btn.insertAdjacentHTML("beforeend", svg("lock"));
+    }
     btn.title += " · " + fit.title + " · " + fit.detail;
     btn.setAttribute("aria-label", btn.title);
     if (fit.state === "joined") btn.insertAdjacentHTML("beforeend", svg("join"));
@@ -342,28 +365,36 @@ function renderHero() {
   const strip = $("hero");
   strip.scrollLeft = focusPortion(strip) * (strip.scrollWidth - strip.clientWidth);
   $("before").setAttribute("aria-pressed", original);
+  const open = choices.filter((key) => !fixed(key));
   $("heroNote").textContent = original
-    ? model.originalInk
-      ? "Original artwork and spacing"
-      : "Original spacing"
-    : choices.length
-      ? choices.filter((k) => pins.has(k)).length + " / " + choices.length + " pinned"
-      : "No editable pairs";
+    ? model.added
+      ? "Base with new drawings"
+      : model.originalInk
+        ? "Original artwork and spacing"
+        : "Original spacing"
+    : open.length
+      ? open.filter((k) => pins.has(k)).length + " / " + open.length + " pinned"
+      : choices.length
+        ? "Fixed width"
+        : "No pairs";
 }
 function renderTools() {
   const key = selected,
     isPinned = pins.has(key),
     invalid = !$("err").hidden,
-    readOnly = !key || invalid || isPinned || original,
+    locked = fixed(key),
+    readOnly = !key || invalid || locked || isPinned || original,
     n = original ? source(key) : value(key),
     delta = n - source(key);
   const smallest = key ? Math.max(-1000, 1 - model.advance[Array.from(key)[0]]) : -1000;
-  $("scope").textContent = key ? scope(key) : "Read only";
+  $("scope").textContent = locked ? "Fixed width" : key ? scope(key) : "Read only";
   $("pair").replaceChildren(key ? proof(key, window.innerWidth <= 740 ? 32 : 64, original) : "—");
   renderFit(key);
   $("codepoints").textContent = Array.from(key, code).join("  ·  ");
   $("status").textContent = original
-    ? "Original"
+    ? model.added
+      ? "Base"
+      : "Original"
     : isPinned
       ? "Pinned"
       : delta < 0
@@ -372,7 +403,7 @@ function renderTools() {
           ? "Wider"
           : "Unchanged";
   for (const id of ["exact", "slide", "subtract", "add", "reset"]) $(id).disabled = readOnly;
-  $("pin").disabled = !key || invalid || original;
+  $("pin").disabled = !key || invalid || locked || original;
   $("subtract").disabled = readOnly || n <= smallest;
   $("add").disabled = readOnly || n >= 1000;
   $("reset").disabled = readOnly || delta === 0;
@@ -391,18 +422,21 @@ function renderTools() {
     : "Only in this label";
   $("touch").textContent = key ? context : "No editable pair";
   $("impact").classList.toggle("warn", !!guards.length);
-  $("impact").textContent = !key
-    ? "Choose a label with adjacent letters."
-    : guards.length
-      ? "Protected score moved. Reset the offending pair before export."
-      : affected.length
-        ? "Digits move in " + affected.map((l) => l.text).join(", ") + "."
-        : others.length
-          ? others.map((l) => l.text).join(" · ")
-          : "This choice applies to every " + scope(key) + " occurrence of " + key + ".";
-  const advance = pairs(labels[active].text).some((p) => p !== key && !pins.has(p));
-  $("pin").innerHTML =
-    svg("pin") + (isPinned ? "Unpin to edit" : advance ? "Pin &amp; next" : "Pin pair");
+  $("impact").textContent = locked
+    ? "Fixed-width characters keep their advance in every pair. You can inspect the gap here."
+    : !key
+      ? "Choose a label with adjacent letters."
+      : guards.length
+        ? "Protected score moved. Reset the offending pair before export."
+        : affected.length
+          ? "Digits move in " + affected.map((l) => l.text).join(", ") + "."
+          : others.length
+            ? others.map((l) => l.text).join(" · ")
+            : "This choice applies to every " + scope(key) + " occurrence of " + key + ".";
+  const advance = pairs(labels[active].text).some((p) => !fixed(p) && p !== key && !pins.has(p));
+  $("pin").innerHTML = locked
+    ? svg("lock") + "Fixed spacing"
+    : svg("pin") + (isPinned ? "Unpin to edit" : advance ? "Pin &amp; next" : "Pin pair");
 }
 function renderSizes() {
   const text = labels[active].text,
@@ -519,7 +553,9 @@ function renderList() {
   $("reviewNote").textContent = fail
     ? "Restore spacing to keep these digits fixed. " + conflicts.join(" · ")
     : guarded
-      ? "All protected digits keep their original positions."
+      ? model.added
+        ? "Protected scores match the base positions."
+        : "All protected digits keep their original positions."
       : "Review the changed pairs before saving.";
   const missing = [...targets, ...edits.keys()].filter(
     (key) => !labels.some((l) => l.text.includes(key)),
@@ -545,7 +581,7 @@ function remember(key, kind) {
   lastAction = kind;
 }
 function adjust(amount, kind) {
-  if (original || !selected || pins.has(selected) || !$("err").hidden) return;
+  if (original || !selected || fixed(selected) || pins.has(selected) || !$("err").hidden) return;
   const n = Math.max(+$("exact").min, Math.min(1000, Math.round(amount)));
   if (!Number.isFinite(n) || n === value(selected)) {
     renderTools();
@@ -573,7 +609,7 @@ $("pin").onclick = () => {
   if (pins.has(selected)) pins.delete(selected);
   else {
     pins.add(selected);
-    const options = pairs(labels[active].text),
+    const options = pairs(labels[active].text).filter((k) => !fixed(k)),
       start = options.indexOf(selected) + 1;
     selected =
       [...options.slice(start), ...options.slice(0, start)].find((k) => !pins.has(k)) || selected;
@@ -676,7 +712,7 @@ window.addEventListener("resize", () => {
   renderList();
 });
 // Begin on the actual change while preserving the supplied list order.
-const targets = model.drawings.flatMap((d) => Array.from(d.group || d.detach));
+const targets = model.drawings.flatMap((d) => Array.from(d.group || d.detach || d.add));
 const first = labels.findIndex(
   ({ text }) =>
     targets.some((c) => text.includes(c)) || [...edits.keys()].some((pair) => text.includes(pair)),

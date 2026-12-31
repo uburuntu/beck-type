@@ -1,0 +1,74 @@
+@font-face{font-family:Summit;src:url(data:font/ttf;base64,@AFTER@) format("truetype")}
+body[data-face=new] .scene :is(.t,.clock){font-family:Summit}
+body:not([data-size=native]) .scene :is(.clock, .ticket .line .t, .serial){font-size:var(--test-size)}
+/* A ten-digit 64 px serial measures 416 px. Show it all on a wider slip. */
+body[data-size="64"] .paper{width:min(496px,100%)}
+body[data-size="64"] .counter{width:min(1090px,100%)}
+body[data-size="64"] .serial{white-space:normal}
+@media(max-width:1060px){
+ body[data-size="64"] .counter{flex-direction:column}
+}
+@media(max-width:405px){
+ body[data-size="64"] .ticket .time{flex-wrap:wrap}
+}
+.proof{background:#fff1cf;color:#293349;padding:27px 0 18px;text-align:center}
+.mast{display:flex;align-items:center;justify-content:center;gap:18px;line-height:1.1}
+.mast>div{text-align:left}
+.eyebrow,.legend,.names,.tools legend{text-transform:uppercase;font:bold 11px/1.3 "DejaVu Sans",sans-serif;letter-spacing:.16em}
+.eyebrow,.legend,.names,.verdict strong{color:#a63e33}
+h1{margin:4px 0 0;font:bold clamp(24px,4vw,41px)/1.08 Georgia,"DejaVu Serif",serif;letter-spacing:-.05em}
+.intro,.verdict{font-size:14px;line-height:1.6;margin:9px auto 17px;text-wrap:balance;padding:0 15px}
+.folio{overflow-x:auto;scrollbar-color:#be8c62 #fff1cf;scrollbar-width:thin}
+.plates{margin:0 auto;width:min(max(912px,96vw),988px)}
+.pair{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center;padding:3px 6px;white-space:nowrap}
+.pair span{font-size:var(--px);line-height:1.03;display:block;font-kerning:normal;font-synthesis:none}
+.pair small{font:12px "DejaVu Sans",sans-serif;letter-spacing:.05em;color:#21615c}
+.old{font-family:Toovo}
+.new{font-family:Summit}
+.names{border-block:1px solid #bb8e69;padding:6px}
+.names i{font:18px/1 serif}
+.enlarged{--px:120px;color:#ac402f;text-shadow:0 3px #eeb987}
+.enlarged small{text-shadow:none}
+.legend{margin:3px 0 5px;display:flex;align-items:center;gap:16px}
+.legend:before,.legend:after{content:'';height:0;border-top:1px dashed currentColor;opacity:.7;flex:1}
+.lights{padding:12px 14px 13px;border-radius:19px;background:linear-gradient(120deg,#191e37,#313654 43%,#1c213e 88%);color:#fff3bd;margin:14px 0 0;border:3px solid #e4ab59;box-shadow:inset 0 4px 12px #141930}
+.lights small{color:#b9eae2}.lights span{text-shadow:0 0 14px #ffbb4e70,0 3px #8c3e36}
+.lights .legend{color:#ffc878;margin:0 0 6px}
+.verdict{max-width:810px;margin:16px auto 3px}
+.tools{background:#19515a;position:sticky;top:0;z-index:5;display:flex;gap:12px 26px;flex-wrap:wrap;justify-content:center;padding:13px 10px 14px;border-block:2px solid #dca567}
+.tools fieldset{display:flex;margin:0;padding:0;border:0;gap:4px}
+.tools legend{font-size:10px;color:#ffe0a3;padding:0 0 5px;letter-spacing:.13em}
+.tools button{font:600 13px/1.1 "DejaVu Sans",sans-serif;min-height:33px;background:#143d4a;border:1px solid #477780;color:#fdf1ce;padding:7px 11px;border-radius:7px}
+.tools button[aria-pressed=true]{background:#ffdfa2;color:#2a3544;border-color:#ffd07e}
+.tools button:hover{border-color:white}
+@media(max-width:920px){
+ .mast{gap:6px}
+ .mast svg{width:80px;height:64px}
+ .tools{position:static}
+}
+@media(max-width:515px){
+ .mast{flex-direction:column}
+ .mast>div{text-align:center}
+ .tools button{padding-inline:8px}
+}
+@media print{.proof,.tools{display:none}}
+/* Stack paired runs at narrow widths. Keep their CSS sizes literal. */
+@media(max-width:920px){
+ .plates{width:min(100%,580px);padding-inline:10px}
+ .pair:not(.names,.enlarged){grid-template-columns:40px minmax(0,1fr);white-space:normal;margin-bottom:7px;padding:2px 0;row-gap:2px}
+ .pair:not(.names,.enlarged) small{grid-row:1 / 3;grid-column:1}
+ .pair:not(.names,.enlarged) span{grid-column:2;overflow-wrap:anywhere;position:relative;padding-left:19px;text-wrap:balance}
+ .pair:not(.names,.enlarged) span::before{content:'A';font:700 10px sans-serif;position:absolute;top:50%;transform:translateY(-50%);left:2px;color:#a63e33;text-shadow:none}
+ .pair:not(.names,.enlarged) span.new::before{content:'B'}
+ .lights .pair span:is(.new,.old)::before{color:#ffdeaf}
+ .names{font-size:10px;letter-spacing:0}
+ .names b:first-child:before{content:'A · '}
+ .names b:last-child:before{content:'B · '}
+ .enlarged,.names{grid-template-columns:1fr 56px 1fr;padding-inline:0}
+ .enlarged{--px:82px}
+ .enlarged small{font-size:0}
+ .enlarged small:after{content:'82 px';font-size:11px}
+ .lights{padding:11px 6px}
+}
+body[data-size="64"] .scene{grid-template-columns:minmax(0,1fr)}
+body[data-size="64"] :is(.counter,.paper){min-width:0}

@@ -1,0 +1,40 @@
+[
+  {
+    "text": "NAXOS",
+    "min_gap": 36,
+    "joins": [
+      "NA"
+    ]
+  },
+  {
+    "text": "ΝΑΞΟΣ",
+    "min_gap": 36,
+    "joins": [
+      "ΝΑ"
+    ]
+  },
+  {
+    "text": "PAROS",
+    "min_gap": 36
+  },
+  {
+    "text": "ΠΑΡΟΣ",
+    "min_gap": 36
+  },
+  {
+    "text": "MILOS",
+    "min_gap": 36
+  },
+  {
+    "text": "ΜΗΛΟΣ",
+    "min_gap": 36
+  },
+  {
+    "text": "IOS",
+    "min_gap": 36
+  },
+  {
+    "text": "ΙΟΣ",
+    "min_gap": 36
+  }
+]

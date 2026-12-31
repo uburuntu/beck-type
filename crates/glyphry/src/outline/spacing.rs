@@ -1,6 +1,6 @@
 //! Make a conditional edit to spacing in a static outline face. The same
 //! source fingerprint protects the artwork and the previous pair choices.
-use super::{Source, compile, source::Design};
+use super::{Item, Source, compile, edit, source::Design};
 use crate::{Project, document::Unique, label, project};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, path::Path};
@@ -13,6 +13,51 @@ mod labels;
 mod manifest;
 mod page;
 pub use page::{page, review};
+
+// A missing letter has no previous outline or positions. For a proposal
+// that adds coverage, compare against just the additions at their natural
+// advances, retaining the old drawings and pair values everywhere else.
+struct Baseline {
+    bytes: Vec<u8>,
+    layout: labels::Layout,
+    added: String,
+    tabular: String,
+}
+
+fn baseline(
+    dir: &Path,
+    p: &Project,
+    source: &Source,
+    items: &[Item],
+    samples: Option<&[u8]>,
+) -> Result<Baseline, String> {
+    let additions: Vec<_> = items
+        .iter()
+        .filter_map(|item| {
+            if let Item::Addition(a) = item {
+                Some(Item::Addition(a.clone()))
+            } else {
+                None
+            }
+        })
+        .collect();
+    let base;
+    let (project, art, added) = if additions.is_empty() {
+        (p, source, String::new())
+    } else {
+        base = edit::Plan::new(dir, p, Source::load(dir, p)?, &additions)?;
+        (&base.project, &base.source, base.edited.iter().collect())
+    };
+    let bytes = compile(project, art)?;
+    let layout = labels::Layout::load(art, project, &bytes, samples)?;
+    source.confirm(dir, p)?;
+    Ok(Baseline {
+        bytes,
+        layout,
+        added,
+        tabular: project.tabular.clone(),
+    })
+}
 
 /// An absolute pair value in font units, before and after the edit.
 /// None means there is no entry. Both fields must be present in JSON.
@@ -58,7 +103,7 @@ pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
     let p = project(dir)?;
     let mut source = Source::load(dir, &p)?;
     let proposal = capture(&source, data)?;
-    revise(&mut source, &p, &proposal)?;
+    revise(&mut source, &p, &proposal, None)?;
     source.drawings()?;
     Ok(proposal)
 }
@@ -83,6 +128,7 @@ pub(super) fn revise(
     source: &mut Source,
     p: &Project,
     patch: &Proposal,
+    manifest: Option<&[u8]>,
 ) -> Result<Vec<u8>, String> {
     if patch.source_sha256 != source.fingerprint {
         return Err("conflict: outline inputs changed. Reopen the spacing review or recreate the proposal and preview it again".into());
@@ -106,7 +152,7 @@ pub(super) fn revise(
             expected.remove(pair);
         }
     }
-    let data = manifest::replace(&source.manifest, &patch.edits)?;
+    let data = manifest::replace(manifest.unwrap_or(&source.manifest), &patch.edits)?;
     source.design = Design::load(&data, p)?;
     if current(source) != expected {
         return Err("pair update did not preserve earlier spacing".into());

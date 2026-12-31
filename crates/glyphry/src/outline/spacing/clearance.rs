@@ -2,7 +2,7 @@
 //! Only pairs appear in the report. Labels and decisions never enter a patch.
 mod sheet;
 use super::{
-    Source, compile,
+    Source,
     distance::{self, Relation},
     labels::Layout,
 };
@@ -79,7 +79,12 @@ pub struct Line {
 #[derive(Debug, Serialize)]
 pub struct Report {
     pub source_sha256: String,
+    /// Hash of the comparison font. With additions it contains the new
+    /// pages at their natural advances alongside all existing drawings.
     pub font_sha256: String,
+    /// Characters added to the baseline for a meaningful spacing comparison.
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub baseline_additions: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub candidate_sha256: Option<String>,
     pub units_per_em: u16,
@@ -177,8 +182,16 @@ struct Review {
 fn review(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Review, String> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
-    let font = compile(&p, &source)?;
-    let layout = Layout::load(&source, &p, &font, Some(samples))?;
+    let items = patch
+        .map(outline::edit::items)
+        .transpose()?
+        .unwrap_or_default();
+    let super::Baseline {
+        bytes: font,
+        layout,
+        added,
+        ..
+    } = super::baseline(dir, &p, &source, &items, Some(samples))?;
     let mut before = Reader::new(&font, &layout)?;
     let mut after = if let Some(data) = patch {
         let proposal = outline::preview(dir, &p, data)?;
@@ -260,6 +273,7 @@ fn review(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Review, St
     let report = Report {
         source_sha256: source.fingerprint,
         font_sha256: digest(&font),
+        baseline_additions: added,
         candidate_sha256: after.as_ref().map(|(digest, _, _)| digest.clone()),
         units_per_em: 1000,
         concerns,
