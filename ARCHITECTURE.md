@@ -15,9 +15,13 @@ Glyphry helps an external agent turn a creative choice into a working font. The 
 
 Today the Rust workspace supports discovery. Font delivery and editing still run through the [Beck tools](toolkit/README.md). Use “Made with Glyphry” on examples once they can be built with the new tools.
 
-## The first boundary to exercise
+## What the first projects should teach us
 
-A name can render badly even when the original font has every letter. A useful operation could compare an upstream mapping with the exported font. The delivery rules, shaping of a sequence, browser font selection and a review at reading size are separate sources of evidence. The [Meridian trial](references/MERIDIAN.md) makes those differences observable. Let the trial determine the API.
+The [game trial](references/PIXEL_GAME.md) starts with two independent sources. A blank grid needs a way to construct editable forms. A licensed font already has hundreds of drawings that must survive a small repair. Both creators need to set text at the target size, inspect the exported file and revise a decision safely.
+
+[Adapt, compose and draw](INTENTS.md#adapt-compose-and-draw) can overlap. A drawing may reference a reusable part and still have a local override. Keep authorship, source rights and dependencies discoverable across edits. Let the two projects reveal which operations deserve to be shared. A common source format, three separate engines or a plugin runtime can wait for evidence.
+
+Diagnose where a character went missing. A source gap in Pixelify Sans may need new artwork. A lost mapping in the [Meridian trial](references/MERIDIAN.md) may need only an export or CSS change. Check mapping, shaping and actual font selection separately. The external agent should be able to see the result in context and try another design.
 
 Keep enough information to reopen a decision. For example, a zero edit needs its source, the chosen alternate or drawing, protected forms and the build inputs. Check the actual outputs. A later hand edit to the exclamation mark should survive. An overlap on the zero deserves a visible conflict. The representation can evolve with the work.
 

@@ -4,7 +4,7 @@
 
 > Make a cheerful pixel font for my game. When someone names their character Алёна, keep the same style. Tomorrow I might want to redraw just the zero.
 
-Glyphry is a font toolkit for people and their agents. The goal is a usable font, editable artwork and evidence that the result works where people will see it. The first [design trial](references/MERIDIAN.md) investigates what happens to names in a multilingual interface.
+Glyphry is a font toolkit for people and their agents. The goal is a usable font, editable artwork and evidence that the result works where people will see it. The [first game brief](references/PIXEL_GAME.md) asks for an original pixel face and a licensed adaptation. Both have to handle names the designer never saw. A [web trial](references/MERIDIAN.md) explores what happens when letters disappear during delivery.
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 

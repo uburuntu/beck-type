@@ -8,11 +8,11 @@ These examples explore possible workflows. [PLAN.md](PLAN.md) owns priorities an
 
 Consider two requests from the same creator.
 
-> Give my site a distinctive monospaced face. Let people type their names in other languages without a jarring change of style.
+> Give my game a cheerful pixel face. Players can type their names in English and Russian. Keep the score steady.
 
 > Now make the zero easier to tell from O. Preserve all widths, my hand-edited exclamation mark and the other drawings.
 
-[Meridian](references/MERIDIAN.md) provides a local trial. The source already includes letters that disappear during delivery. Which missing capability would let an agent solve this for another project? What must it remember to make the second request safe?
+The [game brief](references/PIXEL_GAME.md) gives the agent a blank grid and a licensed starting point to try independently. A [second project](references/MERIDIAN.md) already has the missing letters in its source. What should the tools remember between revisions? What evidence distinguishes a problem with a drawing from a problem with delivery?
 
 Use the best existing implementation available under compatible terms. Take and develop a whole component when that speeds up creation. Record its origin and honor its license. No upstream update program is needed. Focus new work on translating a design choice into a reliable result the creator can inspect and change.
 
@@ -20,7 +20,7 @@ Use the best existing implementation available under compatible terms. Take and 
 
 An intent states a desired outcome and constraints. The external agent can propose a concrete interpretation. “Cheerful” needs a visual decision. “Keep digit widths unchanged” needs a test. The user should not need to understand the underlying switches.
 
-This illustrative example describes the second request. The field names are open for review. The CLI does not yet parse this data.
+This illustrative example applies the second request to the Meridian web project. The field names are open for review. The CLI does not yet parse this data.
 
 ```json
 {
@@ -54,13 +54,17 @@ Rebuild from the chosen drawings and recipe without consulting a model. Replayin
 
 Give the agent one short route from accepted choices to a complete kit. It should also be able to use the underlying operations individually. A useful first prototype exposes available source capabilities, previews an edit on representative strings, applies it in an isolated project and returns a tested artifact with a review image and structured findings. Let the agent request a contact sheet of letters, words and the target layout at multiple sizes, examine it and iterate before presenting one result. Keep operation names open until tested against a fresh agent.
 
-A clean coverage report alone will not make a distinctive face. Ask the agent to select one characteristic detail that suits the project, explain what it changes, and show it at use size. For Meridian, compare the shape of the lowercase l with I and 1 before considering a small terminal edit. Preserve the other drawings and character widths. The later request about zero has a separate scope.
+A clean coverage report alone will not make a distinctive face. Ask the agent to select one characteristic detail that suits the project, explain what it changes, and show it at use size. For the game, compare stepped corners or counter shapes in Latin and Cyrillic words. For Meridian, compare the shape of the lowercase l with I and 1 before considering a small terminal edit. Preserve the other drawings and character widths. The later request about zero has a separate scope.
 
-## Two ways to make a font
+## Adapt, compose and draw
 
-**Adapt a licensed basis first.** Inspect the actual upstream source before drawing anything. Look for existing alternates, axes and related glyphs. A missing form in a web subset may be recoverable by changing export coverage and CSS. Keep working layout behavior unless the brief calls for a change. Record both the source and the designer’s contribution. Use a plain source project or small companion file before inventing a new interchange format.
+These are creative choices that can coexist in an editable project. They describe what a creator can do. The tool interface is still open.
 
-**Start from blank artwork when asked.** Let an agent draw with data it can inspect and edit. For pixel work, store a grid, baseline, advance and occupied cells per glyph. Start with a few distinctive shapes, render words, inspect counters, spacing and diagonal joins, then expand the set. Compare [pixel-font-builder](https://github.com/TakWolf/pixel-font-builder) with FontTools on the same grid. For curves, support explicit paths, components and anchors in a conventional editable source such as UFO. Keep the original artwork even when a temporary TTF enters the current binary pipeline.
+**Adapt.** Inspect the actual upstream source before drawing anything. Look for existing alternates, axes and related glyphs. A missing form in a web subset may be recoverable by changing export coverage and CSS. Keep working layout behavior unless the brief calls for a change. Record both the source and the designer’s contribution. Use a plain source project or small companion file before inventing a new interchange format.
+
+**Compose.** Build letters from related shapes, such as a stem, a bowl and a stepped corner. A parameter can change a whole set of digits or a single family of curves. Let a designer break the rule locally. If a shared edit reaches a protected form through a component, make that impact visible before applying it. Combining original and licensed material keeps the relevant usage terms in force.
+
+**Draw.** Let an agent draw with data it can inspect and edit. For pixel work, store a grid, baseline, advance and occupied cells per glyph. Start with a few distinctive shapes, render words, inspect counters, spacing and diagonal joins, then expand the set. Compare [pixel-font-builder](https://github.com/TakWolf/pixel-font-builder) with FontTools on the same grid. For curves, support explicit paths, components and anchors in a conventional editable source such as UFO. Keep the original artwork even when a temporary TTF enters the current binary pipeline.
 
 An external agent may optionally use generated imagery to explore style or propose glyph sketches. If the creator chooses that route, use approved material, record its origin and check usage rights. Isolate each shape, clean up a [trace](https://github.com/visioncortex/vtracer) or redraw it, align metrics and inspect the word at final size. Retain the accepted editable paths. A generated alphabet image is only a sketch. Rebuild without model credentials, another generation or access to a private conversation.
 
