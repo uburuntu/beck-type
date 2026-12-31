@@ -6,7 +6,10 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
+  doctor                           Check Python and compiler dependencies
+  guide                            Read a complete grid and web walkthrough
   init NEW_DIR FAMILY              Start a private grid project
+  show DIR TEXT                    Preview source tiles in the terminal
   studio DIR NEW.html              Draw a grid patch offline
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
@@ -23,9 +26,10 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 }
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
-        ["describe"] => Ok(
-            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","compare","init","studio","proof","build","inspect","propose","apply","web"]}),
-        ),
+        ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","apply","web"],
+            "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
+        ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["studio", dir, dest] => {
             use std::io::Write;
@@ -75,6 +79,17 @@ fn main() -> ExitCode {
     let args: Vec<_> = raw.iter().map(|a| a.to_str().unwrap_or("")).collect();
     match args.as_slice() {
         ["--version" | "-V"] => println!("glyphry {VERSION}"),
+        ["show", dir, text] => match glyphry::grid::terminal(Path::new(dir), text) {
+            Ok(lines) => println!("{lines}"),
+            Err(error) => {
+                eprintln!(
+                    "{}",
+                    json!({"protocol":1,"error":error,"hint":"glyphry guide"})
+                );
+                return ExitCode::FAILURE;
+            }
+        },
+        ["guide"] => print!("{}", include_str!("guide.md")),
         ["--help" | "-h"] => println!("{HELP}"),
         _ => match run(&args) {
             Ok(v) => {

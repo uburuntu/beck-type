@@ -14,18 +14,41 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Develop Glyphry
 
-Start from a blank canvas with `glyphry init my-clock "My Clock"`. Follow the generated README, then render a [three-size proof](arcade/jetty/) using `glyphry proof my-clock/MyClock.ttf "01:23" clock.svg`.
-
-The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Build and revise two [editable game fonts](arcade/) with the same binary.
-
-With [rustup](https://rustup.rs/) installed, Cargo picks up the [pinned toolchain](rust-toolchain.toml) in this checkout.
+Install [rustup](https://rustup.rs/) and [uv](https://docs.astral.sh/uv/).
+From the repository root on Linux or macOS run
 
 ```sh
-cargo run --locked --bin glyphry -- describe
-cargo test --locked --workspace
+uv sync --locked
+. .venv/bin/activate
+cargo install --locked --path crates/glyphry-cli
+glyphry doctor
+glyphry guide
+glyphry show arcade/shout 'GO! ДА!'
+glyphry proof arcade/pip/revised.ttf 'Алёна 105080' orchard.svg
 ```
 
-For the same checks as [CI](.github/workflows/glyphry.yml), add Python 3.11+ and Node.js 24 and run `python3 tools/check.py`. This checks the roadmap, formatting, Clippy, tests, API docs and both language adapters. The [collection workflow](.github/workflows/quality.yml) independently exercises real fonts, the editor and release builds.
+Cargo uses the [pinned Rust toolchain](rust-toolchain.toml). The installed
+binary includes its guide, studio and FontTools adapters. Keep the Python
+environment active for builds and WOFF2. TTF inspection and SVG proofs
+work with just the executable.
+
+Try `glyphry init my-clock "My Clock"` for a private draft, then
+`glyphry studio my-clock clock.html` for an offline brush. The
+[Jetty Signal timer](arcade/jetty/) and [Shout prompts](arcade/shout/)
+started from blank grids. For an existing design, follow the [arcade
+walkthrough](arcade/) or [deliver a web kit](WEB.md).
+
+The [Rust SDK](crates/glyphry/) owns font behavior. The [Python and
+Node.js adapters](bindings/) use the same process interface. Run
+`glyphry describe` for protocol, versions and command usage.
+
+For local development use `cargo build --locked` and
+`./target/debug/glyphry`. With Python 3.11+ and Node.js 24 run
+`python3 tools/check.py` for the roadmap, formatting, Clippy, Rust tests,
+API docs and both adapters. [CI](.github/workflows/glyphry.yml) also runs
+`python3 arcade/replay.py` and `python3 meridian/replay.py`.
+The [collection workflow](.github/workflows/quality.yml) independently
+exercises the original Beck Type tools and releases.
 
 ## Beck Type
 

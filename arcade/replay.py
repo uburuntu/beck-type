@@ -137,3 +137,13 @@ with TemporaryDirectory() as tmp:
     proof = jetty / "jetty.svg"
     run("proof", timer, "01:23 45:67 89:00", proof)
     assert proof.read_bytes() == (ROOT / "jetty" / proof.name).read_bytes()
+
+    shout = Path(tmp) / "shout"
+    shutil.copytree(ROOT / "shout", shout)
+    saved = (shout / "Shout.ttf").read_bytes()
+    run("build", shout)
+    assert saved == (shout / "Shout.ttf").read_bytes()
+    assert run("compare", shout / "before.ttf", shout / "Shout.ttf", shout / "expected.json")["matches"]
+    run("apply", shout, shout / "G.patch", error="conflict")
+    lines = subprocess.check_output([args.binary.resolve(), "show", shout, "GO! ДА!"]).decode()
+    assert len(lines.splitlines()) == 8 and "█" in lines

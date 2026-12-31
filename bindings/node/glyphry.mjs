@@ -3,10 +3,33 @@ import { promisify } from 'node:util';
 
 const run = promisify(execFile);
 
-/** Query a trusted Glyphry executable. Process errors reject the promise. */
+export class GlyphryError extends Error {
+  constructor(status, report) {
+    super(report.error ?? 'comparison did not match');
+    this.status = status;
+    this.report = report;
+  }
+}
+
+/** Run one JSON command without a shell. Supply a trusted executable. */
+export async function invoke(command, args = [], binary = 'glyphry') {
+  let stdout;
+  try {
+    ({ stdout } = await run(binary, [command, ...args], { maxBuffer: 16 * 1024 * 1024 }));
+  } catch (error) {
+    if (typeof error.code !== 'number') throw error;
+    throw new GlyphryError(error.code, JSON.parse(error.stdout || error.stderr));
+  }
+  const value = JSON.parse(stdout);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Expected a JSON object from Glyphry');
+  }
+  return value;
+}
+
+/** Query the available commands and check the process protocol. */
 export async function describe(binary = 'glyphry') {
-  const { stdout } = await run(binary, ['describe']);
-  const info = JSON.parse(stdout);
+  const info = await invoke('describe', [], binary);
   if (info.protocol !== 1) throw new Error('Unsupported Glyphry protocol');
   return info;
 }

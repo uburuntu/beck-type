@@ -96,6 +96,32 @@ pub fn compile(art: &Art, family: &str, copyright: &str) -> Result<Vec<u8>, Stri
     )
 }
 
+/// Render direct tiles to eight lines of terminal half-blocks. No shaping
+/// or fallback is applied. A missing tile is an error.
+pub fn terminal(dir: &std::path::Path, text: &str) -> Result<String, String> {
+    if text.is_empty() || text.chars().count() > 256 {
+        return Err("expected 1–256 characters".into());
+    }
+    let art = crate::document::Document::load(&crate::read(dir, "art.json")?)?.art;
+    let mut lines: [String; 8] = Default::default();
+    for c in text.chars() {
+        let rows = resolve(&art, c)?;
+        validate(c, rows)?;
+        for (line, pair) in lines.iter_mut().zip(rows.as_chunks::<2>().0) {
+            for (a, b) in pair[0].bytes().zip(pair[1].bytes()) {
+                line.push(match (a, b) {
+                    (b'#', b'#') => '█',
+                    (b'#', _) => '▀',
+                    (_, b'#') => '▄',
+                    _ => ' ',
+                });
+            }
+            line.push(' ');
+        }
+    }
+    Ok(lines.join("\n"))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

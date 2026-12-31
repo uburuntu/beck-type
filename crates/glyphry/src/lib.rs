@@ -284,3 +284,23 @@ pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
     std::fs::rename(stage.path(), dir).map_err(|_| "cannot create project")?;
     Ok(json!({"family":family,"next":"Draw in tile.json, then follow README.md"}))
 }
+
+/// Probe the same isolated interpreter used by the compiler. Inspection
+/// and proof of TTF input are native and need no Python modules.
+pub fn doctor() -> Value {
+    let installed = python(include_str!("doctor.py"), &[])
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
+        .unwrap_or(Value::Null);
+    let grid = installed["fonttools"] == "4.61.1";
+    let web = grid && installed["brotli"] == "1.2.1" && installed["uharfbuzz"] == "0.55.0";
+    json!({
+        "protocol":1,
+        "installed":installed,
+        "summary":if web{"Ready for TTF and web"}else if grid{"Ready for TTF. Web dependencies differ or are missing."}else{"Native commands available. Check FontTools before building."},
+        "matches_pins":{"ttf":grid,"web":web},
+        "setup":["python3 -m venv .glyphry-env",". .glyphry-env/bin/activate","python3 -m pip install fonttools==4.61.1 brotli==1.2.1 uharfbuzz==0.55.0"],
+        "interpreter":"python3 -I",
+        "native":["init","studio","show","inspect TTF","proof TTF","compare TTF"]
+    })
+}

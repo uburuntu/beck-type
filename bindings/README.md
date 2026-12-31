@@ -15,4 +15,29 @@ import { describe } from './bindings/node/glyphry.mjs';
 console.log(await describe('./target/debug/glyphry'));
 ```
 
-Omit the path to find `glyphry` on PATH. An unavailable binary, failed command, malformed JSON or unsupported protocol raises an exception in Python or rejects the promise in Node. The [workspace check](../tools/check.py) compares both results with the actual binary. The only operation available here is discovery. Neither adapter is published as a package.
+Omit the path to find `glyphry` on PATH. An unavailable binary, failed command, malformed JSON or unsupported protocol raises an exception in Python or rejects the promise in Node. The [workspace check](../tools/check.py) compares both results with the actual binary. Neither adapter is published as a package.
+
+
+After checking the protocol, use any JSON command. Pass the binary as
+shown above if it is outside PATH. Run `glyphry guide` in a terminal for
+human-readable instructions.
+
+```python
+from bindings.python.glyphry import invoke
+
+report = invoke("inspect", "arcade/pip/revised.ttf", "Алёна", binary="./target/debug/glyphry")
+assert not report["shaped_missing"]
+```
+
+```js
+import { invoke } from './bindings/node/glyphry.mjs';
+
+const report = await invoke('compare', [
+  'arcade/port/base.ttf', 'arcade/port/PortPicnic.ttf',
+], './target/debug/glyphry');
+console.log(report.changes.added);
+```
+
+CLI failures raise GlyphryError with status and report. An unexpected
+comparison carries the full change report. The input text and paths are
+process arguments, so avoid private data on shared machines.

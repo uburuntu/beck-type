@@ -1,0 +1,63 @@
+# From a blank grid
+
+Run glyphry doctor. For reproducible exports, install the reported packages
+in a Python 3.11+ virtual environment and activate it before invoking the CLI.
+The SDK calls python3 -I. No model, research checkout or network is needed
+once installed.
+
+    glyphry init lantern "Lantern"
+    cd lantern
+    glyphry studio . brush.html
+
+Read README.md. Open brush.html locally and draw a character. Download the
+patch into this folder. For the letter A run
+
+    glyphry apply . U+0041.patch
+    glyphry show . "A A"
+    glyphry proof Lantern.ttf "A A" sample.svg
+    glyphry inspect Lantern.ttf "A A"
+
+Alternatively edit art.json and run glyphry build . directly. Each key is
+a single character. The value is a 16-row array or a link to another key.
+Each row has the same length. Use # for ink and . for air. The baseline
+is below row 12. Each advance equals row width plus one. Set required and
+tabular in project.json for the final repertoire and fixed-width digits.
+
+# Conditional revision
+
+Draw another version of A in tile.json, matching the original width.
+
+    glyphry propose . A tile.json > edit.json
+    glyphry apply . edit.json
+    glyphry build .
+
+Propose captures the current tile. Apply checks for conflicts, protects
+neighbors and spacing, updates art.json and exports a TTF. Rebuild and
+compare SHA-256. Use one writer at a time and keep versioned backups.
+Compare two files with glyphry compare old.ttf Lantern.ttf. An optional
+third argument is a JSON file of exact change sets, such as {"redrawn":["A"]}.
+Omitted groups (added, removed, redrawn, metrics) must be empty.
+
+# Web kit
+
+Use an OFL Regular TTF or single-axis weight font spanning 400–600.
+Verify attribution and naming permissions. Put base.ttf, OFL.txt and
+recipe.json together. The two SHA-256 values pin the original bytes.
+
+    {"family":"Sprout","source_sha256":"...","notice_sha256":"...","required":"A","ranges":[]}
+
+    glyphry web recipe.json new-kit
+
+Ranges are inclusive decimal pairs. An empty list retains all mappings.
+Deploy font.css, font.woff2 and OFL.txt together. Keep the editable source
+and recipe. The CSS alias does not change the internal family name.
+
+# Reports
+
+Inspect and proof shape one direction and script at a time. Check the
+shaped_missing flag even when exit status is zero. Direct coverage can
+omit a combining mark that shapes successfully. Proof draws red boxes
+for missing glyphs. Verify actual font selection in the target app.
+Commands emit JSON except show, help, guide and version. An unexpected comparison
+exits 1 with the full report on stdout. Other errors use stderr. Discovery
+never sends the project anywhere. Use synthetic strings in shared reports.

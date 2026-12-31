@@ -32,10 +32,18 @@ def check_clients():
     if not expected.items() <= direct.items() or "describe" not in direct.get("commands", []):
         raise SystemExit(f"Unexpected CLI description: {direct}")
 
-    python = run(sys.executable, "bindings/python/smoke.py", binary, capture=True)
-    node = run("node", "bindings/node/smoke.mjs", binary, capture=True)
-    if not direct == json.loads(python) == json.loads(node):
-        raise SystemExit("CLI, Python and Node disagree")
+    for args in [(), ("inspect", "arcade/pip/revised.ttf", "Але\u0308на"),
+                 ("compare", "arcade/port/base.ttf", "arcade/port/PortPicnic.ttf"),
+                 ("inspect", "missing.ttf", "sample")]:
+        python = run(sys.executable, "bindings/python/smoke.py", binary, *args, capture=True)
+        node = run("node", "bindings/node/smoke.mjs", binary, *args, capture=True)
+        if args and "missing.ttf" in args:
+            expected = {"status": 1, "report": {"protocol": 1, "error": "cannot read input file",
+                                                 "hint": "glyphry --help"}}
+        else:
+            expected = json.loads(run(binary, *args, capture=True)) if args else direct
+        if not expected == json.loads(python) == json.loads(node):
+            raise SystemExit("CLI, Python and Node disagree")
 
 
 if __name__ == "__main__":

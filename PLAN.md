@@ -10,7 +10,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **What we learned.** [Apple Run](arcade/proof/) shows both faces covering the 132 game characters in Chromium on Linux. [Revision replay](arcade/replay.py) protects all 167 neighbors. The [second creator](arcade/README.md#revision-evidence) added an inventory tile through the CLI after the first exposed a stale export. Pip Orchard attribution and release terms still need owner confirmation.
 
-**Open question.** Can a new agent discover the prerequisites and revision workflow from the installed binary without access to this repository? Reduce setup errors and make the machine-readable contract useful to local clients.
+**Open question.** Does the game lettering survive native rendering? Compare each original tile against the actual raster at aligned integer scales, test a fractional scale and distinguish import settings from artwork errors. Try a small Godot game.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
@@ -20,7 +20,8 @@ Help people turn a brief into a font they can use, trust and refine in their own
 | C8 | Proven | A creator can start from an empty grid | A fresh agent drew [Jetty Signal](arcade/jetty/) with only the CLI and generated instructions. All figures advance 512 units. The beacon colon resembles two plus signs at 16 px. [Replay](arcade/replay.py) verifies the timer and shaped proof. |
 | C9 | Proven | A creator redraws one detail visually | [Offline studio](arcade/README.md#paint-instead-of-editing-rows) edits a real tile and exports conditional JSON. [Chromium](arcade/studio_test.py) reproduced the revised TTF, protected the linked donor, detached a dependent, caught a stale edit and added a symbol at phone width. |
 | C10 | Proven | A creator can verify an export against a trusted baseline | [Compare](arcade/README.md#check-an-export) agrees with the independent probes on the game fonts and all 576 mapped Sprout drawings. [Negative controls](arcade/replay.py) catch a one-unit width change and a missing Щ. The repair refuses unexpected changes. |
-| C11 | Active | A creator can discover and run the workflow from an installed binary | Exercise discovery and font inspection through Python and Node, diagnose missing build requirements, and give another agent only an installed binary for a small design task. |
+| C11 | Proven | A creator can discover and run the workflow from an installed binary | [Shout](arcade/shout/) was designed with only the executable. Feedback led to terminal previews and an explicit readiness summary. [Parity checks](tools/check.py) run both clients on actual fonts and errors. |
+| C12 | Active | A game developer can use the letters outside a browser | Inspect actual pixel placement and a working Godot integration. Check names, accents, changing score and fixed advances on exported fonts. |
 | C5 | Proven | One detail changes safely | [Replay](arcade/replay.py) checks every drawing and advance after moving the ! dot, applying a zero patch, rejecting the stale version and building again. Compare [the result](arcade/proof/revised-16.png) at native size. Single writer only. |
 | C7 | Next | A creator chooses to keep the result | With consent, observe real use and a return for a change. Record time to first useful preview, manual interventions, rejections, fallback incidents and whether the revised font stayed in use. Separate agent completion from human preference. |
 

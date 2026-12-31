@@ -38,3 +38,23 @@ fn invalid_invocations_do_not_echo_user_input() {
         assert!(!error.contains("private"));
     }
 }
+
+#[test]
+fn installed_guide_and_capabilities_agree() {
+    let desc: serde_json::Value = serde_json::from_slice(&run(&["describe"]).stdout).unwrap();
+    let help = String::from_utf8(run(&["--help"]).stdout).unwrap();
+    for command in desc["commands"].as_array().unwrap() {
+        let name = command.as_str().unwrap();
+        assert!(
+            help.lines()
+                .any(|line| line.split_whitespace().next() == Some(name))
+        );
+    }
+    assert!(
+        String::from_utf8(run(&["guide"]).stdout)
+            .unwrap()
+            .contains("glyphry init")
+    );
+    let doctor: serde_json::Value = serde_json::from_slice(&run(&["doctor"]).stdout).unwrap();
+    assert!(doctor["matches_pins"]["ttf"].is_boolean());
+}
