@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Ccircle fill=%27%23f76a3e%27 cx=%278%27 cy=%278%27 r=%278%27/%3E%3C/svg%3E">
+<title>Night shift · K0V0 field notebook</title>
+<link rel="stylesheet" href="font.css">
+<link rel="stylesheet" href="theme.css">
+<script src="receiver.js" defer></script>
+</head>
+<body>
+<header>
+  <span class="brand"><svg width="50" height="32" viewBox="0 0 50 32" aria-hidden="true"><path d="M3 17h6m3 0v-6m3 6v6m4-6V5m4 12v11m4-11V1m4 16v9m4-9V8m4 9v5m3-5h6" fill="none" stroke="currentColor" stroke-width="3"/></svg>ORBIT / FIELD NOTES</span>
+  <span>12 NOV 2024 <span class="extra">· 40 M BAND</span></span>
+</header>
+<main>
+  <section class="plate" aria-labelledby="title">
+    <div class="head">
+      <div class="tag">RADIO NOTEBOOK &nbsp;/&nbsp; 07</div>
+      <h1 id="title">Night shift</h1>
+      <span class="byline"><strong class="call">K0V0</strong> &nbsp;·&nbsp; June Vale, programmer</span>
+    </div>
+    <div class="hint">Choose a frequency</div>
+    <div class="band" role="group" aria-label="Select a frequency to read its log">
+      <button type="button" aria-pressed="true">7.075</button>
+      <button type="button" aria-pressed="false">7.125</button>
+      <button type="button" aria-pressed="false">7.175</button>
+    </div>
+  </section>
+  <div class="spread">
+    <article>
+      <div class="section-header"><span class="label">01 &nbsp; / &nbsp; Receiver log</span><span id="page-no">1 of 3</span></div>
+      <div id="entry" aria-live="polite">
+        <h2><span id="frequency">7.075</span> MHz <time>03:40 UTC</time></h2>
+        <p id="observation">Eleni’s voice came through just as the kettle clicked off. A train whistle behind her, then the same whistle a half-second late on the return.</p>
+      </div>
+      <div class="contacts">
+        <div><strong class="call">SV0ED</strong><span lang="el">Ελένη Δούκα</span><span>Athens</span></div>
+        <div><strong class="call">R0AS</strong><span lang="ru">Анна Соколова</span><span>Irkutsk</span></div>
+      </div>
+    </article>
+    <aside>
+      <span class="label">02 &nbsp; / &nbsp; Patch notes</span>
+      <h2>Gate the hiss</h2>
+      <p>I gave the squelch a little room. A pause in a sentence used to cost us the next word.</p>
+      <pre><code><span>const</span> keep = rx =&gt;
+  rx.id != <span>null</span> &amp;&amp;
+  (rx.db &gt;= -96 || rx.gap &lt;= 400);</code></pre>
+    </aside>
+  </div>
+</main>
+<footer><span class="call">ORBIT RADIO &nbsp;/&nbsp; K0V0</span><a href="OFL.txt">JetBrains Mono · OFL 1.1</a></footer>
+</body>
+</html>

@@ -75,6 +75,14 @@ Omit index.html for a fresh generated preview. Edit your custom files in
 Review custom pages before opening them. The compiler copies their bytes
 unchanged, including any scripts or external links.
 
+[![Night shift, a radio notebook with a variable font for the code and callsigns](meridian/radio/desktop.png)](meridian/radio/)
+
+[Try the Night shift notebook](meridian/radio/). A second creator used the
+installed guide to fit 1,363 characters, the slashed zero and code
+ligatures under 74,000 bytes. Turn the dial with the arrow keys. The
+browser check toggles each setting and confirms that both the change and
+the restoration are visible.
+
 ## Choose OpenType features
 
 The optional `layout` field selects which features the subsetter should

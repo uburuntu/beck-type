@@ -2,6 +2,11 @@
 
 Use **[full](full/)** for the open-ended field and preview if the extra 27,992 bytes over [expanded](expanded/) fit the budget. Both restore the missing letters in the brief. Full also kept the double-struck ℤ in the unseen handle `ℤoe`. Neither covers the Persian or Han examples. This [local equivalent](index.html) uses synthetic text only. It never runs the displayed command.
 
+Two newer experiments explore hard limits. The [Lantern Bay map](lantern/)
+extends a 35 KB text face to Greek. The [Night shift notebook](radio/)
+retains all mappings and code ligatures in 74 KB. See the [feature
+trade-offs](../WEB.md#choose-opentype-features) before choosing a profile.
+
 ## Try it
 
 Run `python3 -m http.server 8000 --bind 127.0.0.1 --directory meridian` from the repository root. [Type a sample](http://127.0.0.1:8000/?face=full&sample=Łukasz) and switch versions. Links carry the sample in the URL. Use `?face=full&zero=0` to compare the default zero.
