@@ -1,5 +1,8 @@
 //! Build and revise editable pixel fonts. See the arcade projects for examples.
+mod document;
+use document::Document;
 pub mod grid;
+pub mod proof;
 pub mod repair;
 pub mod web;
 use serde::{Deserialize, Serialize};
@@ -65,42 +68,50 @@ struct Project {
     copyright: String,
     #[serde(default)]
     notice_sha256: String,
+    #[serde(default)]
+    draft: bool,
 }
 
+fn valid_family(name: &str) -> bool {
+    !name.trim().is_empty()
+        && name.len() <= 50
+        && !name.replace(' ', "").eq_ignore_ascii_case("base")
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b' ')
+}
 fn project(dir: &Path) -> Result<Project, String> {
     let p: Project = parse(&read(dir, "project.json")?, "project.json")?;
-    if p.family.trim().is_empty()
-        || p.family.len() > 50
-        || !p
-            .family
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b' ')
-        || p.required.is_empty()
-    {
+    if !valid_family(&p.family) || p.required.is_empty() {
         return Err("expected ASCII family name and required characters".into());
     }
-    let notice = read(dir, "OFL.txt")?;
+    let notice = if p.draft && p.kind == "grid" {
+        read(dir, "RIGHTS.txt")?
+    } else {
+        read(dir, "OFL.txt")?
+    };
     if p.notice_sha256.is_empty() || digest(&notice) != p.notice_sha256 {
-        return Err("check OFL.txt against notice_sha256".into());
+        return Err("check OFL.txt or draft RIGHTS.txt against notice_sha256".into());
     }
     Ok(p)
 }
 
-/// Return direct mapping gaps and the actual shaped run (including .notdef).
-pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
-    let fingerprint = digest(bytes);
-    let decoded;
-    let bytes = if bytes.starts_with(b"wOF2") {
-        decoded = web::decode(bytes)?;
-        decoded.as_slice()
-    } else {
-        bytes
-    };
-    let face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid sfnt font")?;
+fn sfnt(bytes: &[u8]) -> Result<std::borrow::Cow<'_, [u8]>, String> {
+    if bytes.starts_with(b"wOF2") {
+        return web::decode(bytes).map(std::borrow::Cow::Owned);
+    }
+    Ok(std::borrow::Cow::Borrowed(bytes))
+}
+fn shape(face: &rustybuzz::Face<'_>, text: &str) -> rustybuzz::GlyphBuffer {
     let mut buf = rustybuzz::UnicodeBuffer::new();
     buf.push_str(text);
     buf.guess_segment_properties();
-    let run = rustybuzz::shape(&face, &[], buf);
+    rustybuzz::shape(face, &[], buf)
+}
+/// Return direct mapping gaps and the actual shaped run (including .notdef).
+pub fn inspect(bytes: &[u8], text: &str) -> Result<Value, String> {
+    let fingerprint = digest(bytes);
+    let bytes = sfnt(bytes)?;
+    let face = rustybuzz::Face::from_slice(&bytes, 0).ok_or("invalid sfnt font")?;
+    let run = shape(&face, text);
     let missing: Vec<_> = text
         .chars()
         .filter(|&c| face.glyph_index(c).is_none())
@@ -150,7 +161,7 @@ impl Project {
 pub fn build(dir: &Path) -> Result<Value, String> {
     let p = project(dir)?;
     let bytes = match p.kind.as_str() {
-        "grid" => p.grid(&parse(&read(dir, "art.json")?, "art.json")?)?,
+        "grid" => p.grid(&Document::load(&read(dir, "art.json")?)?.art)?,
         "repair" => repair::build(
             &read(dir, "base.ttf")?,
             &p.family,
@@ -178,7 +189,7 @@ pub struct Patch {
     pub after: Vec<String>,
 }
 pub fn propose(dir: &Path, target: char, rows: &[u8]) -> Result<Patch, String> {
-    let art: grid::Art = parse(&read(dir, "art.json")?, "art.json")?;
+    let art: grid::Art = Document::load(&read(dir, "art.json")?)?.art;
     Ok(Patch {
         target,
         before: art.get(&target).cloned(),
@@ -194,17 +205,19 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     let patch: Patch = parse(data, "patch")?;
     let p = project(dir)?;
     let snapshot = read(dir, "art.json")?;
-    let mut art: grid::Art = parse(&snapshot, "art.json")?;
+    let document = Document::load(&snapshot)?;
+    let art = &document.art;
     if art.get(&patch.target) != patch.before.as_ref()
         || (art.contains_key(&patch.target)
-            && Some(grid::resolve(&art, patch.target)?) != patch.resolved.as_deref())
+            && Some(grid::resolve(art, patch.target)?) != patch.resolved.as_deref())
     {
         return Err("conflict: target changed since proposal".into());
     }
-    let old = art.clone();
+    let old = art;
+    let mut art = old.clone();
     art.insert(patch.target, grid::Drawing::Rows(patch.after));
     for &c in old.keys() {
-        let a = grid::resolve(&old, c)?;
+        let a = grid::resolve(old, c)?;
         let b = grid::resolve(&art, c)?;
         if c != patch.target && a != b {
             return Err(format!("edit would change linked U+{:04X}", c as u32));
@@ -214,8 +227,10 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
         }
     }
     let font = p.grid(&art)?;
-    let mut revised = serde_json::to_vec_pretty(&art).unwrap();
-    revised.push(b'\n');
+    let revised = document.replace(patch.target, &art[&patch.target]);
+    if Document::load(&revised)?.art != art {
+        return Err("failed to preserve artwork".into());
+    }
     if read(dir, "art.json")? != snapshot {
         return Err("conflict: project changed during build".into());
     }
@@ -233,4 +248,37 @@ pub fn apply(dir: &Path, data: &[u8]) -> Result<Value, String> {
     Ok(
         json!({"source_sha256":digest(&revised),"file":name,"sha256":digest(&font),"protected":art.len()-1}),
     )
+}
+
+/// Start a private grid project. The only initial character is space.
+pub fn init(dir: &Path, family: &str) -> Result<Value, String> {
+    if !valid_family(family) {
+        return Err("use 1–50 ASCII letters, digits and spaces; Base is reserved".into());
+    }
+    if dir.exists() {
+        return Err("choose a new directory".into());
+    }
+    let parent = dir
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let stage = tempfile::tempdir_in(parent).map_err(|_| "cannot stage in project parent")?;
+    let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
+    let project = json!({"family":family,"kind":"grid","required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
+    let rows = vec!["........"; 16];
+    let art = json!({" ":vec!["...";16]});
+    for (name, bytes) in [
+        ("RIGHTS.txt", rights.as_slice()),
+        (
+            "project.json",
+            &serde_json::to_vec_pretty(&project).unwrap(),
+        ),
+        ("art.json", &serde_json::to_vec_pretty(&art).unwrap()),
+        ("tile.json", &serde_json::to_vec_pretty(&rows).unwrap()),
+        ("README.md", include_bytes!("DRAFT.md").as_slice()),
+    ] {
+        write(stage.path(), name, bytes)?;
+    }
+    std::fs::rename(stage.path(), dir).map_err(|_| "cannot create project")?;
+    Ok(json!({"family":family,"next":"Draw in tile.json, then follow README.md"}))
 }

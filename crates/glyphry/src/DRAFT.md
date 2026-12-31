@@ -1,0 +1,29 @@
+# First drawing
+
+The only existing tile is a space. Paint the eight-column blank tile.json
+with # for ink and . for air. Use sixteen rows, each 1–64 cells wide.
+The last four rows descend below the baseline. Reserve the first three for
+accents. The pen advances the tile width plus one.
+
+From inside this folder, after drawing a letter A, run
+
+```sh
+glyphry propose . A tile.json > A.patch
+glyphry apply . A.patch
+glyphry build .
+```
+
+Use the returned filename with `glyphry proof MyFamily.ttf 'A A' sample.svg`.
+Open the SVG at 100% for 16, 32 and 64 px views. Red blocks signal missing
+glyphs. Use a new filename for each proof. To add more letters, edit tile.json
+and repeat with other keys, or edit art.json directly and build. Use a single
+character string instead of rows to link a tile to another character.
+For a composed alphabet add characters to required in project.json.
+For fixed-width figures, use `"tabular": "0123456789"` in project.json.
+Keep the same row width when redrawing an existing tile. A patch preserves the current advance
+and refuses a conflicting target or changes to linked neighbors.
+
+This draft makes no rights claims. Before sharing, verify ownership and
+license. For an OFL project, supply the correct OFL.txt, update copyright,
+set draft to false and replace notice_sha256 with the SHA-256 of OFL.txt.
+Keep this folder with version history. Avoid simultaneous writers.

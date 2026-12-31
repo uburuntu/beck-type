@@ -77,3 +77,42 @@ with TemporaryDirectory() as tmp:
         expected.write_bytes(good[1])
     assert good[1] == expected.read_bytes()
     print("revised", result)
+
+    # Detect a dependency edit rather than silently changing a Cyrillic neighbor.
+    art = json.loads(source.read_text())
+    linked = next(k for k, v in art.items() if v == "O")
+    drawing = project / "local.json"
+    drawing.write_text(json.dumps(art["O"]))
+    alias_patch = run("propose", project, linked, drawing)
+    donor = art["O"]
+    donor[3] = "#" + donor[3][1:]
+    drawing.write_text(json.dumps(donor))
+    patch.write_text(json.dumps(run("propose", project, "O", drawing)))
+    run("apply", project, patch, error="linked")
+    assert good == (source.read_bytes(), font.read_bytes())
+    source.write_text(json.dumps(art))
+    patch.write_text(json.dumps(alias_patch))
+    run("apply", project, patch, error="conflict")
+
+    # Exercise a blank project, conditional creation, duplicate rejection and proof.
+    blank = Path(tmp) / "new"
+    run("init", blank, "Beacon")
+    run("init", blank, "Beacon", error="new directory")
+    drawing.write_text(json.dumps(art["0"]))
+    patch.write_text(json.dumps(run("propose", blank, "0", drawing)))
+    run("apply", blank, patch)
+    run("apply", blank, patch, error="conflict")
+    svg = blank / "sample.svg"
+    run("proof", blank / "Beacon.ttf", "0X", svg)
+    assert "#fa583e" in svg.read_text()
+    run("proof", blank / "Beacon.ttf", "0X", svg, error="new SVG")
+    (blank / "art.json").write_text('{"0":"1","0":"2"}')
+    run("build", blank, error="unique")
+    jetty = Path(tmp) / "jetty"
+    shutil.copytree(ROOT / "jetty", jetty, ignore=shutil.ignore_patterns("*.ttf", "*.svg"))
+    run("build", jetty)
+    timer = jetty / "JettySignal.ttf"
+    assert timer.read_bytes() == (ROOT / "jetty" / timer.name).read_bytes()
+    proof = jetty / "jetty.svg"
+    run("proof", timer, "01:23 45:67 89:00", proof)
+    assert proof.read_bytes() == (ROOT / "jetty" / proof.name).read_bytes()

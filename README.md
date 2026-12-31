@@ -14,6 +14,8 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Develop Glyphry
 
+Start from a blank canvas with `glyphry init my-clock "My Clock"`. Follow the generated README, then render a [three-size proof](arcade/jetty/) using `glyphry proof my-clock/MyClock.ttf "01:23" clock.svg`.
+
 The **Glyphry SDK** and **Glyphry CLI** share a Rust workspace. The first command reports the linked versions, protocol and available commands. [Python and Node.js](bindings/) can query the same executable. Build and revise two [editable game fonts](arcade/) with the same binary.
 
 With [rustup](https://rustup.rs/) installed, Cargo picks up the [pinned toolchain](rust-toolchain.toml) in this checkout.

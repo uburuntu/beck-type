@@ -10,14 +10,15 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **What we learned.** [Apple Run](arcade/proof/) shows both faces covering the 132 game characters in Chromium on Linux. [Revision replay](arcade/replay.py) protects all 167 neighbors. The [second creator](arcade/README.md#revision-evidence) added an inventory tile through the CLI after the first exposed a stale export. Pip Orchard attribution and release terms still need owner confirmation.
 
-**Open question.** Can a new agent make something distinctive without starting from either sample font? Provide a private blank project and an outline proof that can catch missing glyphs before integration. Check the result on a timer with stable figures.
+**Open question.** Can someone touch up one tile without hand-counting JSON rows? Try an offline brush with nearby letters at native size and a downloadable conditional patch. Keep the SDK responsible for validating the change.
 
 | ID | State | Creator outcome | Acceptance check |
 |---|---|---|---|
 | C6 | Proven | A player can enter a name and read a changing score in a distinctive pixel face | [Chromium game proofs](arcade/proof/) cover 16 and 32 px, fresh names, combining marks, aligned scores and damaged controls. [Both kits](arcade/) replay cleanly. Port retains the narrow 1 and indistinguishable O and zero. |
 | C3 | Proven | A typed name keeps its intended appearance | [Meridian field study](meridian/) at two viewport widths restores Ł through delivery. The 79,832-byte kit retains ℤ too. [Clean replay](meridian/replay.py) checks all outputs, omission and source gaps. Persian and Han still fall back. |
 | C4 | Proven | A fresh agent delivers a usable web font | [Sprout Log](sprout/) carries the editable kit and browser evidence. A missing OFL notice failed before export. Reopened files matched all 578 outlines and metrics. The custom preview is a separate hand edit. |
-| C8 | Active | A creator can start from an empty grid | Ask a fresh agent to draw a new timer through public instructions, review exported outlines at native size and revise one figure. Check comparable widths, edit safety and confusion between figures. |
+| C8 | Proven | A creator can start from an empty grid | A fresh agent drew [Jetty Signal](arcade/jetty/) with only the CLI and generated instructions. All figures advance 512 units. The beacon colon resembles two plus signs at 16 px. [Replay](arcade/replay.py) verifies the timer and shaped proof. |
+| C9 | Active | A creator redraws one detail visually | Exercise a small brush, proof, conditional export and safe CLI apply. Test linked neighbors, a stale edit, and opening the result again. |
 | C5 | Proven | One detail changes safely | [Replay](arcade/replay.py) checks every drawing and advance after moving the ! dot, applying a zero patch, rejecting the stale version and building again. Compare [the result](arcade/proof/revised-16.png) at native size. Single writer only. |
 | C7 | Next | A creator chooses to keep the result | With consent, observe real use and a return for a change. Record time to first useful preview, manual interventions, rejections, fallback incidents and whether the revised font stayed in use. Separate agent completion from human preference. |
 

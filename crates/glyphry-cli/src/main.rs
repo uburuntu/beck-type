@@ -6,6 +6,8 @@ const VERSION: &str = env!("CARGO_PKG_VERSION");
 const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
+  init NEW_DIR FAMILY              Start a private grid project
+  proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   inspect FONT TEXT                Report direct gaps and shaped glyphs
@@ -20,8 +22,20 @@ fn read(path: &str) -> Result<Vec<u8>, String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(
-            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","build","inspect","propose","apply","web"]}),
+            json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,"commands":["describe","init","proof","build","inspect","propose","apply","web"]}),
         ),
+        ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["proof", font, text, dest] => {
+            use std::io::Write;
+            let data = read(font)?;
+            let svg = glyphry::proof::svg(&data, text)?;
+            let report = glyphry::inspect(&data, text)?;
+            fs::File::create_new(dest)
+                .map_err(|_| "choose a new SVG path")?
+                .write_all(svg.as_bytes())
+                .map_err(|_| "cannot write SVG")?;
+            Ok(report)
+        }
         ["build", dir] => glyphry::build(Path::new(dir)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
         ["inspect", font, text] => glyphry::inspect(&read(font)?, text),

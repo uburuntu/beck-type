@@ -47,7 +47,7 @@ glyphry build my-orchard
 ```
 
 Compare the export digest from apply with the next build. Apply writes
-the TTF and art.json, reformats JSON and refuses a changed target, a width change
+the TTF and art.json, keeps unrelated JSON bytes and refuses a changed target, a width change
 or a change to another resolved tile. A conflict leaves the source alone.
 Inspect the current value and redraw or propose again if appropriate.
 Keep source history in Git and use one writer at a time.
@@ -76,3 +76,18 @@ are agent trials. Human preference and reuse remain unmeasured.
 [Play and check Apple Run](proof/) to compare the revised face with the
 initial one. New tiles can trigger an advisory about the tested alphabet.
 Use inspect to distinguish new artwork from genuinely missing glyphs.
+
+## Start without sample artwork
+
+Run `glyphry init my-clock "My Clock"` and open my-clock/README.md.
+The generated project starts with a space and a blank 8 × 16 drawing.
+[Jetty Signal](jetty/) is a timer created this way.
+
+```sh
+glyphry proof arcade/pip/revised.ttf 'Щука Ёж 0О!' sample.svg
+```
+
+The proof traces shaped outlines directly, with no font installation,
+browser fallback or hinting. View at 100% to compare 16, 32 and 64 px.
+Red blocks indicate missing glyphs. The SVG contains the visible artwork.
+Use synthetic text for proofs that you plan to share.
