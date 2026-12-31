@@ -95,7 +95,7 @@ def inspect(page, output, url):
                 assert ink and 0 < ink[1] < ink[3] < image.height-4, (digits,ink,image.size)
                 edges[digits] = [ink[0]+6, image.width - ink[2]-6]
                 assert min(edges[digits]) > 6
-            assert max(max(pair) - min(pair) for pair in zip(*edges.values())) <= size / 8
+            assert len(set(map(tuple, edges.values()))) == 1, (face, size, edges)
             page.mouse.move(0, 0)
             if output:
                 page.screenshot(path=output / f"{face}-{size}.png", full_page=True)

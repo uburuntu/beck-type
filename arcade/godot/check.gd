@@ -28,6 +28,7 @@ func run(game):
 		for s in ["Алёна","Але\u0308на","Юля-Ёж", "Max Fox", game.SAMPLE, "Собери звёзды!", "Олег и Паша"]:
 			game.player.text = s
 			check(game.player.text == s, "input changed")
+			check(game.missing_glyph(s).is_empty(), "false warning for " + s)
 			if s in ["Алёна", "Але\u0308на"]:
 				await capture(game, "%d-%d-name%d" % [scale,i,s.length()])
 			var line := TextLine.new()
@@ -39,6 +40,7 @@ func run(game):
 			await capture(game, "%d-%d-%06d" % [scale, i, value])
 			game.buttons[1].pressed.emit()
 		game.player.text = "Әлия"
+		check(game.missing_glyph(game.player.text).ends_with("04D8"), "missing warning")
 		await capture(game, "%d-%d-gap" % [scale,i])
 		game.buttons[0].pressed.emit()
 	for j in 3:

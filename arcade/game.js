@@ -207,16 +207,24 @@ function update() {
   $("#digits").value = $("#digits")
     .value.replace(/[^0-9]/g, "")
     .slice(0, 6);
+  const family = $("#face").value;
+  const size = $("[aria-pressed=true]").dataset.size;
   $("#score").replaceChildren(
-    ...[...$("#digits").value.padStart(6, "0")].map((n) => {
+    ...[...$("#digits").value.padStart(6, "0")].map((n, i) => {
       const slot = document.createElement("span");
       slot.textContent = n;
+      // Pin the visible score edges without changing Port's narrow 1.
+      if ((family === "port" || family === "base") && n === "1") {
+        const inset = size === "16" ? [-2, 1] : [-3, 3];
+        if (i === 0 || i === 5) {
+          slot.style.position = "relative";
+          slot.style.left = inset[i === 0 ? 0 : 1] + "px";
+        }
+      }
       return slot;
     }),
   );
-  const family = $("#face").value;
   document.body.style.setProperty("--family", family);
-  const size = $("[aria-pressed=true]").dataset.size;
   document.body.style.setProperty("--scale", size + "px");
   $("#caption").textContent =
     $("#face").selectedOptions[0].text + " · " + size + " px";

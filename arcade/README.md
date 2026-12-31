@@ -24,6 +24,11 @@ and let shaping handle decomposed ё. Inspect one script and direction at
 a time. A missing direct mark may still shape successfully. Glyph ID 0
 signals a missing shaped glyph. Browser fallback needs a separate check.
 
+Try [Moon Harvest in Godot](godot/) for a second integration. The game
+loads each TTF from bytes and checks the shaped name with system fallback
+disabled. Compare with [Apple Run in Chromium](proof/), where a system
+font can mask a missing character.
+
 ## Take a project with you
 
 Copy [pip](pip/) or [port](port/) anywhere. Keep project.json with the

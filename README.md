@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 [![Apple Run in Pip Orchard](arcade/proof/revised-32.png)](arcade/proof/)
 
-[Play locally](arcade/proof/) · [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
+[Play locally](arcade/proof/) · [Try Godot](arcade/godot/) · [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
 
 For a quick private playtest with Python alone, run
 `python3 arcade/standalone.py Apple-Run.html` and open the new file.

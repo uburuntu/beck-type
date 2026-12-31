@@ -44,8 +44,8 @@ pixels. [Port Picnic at 2×](proof/port-2x.png) shows the result.
 * Both faces directly cover all 132 required characters. Godot TextLine
   glyphs for the sample strings used only the selected face. Both spellings
   of Алёна survived LineEdit assignment and produced identical name pixels.
-  Pip lacks a direct U+0308 mapping so its advisory still appears even when
-  shaping composes ё. [Әлия](proof/gap.png) shows a genuine gap in both
+  Pip lacks a direct U+0308 mapping. The warning checks shaped glyphs
+  so both complete spellings pass. [Әлия](proof/gap.png) shows a genuine gap in both
   faces. The first character appears as a missing-glyph box.
 * In all four scores the inclusive horizontal ink bounds were 380–447 for
   Pip and 381–447 for Port. Each digit has a 12 px slot. Port's 1 needs

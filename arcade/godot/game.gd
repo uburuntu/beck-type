@@ -196,6 +196,16 @@ func landscape():
 func label(text, x, y, color, size_px = 16):
 	draw_string(font, Vector2(x,y), text, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px, color)
 
+func missing_glyph(text: String) -> String:
+	# Combining marks may compose with the base even without a direct mapping.
+	var line := TextLine.new()
+	line.add_string(text, font, 16)
+	var ts := TextServerManager.get_primary_interface()
+	for glyph in ts.shaped_text_get_glyphs(line.get_rid()):
+		if glyph.index == 0 or glyph.font_rid not in font.get_rids():
+			return "Missing glyph: U+%04X" % text.unicode_at(glyph.start)
+	return ""
+
 func _draw():
 	landscape()
 	label("Moon Harvest", 18, 42, INK, 32)
@@ -213,10 +223,6 @@ func _draw():
 	sprite(RABBIT,bunny-15,123-roundi(9*sin(hop*PI/0.16)))
 	box(0,171,480,117,INK)
 	label("Name",18,201,MINT)
-	var missing := ""
-	for c in player.text:
-		if not font.has_char(c.unicode_at(0)):
-			missing = "No direct glyph: U+%04X" % c.unicode_at(0)
-			break
+	var missing := missing_glyph(player.text)
 	label(SAMPLE if missing.is_empty() else missing, 19,231,
 		Color("c2bce5") if missing.is_empty() else PINK)

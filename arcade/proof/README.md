@@ -30,11 +30,12 @@ another line at that size. Allow the wrap in menus.
 
 The score has six centered 0.75 em slots. In [the measurements](report.json)
 each score maps to a pair of inset distances in pixels from the left and
-right edges of its field to the first and last bright ink. Pip's edges
-stay still for all four samples. Port's narrow 1 leaves up to two extra
-pixels at 16 px and three at 32 px. The slot centers and field width stay
-fixed. This keeps the digits in their columns without changing the source
-advances.
+right edges of its field to the first and last bright ink. Both faces keep
+their edges fixed for all four samples. Centering Port’s narrow 1 in
+every slot initially left up to three extra pixels at the edges.
+Apple Run now offsets an outer 1 toward its field edge by one or two
+pixels at 16 px and three at 32 px. These offsets were measured in
+Chromium at DPR 1. Check them again in other renderers.
 
 ## Replay
 
