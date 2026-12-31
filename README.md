@@ -2,29 +2,11 @@
 
 [**Collection**](https://type.rmbk.me/) · [**Draw with Signal**](https://type.rmbk.me/signal/) · [**Try Wayline**](https://type.rmbk.me/wayline/) · [**Narrow**](https://type.rmbk.me/wayline-narrow/) · [**Fit Pairwise**](https://type.rmbk.me/pairwise/) · [**Feature mixer**](https://type.rmbk.me/pairwise/#mixer) · [Toolkit](toolkit/README.md) · [Roadmap](PLAN.md) · [Design](DESIGN.md)
 
-Beck Type is a toolkit for creating fonts, checking their behavior and publishing interactive specimens. Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
+**Help people turn a brief into a font they can use, trust and refine in their own project.**
 
-## Maintain an existing font
+Start with a request to your agent or open the editor yourself. Try the actual file, keep the editable project and come back to change a single detail.
 
-[Install the standalone Beck CLI](toolkit/beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. See the [same-source comparisons](qa/projects/) for Fira Code, JetBrains Mono and Roboto Mono. With a checkout and uv, start here.
-
-```sh
-./beck project describe
-./beck project inspect vendor/plexmono/IBMPlexMono-Regular.ttf --language uk
-```
-
-## [Take the 15-minute font challenge](https://type.rmbk.me/challenge/)
-
-The night shift needs a zero that stands apart from O in a tide log. Draw one, compare it at 16 px and send a colleague an [editable link or kit](toolkit/workbench/#share-a-font). A week later, [tell us whether either of you chose it again](https://type.rmbk.me/challenge/#follow-up). Anyone can try this without an account. Submitting a public report requires GitHub.
-
-## Start with a working font
-
-[**Open the workbench**](https://type.rmbk.me/workbench/) or [save the offline editor](https://type.rmbk.me/workbench/workbench.html). Choose a font below, test your own text, then open the saved drawings in the editor. The ZIP includes a desktop TTF, web WOFF2, editable project, interactive proof and license.
-
-| Design | Try it | Customize | Download |
-|---|---|---|---|
-| Survey Pike | [Field notes and measurements](https://type.rmbk.me/survey-pike/) | [Edit six drawings](https://type.rmbk.me/workbench/?font=survey-pike) | [Font kit](https://type.rmbk.me/survey-pike/SurveyPike.zip) |
-| Saltmarsh Ledger | [Codes and numeric columns](https://type.rmbk.me/saltmarsh-ledger/) | [Edit the slashed zero](https://type.rmbk.me/workbench/?font=saltmarsh-ledger) | [Font kit](https://type.rmbk.me/saltmarsh-ledger/SaltmarshLedger.zip) |
+Our first design trial asks whether a [name typed in another script](references/MERIDIAN.md) can keep the same visual character. The [roadmap](PLAN.md) and [intent proposal](INTENTS.md) also cover drawing a new font from scratch, including a cheerful pixel face for a game. The commands below work with the available starting fonts and projects.
 
 ## Give an agent one skill
 
@@ -40,6 +22,28 @@ From a checkout with [uv](https://docs.astral.sh/uv/) you can also run the [head
 ./beck agent
 node dist/beck.cjs list
 node dist/beck.cjs build --from saltmarsh-ledger --variant g=1 --name "Tide Book" --out dist/tide
+```
+
+## Start with a working font
+
+[**Open the workbench**](https://type.rmbk.me/workbench/) or [save the offline editor](https://type.rmbk.me/workbench/workbench.html). Choose a font below, test your own text, then open the saved drawings in the editor. The ZIP includes a desktop TTF, web WOFF2, editable project, interactive proof and license.
+
+| Design | Try it | Customize | Download |
+|---|---|---|---|
+| Survey Pike | [Field notes and measurements](https://type.rmbk.me/survey-pike/) | [Edit six drawings](https://type.rmbk.me/workbench/?font=survey-pike) | [Font kit](https://type.rmbk.me/survey-pike/SurveyPike.zip) |
+| Saltmarsh Ledger | [Codes and numeric columns](https://type.rmbk.me/saltmarsh-ledger/) | [Edit the slashed zero](https://type.rmbk.me/workbench/?font=saltmarsh-ledger) | [Font kit](https://type.rmbk.me/saltmarsh-ledger/SaltmarshLedger.zip) |
+
+## [Take the 15-minute font challenge](https://type.rmbk.me/challenge/)
+
+The night shift needs a zero that stands apart from O in a tide log. Draw one, compare it at 16 px and send a colleague an [editable link or kit](toolkit/workbench/#share-a-font). A week later, [tell us whether either of you chose it again](https://type.rmbk.me/challenge/#follow-up). Anyone can try this without an account. Submitting a public report requires GitHub.
+
+## Maintain an existing font
+
+[Install the standalone Beck CLI](toolkit/beck_cli/) to check an existing build or compile trusted Glyphs, UFO and Designspace sources in your own repository. Compare mapped outlines and advances, enforce HarfBuzz examples and review Cyrillic coverage. See the [same-source comparisons](qa/projects/) for Fira Code, JetBrains Mono and Roboto Mono. With a checkout and uv, start here.
+
+```sh
+./beck project describe
+./beck project inspect vendor/plexmono/IBMPlexMono-Regular.ttf --language uk
 ```
 
 ## Draw a font in the browser
@@ -327,3 +331,5 @@ Pairwise reading profiles include basic Latin text and selected accents and symb
 | Source Sans 3 3.052, Paul D. Hunt and contributors | [Google Fonts blob d259aa4](https://github.com/google/fonts/tree/main/ofl/sourcesans3) | [Source Sans 3 OFL](vendor/ss3/OFL.txt) |
 
 The fonts and their derivatives use SIL Open Font License 1.1. Keep their license and copyright notices with redistributed files. IBM reserves the name “Plex” and Adobe reserves “Source”. Signal, Wayline and Wayline Narrow each install as a separate family with Regular and Bold styles. Pairwise menu names use `Beck Pairwise`, the series letter (A for four-form Inter, B for Source Sans 3, X for ten-form Inter, R for adaptive reading, C for adaptive coding, M for IBM Plex Mono) and the profile ID. A software license has yet to be selected.
+
+For the open books, pinned upstream projects and examples behind development decisions, see the [reference guide](references/README.md). Follow the [reuse checklist](references/REUSE.md) when bringing in third-party code or art.

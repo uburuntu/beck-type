@@ -1,12 +1,26 @@
 # Working on Beck Type
 
-Our vision is **remarkable fonts, exceptional engineering, and a toolkit other people want to adopt**.
+Help people turn a brief into a font they can use, trust and refine in their own project.
 
-Start with what the reader should see. Make the smallest useful feature real in the font, prove what changed and what stayed still, then make the next family easier to build. Treat Pairwise as the place to demonstrate mixing and matching compatible features. Use Wayline to test contextual typography and Signal to test visual encodings in plain text.
+## Start with the creator
 
-## Test replacement in the maintainer’s repository
+Read [PLAN.md](PLAN.md) for current priorities. When developing the creator workflow, follow the [standalone brief](INTENTS.md). Start with the words the creator will see and the size and app where they will see them. Make a useful choice, show it in context, and keep the next edit possible. Treat proposals as design input. Only advertise working operations in [SKILL.md](SKILL.md).
 
-For a downstream repository, start with the [maintainer CLI](toolkit/beck_cli/) and [migration controls](qa/projects/). Run the wheel smoke test and use the build extra for source operations. For toolkit changes, name the downstream step someone could retire. Check an unmodified external source or a small faithful fixture, a nearby control, and a deliberate failure. Compare at the same revision and record what Beck still delegates. Keep collection commands, the standalone maintainer CLI and the browser workbench distinct. A passing alphabet check does not establish native-language quality. Keep owner authorization, licensing and reader review separate from engineering readiness.
+Keep model calls in the creator’s external agent. It can adapt licensed artwork, draw from scratch or use an optional image reference. Give it a deterministic CLI with inspectable inputs, editable artwork, stable diagnostics and checks on actual artifacts. Keep fonts usable without Beck at runtime. Require a positive example, a nearby unchanged control and a deliberate failure. A passing alphabet or lint check cannot establish design quality.
+
+## Look for an existing solution first
+
+Read [references/README.md](references/README.md) for task notes. Use the [selective clone command](references/SOURCES.md#clone-only-what-you-need) to fetch pinned books or implementations into a sibling directory. For example, use `TakWolf/pixel-font-builder fonttools/fonttools` as its arguments to compare grid export options. Do not commit reference trees or depend on them at build time.
+
+When a useful upstream implementation can legally be incorporated and shipped, take the code you need, including a whole module, and develop it independently. Preserve attribution and an import record. Beck owns subsequent changes. Upstream synchronization is optional. Read [reuse and provenance](references/REUSE.md) before importing anything. Keep the licenses for software, font sources and written material separate.
+
+## Check who can type what
+
+Let the project and creator determine coverage. Consider dynamic text such as names even on a single-language surface. Preserve usable source coverage where practical, report other supported scripts and test [unexpected fallback](references/MERIDIAN.md) in the target application. A deliberate companion is a design choice. A silent substitution is a defect for a required script.
+
+## When the task is maintainer migration
+
+For a downstream repository, start with the [maintainer CLI](toolkit/beck_cli/) and [migration controls](qa/projects/). Name the downstream step someone could retire. Run the wheel smoke test and use the build extra for source operations. Compare an unmodified external source or a small faithful fixture at the same revision. Record what Beck still delegates. Keep collection commands, the standalone CLI and the browser workbench distinct. Preserve the maintainer’s fallback. Creator tasks can use these capabilities without replacing anyone’s pipeline.
 
 ## Make a font for someone
 
@@ -16,7 +30,7 @@ When the runner, templates, source or sample drawings change, review the `./beck
 
 ## Keep the project legible
 
-- Start with [PLAN.md](PLAN.md). Choose the next unblocked acceptance check that serves the request. A proposal is a direction, not authorization to publish or spend money.
+- Choose the next unblocked acceptance check that serves the request. Publishing or spending money requires specific authorization.
 - Keep one owner for each fact. [README.md](README.md) is the quickest working path, [the toolkit guide](toolkit/README.md) owns integration contracts, family guides own behavior and limits, [DESIGN.md](DESIGN.md) owns visual review and [SCOPE.md](SCOPE.md) preserves the original rationale.
 - When work changes a command, contract, route or release state, update its owner and the affected links, examples and tests in the same change. Run the documented path from a clean checkout when setup changes. Promote recurring discoveries into a test or a short instruction here. Retire obsolete instructions when their reason disappears.
 - Update [the plan](PLAN.md) when a milestone changes. Link the evidence, distinguish partial delivery from completion, and leave a concrete next check. Correct stale guidance at its source. Keep history in Git instead of appending a running diary.
