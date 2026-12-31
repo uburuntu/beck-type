@@ -12,6 +12,12 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 [Play locally](arcade/proof/) · [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Deliver a web font](WEB.md)
 
+For a quick private playtest with Python alone, run
+`python3 arcade/standalone.py Apple-Run.html` and open the new file.
+It includes the playable scene, editable player name and score, four
+font choices and the notices. Pip Orchard's proposed terms need owner
+review before redistribution. Port Picnic is an OFL derivative.
+
 ## Develop Glyphry
 
 Install [rustup](https://rustup.rs/) and [uv](https://docs.astral.sh/uv/).

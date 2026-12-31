@@ -36,3 +36,36 @@ The [compatibility CLI](toolkit/beck_cli/) remains installable as `beck`. Its wh
 A creator might want a custom stroke rule, spacing strategy or project-specific check. First see whether an editable recipe or ordinary SDK call suffices. When independent modules earn a stable interface, prefer a versioned request and a proposed edit or diagnostic. The SDK validates the result against the same protected areas and constraints as a built-in operation.
 
 Loading a project should never execute embedded code by surprise. Make execution opt-in, declare capabilities, record module identity, version, inputs and accepted output, and keep failures recoverable. Test replay without the module and rejection of an out-of-scope edit. Choose a runtime and isolation strategy once real extension workloads establish the requirements. No plugin ABI is promised today.
+
+## Current creator interfaces
+
+The project directory contains the inputs needed to rebuild a design.
+The [game walkthrough](arcade/) describes both JSON formats. A private
+grid draft starts with RIGHTS.txt. The repair and web paths require
+pinned inputs. A notice digest establishes identity, not licensing
+permission. The [web procedure](WEB.md) covers the CSS alias and
+the generated delivery directory.
+
+| Task | SDK call | CLI |
+| --- | --- | --- |
+| Start or open a drawing page | `init`, `studio::page` | `init`, `studio` |
+| Preview a direct tile | `grid::terminal` | `show` |
+| Draft and apply a change | `propose`, `apply` | `propose`, `apply` |
+| Compile a project | `build` | `build` |
+| Check shapes and fallback risk | `inspect`, `proof::svg` | `inspect`, `proof` |
+| Compare default mapped drawings and widths | `compare::fonts` | `compare` |
+| Deliver a web kit | `web::export` | `web` |
+| Check the isolated Python environment | `doctor` | `doctor` |
+
+Use `cargo doc --locked -p glyphry --no-deps` for the API and a tested
+Rust example. For a local binary use `glyphry guide`. The [process
+clients](bindings/) run commands without shell interpolation.
+
+The grid source is authoritative. A conditional proposal records the
+target and resolved rows. Apply compares both with the current source,
+checks every other tile after resolving links, compiles in memory and
+reopens the result. It replaces only the target JSON value or inserts a
+new key. Writers lock project.json while active. This lock is advisory,
+and source and export have separate file replacements. After a crash
+rebuild from art.json. External edits to a binary alone do not survive a
+build. Use separate destinations for releases and compare their files.

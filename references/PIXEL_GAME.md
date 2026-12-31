@@ -36,7 +36,7 @@ A fresh agent with only the brief, project and public instructions is a strong t
 
 The [upstream variable file](https://github.com/googlefonts/Pixelify-Sans/blob/39df74aba80df8157546034b878e8be1eb565ced/fonts/variable/PixelifySans%5Bwght%5D.ttf) has 574 Unicode mappings. The missing Russian capitals are **О (U+041E)** and **П (U+041F)**. In a local Chromium 158 test on Linux, Liberation Sans drew two glyphs in `Олег и Паша`, while Pixelify Sans drew the other nine. `Алёна` stayed entirely in Pixelify Sans.
 
-A separate FontTools experiment at weight 400 copied the Latin O outline to a Cyrillic mapping and constructed П using the lowercase п and capital Н as references. Chromium used that derivative for all eleven glyphs. The Ә in `Әлия` still fell back. This observation motivates the trial. Glyphry has yet to reproduce it. Fallback family names can vary by system.
+A separate FontTools experiment at weight 400 copied the Latin O outline to a Cyrillic mapping and constructed П using the lowercase п and capital Н as references. Chromium used that derivative for all eleven glyphs. The Ә in `Әлия` still fell back. Glyphry now [reproduces both observations](../arcade/proof/) in Chromium 156 on Linux with the [Port Picnic repair](../arcade/port/). Fallback family names can vary by system.
 
 Use the [selective checkout](SOURCES.md#clone-only-what-you-need) with `googlefonts/Pixelify-Sans` if the pinned source is useful. From the repository root, check that input independently.
 
