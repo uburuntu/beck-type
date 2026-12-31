@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg
+   width="884"
+   height="1000"
+   viewBox="0 0 884 1000"
+   version="1.1"
+   id="svg1"
+   sodipodi:docname="cutting.svg"
+   xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+   xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1" />
+  <sodipodi:namedview
+     id="namedview1"
+     pagecolor="#ffffff"
+     bordercolor="#000000"
+     borderopacity="0.25"
+     inkscape:showpageshadow="2"
+     inkscape:pageopacity="0.0"
+     inkscape:pagecheckerboard="0"
+     inkscape:deskcolor="#d1d1d1" />
+  <title
+     id="title1">Orbit Ticket • OО</title>
+  <g
+     id="face"
+     transform="translate(56,120)"
+     fill="#10151e"
+     fill-rule="evenodd">
+    <path
+       id="ink"
+       d="M 318 -8 C 90 -8 0 82 0 308 L 0 412 C 0 558.53823 37.905281 647.83929 126.66602 692.5625 L 184.22852 546.69531 C 162.94967 520.31103 156 479.10046 156 418 L 156 302 C 156 176 185 134 310 134 L 462 134 C 482.50161 134 500.18599 135.26406 515.81836 137.70898 L 569.33789 2.0878906 C 535.64692 -4.7286761 497.32948 -8 454 -8 L 318 -8 z M 645.33398 27.4375 L 587.77148 173.30469 C 609.05033 199.68897 616 240.89954 616 302 L 616 418 C 616 544 587 586 462 586 L 310 586 C 289.49839 586 271.81401 584.73594 256.18164 582.29102 L 202.66211 717.91211 C 236.35308 724.72868 274.67052 728 318 728 L 454 728 C 682 728 772 638 772 412 L 772 308 C 772 161.46177 734.09472 72.160707 645.33398 27.4375 z " />
+  </g>
+</svg>

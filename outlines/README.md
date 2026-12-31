@@ -89,6 +89,10 @@ glyphry preview outlines/foamline/fonts wave.json "TIDE / ПРИЛИВ 01–09" 
 
 [![The trading card shop with split letters and diamond zeros](orbit/shop.png)](orbit/saturn.svg)
 
+[Prepare all 22 grouped page originals](orbit/editor/) or try just two
+revisions. Only the original И and ◆ use live strokes. The two new pages
+need no external editor.
+
 The first revision splits Latin **O** and Cyrillic **О**. The second puts
 a diamond inside the number **0**. The [shop checks](orbit/CHECKS.md)
 verify the three designs and measure eleven prices at four sizes.

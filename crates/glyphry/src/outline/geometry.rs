@@ -67,7 +67,7 @@ fn outline(pen: &Pen) -> BezPath {
     path
 }
 
-fn check_commands(d: &str) -> Result<(), String> {
+pub(super) fn check_commands(d: &str, stroke: bool) -> Result<(), String> {
     // svgtypes accepts some trailing commas and inserts implicit moves after
     // closePath. A malformed inner contour must not turn into a filled glyph.
     if d.split(',').skip(1).any(|s| {
@@ -84,6 +84,19 @@ fn check_commands(d: &str) -> Result<(), String> {
         let raw = op.map_err(|_| "invalid SVG path data")?;
         if open == matches!(raw, Raw::MoveTo { .. }) {
             return Err("start each contour with M and close it with Z".into());
+        }
+        if stroke
+            && (matches!(raw, Raw::MoveTo { .. }) && i > 0
+                || !matches!(
+                    raw,
+                    Raw::MoveTo { .. }
+                        | Raw::LineTo { .. }
+                        | Raw::HorizontalLineTo { .. }
+                        | Raw::VerticalLineTo { .. }
+                        | Raw::ClosePath { .. }
+                ))
+        {
+            return Err("use one straight-segment centerline per stroke. Convert curved strokes to paths in the editor".into());
         }
         if let Raw::EllipticalArc {
             rx,
@@ -102,14 +115,14 @@ fn check_commands(d: &str) -> Result<(), String> {
         }
         open = !matches!(raw, Raw::ClosePath { .. });
     }
-    if open {
+    if open && !stroke {
         return Err("close each path with Z".into());
     }
     Ok(())
 }
 
 pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<Drawing, String> {
-    check_commands(d)?;
+    check_commands(d, false)?;
     let convert = |x: f64, y: f64| -> Result<Point, String> {
         let p = Point::new(x, f64::from(page.baseline) - y);
         if !p.is_finite() || p.x.abs() > 16000. || p.y.abs() > 16000. {

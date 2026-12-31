@@ -2,6 +2,7 @@
 //! including any Unicode characters that share it.
 mod contours;
 mod geometry;
+pub mod prepare;
 mod source;
 mod svg;
 mod verify;

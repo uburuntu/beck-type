@@ -98,17 +98,7 @@ fn length(root: Node<'_, '_>, key: &str) -> Result<u16, String> {
     Ok(n as u16)
 }
 
-pub(super) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
-    if svg.len() > 256 * 1024 {
-        return Err("SVG exceeds 256 KiB per glyph".into());
-    }
-    let doc =
-        roxmltree::Document::parse(svg).map_err(|e| format!("invalid SVG near {}", e.pos()))?;
-    let root = doc.root_element();
-    if !root.has_tag_name((SVG, "svg")) || doc.descendants().any(|n| n.is_pi()) {
-        return Err("expected a Plain SVG document without processing instructions".into());
-    }
-    allowed(root, &["width", "height", "viewBox", "version", "id"])?;
+pub(super) fn page_width(page: &Page, root: Node<'_, '_>) -> Result<u16, String> {
     let width = length(root, "width")?;
     let view = root
         .attribute("viewBox")
@@ -132,6 +122,21 @@ pub(super) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
             page.height, page.top, width, page.height
         ));
     }
+    Ok(width)
+}
+
+pub(super) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
+    if svg.len() > 256 * 1024 {
+        return Err("SVG exceeds 256 KiB per glyph".into());
+    }
+    let doc =
+        roxmltree::Document::parse(svg).map_err(|e| format!("invalid SVG near {}", e.pos()))?;
+    let root = doc.root_element();
+    if !root.has_tag_name((SVG, "svg")) || doc.descendants().any(|n| n.is_pi()) {
+        return Err("expected a Plain SVG document without processing instructions".into());
+    }
+    allowed(root, &["width", "height", "viewBox", "version", "id"])?;
+    let width = page_width(page, root)?;
     let mut path = None;
     for child in root.children().filter(|n| !inert(*n)) {
         if (child.has_tag_name((SVG, "title")) && child.children().all(|n| n.is_text()))

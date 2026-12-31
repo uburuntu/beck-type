@@ -20,6 +20,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...]  Review one or more SVG edits
   propose DIR CHANGES.json         Propose a set of drawings together
@@ -111,7 +112,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","init","studio","proof","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -165,6 +166,14 @@ fn run(args: &[&str]) -> Result<Value, String> {
             &read(rules)?,
             &read(changes)?
         )?)),
+        ["prepare", dir, dest, inputs @ ..] if !inputs.is_empty() => {
+            use glyphry::outline::prepare::{Strokes, stage};
+            let (files, strokes) = match inputs {
+                [files @ .., "--inkscape"] => (files, Strokes::Inkscape),
+                _ => (inputs, Strokes::Reject),
+            };
+            stage(Path::new(dir), Path::new(dest), files, strokes)
+        }
         ["propose", dir, pairs @ ..]
             if pairs.len() >= 2 && glyphry::outline::is_outline(Path::new(dir))? =>
         {
@@ -234,6 +243,7 @@ fn command_help(name: &str) -> bool {
     let topic = match name {
         "web-plan" | "web" => "# Web kit",
         "inspect" | "proof" => "# Reports",
+        "prepare" => "# Draw smooth letters",
         "anchors" => "# Attach an existing mark",
         "derive" => "# Derive related styles",
         "compose" | "accents" => "# Share accents",

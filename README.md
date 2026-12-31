@@ -92,7 +92,8 @@ Look inside the zeros. [Foamline](outlines/#foamline) curls a wave
 into the date. [Orbit Ticket](outlines/#orbit-ticket) repeats the
 currency symbol in the price. Each started as 22 editable SVG drawings.
 [Try a redraw](outlines/) or run `glyphry init flare Flare --outline`
-to start a private display face.
+to start a private display face. [Keep groups and strokes in the originals](outlines/orbit/editor/)
+or [redraw three letters on a lemonade cart](outlines/fizz/).
 
 ## Interactive type specimen
 

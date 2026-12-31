@@ -26,7 +26,7 @@ pub(super) struct Source {
     pub fingerprint: String,
 }
 
-fn filename(name: &str) -> bool {
+pub(super) fn filename(name: &str) -> bool {
     name.strip_suffix(".svg").is_some_and(|stem| {
         !stem.is_empty()
             && stem.len() <= 120
@@ -92,6 +92,14 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
     Ok(())
 }
 
+impl Design {
+    pub fn load(data: &[u8], p: &Project) -> Result<Self, String> {
+        let design: Self = parse(data, "outline.json")?;
+        check(&design, p)?;
+        Ok(design)
+    }
+}
+
 impl Source {
     pub fn load(dir: &Path, p: &Project) -> Result<Self, String> {
         if p.kind != "outline" || p.copyright.is_empty() {
@@ -102,8 +110,7 @@ impl Source {
             return Err("conflict: project changed while reading outline inputs".into());
         }
         let manifest = read(dir, "outline.json")?;
-        let design: Design = parse(&manifest, "outline.json")?;
-        check(&design, p)?;
+        let design = Design::load(&manifest, p)?;
         let art = dir.join("art");
         if !art.symlink_metadata().is_ok_and(|m| m.is_dir()) {
             return Err("expected an art directory in the outline project".into());

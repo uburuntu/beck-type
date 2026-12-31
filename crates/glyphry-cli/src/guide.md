@@ -51,6 +51,15 @@ The width sets the advance. In outline.json a key like "OО" means the same
 drawing serves both Latin O and Cyrillic О. Propose with the entire key.
 Repeat the key and file to revise several pages together, for example
 glyphry propose flare A arch.svg 0 flare/diamond.svg > pair.json.
+For grouped artwork with transforms, make a review copy first.
+
+    glyphry prepare flare ready arch.svg
+    glyphry propose flare A ready/arch.svg > arch.json
+
+Include more SVG files in the prepare command to convert them together.
+Use one opaque ink and keep separate shapes apart. Append --inkscape
+to expand straight-segment strokes using Inkscape on PATH. Check the
+prepared pages against the originals before accepting the proposal.
 Read the generated README.md for spacing, new letters and kerning.
 
 # Conditional revision
