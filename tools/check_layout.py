@@ -156,6 +156,17 @@ def proof(binary, path, text, flags, directory):
     return data, ET.parse(svg)
 
 
+def check_paths(binary, path, text, flags, report, svg):
+    drawing = json.loads(subprocess.check_output([binary, "paths", path, text, *flags]))
+    paths = drawing.pop("paths")
+    assert drawing == report
+    assert paths.keys() == {str(g["id"]) for g in report["glyphs"]}
+    for g, element in zip(report["glyphs"], svg.iterfind(".//{*}path"), strict=True):
+        d = paths[str(g["id"])]
+        assert (d is None) == (not g.get("ink"))
+        assert (d or "") == element.get("d")
+
+
 def check_ink_and_ranges(label, report, font, paths):
     # Check the actual origin in the SVG, not just the placement in JSON.
     transforms = [path.attrib["transform"] for path in paths.iterfind(".//{*}path")]
@@ -192,6 +203,8 @@ def blank_outline_control(binary, root):
             face.save(path)
         report, svg = proof(binary, path, "A \u200d", [], folder)
         assert not report["shaped_missing"] and report["unrendered"] == [0], report
+        bad = subprocess.run([binary, "paths", path, "A \u200d"], capture_output=True)
+        assert bad.returncode == 1 and not bad.stdout and "outlines" in json.loads(bad.stderr)["error"]
         assert [r.get("stroke") for r in svg.iterfind(".//{*}rect[@stroke]")] == ["#ed8810"]
 
 
@@ -212,6 +225,7 @@ def main():
         with TemporaryDirectory() as directory:
             rendered, svg = proof(args.binary.resolve(), path, text, flags, Path(directory))
             assert rendered == report and not report["unrendered"]
+            check_paths(args.binary.resolve(), path, text, flags, report, svg)
             check_ink_and_ranges(text, report, hb.Font(hb.Face(path.read_bytes())), svg)
         actual = [tuple(g[key] for key in fields) for g in report["glyphs"]]
         if expected != actual or report["shaped_missing"] or any(g[0] == 0 for g in expected):

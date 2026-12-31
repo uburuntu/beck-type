@@ -1,27 +1,6 @@
 //! Render a single-line label from real outlines without system fallback.
 use super::label::{self, Options, Report};
 use std::fmt::Write;
-use ttf_parser::{GlyphId, OutlineBuilder};
-
-#[derive(Default)]
-pub(crate) struct Path(pub(crate) String);
-impl OutlineBuilder for Path {
-    fn move_to(&mut self, x: f32, y: f32) {
-        write!(self.0, "M{x} {y}").unwrap()
-    }
-    fn line_to(&mut self, x: f32, y: f32) {
-        write!(self.0, "L{x} {y}").unwrap()
-    }
-    fn quad_to(&mut self, x1: f32, y1: f32, x: f32, y: f32) {
-        write!(self.0, "Q{x1} {y1} {x} {y}").unwrap()
-    }
-    fn curve_to(&mut self, x1: f32, y1: f32, x2: f32, y2: f32, x: f32, y: f32) {
-        write!(self.0, "C{x1} {y1} {x2} {y2} {x} {y}").unwrap()
-    }
-    fn close(&mut self) {
-        self.0.push('Z')
-    }
-}
 
 /// Draw three integer scales with automatic paragraph direction. The
 /// result contains only shaped paths and geometry. Use [render] to specify
@@ -43,12 +22,7 @@ pub(crate) fn panel(
     options: Options<'_>,
     scope: &str,
 ) -> Result<(String, Report, i64, i64), String> {
-    if text.is_empty() || text.chars().count() > 256 {
-        return Err("expected a single label of 1–256 printable characters".into());
-    }
-    let data = super::sfnt(bytes)?;
-    let mut face = rustybuzz::Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
-    let report = label::layout(&mut face, bytes, text, options)?;
+    let label::Drawing { report, paths } = label::Drawing::for_proof(bytes, text, options)?;
     let em = f64::from(report.upem);
     let mut ink = String::new();
     let mut left = 0;
@@ -77,8 +51,6 @@ pub(crate) fn panel(
             right = right.max(x + w + i64::from(stroke));
             write!(ink, r#"<rect x="{x}" y="0" width="{w}" height="{h}" fill="none" stroke="{color}" stroke-width="{stroke}"/>"#).unwrap();
         } else {
-            let mut path = Path::default();
-            face.outline_glyph(GlyphId(g.id), &mut path);
             if let Some([l, b, r, t]) = g.ink {
                 left = left.min(l);
                 right = right.max(r);
@@ -88,7 +60,7 @@ pub(crate) fn panel(
             write!(
                 ink,
                 r#"<path transform="translate({origin} {y})" d="{}"/>"#,
-                path.0
+                paths[&g.id].as_deref().unwrap_or_default()
             )
             .unwrap();
         }

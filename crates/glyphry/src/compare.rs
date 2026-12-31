@@ -1,7 +1,7 @@
 //! Compare direct default-instance artwork and metrics by Unicode scalar.
 //! Does not compare shaping, instructions, names or unencoded alternates.
 mod text;
-use crate::{digest, label::LineMetrics, proof::Path, sfnt, web::codes};
+use crate::{digest, label::LineMetrics, path::Path, sfnt, web::codes};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 pub use text::{Differences, Placement, PositionChange, Sample, placement};

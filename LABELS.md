@@ -22,6 +22,39 @@ labels**. Change the direction and watch the position of the clock and
 fare. The live row uses a locally installed font. The outlines keep their
 original shapes even when the browser cannot find that font.
 
+## Set a label in your own illustration
+
+Get the report and the actual curves in one call. In Rust use
+`glyphry::label::paths`. For a 48 px title at (20, 80) on an SVG canvas,
+this Node example prints the group that goes inside the illustration.
+
+```js
+const { execFileSync } = require("node:child_process");
+const { glyphs, paths, upem } = JSON.parse(execFileSync("glyphry", [
+  "paths", "vendor/inter/roman.ttf", "Повтор Mā́ra", "--axis", "wght=620"
+]));
+const s = 48 / upem;
+console.log(`<g transform="translate(20 80) scale(${s} ${-s})">`);
+for (const g of glyphs) {
+  const d = paths[g.id];
+  if (d !== null) console.log(`<path transform="translate(${g.x} ${g.y_offset})" d="${d}"/>`);
+}
+console.log("</g>");
+```
+
+The JSON adds one local path per distinct glyph ID at the selected
+variation settings. Keys are decimal strings. Glyph IDs are local to
+the font. A null value means a blank, including a covered cell in a
+ligature. The x coordinate already includes the horizontal offset and
+preceding advances. Flip y once at the group level. Keep the visual order
+and move all glyphs in a cluster together on a curve.
+
+Try [a curved title](outlines/fizz/booth.cjs) or [a specimen with repeated
+letters](outlines/knotbit/specimen.cjs). For each call, supply one line of
+1–256 Unicode scalars. A missing shaped glyph or a visible letter with no
+outline fails the call. Diagnose it with `proof`. Check the font license
+before sharing a drawing that includes its outlines.
+
 ## Compare two exports
 
 A drawing change and a spacing change are different questions. Use

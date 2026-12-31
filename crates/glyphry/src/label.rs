@@ -2,6 +2,8 @@
 //! Byte offsets always refer to the original UTF-8 input. Runs and glyphs
 //! are in visual order. All ranges are half-open.
 mod blanks;
+mod drawing;
+pub use drawing::{Drawing, paths};
 pub(crate) mod placement;
 pub use placement::{MarkReview, Reason};
 mod scripts;
@@ -140,7 +142,7 @@ pub fn inspect(bytes: &[u8], text: &str, options: Options<'_>) -> Result<Report,
     layout(&mut face, bytes, text, options)
 }
 
-pub(crate) fn layout(
+fn layout(
     face: &mut Face<'_>,
     bytes: &[u8],
     text: &str,

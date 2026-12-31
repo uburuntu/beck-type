@@ -341,6 +341,23 @@ Try http://127.0.0.1:8000/ in your browser while running
 Deploy font.css, font.woff2 and OFL.txt together. Keep the editable source
 and recipe. The CSS alias does not change the internal family name.
 
+# Set a label in your own illustration
+
+    glyphry paths face.ttf 'ИГРА 00' > title.json
+    glyphry paths variable.woff2 'AV 03' --axis wght=680 --feature tnum=1
+
+Use the flags from inspect. This returns the inspection report plus paths,
+a map from decimal glyph ID to SVG path data in local font units. Iterate
+glyphs in the given order. Translate paths[g.id] by (g.x, g.y_offset).
+The x already includes x_offset. A null path is a blank. Its advance has
+already been counted. Wrap the group in translate(left baseline) scale(s -s)
+where s is your font size divided by upem. Keep a whole byte..byte_end
+cluster together when bending a title around a curve.
+
+Provide 1–256 Unicode scalars on one line. Missing shaped glyphs or
+undrawable letters fail. Use inspect or proof to locate the gap. Check
+the font terms before distributing outlined text.
+
 # Reports
 
 Shape a single horizontal label. Scripts and directions can mix.

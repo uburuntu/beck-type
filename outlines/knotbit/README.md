@@ -37,7 +37,8 @@ SVGs are independent of that recipe.
 
 To make a new set of posters with your revised TTF, run
 `node outlines/knotbit/specimen.cjs puzzle/Knotbit.ttf plates`.
-It uses Glyphry on PATH to position the lettering. Open any SVG in
+It uses [Glyphry on PATH](../../LABELS.md#set-a-label-in-your-own-illustration)
+to place each outline at its shaped position. Open any SVG in
 `plates/` without installing the font. To make a PNG, try
 `inkscape plates/knotbit.svg -o knotbit.png`.
 

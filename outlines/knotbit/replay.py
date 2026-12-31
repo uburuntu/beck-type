@@ -33,6 +33,19 @@ def compare(binary, before, after, samples, match):
     return report
 
 
+def posters(binary, final, work):
+    # These are the artist's original SVGs, rendered before moving to paths.
+    expected = {
+        "knotbit": "95c8b1d47120c2f4204fd45651642e7630a8ed3bdd7c16dd6c3c5bdfa03179bd",
+        "mixed": "a6782b36f673ce04e0b1ea94daa7e0a16a47effb70f12be73b388f8e8f2996e7",
+        "repertoire": "96a32108ae8fb51962f19dbf3960572ff9a1114596eb5485f53800801cba63bb",
+    }
+    out = work / "plates"
+    subprocess.run(["node", HERE / "specimen.cjs", final, out, binary.resolve()], check=True)
+    for name, digest in expected.items():
+        check(sha256((out / f"{name}.svg").read_bytes()).hexdigest() == digest, f"{name} differs")
+
+
 def replay(binary, work):
     recipe = HERE / "fonts" / "recipe.cjs"
     original = work / "original"
@@ -61,6 +74,7 @@ def replay(binary, work):
     final = build(project)
     data = final.read_bytes()
     check(sha256(data).hexdigest() == EXPECTED, "unexpected Knotbit export")
+    posters(binary, final, work)
     direct = json.loads(subprocess.check_output([binary, "compare", plain, final]))
     check(
         direct["unchanged"] == 117 and not any(direct["changes"].values()), "kerning changed glyphs"

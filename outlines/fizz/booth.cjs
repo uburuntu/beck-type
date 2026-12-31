@@ -1,4 +1,4 @@
-// The only type here comes from glyphry proof of our final TTF.
+// The only type here comes from glyphry paths on our final TTF.
 // Leave coordinates in font units under a scale so the SVG can be reworked by hand.
 const fs = require("node:fs");
 const c = {
@@ -86,25 +86,39 @@ const bubble = (x, y, r) =>
         "M-" + 0.66 * r + " 0 Q-" + 0.61 * r + " -" + 0.5 * r + " -" + 0.2 * r + " -" + 0.66 * r,
       ),
   );
+const { execFileSync } = require("node:child_process");
+const [font, binary = "glyphry"] = process.argv.slice(2);
+if (!font) throw Error("Expected a Paper Fizz TTF");
 function type(title, x, baseline, width, curve, track, rotate, layers) {
-  const m = JSON.parse(fs.readFileSync("proofs/" + title + ".json"));
-  const svg = fs.readFileSync("proofs/" + title + ".svg", "utf8");
-  const ds = [...svg.matchAll(/<path [^>]*d="([^"]*)"/g)].map((item) => item[1]);
-  if (m.shaped_missing || ds.length !== m.glyphs.length || m.missing_direct.length)
-    throw Error(title);
-  const total = m.glyphs.reduce((a, g) => a + g.advance + track, 0) - track;
+  const m = JSON.parse(
+    execFileSync(binary, ["paths", font, title], { maxBuffer: 16 * 1024 * 1024 }),
+  );
+  const clusters = [];
+  for (const g of m.glyphs) {
+    if (clusters.at(-1)?.byte !== g.byte)
+      clusters.push({ byte: g.byte, start: g.x - g.x_offset, advance: 0, glyphs: [] });
+    const c = clusters.at(-1);
+    c.glyphs.push(g);
+    c.advance += g.advance;
+  }
+  // This particular illustration spaces discrete clusters on a curve.
+  if (m.covered_blanks.length) throw Error("Keep multi-cell operators together");
+  const total = clusters.reduce((a, g) => a + g.advance + track, 0) - track;
+  if (!(total > 0)) throw Error("Need a positive advance for a width-constrained title");
   const sc = width / total;
+  const label = title.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
   return (
     '<g aria-label="' +
-    title +
+    label +
     '">' +
     layers
       .map(([dy, fill, sw = 0, stroke = ink]) =>
-        m.glyphs
-          .map((glyph, i) => {
-            const xx = (glyph.x + glyph.advance / 2 + track * i) / total - 0.5;
+        clusters
+          .map((cluster, i) => {
+            const center = cluster.start + cluster.advance / 2;
+            const xx = (center + track * i) / total - 0.5;
             const angle = (Math.atan2(8 * curve * xx, width) * 180) / Math.PI + (rotate[i] || 0);
-            const placement =
+            const transform =
               "translate(" +
               (x + xx * width) +
               " " +
@@ -115,18 +129,24 @@ function type(title, x, baseline, width, curve, track, rotate, layers) {
               sc +
               " " +
               -sc +
-              ") translate(" +
-              -glyph.advance / 2 +
-              " 0)";
-            return (
-              '<path transform="' +
-              placement +
-              '" d="' +
-              ds[i] +
-              '" ' +
-              style(Array.isArray(fill) ? fill[i] : fill, sw / sc, stroke) +
-              "/>"
-            );
+              ")";
+            return cluster.glyphs
+              .map((g) => {
+                const d = m.paths[g.id];
+                if (d === null) return "";
+                const placement =
+                  transform + " translate(" + (g.x - center) + " " + g.y_offset + ")";
+                return (
+                  '<path transform="' +
+                  placement +
+                  '" d="' +
+                  d +
+                  '" ' +
+                  style(Array.isArray(fill) ? fill[i] : fill, sw / sc, stroke) +
+                  "/>"
+                );
+              })
+              .join("");
           })
           .join(""),
       )
@@ -423,4 +443,4 @@ const svg =
     title,
   ].join("\n") +
   "</svg>\n";
-fs.writeFileSync("stand.svg", svg);
+fs.writeFileSync("stand.svg", svg, { flag: "wx" });

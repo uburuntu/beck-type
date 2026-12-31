@@ -1,6 +1,7 @@
 """Repeat the sign painter's two sequential edits as a single review."""
 
 import argparse
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -38,14 +39,12 @@ def replay(cli, work):
     diff = call("compare", before, font, expect)
     if diff["unchanged"] != 18 or diff["after_sha256"] != FINAL:
         raise SystemExit("Unexpected drawing change")
-    proofs = work / "proofs"
-    proofs.mkdir()
-    for label in LABELS:
-        report = call("proof", font, label, proofs / f"{label}.svg")
-        (proofs / f"{label}.json").write_text(json.dumps(report))
-    subprocess.run(["node", HERE / "booth.cjs"], cwd=work, check=True)
+    subprocess.run(["node", HERE / "booth.cjs", font, cli], cwd=work, check=True)
     print("A, А and Д revised together. 18 protected. TTF matches the two-step trial.")
-    return (work / "stand.svg").read_bytes()
+    svg = (work / "stand.svg").read_bytes()
+    if sha256(svg).hexdigest() != "21a243f7da171cb81ff2803bc081a9d4f46ac8248331eea382e41fb9aca150ac":
+        raise SystemExit("Positioned paths differ from the original illustration")
+    return svg
 
 
 if __name__ == "__main__":

@@ -17,6 +17,8 @@ from fontTools.svgLib.path import parse_path
 from fontTools.ttLib import TTFont
 import uharfbuzz as hb
 
+from check_layout import check_paths
+
 
 def cases(root):
     inter = root / "vendor/inter/roman.ttf"
@@ -92,6 +94,7 @@ def check(binary, path, text, axes, features, language):
     report = json.loads(subprocess.check_output([binary, "inspect", path, text, *flags]))
     rendered, svg = proof(binary, path, text, flags)
     assert rendered == report and not svg.findall(".//{*}rect[@stroke]")
+    check_paths(binary, path, text, flags, report, svg)
     nodes = svg.findall(".//{*}path")
     assert not report["shaped_missing"] and not report["unrendered"]
     assert report["language"] == language

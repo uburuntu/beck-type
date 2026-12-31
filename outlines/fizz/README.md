@@ -37,6 +37,7 @@ inkscape cart.svg --export-width=600 --export-filename=cart.png
 The [replay](replay.py) checks the initial and final fonts against the
 two-step trial. Three drawings change, all 18 neighbors and all widths
 and left bearings survive. [The renderer](booth.cjs) sets the four
-labels in the exported typeface. Each letter in the curved sign gets
-its own height and rotation. The four score digits share one width.
+labels with [positioned paths](../../LABELS.md#set-a-label-in-your-own-illustration)
+from the exported typeface. Each cluster in the curved sign gets its
+own height and rotation. The four score digits share one width.
 This private draft has no assigned distribution license.

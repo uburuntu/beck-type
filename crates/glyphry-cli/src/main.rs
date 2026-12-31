@@ -12,9 +12,10 @@ const HELP: &str = "Usage: glyphry COMMAND
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
   show DIR TEXT                    Preview source tiles in the terminal
-  studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
+  studio DIR [PATCH.json] NEW.html Draw grid or family tiles offline
   studio DIR --cuts CUTS.json NEW.html Draw with live relationships between styles
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
+  paths FONT TEXT                  Get reusable SVG paths at shaped positions
   build DIR                        Validate and export TTFs
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
@@ -35,7 +36,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   -V, --version
   -h, --help
 
-Flags after inspect, proof, preview or compare-text
+Flags after inspect, proof, paths, preview or compare-text
   --direction auto|ltr|rtl         Set paragraph direction
   --language TAG                   Choose a language
   --axis TAG=VALUE                 Select a variable axis, e.g. wght=650
@@ -114,7 +115,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -186,6 +187,10 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 &labels,
                 options
             )?))
+        }
+        ["paths", font, text, flags @ ..] => {
+            let options = label_options(flags)?;
+            Ok(json!(glyphry::label::paths(&read(font)?, text, options)?))
         }
         ["inspect", font, text, flags @ ..] => {
             let options = label_options(flags)?;
@@ -261,18 +266,19 @@ fn run(args: &[&str]) -> Result<Value, String> {
         _ => Err("invalid_arguments".into()),
     }
 }
-fn command_help(name: &str) -> bool {
+fn command_help(name: &str) -> Option<String> {
     let usage: Vec<_> = HELP
         .lines()
         .filter(|s| s.split_whitespace().next() == Some(name))
         .map(str::trim)
         .collect();
     if usage.is_empty() || name.starts_with('-') {
-        return false;
+        return None;
     }
     let topic = match name {
         "web-plan" | "web" => "# Web kit",
         "inspect" | "proof" => "# Reports",
+        "paths" => "# Set a label in your own illustration",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
@@ -281,14 +287,14 @@ fn command_help(name: &str) -> bool {
         "preview" | "apply" | "propose" => "# Review a group",
         _ => "# From a blank grid",
     };
-    println!("Usage: glyphry {}", usage.join("\n       glyphry "));
+    let mut message = format!("Usage: glyphry {}", usage.join("\n       glyphry "));
     let guide = include_str!("guide.md");
     let text = guide
         .split("\n\n# ")
         .map(|s| s.trim_start_matches("# "))
         .find(|s| s.starts_with(topic.trim_start_matches("# ")))
         .unwrap_or("See glyphry guide.");
-    println!("\n{text}");
+    message.push_str(&format!("\n\n{text}"));
     if matches!(
         name,
         "init" | "studio" | "build" | "propose" | "preview" | "apply"
@@ -296,56 +302,68 @@ fn command_help(name: &str) -> bool {
         .split("\n\n# ")
         .find(|s| s.starts_with("Draw a family"))
     {
-        println!("\n{family}");
+        message.push_str(&format!("\n\n{family}"));
     }
     if matches!(name, "init" | "build" | "propose" | "preview" | "apply")
         && let Some(outline) = guide
             .split("\n\n# ")
             .find(|s| s.starts_with("Draw smooth letters"))
     {
-        println!("\n{outline}");
+        message.push_str(&format!("\n\n{outline}"));
     }
-    true
+    Some(message)
+}
+
+fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode> {
+    match args {
+        ["--version" | "-V"] => writeln!(out, "glyphry {VERSION}")?,
+        ["guide"] => write!(out, "{}", include_str!("guide.md"))?,
+        ["--help" | "-h"] => writeln!(out, "{HELP}")?,
+        [name, "--help" | "-h"] | ["help", name] | [name @ "propose", _, "--help" | "-h"]
+            if let Some(message) = command_help(name) =>
+        {
+            writeln!(out, "{message}")?
+        }
+        ["show", dir, text] => match glyphry::grid::terminal(Path::new(dir), text) {
+            Ok(lines) => writeln!(out, "{lines}")?,
+            Err(e) => return Ok(diagnostic(&e, "glyphry guide")),
+        },
+        _ => match run(args) {
+            Ok(v) => {
+                if matches!(args.first(), Some(&"accents" | &"anchors")) {
+                    writeln!(out, "{v:#}")?;
+                } else {
+                    writeln!(out, "{v}")?;
+                }
+                if v.get("matches") == Some(&Value::Bool(false)) {
+                    return Ok(ExitCode::FAILURE);
+                }
+            }
+            Err(e) => return Ok(diagnostic(&e, "glyphry --help")),
+        },
+    }
+    Ok(ExitCode::SUCCESS)
+}
+
+fn diagnostic(message: &str, hint: &str) -> ExitCode {
+    use std::io::Write;
+    let _ = writeln!(
+        std::io::stderr(),
+        "{}",
+        json!({"protocol":1,"error":message,"hint":hint})
+    );
+    ExitCode::from(if message == "invalid_arguments" { 2 } else { 1 })
 }
 
 fn main() -> ExitCode {
     let raw: Vec<_> = env::args_os().skip(1).collect();
     let args: Vec<_> = raw.iter().map(|a| a.to_str().unwrap_or("")).collect();
-    match args.as_slice() {
-        ["--version" | "-V"] => println!("glyphry {VERSION}"),
-        ["show", dir, text] => match glyphry::grid::terminal(Path::new(dir), text) {
-            Ok(lines) => println!("{lines}"),
-            Err(error) => {
-                eprintln!(
-                    "{}",
-                    json!({"protocol":1,"error":error,"hint":"glyphry guide"})
-                );
-                return ExitCode::FAILURE;
-            }
-        },
-        ["guide"] => print!("{}", include_str!("guide.md")),
-        ["--help" | "-h"] => println!("{HELP}"),
-        [name, "--help" | "-h"] | ["help", name] | [name @ "propose", _, "--help" | "-h"]
-            if command_help(name) => {}
-        _ => match run(&args) {
-            Ok(v) => {
-                if matches!(args.first(), Some(&"accents" | &"anchors")) {
-                    println!("{v:#}");
-                } else {
-                    println!("{v}");
-                }
-                if v.get("matches") == Some(&Value::Bool(false)) {
-                    return ExitCode::FAILURE;
-                }
-            }
-            Err(e) => {
-                eprintln!(
-                    "{}",
-                    json!({"protocol":1,"error":e,"hint":"glyphry --help"})
-                );
-                return ExitCode::from(if e == "invalid_arguments" { 2 } else { 1 });
-            }
-        },
+    // A reader such as head can stop consuming a long JSON report at any
+    // time. A closed pipe is normal. Other I/O errors still fail the command.
+    let mut out = std::io::BufWriter::new(std::io::stdout().lock());
+    match emit(&args, &mut out).and_then(|status| std::io::Write::flush(&mut out).map(|_| status)) {
+        Ok(status) => status,
+        Err(e) if e.kind() == std::io::ErrorKind::BrokenPipe => ExitCode::SUCCESS,
+        Err(_) => diagnostic("cannot write output", "check the output destination"),
     }
-    ExitCode::SUCCESS
 }

@@ -38,6 +38,8 @@ def check_clients():
                  ("inspect", "vendor/ss3/roman.ttf", "Player Љуба", "--language", "sr", "--direction", "rtl"),
                  ("inspect", "vendor/inter/roman.ttf", "AV Ёж 00", "--axis", "opsz=20.5",
                   "--axis", "wght=637.25", "--feature", "tnum=1", "--feature", "kern=0"),
+                 ("paths", "vendor/inter/roman.ttf", "AV Ёж 00", "--axis", "wght=637.25",
+                  "--feature", "tnum=1", "--feature", "kern=0"),
                  ("propose", "outlines/orbit/fonts", "OО", "outlines/orbit/split.svg",
                   "0", "outlines/orbit/diamond.svg"),
                  ("propose", "arcade/crest", "arcade/crest/arrows.json"),

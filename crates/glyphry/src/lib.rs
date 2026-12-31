@@ -30,6 +30,7 @@ pub mod grid;
 pub mod label;
 pub mod marks;
 pub mod outline;
+mod path;
 pub mod proof;
 pub mod repair;
 pub mod revision;
@@ -351,7 +352,7 @@ pub fn doctor() -> Value {
         "matches_pins":{"ttf":grid,"web":web},
         "setup":["python3 -m venv .glyphry-env",". .glyphry-env/bin/activate","python3 -m pip install fonttools==4.61.1 brotli==1.2.1 uharfbuzz==0.55.0"],
         "interpreter":"python3 -I",
-        "native":["init","studio","show","inspect TTF","proof TTF","compare TTF"]
+        "native":["init","studio","show","inspect TTF","proof TTF","paths TTF","compare TTF","compare-text TTF"]
     })
 }
 

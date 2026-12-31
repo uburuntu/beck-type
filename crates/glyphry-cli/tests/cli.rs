@@ -7,6 +7,23 @@ fn run(args: &[&str]) -> Output {
         .expect("run the workspace binary")
 }
 
+#[cfg(unix)]
+#[test]
+fn a_reader_can_stop_early() {
+    use std::process::Stdio;
+    let font = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendor/inter/roman.ttf");
+    let mut child = Command::new(env!("CARGO_BIN_EXE_glyphry"))
+        .args(["paths", font, &"A".repeat(256)])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let out = child.wait_with_output().unwrap();
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+}
+
 #[test]
 fn discovery_reports_the_linked_sdk() {
     let output = run(&["describe"]);
