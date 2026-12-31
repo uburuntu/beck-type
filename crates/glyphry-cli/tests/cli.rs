@@ -58,3 +58,15 @@ fn installed_guide_and_capabilities_agree() {
     let doctor: serde_json::Value = serde_json::from_slice(&run(&["doctor"]).stdout).unwrap();
     assert!(doctor["matches_pins"]["ttf"].is_boolean());
 }
+
+#[test]
+fn web_help_explains_selection_cost_and_installation() {
+    for command in ["web", "web-plan"] {
+        let output = run(&[command, "--help"]);
+        assert!(output.status.success());
+        let text = String::from_utf8(output.stdout).unwrap();
+        for term in ["web-plan", "max_bytes", "preview_files", "--bind 127.0.0.1"] {
+            assert!(text.contains(term));
+        }
+    }
+}

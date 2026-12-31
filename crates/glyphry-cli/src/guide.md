@@ -124,6 +124,10 @@ to a WOFF2 byte limit. The compiler refuses to exceed it.
 To carry custom edits through builds, list files next to the recipe in
 "preview_files": ["index.html", "theme.css"]. Use ordinary relative files
 without symlinks. Build into a fresh directory for each revision.
+Try http://127.0.0.1:8000/ in your browser while running
+
+    python3 -m http.server --bind 127.0.0.1 --directory new-kit 8000
+
 Deploy font.css, font.woff2 and OFL.txt together. Keep the editable source
 and recipe. The CSS alias does not change the internal family name.
 

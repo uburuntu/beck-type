@@ -126,6 +126,19 @@ fn main() -> ExitCode {
         },
         ["guide"] => print!("{}", include_str!("guide.md")),
         ["--help" | "-h"] => println!("{HELP}"),
+        ["web-plan" | "web", "--help" | "-h"] => {
+            let guide = include_str!("guide.md");
+            print!(
+                "{}",
+                guide
+                    .split_once("# Web kit")
+                    .unwrap()
+                    .1
+                    .split_once("# Reports")
+                    .unwrap()
+                    .0
+            );
+        }
         _ => match run(&args) {
             Ok(v) => {
                 if args.first() == Some(&"accents") {

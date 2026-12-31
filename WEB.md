@@ -25,7 +25,14 @@ gaps separately from omitted ranges. It decodes the WOFF2 and compares
 the reopened map before generating CSS. Verify shaping separately per
 script, including decomposed input and a known missing letter.
 
-Serve the new directory locally and edit the preview text in index.html.
+Serve the kit over local HTTP. Some browsers block file URLs. From the
+same shell, run the following and visit <http://127.0.0.1:8000/> to edit
+preview text. Stop the server with Ctrl+C.
+
+```sh
+python3 -m http.server --bind 127.0.0.1 --directory my-kit 8000
+```
+
 Keep font.css, font.woff2 and OFL.txt together for deployment. Include
 `<link rel="stylesheet" href="./font.css">` then specify the recipe family
 on the intended elements, including code and form fields. Keep the entire

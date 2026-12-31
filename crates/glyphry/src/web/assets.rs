@@ -15,7 +15,8 @@ impl Assets {
     pub(super) fn read(dir: &Path, paths: &[String]) -> Result<Self, String> {
         let mut seen = BTreeSet::new();
         let mut files = BTreeMap::new();
-        for name in paths {
+        for (index, name) in paths.iter().enumerate() {
+            let problem = |message: &str| format!("preview_files[{index}] {message}");
             let key = name.to_lowercase();
             if name.is_empty()
                 || name.contains(['\\', ':'])
@@ -23,9 +24,9 @@ impl Assets {
                     .split('/')
                     .any(|s| s.is_empty() || s == "." || s == "..")
             {
-                return Err(
-                    "preview_files must use relative paths within the recipe directory".into(),
-                );
+                return Err(problem(
+                    "must be a relative path within the recipe directory",
+                ));
             }
             let root = key.split('/').next().unwrap();
             if matches!(
@@ -34,7 +35,7 @@ impl Assets {
             ) || (root == "index.html" && name != "index.html")
                 || !seen.insert(key)
             {
-                return Err("duplicate or reserved preview path".into());
+                return Err(problem("duplicate or reserved preview path"));
             }
             let mut local = dir.to_path_buf();
             let mut parts = name.split('/').peekable();
@@ -42,17 +43,19 @@ impl Assets {
                 local.push(part);
                 let kind = local
                     .symlink_metadata()
-                    .map_err(|_| "cannot find a preview file")?
+                    .map_err(|_| problem("cannot find a preview file"))?
                     .file_type();
                 if (parts.peek().is_some() && !kind.is_dir())
                     || (parts.peek().is_none() && !kind.is_file())
                 {
-                    return Err("expected regular preview files without symbolic links".into());
+                    return Err(problem(
+                        "expected regular preview files without symbolic links",
+                    ));
                 }
             }
             files.insert(
                 name.clone(),
-                fs::read(local).map_err(|_| "cannot read a preview file")?,
+                fs::read(local).map_err(|_| problem("cannot read a preview file"))?,
             );
         }
         Ok(Self(files))
@@ -107,6 +110,11 @@ mod tests {
             b"key"
         );
         assert!(!stage.path().join("other.html").exists());
+        let missing = Assets::read(src, &["index.html".into(), "private-name.css".into()])
+            .err()
+            .unwrap();
+        assert!(missing.contains("preview_files[1]"));
+        assert!(!missing.contains("private-name"));
         for name in [
             "",
             ".",

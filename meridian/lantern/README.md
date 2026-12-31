@@ -27,9 +27,10 @@ active and a new output path, run
 
 ```sh
 python3 meridian/lantern/replay.py --keep /tmp/lantern
+python3 -m http.server --bind 127.0.0.1 --directory /tmp/lantern/revised 8000
 ```
 
-Open `/tmp/lantern/revised/index.html`. The replay starts the second
+Open <http://127.0.0.1:8000/>. The replay starts the second
 edition from the delivered first kit, checks all 619 earlier drawings
 and metrics, verifies 79 additions, and compares the HTML and CSS byte
 for byte. It exercises missing characters, a lost file and a one-byte
