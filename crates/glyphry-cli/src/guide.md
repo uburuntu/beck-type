@@ -136,6 +136,13 @@ instead, set "spacing":{"1":[7,-1]} on that style. The tuple gives
 advance and artwork shift in grid cells. Check the first and last ink
 against margins in the target renderer. Use one spacing method per style.
 
+For a spacing-only proposal, save {"Italic":{"spacing":{"1":[7,-1]}}}
+as fit.json and run glyphry propose . fit.json > fit.patch. A null value
+for a character resets its explicit override. To space a new tile, put
+"art" and "spacing" side by side for that style in the changes file.
+A style without spacing edits can use the bare character map as before.
+Check all targets in preview, including cuts that borrow advances.
+
 # Attach an existing mark in a licensed face
 
 Start in a repair project with base.ttf, OFL.txt, project.json and

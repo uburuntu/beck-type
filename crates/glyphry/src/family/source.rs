@@ -1,6 +1,6 @@
 //! Each cut has its own artwork. Style-specific settings stay with the
 //! original JSON even when the creator accepts a mixed proposal.
-use super::{Metadata, Style};
+use super::{Metadata, Style, edit::Adjustments};
 use crate::{
     Document,
     document::Unique,
@@ -25,9 +25,10 @@ pub(super) struct Cut<'a> {
     pub document: Document<'a>,
     pub metadata: Metadata,
     pub spacing: BTreeMap<char, Spacing>,
-    match_advances: Option<Style>,
-    offset: usize,
-    size: usize,
+    pub explicit: BTreeMap<char, [i16; 2]>,
+    pub match_advances: Option<Style>,
+    raw: &'a RawValue,
+    art: &'a RawValue,
 }
 pub(super) type Family<'a> = BTreeMap<Style, Cut<'a>>;
 
@@ -38,7 +39,7 @@ pub(super) fn repertoire<T>(styles: &BTreeMap<Style, T>) -> Result<(), String> {
     Ok(())
 }
 
-fn settings<'a>(style: Style, raw: &'a RawValue, source: &[u8]) -> Result<Cut<'a>, String> {
+fn settings(style: Style, raw: &RawValue) -> Result<Cut<'_>, String> {
     let config: Settings = serde_json::from_str(raw.get())
         .map_err(|_| "check art, slope, match_advances and spacing in family.json")?;
     let art = config.art.get().as_bytes();
@@ -56,33 +57,33 @@ fn settings<'a>(style: Style, raw: &'a RawValue, source: &[u8]) -> Result<Cut<'a
             },
         );
     }
-    if let Some(values) = config.spacing {
-        for (c, [advance, shift]) in values.0 {
-            let m = spacing
-                .get_mut(&c)
-                .ok_or_else(|| format!("spacing for missing U+{:04X}", c as u32))?;
-            if !(1..=65).contains(&advance) || !(-64..=64).contains(&shift) {
-                return Err(format!(
-                    "check spacing [advance, shift] for U+{:04X}",
-                    c as u32
-                ));
-            }
-            if config.match_advances.is_some() {
-                return Err("choose matched advances or explicit spacing".into());
-            }
-            *m = Spacing {
-                advance: advance as u16,
-                shift,
-            };
+    let explicit = config.spacing.map(|values| values.0).unwrap_or_default();
+    for (&c, &[advance, shift]) in &explicit {
+        let m = spacing
+            .get_mut(&c)
+            .ok_or_else(|| format!("spacing for missing U+{:04X}", c as u32))?;
+        if !(1..=65).contains(&advance) || !(-64..=64).contains(&shift) {
+            return Err(format!(
+                "check spacing [advance, shift] for U+{:04X}",
+                c as u32
+            ));
         }
+        if config.match_advances.is_some() {
+            return Err("choose matched advances or explicit spacing".into());
+        }
+        *m = Spacing {
+            advance: advance as u16,
+            shift,
+        };
     }
     Ok(Cut {
         document,
         metadata,
         spacing,
+        explicit,
         match_advances: config.match_advances,
-        offset: art.as_ptr() as usize - source.as_ptr() as usize,
-        size: art.len(),
+        raw,
+        art: config.art,
     })
 }
 
@@ -92,7 +93,7 @@ pub(super) fn load(source: &[u8]) -> Result<Family<'_>, String> {
     repertoire(&raw)?;
     let mut family = Family::new();
     for (style, bytes) in raw {
-        let cut = settings(style, bytes, source).map_err(|e| format!("{}: {e}", style.label()))?;
+        let cut = settings(style, bytes).map_err(|e| format!("{}: {e}", style.label()))?;
         family.insert(style, cut);
     }
     let regular = &family[&Style::Regular].document.art;
@@ -169,26 +170,140 @@ fn check_ink(cut: &Cut<'_>) -> Result<(), String> {
     Ok(())
 }
 
-/// Splice updated art objects into the original byte stream from back to
-/// front. This keeps all other styles, spacing and layout intact.
-pub(super) fn replace(source: &[u8], cuts: &Family<'_>, changes: BTreeMap<Style, Art>) -> Vec<u8> {
+fn offset(source: &[u8], value: &RawValue) -> usize {
+    value.get().as_ptr() as usize - source.as_ptr() as usize
+}
+
+// Use the object's first indentation for inserted members, including CRLF.
+fn indent(object: &[u8]) -> &[u8] {
+    let rest = &object[1..];
+    &rest[..rest.iter().position(|b| !b.is_ascii_whitespace()).unwrap()]
+}
+
+// RawValue spans delimit complete entries even for escaped keys such as
+// "\u002c". Keep each untouched value together with its original key.
+fn adjust(raw: Option<&RawValue>, mut edits: Adjustments) -> Result<Vec<u8>, String> {
+    let before = raw
+        .map(RawValue::get)
+        .filter(|s| *s != "null")
+        .unwrap_or("{}")
+        .as_bytes();
+    let Unique(values): Unique<char, &RawValue> =
+        serde_json::from_slice(before).map_err(|_| "invalid spacing in family.json")?;
+    let mut entries = values.into_iter().collect::<Vec<_>>();
+    entries.sort_unstable_by_key(|(_, v)| offset(before, v));
+    let mut result = vec![b'{'];
+    let mut cursor = 1;
+    for (key, value) in entries {
+        let start = offset(before, value);
+        let mut prefix = &before[cursor..start];
+        let prior = cursor;
+        cursor = start + value.get().len();
+        let change = match edits.remove(&key) {
+            Some(None) => continue,
+            change => change.flatten(),
+        };
+        if prior > 1 && result.len() == 1 {
+            // The preceding entries were removed, so omit the first comma.
+            prefix = &prefix[prefix.iter().position(|b| *b == b',').unwrap() + 1..];
+        }
+        result.extend_from_slice(prefix);
+        if let Some(pair) = change {
+            serde_json::to_writer(&mut result, &pair).unwrap();
+        } else {
+            result.extend_from_slice(value.get().as_bytes());
+        }
+    }
+    for (key, pair) in edits {
+        let Some(pair) = pair else {
+            return Err(format!(
+                "no spacing override to reset for U+{:04X}",
+                key as u32
+            ));
+        };
+        if result.len() > 1 {
+            result.push(b',');
+        }
+        result.extend_from_slice(indent(before));
+        serde_json::to_writer(&mut result, &key).unwrap();
+        result.extend_from_slice(b": ");
+        serde_json::to_writer(&mut result, &pair).unwrap();
+    }
+    result.extend_from_slice(&before[cursor..]);
+    Ok(result)
+}
+
+/// Splice the art and spacing objects into the same snapshot. Validate
+/// their combined result so a new drawing can start with custom spacing.
+pub(super) fn replace(
+    source: &[u8],
+    cuts: &Family<'_>,
+    changes: BTreeMap<Style, Art>,
+    spacing: &BTreeMap<Style, Adjustments>,
+) -> Result<Vec<u8>, String> {
     let mut replacements = Vec::new();
     for (style, changes) in changes {
         let cut = &cuts[&style];
-        replacements.push((cut.offset, cut.size, cut.document.replace(&changes)));
+        replacements.push((
+            offset(source, cut.art),
+            cut.art.get().len(),
+            cut.document.replace(&changes),
+        ));
+    }
+    for (style, edits) in spacing {
+        let cut = cuts.get(style).ok_or("unknown style in proposal")?;
+        let mut edits = edits.clone();
+        edits.retain(|c, pair| pair.is_none() || pair.as_ref() != cut.explicit.get(c));
+        if edits.is_empty() {
+            continue;
+        }
+        let Unique(fields): Unique<String, &RawValue> = serde_json::from_str(cut.raw.get())
+            .map_err(|_| "expected a style object in family.json")?;
+        let raw = fields.get("spacing").copied();
+        let updated = adjust(raw, edits).map_err(|e| format!("{}: {e}", style.label()))?;
+        if let Some(raw) = raw {
+            replacements.push((offset(source, raw), raw.get().len(), updated));
+        } else {
+            let mut field = vec![b','];
+            field.extend_from_slice(indent(cut.raw.get().as_bytes()));
+            field.extend_from_slice(br#""spacing": "#);
+            field.extend_from_slice(&updated);
+            replacements.push((offset(source, cut.art) + cut.art.get().len(), 0, field));
+        }
     }
     replacements.sort_unstable_by_key(|item| item.0);
     let mut result = source.to_vec();
     for (start, size, bytes) in replacements.into_iter().rev() {
         result.splice(start..start + size, bytes);
     }
-    result
+    Ok(result)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
     use serde_json::json;
+
+    #[test]
+    fn reset_insert_and_change_preserve_spacing_neighbors() {
+        let input = r#"{ "A":[4,0], "\u002c" : [ 7 , -1 ], "B":[5,1], "Z" : [4,1], "€":[6,0] }"#;
+        let raw: &RawValue = serde_json::from_str(input).unwrap();
+        let edits = Adjustments::from([
+            ('A', None),
+            ('B', None),
+            ('€', None),
+            ('Z', Some([3, 0])),
+            ('"', Some([2, 0])),
+        ]);
+        let out = adjust(Some(raw), edits).unwrap();
+        assert_eq!(
+            out,
+            br#"{ "\u002c" : [ 7 , -1 ], "Z" : [3,0], "\"": [2,0] }"#
+        );
+        let raw: &RawValue = serde_json::from_slice(&out).unwrap();
+        let all = Adjustments::from([(',', None), ('Z', None), ('"', None)]);
+        assert_eq!(adjust(Some(raw), all).unwrap(), b"{ }");
+    }
 
     fn cut() -> serde_json::Value {
         json!({"Regular":{"art":{"A":vec!["##";16]}},

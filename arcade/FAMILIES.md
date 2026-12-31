@@ -90,9 +90,36 @@ style. When adding a character supply it across the family.
 Choose one spacing method per style. The SDK checks the left and right
 edges of each row across all adjacent pairs. It rejects crossing ink.
 It allows slanted strokes to occupy the same columns in different rows.
-Check the resulting gaps visually. A tile proposal retains the existing
-row width. To redesign metrics, edit the source in a working copy and
-compare the new build with the last one.
+Check the resulting gaps visually. A redraw retains the original row
+width. A spacing change can move that ink and change the advance.
+
+### Propose spacing with the drawing
+
+To adjust a digit in an independently spaced style, save this example as
+`fit.json` next to the project. Use the key for the actual style and an
+existing character. The pair means “advance seven cells and move the ink
+one cell left.” Keep tabular digit advances equal within each style.
+
+```json
+{"Italic": {"spacing": {"1": [7, -1]}}}
+```
+
+```sh
+glyphry propose . fit.json > fit.patch
+glyphry preview . fit.patch "11 10" fit.svg
+```
+
+Review both neighboring letters and the `targets` in every style. A style
+that borrows advances follows the new width and keeps its own ink origin.
+Apply once with `glyphry apply . fit.patch` if the result looks right.
+
+For a new glyph, nest the drawing map under `art` next to `spacing` in
+the same proposal. A style without spacing changes can still use the
+bare drawing map. To remove an existing override, propose
+`{"Italic":{"spacing":{"1":null}}}`. Unrelated spacing entries retain
+their original spelling and formatting. Rust callers constructing
+`family::Proposal` directly can use `spacing: Default::default()` for
+drawing-only patches.
 
 Set `required` and `tabular` in `project.json`. Each cut must cover the
 same characters and keep advances equal within its own tabular set.

@@ -189,6 +189,50 @@ def rally(run, root, platforms):
     print("Berry Rally kept 76 advances across cuts. Both timers hold steady from 00.00 to 99.99.")
 
 
+def spacing(run, root):
+    project = root / "cafe"
+    run("init", project, "Mill Cafe", "--styles", "Regular,Bold")
+    source = project / "family.json"
+    before = source.read_bytes()
+    changes = {
+        "Regular": {"art": {"I": ["##."] * 16}, "spacing": {"I": [3, -1]}},
+        "Bold": {"I": ["###"] * 16},
+    }
+    patch = save(root / "new.patch", run("propose", project, save(root / "new.json", changes)))
+    preview = run("preview", project, patch, "II", root / "new.svg")
+    for data in preview["styles"].values():
+        del data["sample"]
+    # Editing the file after proposing must not bypass the collision check.
+    bad = load(patch)
+    bad["spacing"]["Regular"]["I"] = [1, 0]
+    run("apply", project, save(root / "cross.patch", bad), error="crosses ink")
+    assert source.read_bytes() == before and not (project / "dist").exists()
+
+    result = run("apply", project, patch)
+    assert result == preview
+    kit = project / result["directory"]
+    regular = kit / result["styles"]["Regular"]["file"]
+    with TTFont(regular) as face:
+        name = face.getBestCmap()[ord("I")]
+        assert face["hmtx"][name] == (3 * 64, -64)
+        assert face["glyf"][name].xMin == -64
+    assert measure(hb.Font(hb.Face(regular.read_bytes())), "II") == 6 * 64
+    # show includes the extra column to the left of the first pen position.
+    assert run("show", project, "II").splitlines() == [
+        "Regular", *(["██ ██  "] * 8), "", "Bold", *(["███ ███ "] * 8)
+    ]
+
+    reset = save(root / "reset.json", {"Regular": {"spacing": {"I": None}}})
+    patch = save(root / "reset.patch", run("propose", project, reset))
+    restored = run("apply", project, patch)
+    assert restored["styles"]["Regular"]["targets"] == ["I"]
+    assert restored["styles"]["Bold"] == result["styles"]["Bold"] | {"targets": [], "protected": 2}
+    assert load(source)["Regular"]["spacing"] == {}
+    assert run("show", project, "II").splitlines()[1:9] == ["██  ██  "] * 8
+    run("apply", project, patch, error="conflict")
+    print("Mill Cafe added I with a negative bearing, then restored its default spacing.")
+
+
 def replay(args, root):
     def run(*cmd, error=None):
         p = subprocess.run([args.binary, *cmd], capture_output=True)
@@ -196,8 +240,9 @@ def replay(args, root):
             assert p.returncode == 1 and error in json.loads(p.stderr)["error"], p
             return
         assert p.returncode == 0, p
-        return json.loads(p.stdout)
+        return p.stdout.decode() if cmd[0] == "show" else json.loads(p.stdout)
 
+    spacing(run, root)
     post(run, root, args.chromium)
     rally(run, root, args.chromium)
 

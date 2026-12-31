@@ -37,8 +37,12 @@ starting point.
 
 A new character needs a drawing in every style. For a redraw, keep
 only the styles you want to change. Use the same width as the original.
-Each style has its own `art` map in `family.json`. The changes file omits
-the `art` wrapper. A character can link to another key in the same style.
+Each style has its own `art` map in `family.json`. A character can link to
+another key in the same style. For drawings alone you can omit the
+`art` wrapper in the changes file. To specify spacing for a new drawing,
+use both `art` and `spacing` in that style. For example,
+`"spacing": {"A": [8, -1]}` gives A eight cells of advance and moves
+the ink one cell left. Use `null` for A to remove an existing override.
 
 Repeat the commands with your new file, sample text and fresh patch
 and SVG names. Propose again after any source edit. Set `required` and
