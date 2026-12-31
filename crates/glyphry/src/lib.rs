@@ -48,6 +48,18 @@ use std::{
 };
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+/// Read a Unicode scalar written as U+ and four to six hexadecimal
+/// digits. Useful for private-use characters without a keyboard key.
+pub fn parse_codepoint(value: &str) -> Result<char, String> {
+    value
+        .strip_prefix("U+")
+        .or_else(|| value.strip_prefix("u+"))
+        .filter(|s| (4..=6).contains(&s.len()) && s.bytes().all(|c| c.is_ascii_hexdigit()))
+        .and_then(|s| u32::from_str_radix(s, 16).ok())
+        .and_then(char::from_u32)
+        .ok_or_else(|| "expected one Unicode scalar such as U+E120 (4 to 6 hex digits)".into())
+}
+
 fn digest(data: &[u8]) -> String {
     Sha256::digest(data)
         .map(|b| format!("{b:02x}"))

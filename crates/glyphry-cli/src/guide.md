@@ -105,6 +105,18 @@ The default mode keeps separate objects apart. Append --inkscape to
 expand straight-segment strokes with Inkscape on PATH instead.
 
 To add drawings, save the SVGs outside art/. Name each new group once.
+In redraw and propose, you can also spell a character with its
+Unicode code. Try this with a new private-use picture.
+
+    glyphry propose tray --add U+E120 key.svg --tabular U+E120 > key.patch
+    glyphry preview tray key.patch --fonts trial
+    glyphry apply tray key.patch
+    glyphry redraw tray U+E120 alternate.svg
+
+Use comma-separated codes like U+004F,U+039F for a whole group.
+Use literal: before a group that actually starts with U+ or u+.
+Label samples and JSON strings still use the actual characters.
+
 For a timer in an outline project without digits, try
 
     glyphry propose cafe --add 0 zero.svg --add 1 one.svg --add : colon.svg --tabular 01 > time.patch

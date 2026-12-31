@@ -315,3 +315,54 @@ fn redraw_help_explains_the_new_family_and_plain_svg_workflow() {
         assert!(help.contains(term), "{term} missing");
     }
 }
+
+#[test]
+fn accept_explicit_codepoints_without_registering_keyboard_aliases() {
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("study");
+    let dir = input.to_str().unwrap();
+    let page = input.join("diamond.svg");
+    let svg = page.to_str().unwrap();
+    let dest = root.path().join("copy.svg");
+    assert!(run(&["init", dir, "Evening", "--outline"]).status.success());
+    let result = run(&["redraw", dir, "U+0041", dest.to_str().unwrap()]);
+    assert!(result.status.success());
+    assert_eq!(
+        std::fs::read(&dest).unwrap(),
+        std::fs::read(input.join("art/A.svg")).unwrap()
+    );
+    let propose = |group: &str| run(&["propose", dir, "--add", group, svg, "--tabular", group]);
+    let icons = propose("U+E701");
+    assert!(
+        icons.status.success(),
+        "{}",
+        String::from_utf8_lossy(&icons.stderr)
+    );
+    let patch: serde_json::Value = serde_json::from_slice(&icons.stdout).unwrap();
+    assert_eq!(patch["add"], "\u{E701}");
+    assert_eq!(patch["tabular"], "\u{E701}");
+    assert_eq!(patch["file"], "uE701.svg");
+    let group = propose("u+e120,U+F0000,U+10FFFD");
+    let patch: serde_json::Value = serde_json::from_slice(&group.stdout).unwrap();
+    assert_eq!(patch["add"], "\u{E120}\u{F0000}\u{10FFFD}");
+    for value in [
+        "U+E71",
+        "U+1234567",
+        "U+E1x0",
+        "u+D800",
+        "U+110000",
+        "U+1F340,moon",
+        "U+E000,",
+        "U++0041",
+    ] {
+        let failed = propose(value);
+        assert!(
+            !failed.status.success() && failed.stdout.is_empty(),
+            "{value}"
+        );
+        assert!(String::from_utf8_lossy(&failed.stderr).contains("Unicode scalar"));
+    }
+    let literal = propose("literal:U+E713");
+    let patch: serde_json::Value = serde_json::from_slice(&literal.stdout).unwrap();
+    assert_eq!(patch["add"], "U+E713");
+}

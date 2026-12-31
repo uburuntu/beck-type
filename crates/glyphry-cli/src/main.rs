@@ -47,6 +47,10 @@ const HELP: &str = "Usage: glyphry COMMAND
   -V, --version
   -h, --help
 
+For redraw and propose, use a character or U+E120. To name a group,
+use its exact spelling or U+004F,U+039F. Prefix literal: to keep an initial U+.
+Text samples are always literal.
+
 Flags after inspect, proof, paths, preview or compare-text
   --direction auto|ltr|rtl         Set paragraph direction
   --language TAG                   Choose a language
@@ -144,6 +148,23 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
         .map_err(|_| "cannot write SVG".into())
 }
 
+// Never silently turn U+E701 into six independent keyboard mappings.
+fn group(value: &str) -> Result<String, String> {
+    if let Some(value) = value.strip_prefix("literal:") {
+        Ok(value.to_owned())
+    } else if value.starts_with("U+") || value.starts_with("u+") {
+        value.split(',').map(glyphry::parse_codepoint).collect()
+    } else {
+        Ok(value.to_owned())
+    }
+}
+
+fn single(value: &str) -> Result<char, String> {
+    group(value)?
+        .parse()
+        .map_err(|_| "expected a single character or a code such as U+E120".into())
+}
+
 fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
     use glyphry::outline::{self, Request};
     let (mut args, values) = match args {
@@ -151,11 +172,11 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
         other => (other, None),
     };
     let mut inputs = Vec::new();
-    let mut requests = Vec::new();
+    let mut fixed = Vec::new();
     while !args.is_empty() {
         let (mode, key, file, rest) = match args {
             ["--tabular", chars, rest @ ..] => {
-                requests.push(Request::Tabular(chars));
+                fixed.push(group(chars)?);
                 args = rest;
                 continue;
             }
@@ -163,9 +184,10 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
             [key, file, rest @ ..] if !key.starts_with("--") => ("", *key, *file, rest),
             _ => return Err("expected GROUP NEW.svg, --add GROUP NEW.svg or --detach CHAR NEW.svg, with optional --tabular CHARS and --kern FILE at the end".into())
         };
-        inputs.push((mode, key, read(file)?));
+        inputs.push((mode, group(key)?, read(file)?));
         args = rest;
     }
+    let mut requests: Vec<_> = fixed.iter().map(|chars| Request::Tabular(chars)).collect();
     for (mode, key, svg) in &inputs {
         requests.push(match *mode {
             "--detach" => Request::Detach(
@@ -201,7 +223,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             glyphry::repair::init(Path::new(dir), family, &read(font)?, &read(notice)?)
         }
         ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {
-            let character = c.parse().map_err(|_| "expected a single character")?;
+            let character = single(c)?;
             let guided = !flags.is_empty();
             if glyphry::outline::is_outline(Path::new(dir))? {
                 if guided {
@@ -363,13 +385,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             }
             let edits = changes
                 .iter()
-                .map(|&[key, file]| {
-                    Ok((
-                        key.parse::<char>()
-                            .map_err(|_| "expected one existing character per SVG")?,
-                        read(file)?,
-                    ))
-                })
+                .map(|&[key, file]| Ok((single(key)?, read(file)?)))
                 .collect::<Result<Vec<_>, String>>()?;
             Ok(json!(glyphry::repair::redraw::propose(
                 Path::new(dir),
@@ -378,7 +394,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["propose", dir, c, file] => Ok(json!(glyphry::propose(
             Path::new(dir),
-            c.parse().map_err(|_| "expected a single character")?,
+            single(c)?,
             &read(file)?
         )?)),
         ["propose", dir, file] if glyphry::family::is_family(Path::new(dir))? => Ok(json!(
