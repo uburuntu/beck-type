@@ -4,7 +4,7 @@ Choose the question blocking the next change. Read the relevant chapter, check t
 
 ## When names appear in a different typeface
 
-Start with the [Meridian measurements and browser test](MERIDIAN.md). Check where the character was lost. Compare the original source, compiled file, web subset, CSS range, selected font and final rendering. Repair the earliest wrong step. A narrower export can be the whole problem.
+The [game trial](PIXEL_GAME.md) shows two letters missing from a licensed basis. The [Meridian measurements and browser test](MERIDIAN.md) show how a web export can lose letters that exist upstream. Check where the character was lost. Compare the original source, compiled file, web subset, CSS range, selected font and final rendering. Repair the earliest wrong step. A narrower export can be the whole problem.
 
 Use [Glyphsets](https://github.com/googlefonts/glyphsets) for design repertoires and [Shaperglot](https://github.com/googlefonts/shaperglot) or [Hyperglot](https://github.com/rosettatype/hyperglot) for language-specific probes. Run broad discovery on available data. Test actual strings, names and combining sequences in the target. Report what each test covers.
 
