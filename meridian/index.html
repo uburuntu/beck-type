@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meridian · Display name study</title>
+<style>
+  * { box-sizing: border-box }
+  body {
+    margin: 0 auto;
+    max-width: 1040px;
+    padding: 48px 24px;
+    font: 16px/1.7 system-ui, sans-serif;
+    color: #1a1d2e;
+    background: #fdfaf6;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  body.candidate { --mono: "Meridian Trial", ui-monospace, "SF Mono", Menlo, Consolas, monospace }
+  main { padding: 24px; background: white; border: 1px solid #d5cfc3; border-radius: 12px }
+  @media (max-width: 560px) { main { padding: 18px } }
+  nav { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 20px }
+  a { color: #85601f }
+  [aria-current] { font-weight: bold; text-decoration: none }
+  label, small { display: block; font-size: .9rem; font-weight: 600; margin: 0 0 6px }
+  input, #proxy, pre { font-family: var(--mono); font-size: .88rem }
+  input {
+    width: min(100%, 320px);
+    padding: 9px 12px;
+    min-height: 42px;
+    background: #fdfaf6;
+    color: inherit;
+    border: 1px solid #d5cfc3;
+    border-radius: 8px;
+  }
+  input:focus { outline: 2px solid #c8933a; border-color: transparent }
+  pre {
+    direction: ltr;
+    text-align: left;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: .9rem;
+    background: #f0ebe1;
+    border: 1px solid #ddd7c9;
+    border-radius: 8px;
+    margin: 24px 0;
+    padding: 14px 12px 14px 18px;
+  }
+  pre::before { content: '$ '; color: #735e46 }
+  body:not(.raw) code { font-family: inherit }
+  #proxy { line-height: normal; white-space: pre-wrap; overflow-wrap: anywhere }
+  .alternate :is(input, #proxy, code) { font-feature-settings: "zero" 1 }
+</style>
+<body>
+<nav>
+  <a href="?face=current">Current</a>
+  <a href="?face=expanded">Expanded</a>
+  <a href="?face=full">Full</a>
+</nav>
+<main>
+  <label for="builder-displayName">Display name</label>
+  <input id="builder-displayName" autocomplete="off" spellcheck="false" value="Il1 O0">
+  <pre aria-live="polite"><code id="builder-cmd"></code></pre>
+  <small>Field proxy · isolated text</small>
+  <div id="proxy"></div>
+</main>
+<script>
+  const params = new URLSearchParams(location.search);
+  const face = params.get("face") || "full";
+  const candidate = ["expanded", "full"].includes(face);
+  const link = document.createElement("link");
+  link.rel = "stylesheet";
+  link.href = candidate ? face + "/font.css" : "current.css";
+  document.head.append(link);
+  document.body.classList.toggle("candidate", candidate);
+  document.body.classList.toggle("raw", face === "raw");
+  document.body.classList.toggle("alternate", candidate && params.get("zero") !== "0");
+  const field = document.querySelector("input");
+  const command = document.querySelector("code");
+  const proxy = document.querySelector("#proxy");
+  function preview() {
+    proxy.textContent = field.value;
+    const name = field.value.trim();
+    const arg = /^[\w.:/@%+=,-]+$/.test(name) ? name : "'" + name.replaceAll("'", "'\\''") + "'";
+    command.textContent = "meridian deploy" + (name ? " --display-name " + arg : "");
+    for (const a of document.links) {
+      const url = new URL(a.href);
+      if (url.searchParams.get("face") === face) a.setAttribute("aria-current", "page");
+      url.searchParams.set("sample", field.value);
+      a.href = url;
+    }
+  }
+  field.value = params.get("sample") ?? field.value;
+  field.addEventListener("input", preview);
+  preview();
+</script>
+</body>
+</html>
