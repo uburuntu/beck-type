@@ -28,7 +28,12 @@ const HELP: &str = "Usage: glyphry COMMAND
   -V, --version
   -h, --help
 
-Append --direction auto|ltr|rtl and/or --language TAG to inspect, proof or preview.
+Flags after inspect, proof or preview
+  --direction auto|ltr|rtl         Set paragraph direction
+  --language TAG                   Choose a language
+  --axis TAG=VALUE                 Select a variable axis, e.g. wght=650
+  --feature TAG=INTEGER            Select a feature, e.g. zero=1 or kern=0
+Repeat for distinct tags. Inspect without flags for axes and available_features.
 Use one horizontal label. The language (such as sr) applies to the whole label.";
 
 fn read(path: &str) -> Result<Vec<u8>, String> {
@@ -50,6 +55,26 @@ fn label_options<'a>(mut args: &[&'a str]) -> Result<glyphry::label::Options<'a>
                 has_direction = true;
             }
             "--language" if options.language.is_none() => options.language = Some(value),
+            "--axis" => {
+                let (tag, coord) = value.split_once('=').ok_or("expected --axis TAG=VALUE")?;
+                options.axes.push((
+                    tag,
+                    coord
+                        .parse()
+                        .map_err(|_| "expected a numeric design coordinate")?,
+                ));
+            }
+            "--feature" => {
+                let (tag, setting) = value
+                    .split_once('=')
+                    .ok_or("expected --feature TAG=INTEGER")?;
+                options.features.push((
+                    tag,
+                    setting
+                        .parse()
+                        .map_err(|_| "expected a feature value from 0 to 255")?,
+                ));
+            }
             _ => return Err("invalid_arguments".into()),
         }
         args = rest;

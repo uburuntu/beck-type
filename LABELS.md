@@ -22,6 +22,46 @@ labels**. Change the direction and watch the position of the clock and
 fare. The live row uses a locally installed font. The outlines keep their
 original shapes even when the browser cannot find that font.
 
+## Pick an instance and a drawing
+
+Inspect the exact TTF or WOFF2 you plan to use. An empty sample is
+enough to find the axes and the list of available feature tags.
+
+```sh
+glyphry inspect vendor/inter/roman.ttf ''
+glyphry proof vendor/inter/roman.ttf 'Лунная медуза 11:00' plate.svg \
+  --axis wght=900 --axis opsz=32 --feature tnum=1 --feature zero=1 --language ru
+glyphry inspect meridian/base.ttf '0' --feature aalt=2
+glyphry proof meridian/base.ttf 'x != 0 -> 1' operators.svg --feature calt=0
+```
+
+An axis controls a continuous design choice, such as weight (`wght`) or
+optical size (`opsz`). The `axes` map gives `min`, `default`, `max` and
+selected `value` in design units. Unspecified axes use their defaults.
+A browser can change optical size automatically with text size. To compare
+the three proof rows against one browser instance, set
+`font-optical-sizing: none` and the same explicit axis values in CSS.
+
+`normalized` is the signed integer coordinate used for shaping and drawing.
+Divide by 16,384 to recover the normalized value after the font's axis
+mapping. `hidden` indicates an axis designers typically leave out of menus.
+The current implementation handles linear axes and version 1 of the
+OpenType axis mapping table (`avar`).
+
+`available_features` lists the font's substitution and positioning tags.
+`features` gives the explicit requests for this label. Zero disables a
+feature. Positive integers can select different alternates. In the bundled
+JetBrains Mono, `aalt=1` and `aalt=2` pick different zeros. The feature
+named `zero` can produce a slash in one typeface and a dot in another.
+Compare the ink. A listed tag can still have no effect on a particular
+script, language or string.
+
+Use each tag once. Unknown tags, out-of-range coordinates and feature
+values outside 0–255 fail before the proof file is created. Use the same
+flags for `inspect`, `proof` and `preview`. One selection applies to the
+whole line. The font's digest stays the same across calls. Keep the
+settings with the digest to reproduce a proof.
+
 ## Read what happened
 
 Check the SVG at 100% and the JSON on stdout. A successful command can
@@ -32,6 +72,7 @@ still describe an incomplete label.
 | `missing_direct` lists a code point | Check shaped output. A base and mark can compose into a supported letter. Formatting controls can be unmapped. |
 | `shaped_missing` or a red frame | A glyph ID is zero. Check the source or delivered subset. |
 | `unrendered` or an orange frame | The listed glyph indices have no drawable outline. Check the target renderer for bitmap or color support. |
+| `covered_blanks` | Some code ligatures reserve blank cells under another glyph. Check the drawing across the listed glyph indices. |
 | `script_conflicts` | Inspect those UTF-8 byte positions. A single grapheme has conflicting script requirements. The base kept its script. |
 | `mark_review` | `beside_base` means the mark has no horizontal overlap with its letter. For `check_clearance`, inspect the gap above or below it. |
 | `unchecked_marks` | These byte ranges contain combining sequences outside the geometric check, such as stacked or attached marks. |
@@ -40,6 +81,11 @@ still describe an incomplete label.
 The SVG draws outlines at 16, 32 and 64 px without raster hinting. It
 contains visible artwork even though the input text is not embedded.
 Use synthetic text for shared evidence.
+
+The check for covered cells is geometric. It looks for a run of unencoded
+blank substitutions and an adjacent unencoded drawing that covers at least
+a third of each cell horizontally. An empty mapped letter still receives
+an orange frame. Compare with `--feature calt=0` on a font that supports it.
 
 ## Read the order and spacing
 
@@ -102,3 +148,13 @@ HarfBuzz run boundaries, script and direction independently, checks the
 glyphs, UTF-8 ranges, advances and offsets, then reads the SVG transforms.
 It also removes one outline from a temporary test font and checks the
 orange warning. Full Unicode conformance remains untested.
+
+
+[Variation comparisons](tools/check_opentype.py) independently check
+selected glyphs, advances, origins and SVG drawing commands. Bounds can
+differ by one design unit when engines round interpolated coordinates
+differently. Add `--sweep` to check 573 selections across four fonts.
+
+```sh
+python3 tools/check_opentype.py target/debug/glyphry
+```

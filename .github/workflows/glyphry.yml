@@ -56,6 +56,7 @@ jobs:
           else
             python3 tools/check_layout.py target/debug/glyphry
           fi
+          python3 tools/check_opentype.py target/debug/glyphry
       - name: Repair stress marks and preserve existing placements
         run: |
           python3 tools/check_protection.py target/debug/glyphry

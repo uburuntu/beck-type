@@ -1,9 +1,14 @@
 //! Shape one horizontal label in a single face, without system fallback.
 //! Byte offsets always refer to the original UTF-8 input. Runs and glyphs
 //! are in visual order. All ranges are half-open.
+mod blanks;
 pub(crate) mod placement;
 pub use placement::{MarkReview, Reason};
 mod scripts;
+pub(crate) mod settings;
+mod variation;
+pub use settings::Axis;
+use std::collections::{BTreeMap, BTreeSet};
 #[cfg(test)]
 mod tests;
 use rustybuzz::{Face, UnicodeBuffer};
@@ -30,10 +35,14 @@ impl From<Level> for Direction {
 
 /// The paragraph direction defaults to Unicode first-strong detection.
 /// A BCP 47 language tag, if supplied, applies to the entire label.
-#[derive(Default, Debug, Copy, Clone)]
+#[derive(Default, Debug, Clone)]
 pub struct Options<'a> {
     pub direction: Option<Direction>,
     pub language: Option<&'a str>,
+    /// Design-space coordinates, e.g. vec![("wght", 650.0), ("opsz", 24.0)].
+    pub axes: Vec<(&'a str, f32)>,
+    /// Global OpenType settings, e.g. vec![("zero", 1), ("liga", 0)].
+    pub features: Vec<(&'a str, u32)>,
 }
 
 #[derive(Debug, Serialize)]
@@ -67,6 +76,12 @@ pub struct Glyph {
 pub struct Report {
     pub sha256: String,
     pub upem: i32,
+    pub axes: BTreeMap<String, Axis>,
+    /// Tags in the GSUB and GPOS feature lists. Actual support varies
+    /// by script, language, context and glyph.
+    pub available_features: BTreeSet<String>,
+    /// Explicitly requested values, excluding unspecified shaper defaults.
+    pub features: BTreeMap<String, u32>,
     pub direction: Direction,
     /// First strong character including isolates. A plain HTML text node
     /// with dir=auto may follow this instead of the paragraph direction.
@@ -84,6 +99,9 @@ pub struct Report {
     pub shaped_missing: bool,
     /// Indices of visible, non-.notdef glyphs lacking an outline for SVG.
     pub unrendered: Vec<usize>,
+    /// Unencoded blank substitutions covered by a neighboring drawing.
+    /// Review these indices when checking multi-cell code ligatures.
+    pub covered_blanks: Vec<usize>,
     /// Geometric review of simple above/below marks in Latin, Greek and Cyrillic.
     pub mark_review: Vec<MarkReview>,
     /// Byte ranges of nonzero combining-class sequences outside this check.
@@ -94,12 +112,12 @@ pub struct Report {
 /// language. Empty input is allowed for inspection but not an SVG proof.
 pub fn inspect(bytes: &[u8], text: &str, options: Options<'_>) -> Result<Report, String> {
     let data = super::sfnt(bytes)?;
-    let face = Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
-    layout(&face, bytes, text, options)
+    let mut face = Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
+    layout(&mut face, bytes, text, options)
 }
 
 pub(crate) fn layout(
-    face: &Face<'_>,
+    face: &mut Face<'_>,
     bytes: &[u8],
     text: &str,
     options: Options<'_>,
@@ -128,7 +146,11 @@ pub(crate) fn layout(
     });
     let bidi = ParagraphBidiInfo::new(text, forced);
     let scripts = Scripts::new(text);
+    let settings = settings::resolve(face, &options)?;
     let mut report = Report {
+        axes: settings.axes,
+        features: settings.features,
+        available_features: settings.available_features,
         sha256: super::digest(bytes),
         upem: face.units_per_em(),
         direction: bidi.paragraph_level.into(),
@@ -153,6 +175,7 @@ pub(crate) fn layout(
             .collect(),
         shaped_missing: false,
         unrendered: Vec::new(),
+        covered_blanks: Vec::new(),
         mark_review: Vec::new(),
         unchecked_marks: placement::unchecked(text),
     };
@@ -187,9 +210,10 @@ pub(crate) fn layout(
             spans.reverse();
         }
         for (range, script) in spans {
-            report.append(face, text, range, script, level)?;
+            report.append(face, text, range, script, level, &settings.switches)?;
         }
     }
+    blanks::distinguish(face, &mut report);
     report.mark_review = placement::review(text, &report.glyphs);
     Ok(report)
 }
@@ -212,6 +236,7 @@ impl Report {
         range: Range<usize>,
         script: Script,
         level: Level,
+        features: &[rustybuzz::Feature],
     ) -> Result<(), String> {
         let mut buffer = UnicodeBuffer::new();
         for (i, c) in text[range.clone()].char_indices() {
@@ -229,7 +254,7 @@ impl Report {
         if let Some(lang) = &self.language {
             buffer.set_language(lang.parse()?);
         }
-        let shaped = rustybuzz::shape(face, &[], buffer);
+        let shaped = rustybuzz::shape(face, features, buffer);
         let first = self.glyphs.len();
         let mut x = self
             .glyphs

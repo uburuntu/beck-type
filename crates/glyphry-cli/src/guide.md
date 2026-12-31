@@ -213,6 +213,17 @@ proof or preview. Use a BCP 47 language tag for the whole line.
     glyphry inspect face.ttf 'Player Љуба' --language sr
     glyphry proof face.ttf 'سلام 12:34' clock.svg --direction rtl
 
+    glyphry inspect variable.ttf ''
+    glyphry proof variable.ttf '11:00' clock-2.svg --axis wght=550.5 --feature tnum=1
+
+The axes map gives the range, default and selected value in design units.
+Use --axis TAG=VALUE once per axis. Set opsz explicitly to compare with
+a fixed optical size. Choose four-byte tags from available_features with
+--feature TAG=INTEGER. Use 0 for off, 1 for on or a numbered alternate
+up to 255. These requests apply to the whole label. Check the actual ink
+because a feature might apply only to a specific language or glyph.
+Some code ligatures draw over empty cells. Look for covered_blanks.
+
 By default the first strong character outside directional isolates sets
 the paragraph direction. For HTML dir=auto compare first_strong to
 direction. If they differ, check the browser and set an explicit direction.

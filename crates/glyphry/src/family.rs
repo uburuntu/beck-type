@@ -135,7 +135,7 @@ impl Preview {
         let mut height = 0;
         for (&style, font) in &self.fonts {
             let (svg, sample, w, h) =
-                crate::proof::panel(font, text, options, &format!("{style:?}-"))?;
+                crate::proof::panel(font, text, options.clone(), &format!("{style:?}-"))?;
             report["styles"][format!("{style:?}")]["sample"] = serde_json::json!(sample);
             width = width.max(w);
             let baseline = height + 25;

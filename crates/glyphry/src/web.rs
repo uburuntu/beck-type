@@ -1,6 +1,7 @@
 //! A single browser face from pinned OFL inputs.
 mod assets;
 use super::{digest, parse, python, read, write};
+use crate::label::settings::feature_tags;
 use assets::Assets;
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -30,15 +31,6 @@ fn explicit<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(
     d: D,
 ) -> Result<Option<T>, D::Error> {
     T::deserialize(d).map(Some)
-}
-
-fn feature_tags(face: &Face<'_>) -> BTreeSet<String> {
-    [face.tables().gsub, face.tables().gpos]
-        .into_iter()
-        .flatten()
-        .flat_map(|table| table.features)
-        .map(|feature| feature.tag.to_string())
-        .collect()
 }
 
 // Compact profiles adjust the locked FontTools defaults. Include any feature

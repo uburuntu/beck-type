@@ -210,3 +210,147 @@ fn incompatible_scripts_do_not_offer_geometry_edits() {
     assert_eq!(report.unchecked_marks, [[0, pair.len()]]);
     assert!(report.mark_review.is_empty());
 }
+
+#[test]
+fn variations_round_and_select_the_actual_proof_outlines() {
+    // These advances and offsets have independent uharfbuzz controls. A
+    // truncated pre-avar coordinate changes both by one design unit.
+    let selected = Options {
+        axes: vec![("wght", 500.), ("opsz", 20.5)],
+        ..Default::default()
+    };
+    let (svg, report) = proof::render(INTER, "V", selected.clone()).unwrap();
+    assert_eq!(report.glyphs[0].advance, 1424);
+    assert_eq!(report.axes["wght"].value, 500.);
+    assert_eq!(report.axes["opsz"].value, 20.5);
+    assert_ne!(svg, proof::svg(INTER, "V").unwrap());
+    let mut reversed = selected.clone();
+    reversed.axes.reverse();
+    assert_eq!(proof::render(INTER, "V", reversed).unwrap().0, svg);
+    let control = inspect(
+        INTER,
+        "K\u{307}",
+        Options {
+            axes: vec![("opsz", 32.), ("wght", 750.)],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert_eq!(
+        (control.glyphs[1].x_offset, control.glyphs[1].y_offset),
+        (-997, 434)
+    );
+    let defaults = Options {
+        axes: vec![("wght", 400.), ("opsz", 14.)],
+        ..Default::default()
+    };
+    assert_eq!(
+        proof::render(INTER, "K", defaults).unwrap().0,
+        proof::svg(INTER, "K").unwrap()
+    );
+    let static_font = inspect(GAME, "K", Options::default()).unwrap();
+    assert!(static_font.axes.is_empty());
+    assert!(proof::render(GAME, "K", selected).is_err());
+}
+
+#[test]
+fn choose_a_numbered_alternate_and_disable_kerning() {
+    let code = include_bytes!("../../../../meridian/base.ttf");
+    for (value, id) in [(0, 724), (1, 734), (2, 740)] {
+        let shaped = inspect(
+            code,
+            "0",
+            Options {
+                features: vec![("aalt", value)],
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(shaped.glyphs[0].id, id);
+        assert!(shaped.available_features.contains("aalt"));
+        assert_eq!(shaped.features["aalt"], value);
+    }
+    let label = "AV AV";
+    let on = inspect(INTER, label, Options::default()).unwrap();
+    let off = inspect(
+        INTER,
+        label,
+        Options {
+            features: vec![("kern", 0)],
+            ..Default::default()
+        },
+    )
+    .unwrap();
+    assert!(on.glyphs[0].advance < off.glyphs[0].advance);
+}
+
+#[test]
+fn reject_unavailable_duplicate_and_ambiguous_settings() {
+    for axes in [
+        vec![("wght", 1000.)],
+        vec![("wght", 99.999)],
+        vec![("wght", f32::NAN)],
+        vec![("wght", f32::INFINITY)],
+        vec![("wght", 400.), ("wght", 500.)],
+        vec![("wdth", 1.)],
+        vec![("wgh", 600.)],
+        vec![("wght2", 300.)],
+        vec![("ёж", 2.)],
+    ] {
+        assert!(
+            inspect(
+                INTER,
+                "",
+                Options {
+                    axes,
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
+    }
+    for features in [
+        vec![("zero", 1), ("zero", 0)],
+        vec![("zero", 256)],
+        vec![("zzzz", 1)],
+        vec![("zero!", 1)],
+        vec![("   a", 0)],
+    ] {
+        assert!(
+            inspect(
+                INTER,
+                "AV",
+                Options {
+                    features,
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
+    }
+}
+
+#[test]
+fn code_ligatures_cover_substituted_blank_cells() {
+    let code = include_bytes!("../../../../meridian/base.ttf");
+    for weight in [100., 400., 600., 800.] {
+        let settings = Options {
+            axes: vec![("wght", weight)],
+            ..Default::default()
+        };
+        let text = "<=> ... ::";
+        let (svg, report) = proof::render(code, text, settings.clone()).unwrap();
+        assert_eq!(report.covered_blanks, [0, 1, 4, 5, 8]);
+        assert!(report.unrendered.is_empty() && !svg.contains("#ed8810"));
+        let plain = inspect(
+            code,
+            text,
+            Options {
+                features: vec![("calt", 0)],
+                ..settings
+            },
+        )
+        .unwrap();
+        assert!(plain.covered_blanks.is_empty() && plain.unrendered.is_empty());
+    }
+}

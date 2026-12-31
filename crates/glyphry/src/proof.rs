@@ -47,8 +47,8 @@ pub(crate) fn panel(
         return Err("expected a single label of 1–256 printable characters".into());
     }
     let data = super::sfnt(bytes)?;
-    let face = rustybuzz::Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
-    let report = label::layout(&face, bytes, text, options)?;
+    let mut face = rustybuzz::Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
+    let report = label::layout(&mut face, bytes, text, options)?;
     let em = f64::from(report.upem);
     let mut ink = String::new();
     let mut left = 0;
