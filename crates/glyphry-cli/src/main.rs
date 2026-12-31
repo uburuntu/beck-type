@@ -24,6 +24,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
+  spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
+  kern DIR VALUES.json             Propose absolute pair adjustments or removals
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...]  Review one or more SVG edits
   propose DIR CHANGES.json         Propose a set of drawings together
@@ -94,6 +96,27 @@ fn label_options<'a>(mut args: &[&'a str]) -> Result<glyphry::label::Options<'a>
     Ok(options)
 }
 
+fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
+    if file != "-" {
+        return read(file);
+    }
+    use std::io::Read;
+    let mut data = Vec::new();
+    std::io::stdin()
+        .read_to_end(&mut data)
+        .map_err(|_| "cannot read samples")?;
+    Ok(data)
+}
+
+fn save_html(dest: &str, html: &str) -> Result<Value, String> {
+    use std::io::Write;
+    fs::File::create_new(dest)
+        .map_err(|_| "choose a new HTML path")?
+        .write_all(html.as_bytes())
+        .map_err(|_| "cannot write HTML")?;
+    Ok(json!({"bytes":html.len(),"next":"Open the local HTML file and download a patch"}))
+}
+
 fn proof(
     bytes: &[u8],
     text: &str,
@@ -116,7 +139,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","build","inspect","prepare","propose","derive","accents","anchors","compose","preview","apply","web-plan","web"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -128,8 +151,23 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["spacing", dir, flags @ .., dest] if !dest.starts_with("--") => {
+            use glyphry::outline::spacing;
+            let (patch, samples) = match flags {
+                [rest @ .., "--samples", file] => (rest, Some(sample_bytes(file)?)),
+                _ => (flags, None),
+            };
+            let dir = Path::new(dir);
+            let page = match patch {
+                [] => spacing::page(dir, samples.as_deref())?,
+                [file] if !file.starts_with("--") => {
+                    spacing::review(dir, samples.as_deref(), &read(file)?)?
+                }
+                _ => return Err("invalid_arguments".into()),
+            };
+            save_html(dest, &page)
+        }
         ["studio", dir, files @ .., dest] => {
-            use std::io::Write;
             let path = Path::new(dir);
             let html = match files {
                 [] => glyphry::studio::page(path)?,
@@ -137,11 +175,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 [patch] if *patch != "--cuts" => glyphry::studio::review(path, &read(patch)?)?,
                 _ => return Err("invalid_arguments".into()),
             };
-            fs::File::create_new(dest)
-                .map_err(|_| "choose a new HTML path")?
-                .write_all(html.as_bytes())
-                .map_err(|_| "cannot write HTML")?;
-            Ok(json!({"bytes":html.len(),"next":"Open the local HTML file and download a patch"}))
+            save_html(dest, &html)
         }
         ["proof", font, text, dest, flags @ ..] => {
             let options = label_options(flags)?;
@@ -164,16 +198,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["compare-text", old, new, args @ ..] => {
             let (labels, flags) = match args {
                 ["--samples", file, flags @ ..] => {
-                    let data = if *file == "-" {
-                        use std::io::Read;
-                        let mut data = Vec::new();
-                        std::io::stdin()
-                            .read_to_end(&mut data)
-                            .map_err(|_| "cannot read samples")?;
-                        data
-                    } else {
-                        read(file)?
-                    };
+                    let data = sample_bytes(file)?;
                     let labels: Vec<String> = serde_json::from_slice(&data)
                         .map_err(|_| "expected a JSON array of labels")?;
                     (labels, flags)
@@ -210,6 +235,10 @@ fn run(args: &[&str]) -> Result<Value, String> {
             };
             stage(Path::new(dir), Path::new(dest), files, strokes)
         }
+        ["kern", dir, file] => Ok(json!(glyphry::outline::spacing::propose(
+            Path::new(dir),
+            &read(file)?
+        )?)),
         ["propose", dir, pairs @ ..]
             if pairs.len() >= 2 && glyphry::outline::is_outline(Path::new(dir))? =>
         {
@@ -282,6 +311,7 @@ fn command_help(name: &str) -> Option<String> {
     let topic = match name {
         "web-plan" | "web" => "# Web kit",
         "inspect" | "proof" => "# Reports",
+        "kern" | "spacing" => "# Adjust pairs",
         "paths" => "# Set a label in your own illustration",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
@@ -323,11 +353,13 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         ["--version" | "-V"] => writeln!(out, "glyphry {VERSION}")?,
         ["guide"] => write!(out, "{}", include_str!("guide.md"))?,
         ["--help" | "-h"] => writeln!(out, "{HELP}")?,
-        [name, "--help" | "-h"] | ["help", name] | [name @ "propose", _, "--help" | "-h"]
-            if let Some(message) = command_help(name) =>
-        {
-            writeln!(out, "{message}")?
-        }
+        [name, "--help" | "-h"]
+        | ["help", name]
+        | [
+            name @ ("propose" | "spacing" | "studio"),
+            _,
+            "--help" | "-h",
+        ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,
         ["show", dir, text] => match glyphry::grid::terminal(Path::new(dir), text) {
             Ok(lines) => writeln!(out, "{lines}")?,
             Err(e) => return Ok(diagnostic(&e, "glyphry guide")),

@@ -348,6 +348,7 @@ pub(crate) fn prepare(
         font,
         file: format!("{}.ttf", p.family.replace(' ', "")),
         protected: count - edited.len(),
+        pairs: Default::default(),
         edited,
     })
 }

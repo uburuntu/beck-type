@@ -23,6 +23,7 @@ pub(super) struct Design {
 
 pub(super) struct Source {
     pub design: Design,
+    pub manifest: Vec<u8>,
     pub files: BTreeMap<String, String>,
     pub fingerprint: String,
 }
@@ -85,10 +86,14 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
                 || !(-1000..=1000).contains(&delta)
                 || delta == 0
             {
-                return Err("kern needs pairs of mapped letters and nonzero whole adjustments within one em".into());
+                return Err(format!(
+                    "check {pair:?} in kern. Use two mapped letters and a nonzero whole adjustment within one em"
+                ));
             }
             if pair.chars().any(|c| p.tabular.contains(c)) {
-                return Err("keep tabular characters out of kerning pairs".into());
+                return Err(format!(
+                    "check {pair:?}. Keep tabular characters out of kerning pairs"
+                ));
             }
         }
     }
@@ -149,10 +154,21 @@ impl Source {
             digest(&serde_json::to_vec(&(digest(&project), digest(&manifest), digests)).unwrap());
         Ok(Self {
             design,
+            manifest,
             files,
             fingerprint,
         })
     }
+    pub fn count(&self) -> usize {
+        self.design
+            .drawings
+            .0
+            .keys()
+            .map(|s| s.chars().count())
+            .sum::<usize>()
+            + 1
+    }
+
     pub fn drawings(&self) -> Result<BTreeMap<char, Drawing>, String> {
         let mut art = BTreeMap::from([(
             ' ',

@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; connect-src 'none'; img-src data:">
+<title>Glyphry · Pair spacing</title>
+<style>
+@font-face{font-family:Proof;src:url(data:font/ttf;base64,{{FONT}}) format('truetype')}
+:root{--ink:#24243b;--muted:#646477;--paper:#f8f7f2;--line:#d9d9db;--face:white;--purple:#5340c4;--lav:#ece9ff;--coral:#ff8465;--lime:#dcfb86;--mono:'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);font:15px/1.4 'Open Sans',system-ui,sans-serif;color:var(--ink)}
+button,input{font:inherit;color:inherit}
+button{display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:white;gap:8px;border-radius:9px;cursor:pointer;line-height:1;min-height:40px;padding:0 16px;font-size:14px;font-weight:600;white-space:nowrap}
+button:disabled{opacity:.47;cursor:default}
+button:enabled:hover{border-color:#9994c8;background:#f0eefc;color:#3c2e84}
+button.primary{color:white;background:var(--purple);border-color:var(--purple)}
+button.primary:enabled:hover{background:#4431ae;color:white}
+button svg,svg.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+:focus-visible{outline:3px solid #a095f3;outline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,p{margin:0}
+h1,h2{letter-spacing:-.035em;line-height:1.2}
+h1{font-size:19px}
+h2{font-size:18px}
+small,.muted{font-size:13px;color:var(--muted)}
+b,strong{font-weight:700}
+.mono{font:13px/1.35 var(--mono);font-variant-numeric:tabular-nums}
+.flex,.spread,.actions,.identity{display:flex;align-items:center;gap:10px}
+.spread{justify-content:space-between}
+.proof{font:normal 24px/1.2 Proof;font-kerning:none;font-variant-ligatures:none;white-space:pre;text-rendering:geometricPrecision;letter-spacing:0}
+.proof i{font-style:normal}
+main,.bar{max-width:1192px;margin:auto;padding:0 28px}
+header{background:white;border-bottom:1px solid var(--line)}
+.bar{min-height:78px}
+.brand{font-size:25px;line-height:1.2;max-width:28vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750}.brand.proof{font-weight:normal}.identity{min-width:0}.actions{flex-shrink:0}
+.logo{width:40px;height:39px}
+.identity{gap:12px}
+.identity span:not(.proof){height:22px;width:1px;background:var(--line);margin:0 4px}
+.actions button{min-height:42px}
+.actions button:last-child{padding:0 18px}
+#changesCount{margin-left:3px;border-radius:5px;background:#ffffff30;padding:4px 7px;font:700 12px var(--mono)}
+#undo{padding:0 12px}
+main{margin-top:28px;margin-bottom:26px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 328px;grid-template-rows:auto 1fr;gap:18px}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;min-width:0}
+.showcase{grid-column:1;grid-row:1;background:var(--ink);color:#fffbe9;overflow:hidden;border-color:transparent;position:relative;isolation:isolate}
+.showcase::before{content:'';position:absolute;inset:0;z-index:-1;background-image:radial-gradient(#ffffff18 .8px, transparent 1px);background-size:20px 20px;mask-image:linear-gradient(transparent 9%,black 60%,transparent 107%);pointer-events:none}
+.showcase .barline{padding:18px 22px}
+.showcase button{min-height:36px;padding:0 10px;background:#ffffff08;border-color:#ffffff37;font-size:13px}
+.showcase button:enabled:hover,.showcase button[aria-pressed=true]{color:var(--ink);background:var(--lime);border-color:var(--lime)}
+.showcase .label{font-weight:600;font-size:14px}
+.showcase .label b{font:14px var(--mono);color:#b7b7cf}
+#sample{min-width:0;max-width:48%;border:0;border-radius:6px;background:#ffffff12;color:#fffbe9;padding:6px 10px;line-height:1.5;font-family:var(--mono);font-size:14px}
+#sample[readonly]{opacity:.75}
+#err{padding:0 24px 14px;color:#ffb29d;font-size:14px}
+#sample[aria-invalid=true]{outline:2px solid var(--coral)}
+#hero{height:177px;display:flex;align-items:center;overflow-x:auto;scrollbar-color:#66647b transparent}
+#stage{position:relative;flex:1;display:flex;align-items:center;padding:0 28px;justify-content:center}
+#stage::before,#stage::after{content:'';position:absolute;left:0;right:0;height:1px;background:#ffffff2a;z-index:-1}
+#stage::before{top:calc(50% - var(--cap))}
+#stage::after{top:calc(50% + var(--cap))}
+#large{line-height:1.12}
+#large .selected{color:var(--lime)}
+#heroNote{font:12px var(--mono);color:#c2c2db}
+#heroNote strong{color:var(--lime);font-weight:normal}
+#heroFoot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:18px 22px}
+#pairs{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+#pairs button{min-width:51px;font:600 15px var(--mono);position:relative}
+#pairs button[aria-current=true]{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+#pairs button[data-changed=true]::after{content:'';position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:100%;background:var(--coral);box-shadow:0 0 0 1px var(--ink)}
+#pairs button svg{height:13px;width:13px}
+#controls{grid-column:2;grid-row:1 / 3;padding:23px 24px;display:flex;flex-direction:column;gap:17px}
+.kicker{font-weight:700;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#scope{color:var(--purple);background:var(--lav);font-size:12px;font-weight:700;padding:4px 9px;border-radius:7px}
+#pair{font-size:64px;line-height:1.2;min-height:1.2em}
+#codepoints{font-size:12px}
+#controls hr{border:0;border-top:1px solid #e3e3e8;margin:1px 0}
+#status{font-size:13px;color:var(--purple);font-weight:600}
+.nudge{display:grid;grid-template-columns:46px auto 46px;gap:8px;margin:10px 0 16px}
+.nudge button{height:44px;background:var(--paper)}
+#exact{font-family:var(--mono);font-size:20px;text-align:center;width:100%;border:1px solid var(--line);border-radius:8px;appearance:textfield}
+#exact::-webkit-outer-spin-button,#exact::-webkit-inner-spin-button{-webkit-appearance:none}
+#slide{margin:0;width:100%;accent-color:var(--purple);display:block;cursor:pointer}
+#slide:disabled{opacity:.45;cursor:default}
+.rangeLegend{margin-top:8px;color:var(--muted);font-size:12px}
+#measure{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:9px 0 12px}
+.bare{background:transparent;border:1px solid transparent;padding:0 4px;min-height:30px;font-size:13px;color:var(--purple)}
+#measure output{font-size:13px}
+#touch{font-weight:600;font-size:14px}
+#impact{font-size:13px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}
+#hold{margin-top:auto}
+#hold button{width:100%;min-height:46px;color:var(--ink);background:var(--lav);border:1px solid #ddd8fc}
+#hold button:enabled:hover{background:#ded7ff}
+#hold p{font-size:12px;line-height:1.4;color:var(--muted);margin-top:9px}
+#compare{grid-column:1;grid-row:2;padding:20px 24px}
+#compare .top{margin-bottom:6px}
+#compare button[aria-pressed=true]{background:var(--ink);color:white}
+#compare .viewport{overflow-x:auto}
+table{border-collapse:collapse;width:100%;text-align:left}
+th{font-size:12px;color:var(--muted);font-weight:600}
+td,th{padding:9px 8px 9px 0}
+tbody tr{border-top:1px solid #e6e6eb}
+td{font-size:13px}
+#compare th:nth-child(1){min-width:55px}
+#compare th:nth-child(2),#compare th:nth-child(3){width:43%}
+#compare tr td:last-child,#compare tr th:last-child{text-align:right;padding-right:0}
+#compare .mono{font-size:12px;white-space:nowrap;color:var(--muted)}
+#compare td:nth-child(3) .proof{color:inherit}
+#compare td .proof{display:inline-block}
+#compare.dark{background:var(--ink);color:#fffbe9;border-color:var(--ink)}
+#compare.dark :is(th,.mono,.bare){color:#cccde4}
+#compare.dark tbody tr{border-color:#ffffff24}
+#compare.dark .bare:hover{background:#ffffff20}
+#guard{margin-top:18px;padding:21px 24px}
+#guard .viewport{overflow:auto}
+#guard td,#guard th{padding:11px 14px 11px 0}
+#guard tbody tr.active{background:#efedff}
+#guard .mono{color:var(--muted);white-space:nowrap;font-size:12px}
+#guard td:nth-child(1),#guard th:nth-child(1){padding-left:9px;width:50px}
+#guard td:nth-child(2){width:42%}
+#guard td:nth-child(2) button{background:transparent;border:none;padding:0;min-height:26px}
+#guard td:nth-child(2) button:hover{color:var(--purple)}
+#guard td:nth-child(3){min-width:110px}
+#guard td:last-child,#guard th:last-child{text-align:right}
+#guard td:last-child button{width:32px;height:28px;min-height:28px;padding:0}
+#guard .summary{gap:22px;margin-bottom:14px}
+#guardSummary{font-size:13px;color:#1d695b;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+#guardSummary[hidden]{display:none}
+#guardSummary.warn,.warn{color:#ab391c!important;font-weight:700}
+#guard .summary small{margin-top:3px;display:block}
+#guard .tag{display:inline-flex;align-items:center;gap:6px;color:#1d695b;white-space:nowrap}
+#guard .tag svg{width:15px}
+.tfoot{display:flex;align-items:center;justify-content:space-between;padding:20px 0 4px;color:var(--muted);font-size:12px;gap:16px}
+dialog{width:min(520px,94vw);padding:24px;border-radius:18px;border:1px solid var(--line);color:var(--ink)}
+dialog::backdrop{background:#12122d88}
+dialog p{font-size:14px;color:var(--muted);margin:12px 0}
+dialog section{overflow:auto;max-height:40vh}
+dialog footer{display:flex;justify-content:flex-end;margin-top:20px;gap:12px}
+dialog td:last-child{text-align:right}
+@media(max-width:960px){.workspace{grid-template-columns:minmax(0,1fr) 288px}main,.bar{padding:0 18px}#controls{padding:22px 19px}.showcase .barline{gap:6px;flex-wrap:wrap}.showcase .barline .flex{gap:7px}#compare{padding:18px}#sample{max-width:38%}.showcase .label{display:none}#hero{height:143px}.identity{gap:7px}.identity span:not(.proof){margin:0 1px}}
+@media(max-width:740px){
+.bar{min-height:63px}.bar h1,.identity span:not(.proof),.long{display:none}.brand{font-size:21px}.logo{width:31px;height:31px}.actions{gap:6px}.actions button,.actions button:last-child,#undo{padding:0 10px;font-size:13px;min-height:37px}#changesCount{margin:0}
+main,.bar{padding:0 12px}main{margin-top:13px}.workspace{grid-template-columns:minmax(0,1fr);gap:12px}.panel{border-radius:14px}
+#hero{height:112px}.showcase .barline{padding:12px;gap:6px;flex-wrap:nowrap}.showcase .barline .flex{gap:5px}.showcase button{min-height:35px;padding:0 7px}#sample{flex:1;max-width:none;width:70px}#stage{padding:0 12px}#heroFoot{padding:10px 13px 14px}#heroNote{font-size:11px}#pairs{gap:5px}#pairs button{min-width:42px}
+#controls{grid-column:1;grid-row:2;padding:16px;gap:12px;display:grid;grid-template-columns:1fr auto;align-items:center}
+#controls .kicker,#controls hr,#codepoints,#hold p{display:none}
+#controls .pairBox{grid-column:1;grid-row:1;display:flex;align-items:center;gap:12px}
+#controls .pairHead{grid-column:2;grid-row:1}
+#pair{font-size:32px}
+#sliderBox,#hold,#context{grid-column:1 / 3}
+#measure{padding:0}
+.nudge{margin:6px 0 10px}
+.rangeLegend{margin-top:4px}
+#context{font-size:13px}
+#compare{grid-column:1;grid-row:3;padding:14px}
+#compare th:nth-child(1){min-width:43px}
+#guard{padding:15px;margin-top:12px}
+#guard .summary{align-items:start;flex-direction:column;gap:7px}
+#guard td,#guard th{padding-right:9px}
+.tfoot{align-items:flex-start;flex-direction:column;gap:4px}
+}
+#compare.stack thead,#guard.compact thead{position:absolute;clip-path:inset(100%);overflow:hidden;width:1px;height:1px}
+#compare.stack table,#compare.stack tbody{display:block}
+#compare.stack tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:9px 0}
+#compare.stack tbody tr:first-child{border:0}
+#compare.stack tbody td{padding:3px 0}
+#compare.stack td:is(:nth-child(2),:nth-child(3)){grid-column:1/3;display:flex;gap:4px;align-items:center}
+#compare.stack td:is(:nth-child(2),:nth-child(3))::before{font-size:12px;color:var(--muted);width:54px;flex:none}
+#compare.stack.dark td:is(:nth-child(2),:nth-child(3))::before{color:#cccde4}
+#compare.stack td:nth-child(2)::before{content:"Original"}
+#compare.stack td:nth-child(3)::before{content:"Edited"}
+#compare.stack td:last-child{grid-column:2;grid-row:1}
+#compare.stack td:last-child::before{content:"Δ "}
+#compare.stack .strip{overflow-x:auto;max-width:calc(100% - 58px);padding:2px 0}
+#compare.stack .ends{font-size:12px;padding:2px 8px;min-height:28px;margin-left:6px}
+#compare.stack td:first-child{display:flex;align-items:center}
+@media(max-width:600px){
+#guard thead{position:absolute;clip-path:inset(100%);overflow:hidden;width:1px;height:1px}
+#guard table,#guard tbody{display:block}
+#guard tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 10px;gap:0 8px}
+#guard tbody td{padding:0}
+#guard tbody td:first-child,#guard tbody td.blank,#guard tbody td:last-child{display:none}
+#guard tbody td:nth-child(2){width:100%;overflow-x:auto}
+#guard tbody td:nth-child(2).continued{grid-column:1/3}
+#guard tbody td:nth-child(2).more{mask-image:linear-gradient(to right,black 92%,transparent)}
+#guard tbody td:nth-child(2).continued+td{grid-column:2;grid-row:2}
+#guard tbody td:nth-child(2).continued~td:nth-child(4){grid-column:1;grid-row:2}
+#guard tbody td:nth-child(3){text-align:right;min-width:auto}
+#guard tbody td:nth-child(4){grid-column:1/3}
+#guard tbody td:nth-child(4)::before{content:'Digits  ';font-size:12px}
+#guard tbody td:nth-child(4) .tag{vertical-align:middle}
+dialog{padding:18px 12px}
+dialog th,dialog td{font-size:12px;padding-right:6px}
+dialog .bare{font-size:12px;padding:0}
+}
+</style>
+<body>
+<header>
+<div class="spread bar">
+  <div class="identity">
+    <svg class="logo" viewBox="0 0 42 40" aria-hidden="true">
+      <g transform="rotate(-8 21 20)">
+        <path d="M2 12Q2 4 10 4H17Q20 4 20 8V14C28 10 28 24 20 20V31Q20 35 16 35H7Q2 35 2 30Z" fill="#dcfb86" stroke="#24243b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M24 27Q24 23 28 23H34Q39 23 39 28Q39 35 31 35H24Z" fill="#ff8465" stroke="#24243b" stroke-width="2"/>
+        <path d="M8 11V14M14 11V14M8 19Q11 23 14 19" stroke="#24243b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <path d="M32 1Q33 8 40 9Q33 10 32 17Q31 10 24 9Q31 8 32 1Z" fill="#5340c4"/>
+      </g>
+    </svg>
+    <div class="brand" id="brand">Glyphry</div><span></span><h1>Pair spacing</h1>
+  </div>
+  <div class="actions">
+    <button id="undo" title="Undo (Ctrl or Cmd + Z)" aria-label="Undo" disabled><svg><path d="M3 9h10a5 5 0 0 1 0 10H8M3 9l5-5M3 9l5 5"/></svg><span class="long">Undo</span></button>
+    <button id="review" class="primary" disabled>Review edits<span id="changesCount">0</span></button>
+  </div>
+</div>
+</header>
+<main>
+<div class="workspace">
+<section class="panel showcase" aria-label="Active label">
+ <div class="barline spread">
+  <div class="flex">
+    <button id="prev" aria-label="Previous label" title="Previous label"><svg><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="label">Label <b id="index"></b></div>
+    <button id="next" aria-label="Next label" title="Next label"><svg><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
+  <input id="sample" aria-label="Edit label" maxlength="32" autocapitalize="characters" spellcheck="false" autocomplete="off" aria-describedby="err">
+  <button id="before" aria-pressed="false" aria-label="Toggle original spacing" title="Toggle original spacing (B)"><svg><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><span>Original</span></button>
+ </div>
+ <div id="err" role="alert" hidden></div>
+ <div id="hero"><div id="stage"><div class="proof" id="large"></div></div></div>
+ <div id="heroFoot"><div id="pairs" aria-label="Choose a pair"></div><div id="heroNote"></div></div>
+</section>
+<section class="panel" id="controls" aria-label="Pair controls">
+ <div class="spread pairHead"><div class="kicker">Selected pair</div><div id="scope"></div></div>
+ <div class="pairBox">
+   <div class="proof" id="pair"></div>
+   <div class="mono muted" id="codepoints"></div>
+ </div>
+ <hr>
+ <div id="sliderBox">
+  <div class="spread"><label for="exact"><strong>Kerning</strong> <small>in units</small></label><span id="status"></span></div>
+  <div class="nudge"><button id="subtract" aria-label="Tighten by 10" title="Tighten by 10 units"><svg><path d="M5 12h14"/></svg></button><input type="number" id="exact" step="1" inputmode="numeric"><button id="add" aria-label="Loosen by 10" title="Loosen by 10 units"><svg><path d="M5 12h14M12 5v14"/></svg></button></div>
+  <input id="slide" aria-label="Adjust kerning in units" type="range" min="-250" max="250" step="1">
+  <div class="spread rangeLegend"><span>Tighter</span><span>0</span><span>Wider</span></div>
+  <div id="measure"><output class="mono" id="pixel"></output><button class="bare" id="reset">Reset pair</button></div>
+ </div>
+ <hr>
+ <div id="context"><p id="touch"></p><p id="impact" aria-live="polite"></p></div>
+ <div id="hold"><button id="pin"></button><p>Pins hold a choice while this page stays open.</p></div>
+</section>
+<section class="panel" id="compare">
+ <div class="spread top"><h2>At play size</h2><button id="theme" aria-pressed="false" class="bare"><svg><circle cx="12" cy="12" r="8"/><path d="M12 4A8 8 0 0 1 12 20Z" fill="currentColor"/></svg><span>Dark proof</span></button></div>
+ <div class="viewport">
+  <table aria-label="Compare labels at actual game sizes">
+   <thead><tr><th>Size</th><th>Original</th><th>Edited</th><th>Δ width</th></tr></thead>
+   <tbody id="sizes"></tbody>
+  </table>
+ </div>
+</section>
+</div>
+<section class="panel" id="guard">
+ <div class="spread summary"><div><h2>All labels</h2><small>Open a label to edit it. Score checks use the original digit positions.</small></div><span id="guardSummary"></span></div>
+ <div class="viewport">
+  <table aria-label="All labels at 24 px with changes">
+   <thead><tr><th>#</th><th>Edited · 24 px</th><th>Δ width</th><th>Digits</th><th>Open</th></tr></thead>
+   <tbody id="list"></tbody>
+  </table>
+ </div>
+</section>
+<div class="tfoot"><span>Private draft · Distribution rights unverified</span><span>1,000 units per em · Only pair changes leave this page</span></div>
+</main>
+<dialog id="dialog" aria-labelledby="dialogTitle">
+ <h2 id="dialogTitle">Review edits</h2>
+ <p>Only changed pairs and the source fingerprint go into the patch. Labels and pins stay in this session.</p>
+ <section><table><thead><tr><th>Pair</th><th>Script</th><th>Before</th><th>After</th><th></th></tr></thead><tbody id="changes"></tbody></table></section>
+ <p id="reviewNote"></p>
+ <footer><button id="cancel">Back</button><button id="download" class="primary">Save patch</button></footer>
+</dialog>
+<script type="application/json" id="data">{{DATA}}</script>
+<script>{{SCRIPT}}</script>

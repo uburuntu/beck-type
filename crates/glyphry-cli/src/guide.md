@@ -62,6 +62,45 @@ to expand straight-segment strokes using Inkscape on PATH. Check the
 prepared pages against the originals before accepting the proposal.
 Read the generated README.md for spacing, new letters and kerning.
 
+# Adjust pairs
+
+Use an outline project with directly mapped letters. Preview at three
+sizes in your browser. To try your own labels, save this as labels.json
+
+    ["START","СТАРТ","PLAY AGAIN?",{"text":"TIME 08:30","guard":true}]
+
+    glyphry spacing puzzle --samples labels.json pairs.html
+
+Omit --samples to use examples from the project. Or use --samples -
+to read private labels from stdin. Each label uses one script, up to
+32 characters. This editor supports precomposed Latin, Cyrillic and
+Greek letters. Use separate labels for different scripts. The HTML
+includes your font and labels. Keep it private.
+
+Open the page, choose adjacent letters and move the slider. Pin a pair
+to keep it fixed in this session. B shows the original spacing. Guarded
+labels protect digit and tabular character positions. The page blocks
+a download while any protected position moves. Save a patch with Review
+edits. Only the changed pairs and the original fingerprint enter the patch.
+
+You can also specify absolute values in font units. For the first line
+of this example, save {"TA":-125,"ТА":-115} as values.json. To remove
+an existing adjustment, set its value to null. Omit unchanged pairs.
+
+    glyphry kern puzzle values.json > pairs.patch
+    glyphry preview puzzle pairs.patch "START СТАРТ" pending.svg
+    glyphry preview puzzle pairs.patch --fonts candidate
+    glyphry apply puzzle pairs.patch
+
+Use the downloaded patch or the one from kern. To continue adjusting an
+unapplied patch, use
+
+    glyphry spacing puzzle pairs.patch --samples labels.json again.html
+
+Check the candidate in
+your app before applying. After any hand edit, start a fresh review.
+The source fingerprint includes outline.json and every drawing.
+
 # Conditional revision
 
 Draw another version of A in tile.json, matching the original width.

@@ -87,6 +87,13 @@ def check_edits(binary):
         with TemporaryDirectory() as tmp:
             curves = Path(tmp) / "outline"
             run(*prefix, "init", curves, "Flare", "--outline")
+            pairs = Path(tmp) / "pairs.json"
+            pairs.write_text('{"AA":-30}')
+            adjust = run(*prefix, "kern", curves, pairs, capture=True)
+            adjustment = Path(tmp) / "spacing.patch"
+            adjustment.write_text(adjust)
+            editor = Path(tmp) / "spacing.html"
+            run(*prefix, "spacing", curves, adjustment, editor)
             redraw = Path(tmp) / "outline.patch"
             redraw.write_text(run(*prefix, "propose", curves, "0", curves / "diamond.svg", capture=True))
             trial, candidate = try_fonts(prefix, curves, redraw)
@@ -117,7 +124,8 @@ def check_edits(binary):
             applied = run(*prefix, "apply", project, patch, capture=True)
             assert grid["sha256"] == json.loads(applied)["sha256"]
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
-            results.append((trial, outline, json.loads(mixed), group, json.loads(anchors), grid,
+            results.append((json.loads(adjust), editor.read_bytes(), trial, outline,
+                            json.loads(mixed), group, json.loads(anchors), grid,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),
                             (project / "CrestKiln.ttf").read_bytes()))
     if not results[0] == results[1] == results[2]:

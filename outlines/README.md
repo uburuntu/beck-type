@@ -19,6 +19,10 @@ Compare the two SVGs at 16, 32 and 64 px. To keep the diamond, run
 exports the checked font. The SHA-256 of the font should match the preview.
 To keep the old drawing, leave the proposal unapplied.
 
+To see how close two letters should sit, open the [pair editor](spacing/)
+with `glyphry spacing flare pairs.html`. Use it with a sample from your
+game once the project covers all the letters in that sample.
+
 ## Bring a drawing
 
 1. Copy a page in `flare/art/` and open the copy in your editor. The starter

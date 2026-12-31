@@ -4,6 +4,7 @@ mod contours;
 mod geometry;
 pub mod prepare;
 mod source;
+pub mod spacing;
 mod svg;
 mod verify;
 use serde::Deserialize;

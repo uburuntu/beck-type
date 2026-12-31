@@ -24,4 +24,8 @@ Reserve room for accents in `ascent` in `outline.json`. The descent defaults to 
 
 Set `required` in `project.json` to the characters the finished face needs. Put equal-width characters such as score digits in `tabular`. Optional `"kern": {"AA": -15}` in `outline.json` tightens a pair of letters by 15 units. Keep score digits out of those pairs.
 
+To fit pairs visually, run `glyphry spacing . pairs.html`. Open the page, choose two adjacent letters and compare the result at game sizes. Review edits and save a patch. To keep working on an unapplied patch use `glyphry spacing . pairs.patch more.html`. See `glyphry spacing --help` to supply labels and protect digit positions.
+
+To try a proposed edit in your own app before applying, run `glyphry preview . pairs.patch --fonts candidate`. Keep the notice with the font.
+
 This is a private draft. Verify the rights to every source before distribution.

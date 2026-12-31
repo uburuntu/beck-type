@@ -1,5 +1,5 @@
 //! Confirm one source snapshot for all edits before preparing the font.
-use super::{Source, compile, measure};
+use super::{Source, compile, measure, spacing};
 use crate::{
     Project, parse, project,
     revision::{Preview, Replacement},
@@ -97,20 +97,30 @@ fn prepare(dir: &Path, p: &Project, data: &[u8]) -> Result<Pending, String> {
     enum Input {
         Single(Proposal),
         List(Vec<Proposal>),
+        Spacing(spacing::Proposal),
     }
+    let mut source = Source::load(dir, p)?;
     let edits = match parse(data, "outline proposal")? {
+        Input::Spacing(patch) => {
+            let preview = spacing::prepare(&mut source, p, patch)?;
+            source.confirm(dir, p)?;
+            return Ok(Pending {
+                source,
+                originals: Default::default(),
+                preview,
+            });
+        }
         Input::Single(edit) => vec![edit],
         Input::List(edits) => edits,
     };
     if edits.is_empty() {
         return Err("expected at least one SVG edit".into());
     }
-    let mut source = Source::load(dir, p)?;
     let mut originals = BTreeMap::new();
     let mut edited = BTreeSet::new();
     for patch in edits {
         if patch.family != p.family || patch.source_sha256 != source.fingerprint {
-            return Err("conflict: outline inputs changed since proposal".into());
+            return Err("conflict: outline inputs changed since proposal. Check your SVGs against the current project, then propose and preview again".into());
         }
         if !patch.group.chars().all(|c| edited.insert(c)) {
             return Err("duplicate SVG edit".into());
@@ -121,14 +131,6 @@ fn prepare(dir: &Path, p: &Project, data: &[u8]) -> Result<Pending, String> {
     }
     let font = compile(p, &source)?;
     source.confirm(dir, p)?;
-    let total = source
-        .design
-        .drawings
-        .0
-        .keys()
-        .map(|s| s.chars().count())
-        .sum::<usize>()
-        + 1;
     let artwork = if originals.len() == 1 {
         source.files[originals.keys().next().unwrap()]
             .as_bytes()
@@ -144,7 +146,8 @@ fn prepare(dir: &Path, p: &Project, data: &[u8]) -> Result<Pending, String> {
         font,
         source: artwork,
         file: format!("{}.ttf", p.family.replace(' ', "")),
-        protected: total - edited.len(),
+        protected: source.count() - edited.len(),
+        pairs: Default::default(),
         edited,
     };
     Ok(Pending {
@@ -168,6 +171,16 @@ pub(crate) fn apply_locked(
         originals,
         preview,
     } = prepare(dir, p, data)?;
+    if !preview.pairs.is_empty() {
+        let manifest = Replacement {
+            name: "outline.json",
+            before: &source.manifest,
+            after: &preview.source,
+        };
+        return crate::revision::install(dir, dir, &[manifest], &preview, || {
+            source.confirm(dir, p)
+        });
+    }
     let changes: Vec<_> = originals
         .iter()
         .map(|(name, original)| Replacement {

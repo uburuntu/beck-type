@@ -1,0 +1,533 @@
+"use strict";
+// Direct horizontal labels only. The SDK checks positions again on preview and apply.
+const $ = (id) => document.getElementById(id);
+const model = JSON.parse($("data").textContent);
+document.title = model.name + " · Pair spacing";
+const brand = model.name.toUpperCase();
+const useFace = [...brand].every((c) => Object.hasOwn(model.advance, c));
+$("brand").textContent = useFace ? brand : model.name;
+$("brand").title = model.name;
+$("brand").classList.toggle("proof", useFace);
+const labels = model.labels.map(({ text, guard = false }) => ({ text, guard }));
+const edits = new Map(),
+  pins = new Set(),
+  history = [];
+for (const [pair, change] of Object.entries(model.pending)) edits.set(pair, change.after ?? 0);
+let active = 0,
+  selected = "",
+  original = false,
+  lastAction;
+const icon = {
+  pin: '<path d="M8 4h8M9 4v6l-4 5h14l-4-5V4M12 15v6"/>',
+  check: '<path d="M5 13l4 4L19 7"/>',
+  next: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+};
+const svg = (name) =>
+  '<svg class="icon" aria-hidden="true" viewBox="0 0 24 24">' + icon[name] + "</svg>";
+for (const s of document.querySelectorAll("button svg")) s.setAttribute("viewBox", "0 0 24 24");
+function tag(name, text = "", cls = "") {
+  const el = document.createElement(name);
+  el.className = cls;
+  el.textContent = text;
+  return el;
+}
+const code = (c) => "U+" + c.codePointAt(0).toString(16).toUpperCase().padStart(4, "0");
+const source = (key) => model.kern[key] ?? 0;
+const value = (key) => edits.get(key) ?? source(key);
+const fmt = (n, suffix = "") => (n < 0 ? "−" : n > 0 ? "+" : "") + Math.abs(n) + suffix;
+const px = (n, size = 24) =>
+  (n < 0 ? "−" : n > 0 ? "+" : "") + ((Math.abs(n) * size) / model.upem).toFixed(2) + " px";
+const scope = (key) =>
+  [...key].map((c) => model.scripts[c]).find((s) => s !== "Symbols") || "Symbols";
+function pairs(text) {
+  const chars = Array.from(text),
+    choices = new Set();
+  for (let i = 1; i < chars.length; i++) {
+    const a = chars[i - 1],
+      b = chars[i],
+      key = a + b;
+    if (key.includes(" ") || model.tabular.includes(a) || model.tabular.includes(b)) continue;
+    choices.add(key);
+  }
+  return [...choices];
+}
+// Origin checks are cumulative. Equal overall width cannot prove an unchanged
+// timer. Each digit must still start at the original position.
+function measure(text) {
+  let delta = 0,
+    width = 0,
+    previous = "";
+  const shifts = [];
+  for (const c of text) {
+    const key = previous + c;
+    delta += value(key) - source(key);
+    if (model.scores.includes(c)) shifts.push(delta);
+    width += source(key) + model.advance[c];
+    previous = c;
+  }
+  return { width, delta, shifts, moved: shifts.some(Boolean) };
+}
+function proof(text, size, isOriginal = false, highlight = "") {
+  const span = tag("span", "", "proof");
+  span.style.fontSize = size + "px";
+  // Every origin is relative to the line to avoid accumulating per-glyph
+  // subpixel rounding. The width is independently scaled from the same pen.
+  span.style.display = "inline-grid";
+  span.setAttribute("aria-label", text);
+  const chars = Array.from(text);
+  let x = 0;
+  for (const [i, c] of chars.entries()) {
+    const key = (chars[i - 1] || "") + c;
+    const el = tag("i", c);
+    if (selected && c + chars[i + 1] === selected) el.dataset.reveal = "";
+    if (highlight && (key === highlight || c + chars[i + 1] === highlight))
+      el.className = "selected";
+    if (i) x += isOriginal ? source(key) : value(key);
+    el.style.cssText =
+      "grid-area:1 / 1;justify-self:start;position:relative;left:" + x / model.upem + "em";
+    x += model.advance[c];
+    span.append(el);
+  }
+  span.style.width = x / model.upem + "em";
+  return span;
+}
+function ensureSelected() {
+  const choices = pairs(labels[active].text);
+  if (!choices.includes(selected))
+    selected =
+      choices.find((key) => edits.has(key)) ||
+      choices.find((key) => source(key)) ||
+      choices[0] ||
+      "";
+}
+function chooseLabel(index) {
+  active = (index + labels.length) % labels.length;
+  original = false;
+  const label = labels[active];
+  $("sample").value = label.text;
+  $("sample").readOnly = label.guard;
+  $("sample").title = label.guard ? "Protected score label" : "Edit this label";
+  $("sample").setAttribute("aria-invalid", "false");
+  $("err").hidden = true;
+  ensureSelected();
+  render();
+}
+$("prev").onclick = () => chooseLabel(active - 1);
+$("next").onclick = () => chooseLabel(active + 1);
+$("sample").oninput = () => {
+  const text = $("sample").value.normalize("NFC");
+  const missing = Array.from(text).find((c) => !Object.hasOwn(model.advance, c));
+  const scripts = new Set(Array.from(text, (c) => model.scripts[c]).filter((s) => s !== "Symbols"));
+  const warning = missing
+    ? "No supported drawing for " + code(missing) + "."
+    : !text.trim()
+      ? "Enter a label."
+      : scripts.size > 1
+        ? "Review each script in a separate label."
+        : Array.from(text).length > 32
+          ? "Use at most 32 characters."
+          : "";
+  $("sample").setAttribute("aria-invalid", String(Boolean(warning)));
+  $("err").hidden = !warning;
+  $("err").textContent = warning;
+  if (!warning && !labels[active].guard) {
+    labels[active].text = text;
+    ensureSelected();
+  }
+  original = false;
+  render();
+};
+$("sample").onkeydown = (e) => {
+  if (e.key === "Escape") chooseLabel(active);
+  if (e.key === "Enter" && $("err").hidden) $("sample").blur();
+};
+function selectPair(key) {
+  selected = key;
+  original = false;
+  render();
+}
+function focusPortion(strip) {
+  const first = strip.querySelector("[data-reveal]");
+  const extent = strip.scrollWidth - strip.clientWidth;
+  if (!first || extent <= 1) return 0;
+  const left = first.getBoundingClientRect().left;
+  const right = first.nextElementSibling.getBoundingClientRect().right;
+  const middle = (left + right - strip.clientWidth) / 2;
+  return Math.max(
+    0,
+    Math.min(1, (middle - strip.getBoundingClientRect().left + strip.scrollLeft) / extent),
+  );
+}
+function renderHero() {
+  const focused = document.activeElement?.dataset.key;
+  const text = labels[active].text,
+    choices = pairs(text),
+    m = measure(text);
+  $("index").textContent =
+    String(active + 1).padStart(2, "0") + " / " + String(labels.length).padStart(2, "0");
+  $("pairs").replaceChildren();
+  for (const key of choices) {
+    const btn = tag("button", key);
+    btn.setAttribute("aria-current", key === selected);
+    btn.dataset.changed = edits.has(key);
+    btn.dataset.key = key;
+    btn.title =
+      scope(key) +
+      " " +
+      key +
+      " · " +
+      fmt(value(key)) +
+      " units" +
+      (pins.has(key) ? " · pinned" : "");
+    if (pins.has(key)) btn.insertAdjacentHTML("beforeend", svg("pin"));
+    btn.onclick = () => selectPair(key);
+    $("pairs").append(btn);
+    if (key === focused) btn.focus({ preventScroll: true });
+  }
+  const w = $("hero").clientWidth - 64;
+  const size = Math.max(
+    32,
+    Math.min(
+      184,
+      Math.floor($("hero").clientHeight / 0.94),
+      Math.floor((w * model.upem) / (m.width + Math.max(m.delta, 0))),
+    ),
+  );
+  $("stage").style.setProperty("--cap", size * 0.35 + "px");
+  const shown = proof(text, size, original, selected);
+  shown.style.lineHeight = "1.12";
+  $("large").replaceChildren(shown);
+  const strip = $("hero");
+  strip.scrollLeft = focusPortion(strip) * (strip.scrollWidth - strip.clientWidth);
+  $("before").setAttribute("aria-pressed", original);
+  $("heroNote").textContent = original
+    ? "Original spacing"
+    : choices.length
+      ? choices.filter((k) => pins.has(k)).length + " / " + choices.length + " pinned"
+      : "No editable pairs";
+}
+function renderTools() {
+  const key = selected,
+    isPinned = pins.has(key),
+    invalid = !$("err").hidden,
+    readOnly = !key || invalid || isPinned,
+    n = value(key),
+    delta = n - source(key);
+  const smallest = key ? Math.max(-1000, 1 - model.advance[Array.from(key)[0]]) : -1000;
+  $("scope").textContent = key ? scope(key) : "Read only";
+  $("pair").replaceChildren(key ? proof(key, window.innerWidth <= 740 ? 32 : 64) : "—");
+  $("codepoints").textContent = Array.from(key, code).join("  ·  ");
+  $("status").textContent = isPinned
+    ? "Pinned"
+    : delta < 0
+      ? "Tighter"
+      : delta > 0
+        ? "Wider"
+        : "Unchanged";
+  for (const id of ["exact", "slide", "subtract", "add", "reset"]) $(id).disabled = readOnly;
+  $("pin").disabled = !key || invalid;
+  $("subtract").disabled = readOnly || n <= smallest;
+  $("add").disabled = readOnly || n >= 1000;
+  $("reset").disabled = readOnly || delta === 0;
+  $("exact").min = smallest;
+  $("exact").max = 1000;
+  $("slide").min = Math.min(n, Math.max(-250, smallest));
+  $("slide").max = Math.max(250, n);
+  $("slide").value = n;
+  $("exact").value = n;
+  $("pixel").textContent = px(delta) + " at 24 px";
+  const others = labels.filter((l, i) => i !== active && key && l.text.includes(key));
+  const affected = labels.filter((l) => key && l.text.includes(key) && measure(l.text).moved);
+  const guards = affected.filter((l) => l.guard);
+  const context = others.length
+    ? "Also in " + others.length + " other label" + (others.length === 1 ? "" : "s")
+    : "Only in this label";
+  $("touch").textContent = key ? context : "No editable pair";
+  $("impact").classList.toggle("warn", !!guards.length);
+  $("impact").textContent = !key
+    ? "Choose a label with adjacent letters."
+    : guards.length
+      ? "Protected score moved. Reset the offending pair before export."
+      : affected.length
+        ? "Digits move in " + affected.map((l) => l.text).join(", ") + "."
+        : others.length
+          ? others.map((l) => l.text).join(" · ")
+          : "This choice applies to every " + scope(key) + " occurrence of " + key + ".";
+  const advance = pairs(labels[active].text).some((p) => p !== key && !pins.has(p));
+  $("pin").innerHTML =
+    svg("pin") + (isPinned ? "Unpin to edit" : advance ? "Pin &amp; next" : "Pin pair");
+}
+function renderSizes() {
+  const text = labels[active].text,
+    { delta } = measure(text);
+  $("sizes").replaceChildren();
+  for (const size of [16, 24, 36]) {
+    const tr = tag("tr");
+    tr.append(tag("td", size + " px", "mono"));
+    for (const old of [true, false]) {
+      const td = tag("td");
+      const strip = tag("div", "", "strip");
+      strip.append(proof(text, size, old));
+      td.append(strip);
+      tr.append(td);
+    }
+    tr.append(tag("td", delta ? px(delta, size) : "—", "mono"));
+    $("sizes").append(tr);
+  }
+  const viewport = $("compare").querySelector(".viewport");
+  $("compare").classList.remove("stack");
+  if (viewport.scrollWidth > viewport.clientWidth) {
+    $("compare").classList.add("stack");
+    for (const row of $("sizes").children) linkEnds(row);
+  }
+}
+
+// Keep the true game size on narrow screens. Reveal both ends together,
+// without making the user discover an invisible horizontal scrollbar.
+function linkEnds(row) {
+  const strips = [...row.querySelectorAll(".strip")];
+  const extent = (el) => el.scrollWidth - el.clientWidth;
+  if (!strips.some((el) => extent(el) > 1)) return;
+  const size = row.cells[0].textContent;
+  const toggle = tag("button", "", "bare ends");
+  row.cells[0].append(toggle);
+  let target = 0;
+  function pan(portion, from) {
+    target = Math.min(1, Math.max(0, portion));
+    for (const el of strips) if (el !== from) el.scrollLeft = target * extent(el);
+    toggle.textContent = target < 0.98 ? "Show end →" : "← Show start";
+    toggle.setAttribute("aria-label", (target < 0.98 ? "Show end" : "Show start") + " at " + size);
+  }
+  toggle.onclick = () => pan(target < 0.98 ? 1 : 0);
+  for (const el of strips) {
+    el.onscroll = () => {
+      // Ignore the rounded scroll events from the other row.
+      if (extent(el) > 1 && Math.abs(el.scrollLeft - target * extent(el)) > 1)
+        pan(el.scrollLeft / extent(el), el);
+    };
+  }
+  pan(Math.max(...strips.map(focusPortion)));
+}
+function renderList() {
+  let guarded = 0,
+    fail = 0;
+  const conflicts = [];
+  $("list").replaceChildren();
+  labels.forEach(({ text, guard }, index) => {
+    const tr = tag("tr", "", "" + (index === active ? "active" : ""));
+    const cell = tag("td"),
+      btn = tag("button");
+    btn.append(proof(text, 24));
+    btn.title = text;
+    btn.setAttribute("aria-label", text);
+    btn.onclick = () => {
+      chooseLabel(index);
+      window.scrollTo({ top: 0, behavior: "instant" });
+    };
+    cell.append(btn);
+    const m = measure(text),
+      digit = tag("td");
+    if (guard) guarded++;
+    if (m.moved) {
+      if (guard) {
+        fail++;
+        const causes = pairs(text).filter((k) => edits.has(k));
+        conflicts.push(text + " (" + causes.join(", ") + ")");
+      }
+      digit.textContent = m.shifts.every((x) => x === m.shifts[0])
+        ? px(m.shifts[0]) + " shift"
+        : "Mixed shifts";
+      digit.className = "warn";
+    } else if (guard) {
+      digit.innerHTML = '<span class="tag">' + svg("lock") + "Fixed</span>";
+    } else digit.textContent = m.shifts.length ? "Fixed" : "—";
+    digit.classList.toggle("blank", !m.shifts.length);
+    const open = tag("td"),
+      arrow = tag("button");
+    arrow.innerHTML = svg("next");
+    arrow.setAttribute("aria-label", "Open label " + (index + 1));
+    arrow.onclick = btn.onclick;
+    open.append(arrow);
+    tr.append(
+      tag("td", String(index + 1).padStart(2, "0"), "mono"),
+      cell,
+      tag("td", m.delta ? px(m.delta) : "—", "mono"),
+      digit,
+      open,
+    );
+    $("list").append(tr);
+  });
+  // On phones let a long heading use the full row and leave a cue for the rest.
+  for (const td of $("list").querySelectorAll("td:nth-child(2)")) {
+    if (td.scrollWidth <= td.clientWidth + 2) continue;
+    td.classList.add("continued");
+    td.onscroll = () =>
+      td.classList.toggle("more", td.scrollLeft + td.clientWidth < td.scrollWidth - 2);
+    td.onscroll();
+  }
+  $("guardSummary").classList.toggle("warn", !!fail);
+  $("guardSummary").hidden = !guarded;
+  $("guardSummary").innerHTML =
+    svg(fail ? "lock" : "check") + (guarded - fail) + " of " + guarded + " scores fixed";
+  $("reviewNote").textContent = fail
+    ? "Restore spacing to keep these digits fixed. " + conflicts.join(" · ")
+    : guarded
+      ? "All protected digits keep their original positions."
+      : "Review the changed pairs before saving.";
+  $("reviewNote").classList.toggle("warn", !!fail);
+  $("download").disabled = Boolean(fail) || !edits.size;
+}
+function render() {
+  renderHero();
+  renderTools();
+  renderSizes();
+  renderList();
+  $("changesCount").textContent = edits.size;
+  $("undo").disabled = history.length === 0;
+  $("review").disabled = edits.size === 0 || !$("err").hidden;
+}
+function remember(key, kind) {
+  if (kind === "slider" && lastAction === "slider" && history.at(-1)?.key === key) return;
+  history.push({ key, was: edits.get(key), locked: pins.has(key), label: active });
+  if (history.length > 150) history.shift();
+  lastAction = kind;
+}
+function adjust(amount, kind) {
+  if (!selected || pins.has(selected) || !$("err").hidden) return;
+  const n = Math.max(+$("exact").min, Math.min(1000, Math.round(amount)));
+  if (!Number.isFinite(n) || n === value(selected)) {
+    renderTools();
+    return;
+  }
+  remember(selected, kind);
+  if (n === source(selected)) edits.delete(selected);
+  else edits.set(selected, n);
+  original = false;
+  render();
+}
+$("subtract").onclick = () => adjust(value(selected) - 10);
+$("add").onclick = () => adjust(value(selected) + 10);
+$("reset").onclick = () => adjust(source(selected));
+$("slide").oninput = () => adjust(+$("slide").value, "slider");
+$("slide").onchange = () => {
+  lastAction = null;
+};
+$("exact").onchange = () => adjust($("exact").valueAsNumber);
+$("exact").onkeydown = (e) => {
+  if (e.key === "Enter") $("exact").blur();
+};
+$("pin").onclick = () => {
+  remember(selected, "pin");
+  if (pins.has(selected)) pins.delete(selected);
+  else {
+    pins.add(selected);
+    const options = pairs(labels[active].text),
+      start = options.indexOf(selected) + 1;
+    selected =
+      [...options.slice(start), ...options.slice(0, start)].find((k) => !pins.has(k)) || selected;
+  }
+  original = false;
+  render();
+};
+$("undo").onclick = () => {
+  const h = history.pop();
+  if (!h) return;
+  lastAction = null;
+  if (h.was === undefined) edits.delete(h.key);
+  else edits.set(h.key, h.was);
+  if (h.locked) pins.add(h.key);
+  else pins.delete(h.key);
+  selected = h.key;
+  chooseLabel(h.label);
+};
+$("before").onclick = () => {
+  original = !original;
+  renderHero();
+};
+$("theme").onclick = () => {
+  const dark = $("compare").classList.toggle("dark");
+  $("theme").setAttribute("aria-pressed", dark);
+  $("theme").querySelector("span").textContent = dark ? "Light proof" : "Dark proof";
+};
+function review() {
+  $("changes").replaceChildren();
+  for (const [key, n] of edits) {
+    const tr = tag("tr");
+    const cell = tag("td"),
+      reset = tag("button", pins.has(key) ? "Unpin & reset" : "Reset", "bare");
+    reset.onclick = () => {
+      remember(key, "reset");
+      edits.delete(key);
+      pins.delete(key);
+      render();
+      if (edits.size) review();
+      else $("dialog").close();
+    };
+    cell.append(reset);
+    tr.append(
+      tag("td", key, "mono"),
+      tag("td", scope(key)),
+      tag("td", source(key) ? fmt(source(key)) : "—", "mono"),
+      tag("td", n ? fmt(n) : "—", "mono"),
+      cell,
+    );
+    $("changes").append(tr);
+  }
+  if (!$("dialog").open) $("dialog").showModal();
+}
+$("review").onclick = review;
+$("cancel").onclick = () => $("dialog").close();
+function patch() {
+  return {
+    source_sha256: model.source_sha256,
+    edits: Object.fromEntries(
+      [...edits]
+        .sort(([a], [b]) => (a < b ? -1 : 1))
+        .map(([key, n]) => [key, { before: source(key) || null, after: n || null }]),
+    ),
+  };
+}
+$("download").onclick = () => {
+  if (!edits.size || labels.some((l) => l.guard && measure(l.text).moved)) return;
+  const a = tag("a");
+  a.download =
+    model.name.replaceAll(" ", "") + "." + model.source_sha256.slice(0, 8) + ".spacing.json";
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(patch(), null, 2) + "\n"], { type: "application/json" }),
+  );
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  $("dialog").close();
+};
+window.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT" || $("dialog").open) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+    e.preventDefault();
+    $("undo").click();
+  } else if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (e.key.toLowerCase() === "b") $("before").click();
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      adjust(value(selected) + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 1 : 10));
+    }
+  }
+});
+window.addEventListener("resize", () => {
+  renderHero();
+  renderTools();
+  renderSizes();
+  renderList();
+});
+chooseLabel(0);
+document.fonts
+  .load("24px Proof")
+  .then((fonts) => {
+    if (!fonts.length) throw Error("Missing font");
+    render();
+  })
+  .catch(() => {
+    document.querySelector("main").textContent =
+      "The embedded font did not load. Open a new copy of this file.";
+    $("review").disabled = true;
+  });

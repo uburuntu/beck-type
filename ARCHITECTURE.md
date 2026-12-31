@@ -17,6 +17,8 @@ The [arcade projects](arcade/) use Rust for grid geometry, repair recipes, edit 
 
 The [illustration studies](outlines/) keep SVG pages editable in an external editor. The SDK uses [roxmltree](https://crates.io/crates/roxmltree/0.21.3) for XML, [svgtypes](https://crates.io/crates/svgtypes/0.16.2) for path commands and [kurbo](https://crates.io/crates/kurbo/0.13.2) for Bézier geometry. These Cargo dependencies offer MIT or Apache 2.0 terms. Rust checks contour relationships before and after rounding, sends numeric contours to FontTools, then reopens and compares the result. A proposal names all characters that use the drawing and covers the complete set of mapped inputs.
 
+The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
+
 ## What the first projects should teach us
 
 The [game trial](references/PIXEL_GAME.md) starts with two independent sources. A blank grid needs a way to construct editable forms. A licensed font already has hundreds of drawings that must survive a small repair. Both creators need to set text at the target size, inspect the exported file and revise a decision safely.
@@ -56,8 +58,13 @@ the generated delivery directory.
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
+| [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
+| Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
+| [Try a pending font](arcade/snail/#try-a-change-before-accepting-it) | `revision::preview_fonts` | `preview --fonts` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |
+| Set a label in an illustration | `label::paths` | `paths` |
+| Compare actual glyph placement | `compare::placement` | `compare-text` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
 | Measure and deliver a web kit | `web::plan`, `web::export` | `web-plan`, `web` |
 | Check the isolated Python environment | `doctor` | `doctor` |

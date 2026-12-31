@@ -1,0 +1,160 @@
+//! Make a conditional edit to spacing in a static outline face. The same
+//! source fingerprint protects the artwork and the previous pair choices.
+use super::{Source, compile, source::Design};
+use crate::{Project, document::Unique, label, project, revision::Preview};
+use serde::{Deserialize, Deserializer, Serialize};
+use std::{collections::BTreeMap, path::Path};
+
+mod manifest;
+mod page;
+pub use page::{page, review};
+
+/// An absolute pair value in font units, before and after the edit.
+/// None means there is no entry. Both fields must be present in JSON.
+#[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub struct Change {
+    #[serde(deserialize_with = "required")]
+    pub before: Option<i16>,
+    #[serde(deserialize_with = "required")]
+    pub after: Option<i16>,
+}
+
+fn required<'de, D: Deserializer<'de>>(d: D) -> Result<Option<i16>, D::Error> {
+    Option::<i16>::deserialize(d)
+}
+
+/// A reviewable group of pair changes. Labels and browser history stay local.
+#[derive(Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Proposal {
+    pub source_sha256: String,
+    #[serde(deserialize_with = "unique")]
+    pub edits: BTreeMap<String, Change>,
+}
+
+fn unique<'de, D: Deserializer<'de>>(d: D) -> Result<BTreeMap<String, Change>, D::Error> {
+    Ok(Unique::deserialize(d)?.0)
+}
+
+fn current(source: &Source) -> BTreeMap<String, i16> {
+    source
+        .design
+        .kern
+        .as_ref()
+        .map(|m| m.0.clone())
+        .unwrap_or_default()
+}
+
+/// Capture the previous values for a JSON object such as
+/// `{"TA": -125, "УД": -110, "AY": null}`. Use null to remove a value.
+/// Serialize the result for [crate::revision::preview] or [crate::apply].
+pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
+    let p = project(dir)?;
+    let mut source = Source::load(dir, &p)?;
+    let Unique(input): Unique<String, Option<i16>> = crate::parse(data, "pair adjustments")?;
+    let previous = current(&source);
+    let edits = input
+        .into_iter()
+        .map(|(pair, after)| {
+            let before = previous.get(&pair).copied();
+            (pair, Change { before, after })
+        })
+        .collect();
+    let proposal = Proposal {
+        source_sha256: source.fingerprint.clone(),
+        edits,
+    };
+    revise(&mut source, &p, &proposal)?;
+    source.drawings()?;
+    Ok(proposal)
+}
+
+fn revise(source: &mut Source, p: &Project, patch: &Proposal) -> Result<Vec<u8>, String> {
+    if patch.source_sha256 != source.fingerprint {
+        return Err("conflict: outline inputs changed. Reopen the spacing review or recreate the proposal and preview it again".into());
+    }
+    if patch.edits.is_empty() {
+        return Err("expected at least one pair edit".into());
+    }
+    let mut expected = current(source);
+    for (pair, &Change { before, after }) in &patch.edits {
+        if expected.get(pair).copied() != before {
+            return Err(format!(
+                "conflict: previous adjustment for {pair:?} does not match outline.json"
+            ));
+        }
+        if before == after {
+            return Err(format!("no change for {pair:?}. Omit unchanged pairs"));
+        }
+        if let Some(delta) = after {
+            expected.insert(pair.clone(), delta);
+        } else {
+            expected.remove(pair);
+        }
+    }
+    let data = manifest::replace(&source.manifest, &patch.edits)?;
+    source.design = Design::load(&data, p)?;
+    if current(source) != expected {
+        return Err("pair update did not preserve earlier spacing".into());
+    }
+    Ok(data)
+}
+
+// A raw HarfBuzz buffer can kern across a script boundary that splits
+// an actual label into two runs. Verify both absolute glyph origins using
+// the same segmentation as inspect, including for a deleted pair.
+fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(), String> {
+    let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid spacing candidate")?;
+    let base = ttf_parser::Face::parse(bytes, 0).map_err(|_| "invalid spacing candidate")?;
+    let instance = label::Instance::new(&mut face, bytes, label::Options::default())?;
+    for (pair, change) in edits {
+        let report = instance.shape(pair)?;
+        let mut pen = 0;
+        let mut matches = report.glyphs.len() == 2;
+        for (i, (c, g)) in pair.chars().zip(report.glyphs.iter()).enumerate() {
+            let id = base
+                .glyph_index(c)
+                .ok_or("missing letter in spacing candidate")?;
+            let advance = i32::from(base.glyph_hor_advance(id).ok_or("missing advance")?)
+                + if i == 0 {
+                    i32::from(change.after.unwrap_or_default())
+                } else {
+                    0
+                };
+            matches &= g.id == id.0
+                && g.advance == advance
+                && g.x == pen
+                && g.x_offset == 0
+                && g.y_offset == 0;
+            pen += i64::from(advance);
+        }
+        if !matches {
+            return Err(format!(
+                "pair {pair:?} does not produce the requested positions in a label. Check script boundaries and character order"
+            ));
+        }
+    }
+    Ok(())
+}
+
+pub(super) fn prepare(
+    source: &mut Source,
+    p: &Project,
+    patch: Proposal,
+) -> Result<Preview, String> {
+    let revised = revise(source, p, &patch)?;
+    let font = compile(p, source)?;
+    verify(&font, &patch.edits)?;
+    Ok(Preview {
+        source: revised,
+        file: format!("{}.ttf", p.family.replace(' ', "")),
+        font,
+        edited: Default::default(),
+        protected: source.count(),
+        pairs: patch.edits,
+    })
+}
+
+#[cfg(test)]
+mod tests;

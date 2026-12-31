@@ -130,14 +130,21 @@ pub struct Preview {
     pub font: Vec<u8>,
     /// Replacement artwork. For a multi-page outline edit, a JSON object
     /// mapping filenames in art/ to the complete replacement SVG strings.
+    /// For a spacing edit this is the revised outline.json manifest.
     pub source: Vec<u8>,
     pub file: String,
     pub edited: BTreeSet<char>,
     pub protected: usize,
+    /// Pair values are independent of direct edits to the glyphs.
+    pub pairs: std::collections::BTreeMap<String, crate::outline::spacing::Change>,
 }
 impl Preview {
     pub fn report(&self) -> Value {
-        json!({"source_sha256":digest(&self.source),"file":self.file,"sha256":digest(&self.font),"protected":self.protected,"targets":self.edited})
+        let mut report = json!({"source_sha256":digest(&self.source),"file":self.file,"sha256":digest(&self.font),"protected":self.protected,"targets":self.edited});
+        if !self.pairs.is_empty() {
+            report["pairs"] = json!(self.pairs);
+        }
+        report
     }
 }
 
@@ -205,6 +212,7 @@ fn prepare(
         font,
         file: format!("{}.ttf", p.family.replace(' ', "")),
         protected: art.len() - changes.len(),
+        pairs: Default::default(),
         edited: changes.into_keys().collect(),
     })
 }

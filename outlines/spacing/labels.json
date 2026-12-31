@@ -1,0 +1,9 @@
+[
+  "START",
+  "СТАРТ",
+  "PLAY AGAIN?",
+  "КАРТА 04",
+  "УДАР",
+  {"text":"СЧЁТ 012:38","guard":true},
+  {"text":"TIME 08:30","guard":true}
+]

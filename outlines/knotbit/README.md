@@ -35,6 +35,10 @@ when trying a change. For an independent copy of the starting point, run
 `node outlines/knotbit/fonts/recipe.cjs fresh`. Later hand edits to the
 SVGs are independent of that recipe.
 
+To [adjust spacing in a heading](../spacing/), run
+`glyphry spacing puzzle pairs.html`. A spacing change leaves the
+individual drawings and widths intact.
+
 To make a new set of posters with your revised TTF, run
 `node outlines/knotbit/specimen.cjs puzzle/Knotbit.ttf plates`.
 It uses [Glyphry on PATH](../../LABELS.md#set-a-label-in-your-own-illustration)
