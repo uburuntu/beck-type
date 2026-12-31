@@ -57,3 +57,13 @@ Use `glyphry propose . ♦ leaf.json > leaf.patch` followed by
 `glyphry apply . leaf.patch`. This updates art.json and the font.
 Use a fresh patch file outside your original sources. For visual review,
 copy the arcade folder and reopen its index.html after rebuilding.
+
+## Weight review
+
+The [three-size comparison](../proof/weight.png) shows the first drawings
+above and the trial below. In the initial M and W, the one-pixel center
+looked weak beside the two-pixel stems. The wider centers in the lower
+trial keep the stroke weight steadier. The final M, Cyrillic М and W
+therefore use one more column each. Lowercase ж lost two pixels on
+each side to separate the strokes at 16 px. The lighter upper arms of
+capital Ж looked too thin, so the final face retains the first capital.
