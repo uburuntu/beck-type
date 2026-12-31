@@ -69,6 +69,13 @@ Run `python3 arcade/raster.py` with Pillow and Playwright installed.
 Each glyph is drawn separately, so this catches outline and bearing
 errors independently from the game shaping and fallback checks.
 
+When diagonal pixels meet, even the boundary of a hole can touch the
+outer edge. The [grid compiler](../../crates/glyphry/src/grid.rs) splits
+loops at that shared corner. Its test checks simple paths, turns and
+the winding at every cell of all 65,536 four-by-four patterns.
+Pip Orchard’s `@` and Jetty Signal’s `9` both exercise this case.
+Separate contours may still touch at a point.
+
 ## Take the game offline
 
 Run `python3 arcade/standalone.py Apple-Run.html` to embed the four

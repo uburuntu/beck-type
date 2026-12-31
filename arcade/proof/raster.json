@@ -2,7 +2,7 @@
   "chromium": "156.0.8078.79",
   "freetype": "2.14.3",
   "original": {
-    "sha256": "30757c4f75241f29baad42a5452c9e2502ef40e58e54f7f2ea9f96611d502da8",
+    "sha256": "ed9348014081ca0843fabcf9b8de6b583371ecbb7306bdc07ee26a9bdd523350",
     "characters": 168,
     "16": {
       "FreeType": {
@@ -42,7 +42,7 @@
     }
   },
   "revision": {
-    "sha256": "d7825ca52c8b8dfaaece8745b213a67c54548b0130503315f1b1397bca521cac",
+    "sha256": "d601c16c4eff31e0c102dd900d5c4b96423ad9d8f37e8ff9aec9152b0d30905f",
     "characters": 168,
     "16": {
       "FreeType": {

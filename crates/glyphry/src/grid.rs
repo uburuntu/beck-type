@@ -48,6 +48,7 @@ fn contours(rows: &[String]) -> Vec<Vec<Point>> {
     let mut paths = Vec::new();
     while let Some((start, mut at)) = edges.pop_first() {
         let mut path = vec![start];
+        let mut turns = BTreeMap::new();
         let mut dir = (at.0 - start.0, at.1 - start.1);
         while at != start {
             let (dx, dy) = dir;
@@ -56,7 +57,18 @@ fn contours(rows: &[String]) -> Vec<Vec<Point>> {
                 .find(|s| edges.remove(&(at, (at.0 + s.0, at.1 + s.1))))
                 .expect("closed boundary");
             if step != dir {
-                path.push(at)
+                // A diagonal contact can also connect a counter to the
+                // outside. Close the loop at its second visit and resume
+                // the outer walk at that corner, preserving edge direction.
+                if let Some(&index) = turns.get(&at) {
+                    let cycle = path.split_off(index);
+                    for point in &cycle {
+                        turns.remove(point);
+                    }
+                    paths.push(cycle);
+                }
+                turns.insert(at, path.len());
+                path.push(at);
             }
             dir = step;
             at = (at.0 + step.0, at.1 + step.1);
@@ -142,5 +154,56 @@ mod tests {
             })
             .sum();
         assert_eq!(area, -16);
+        assert_eq!(paths(".##\n#.#\n###").len(), 2);
+    }
+
+    #[test]
+    fn every_four_by_four_mask_has_simple_contours_and_exact_winding() {
+        for mask in 0..=u16::MAX {
+            let rows: Vec<String> = (0..4)
+                .map(|y| {
+                    (0..4)
+                        .map(|x| {
+                            if mask & (1 << (4 * y + x)) == 0 {
+                                '.'
+                            } else {
+                                '#'
+                            }
+                        })
+                        .collect()
+                })
+                .collect();
+            let mut winding = [[0; 4]; 4];
+            for path in contours(&rows) {
+                let n = path.len();
+                assert!(n >= 4);
+                let mut seen = BTreeSet::new();
+                for i in 0..n {
+                    let (mut x, mut y) = path[i];
+                    let (u, v) = path[(i + 1) % n];
+                    // Axis-aligned edges must alternate, including at closure.
+                    assert_ne!(x == u, y == v);
+                    assert_ne!(x == u, u == path[(i + 2) % n].0);
+                    let (dx, dy) = ((u - x).signum(), (v - y).signum());
+                    while (x, y) != (u, v) {
+                        assert!(seen.insert((x, y)), "{rows:?} repeats ({x}, {y})");
+                        if dy != 0 {
+                            // Rays from cell centers to the right cross this edge.
+                            let row = (12 - y.max(y + dy)) as usize;
+                            for cell in &mut winding[row][..x as usize] {
+                                *cell += dy;
+                            }
+                        }
+                        x += dx;
+                        y += dy;
+                    }
+                }
+            }
+            for (row, counts) in rows.iter().zip(winding) {
+                for (cell, count) in row.bytes().zip(counts) {
+                    assert_eq!(count, -i32::from(cell == b'#'), "{rows:?}");
+                }
+            }
+        }
     }
 }
