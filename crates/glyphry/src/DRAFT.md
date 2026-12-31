@@ -51,3 +51,8 @@ glyphry apply . set.patch
 
 The preview does not modify your project. One stale tile blocks the
 entire set. Use a fresh output path for each proof.
+
+For a second pass before applying, run `glyphry studio . group.patch
+review.html`. Open the page, refine the artwork and download
+`reviewed.patch`. Use the reviewed file for both preview and apply.
+Keep the original proposal as a record.

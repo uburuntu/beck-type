@@ -61,13 +61,15 @@ dialog .bar button{color:var(--ink)}
 #problem{font-weight:bold;color:var(--red)}
 dialog footer button,#reviewButton{width:100%}
 #reviewButton{margin-top:10px}
-#next{font-size:14px;overflow-wrap:anywhere}
+#incoming{background:#ffdb7d;padding:12px 16px;border-radius:7px}
+#status{overflow-wrap:anywhere}
 @media(max-width:420px){#review{padding:0 10px}dialog .bar,dialog footer{padding:12px}#save{width:100%}}
 @media(max-width:720px){.layout{grid-template-columns:1fr}main,header>div{padding:14px}section{padding:14px}#tiles{max-height:122px}}
 </style>
 <header><div><strong>Glyphry</strong><small>Tile studio &nbsp; / &nbsp; Offline</small></div></header>
 <main>
 <h1 id="family"></h1>
+<p id="incoming" hidden>Review a proposal before applying it. Underlines mark all pending changes. Reset returns this tile to the proposal.</p>
 <div class="layout">
 <section>
 <div class="bar"><h2 id="tile"></h2><span id="code"></span></div>
@@ -95,7 +97,7 @@ dialog footer button,#reviewButton{width:100%}
 </aside>
 </div>
 <p>This page is a snapshot. Download your edits before closing it. In the project folder, apply one tile or the reviewed group, then generate a fresh page.</p>
-<p id="next" role="status"></p>
+
 </main>
 <dialog id="changes" aria-labelledby="reviewTitle">
 <div class="bar"><h2 id="reviewTitle">Review edits</h2><button id="close">Back to drawing</button></div>

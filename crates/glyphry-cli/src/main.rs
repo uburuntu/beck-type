@@ -10,7 +10,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   guide                            Read a complete grid and web walkthrough
   init NEW_DIR FAMILY              Start a private grid project
   show DIR TEXT                    Preview source tiles in the terminal
-  studio DIR NEW.html              Draw a grid patch offline
+  studio DIR [PATCH.json] NEW.html Draw or refine a proposal offline
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   build DIR                        Validate project and export Regular TTF
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
@@ -33,9 +33,13 @@ fn run(args: &[&str]) -> Result<Value, String> {
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
-        ["studio", dir, dest] => {
+        ["studio", dir, files @ .., dest] if files.len() <= 1 => {
             use std::io::Write;
-            let html = glyphry::studio::page(Path::new(dir))?;
+            let html = if let [patch] = files {
+                glyphry::studio::review(Path::new(dir), &read(patch)?)?
+            } else {
+                glyphry::studio::page(Path::new(dir))?
+            };
             fs::File::create_new(dest)
                 .map_err(|_| "choose a new HTML path")?
                 .write_all(html.as_bytes())

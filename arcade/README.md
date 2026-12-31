@@ -123,7 +123,25 @@ When ready, run `glyphry apply my-orchard my-orchard/group.patch`.
 Apply either the group or individual patches once per snapshot. The
 page keeps unsaved edits in memory only. A fresh Studio page reads the
 updated project.
-Replay in Chromium with `python3 arcade/studio_test.py` using Playwright.
+
+### Hand off a proposal
+
+Give another artist a self-contained review file before applying the
+patch. They can open it without installing Glyphry, draw on the proposal
+and download their revision. **Reset** restores a tile from the proposal.
+They can click a drawing in the review list to edit it.
+
+```sh
+glyphry studio my-orchard my-orchard/group.patch review.html
+# Put the downloaded reviewed.patch in the project.
+glyphry preview my-orchard my-orchard/reviewed.patch "O0О" approved.svg
+glyphry apply my-orchard my-orchard/reviewed.patch
+```
+
+Opening a stale proposal fails before creating the page. Applying a stale
+revision also fails. The file contains the original artwork, so share it
+only with authorized collaborators. [Replay the brush and handoff](studio_test.py)
+with `python3 arcade/studio_test.py` using Playwright and Chromium.
 
 ## Check an export
 

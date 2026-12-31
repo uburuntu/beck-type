@@ -1,6 +1,11 @@
 "use strict";
 const $ = (id) => document.getElementById(id);
-const { family, tiles } = JSON.parse($("project").textContent);
+const { family, tiles, proposed } = JSON.parse($("project").textContent);
+const incoming = new Map(proposed.map((e) => [e.target, e]));
+const groupFile = incoming.size ? "reviewed.patch" : "group.patch";
+$("incoming").hidden = !incoming.size;
+$("save").hidden = !!incoming.size;
+$("group").textContent = "Download " + groupFile;
 $("family").textContent = family;
 const chars = Object.keys(tiles).filter((c) => c.trim());
 $("count").textContent = chars.length + " drawings";
@@ -25,22 +30,28 @@ const overrides = new Map(),
 const identify = (c) => c + " (" + name(c) + ")";
 const hasInk = (tile) => tile.some((line) => line.includes("#"));
 const equal = (a, b) => !!a && !!b && a.every((line, i) => line === b[i]);
-const isLink = (c) => typeof tiles[c]?.before === "string";
+// The server has already resolved the complete candidate and rejected
+// cycles. A brush stroke can replace a link with rows, never add a cycle.
+const base = (c) => incoming.get(c)?.after ?? tiles[c]?.before;
+const isLink = (c) => typeof base(c) === "string";
 function drawing(c) {
-  while (!overrides.has(c) && isLink(c)) c = tiles[c].before;
-  return overrides.get(c) ?? tiles[c]?.resolved;
+  while (!overrides.has(c) && isLink(c)) c = base(c);
+  return overrides.get(c) ?? base(c);
 }
 function edits() {
   const list = [];
-  for (const [target, after] of overrides) {
-    const tile = tiles[target];
-    list.push({ target, before: tile?.before ?? null, resolved: tile?.resolved ?? null, after });
-  }
-  for (const target of chars) {
-    if (!isLink(target) || overrides.has(target)) continue;
-    const { before, resolved } = tiles[target],
-      result = drawing(target);
-    if (!equal(resolved, result)) list.push({ target, before, resolved, after: before, result });
+  for (const target of new Set([...overrides.keys(), ...incoming.keys(), ...chars])) {
+    if (!overrides.has(target) && !incoming.has(target) && !isLink(target)) continue;
+    const after = overrides.get(target) ?? base(target);
+    const before = tiles[target]?.before ?? null;
+    const resolved = tiles[target]?.resolved ?? null;
+    if (typeof after === "string") {
+      const result = drawing(target);
+      if (before !== after || !equal(resolved, result))
+        list.push({ target, before, resolved, after, result });
+    } else if (!Array.isArray(before) || !equal(before, after)) {
+      list.push({ target, before, resolved, after });
+    }
   }
   return list;
 }
@@ -94,7 +105,7 @@ function remember() {
   historyStack.push(overrides.get(selected)?.slice() ?? null);
 }
 function update() {
-  const donor = isLink(selected) ? drawing(tiles[selected].before) : tiles[selected]?.resolved;
+  const donor = isLink(selected) ? drawing(base(selected)) : base(selected);
   if (equal(rows, donor) || (!donor && !hasInk(rows))) overrides.delete(selected);
   else overrides.set(selected, rows);
   render();
@@ -166,7 +177,7 @@ function render() {
   $("count").textContent = buttons.size + " tiles";
   $("reviewButton").textContent = "Review edits (" + changes.length + ")";
   $("reviewButton").disabled = !changes.length;
-  $("save").disabled = !!tile?.linked || !changed || !hasInk(rows);
+  $("save").disabled = !!incoming.size || !!tile?.linked || !changed || !hasInk(rows);
   $("undo").disabled = !historyStack.length;
   $("reset").disabled = !historyStack.length && !changed;
   $("status").textContent =
@@ -179,12 +190,14 @@ function render() {
         : isLink(selected)
           ? changed
             ? "This edit gives the tile its own drawing."
-            : "Linked to " + identify(tile.before) + ". Drawing here breaks that link."
-          : !tile && !changed
-            ? "New tile. Paint at least one pixel."
-            : changed
-              ? "Ready to save alone or review with the set."
-              : "Choose a cell to start drawing.";
+            : "Linked to " + identify(base(selected)) + ". Drawing here breaks that link."
+          : incoming.size && updated.has(selected)
+            ? "Pending proposal. Review the whole set before downloading."
+            : !tile && !changed
+              ? "New tile. Paint at least one pixel."
+              : changed
+                ? "Ready to save alone or review with the set."
+                : "Choose a cell to start drawing.";
   preview();
 }
 function put(x, y, value) {
@@ -268,12 +281,11 @@ function download(patch, file) {
   for (const item of list) saved.set(item.target, JSON.stringify(item));
   const code = document.createElement("code");
   code.textContent = "glyphry apply . " + file;
-  $("next").replaceChildren(
-    "From your project folder run ",
+  $("status").replaceChildren(
+    "Move " + file + " to the project and run ",
     code,
     ". Regenerate Studio before revising these tiles again.",
   );
-  $("status").textContent = "Downloaded " + file + ". Apply it once, then refresh your snapshot.";
 }
 $("save").onclick = () =>
   download(
@@ -322,7 +334,7 @@ function review() {
       ? "Follows " + identify(after)
       : !resolved
         ? "New drawing"
-        : isLink(c)
+        : typeof tiles[c].before === "string"
           ? "Detach from " + identify(tiles[c].before)
           : "Redraw";
     open.append(detail);
@@ -332,7 +344,7 @@ function review() {
       grid.focus();
     };
     info.append(open);
-    if (result) {
+    if (result && resolved) {
       const pin = document.createElement("button");
       pin.className = "pin";
       pin.textContent = "Detach and keep original";
@@ -346,7 +358,9 @@ function review() {
     row.append(info, thumbnail(resolved, c + " before"), thumbnail(result ?? after, c + " after"));
     panel.append(row);
   }
-  const blank = changes.filter((e) => !hasInk(e.result ?? e.after)).map((e) => name(e.target));
+  const blank = changes
+    .filter((e) => e.target.trim() && !hasInk(e.result ?? e.after))
+    .map((e) => name(e.target));
   const shared = changes.some((e) => e.result);
   $("confirm").hidden = !shared;
   $("accept").checked = false;
@@ -358,7 +372,7 @@ function review() {
   check();
   $("reviewTitle").textContent = "Review edits (" + changes.length + ")";
   $("group").onclick = () => {
-    download(changes, "group.patch");
+    download(changes, groupFile);
     $("changes").close();
   };
 }
@@ -375,5 +389,9 @@ $("new").onkeydown = (e) => {
 };
 for (const c of chars) tileButton(c);
 $("sample").value = tiles["0"] ? (tiles["О"] ? "O0О  105080" : "01:23  105080") : "";
-select(tiles["0"] ? "0" : chars[0] || "A");
+if (incoming.size) {
+  $("sample").value = [...incoming.keys()].slice(0, 16).join(" ");
+  for (const edit of edits()) saved.set(edit.target, JSON.stringify(edit));
+}
+select(proposed.find((e) => e.target.trim())?.target ?? (tiles["0"] ? "0" : chars[0] || "A"));
 window.onresize = resize;

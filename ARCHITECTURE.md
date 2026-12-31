@@ -48,9 +48,9 @@ the generated delivery directory.
 
 | Task | SDK call | CLI |
 | --- | --- | --- |
-| Start or open a drawing page | `init`, `studio::page` | `init`, `studio` |
+| Start or open a drawing page | `init`, `studio::page`, `studio::review` | `init`, `studio` |
 | Preview a direct tile | `grid::terminal` | `show` |
-| Draft and apply a change | `propose`, `apply` | `propose`, `apply` |
+| Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `proof::svg` | `inspect`, `proof` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |

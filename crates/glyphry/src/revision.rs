@@ -135,15 +135,19 @@ impl Preview {
     }
 }
 
-fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> {
+pub(crate) fn checked(old: &Art, data: &[u8]) -> Result<(Art, Vec<Edit>), String> {
     let edits: Vec<Edit> = if data.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'[') {
         parse(data, "edit list")?
     } else {
         vec![parse(data, "patch")?]
     };
+    Ok((plan(old, &edits)?, edits))
+}
+
+fn prepare(dir: &Path, snapshot: &[u8], data: &[u8]) -> Result<Preview, String> {
     let p = project(dir)?;
     let document = Document::load(snapshot)?;
-    let art = plan(&document.art, &edits)?;
+    let (art, edits) = checked(&document.art, data)?;
     let changes = edits
         .into_iter()
         .map(|e| (e.target, e.after))

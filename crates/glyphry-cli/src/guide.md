@@ -59,6 +59,15 @@ Apply also accepts an array of single patches. Use each target once.
 A conflict rejects the whole group. Preview returns the candidate digest
 and writes only the SVG. Recheck the digest after applying.
 
+To let a second artist finish a group, open it before applying it.
+
+    glyphry studio . group.patch review.html
+
+Open review.html offline. Change any drawings, then choose Review edits
+and download reviewed.patch. Reset returns a tile to its proposed state.
+Review the final SVG with preview and apply only the approved file.
+Recheck against the current project whenever the source changes.
+
 # Web kit
 
 Use an OFL Regular TTF or single-axis weight font spanning 400–600.

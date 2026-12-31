@@ -37,9 +37,9 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         lambda req: errors.append(req.url) if req.url.startswith("http") else None,
     )
 
-    def open_studio(name):
+    def open_studio(name, *proposal):
         file = work / name
-        run("studio", project, file)
+        run("studio", project, *proposal, file)
         page.goto("about:blank")
         page.set_content(file.read_text())
         page.wait_for_selector("#tiles button")
@@ -198,19 +198,54 @@ with tempfile.TemporaryDirectory() as tmp, sync_playwright() as p:
         pending["О"]["after"] == "O" and pending["О"]["result"] == pending["O"]["after"]
     )
     assert pending["Ο"]["after"] == original["O"]
+    # Pass the exported file to another editor. No source writes occur
+    # when opening a proposal. Keep the original for a later conflict check.
+    saved = source.read_bytes()
+    page.set_viewport_size({"width": 1120, "height": 930})
+    open_studio("handoff.html", patch)
+    assert source.read_bytes() == saved
+    assert page.is_visible("#incoming") and not page.is_visible("#save")
+    assert page.locator("#tiles [data-change]").count() == 5
+    page.click('[title="U+004F"]')
+    assert page.evaluate("rows[0]") == "......##"
+    grid.press("Space")
+    page.click("#reset")
+    assert page.evaluate("rows[0]") == "......##"
+    page.click("#reviewButton")
+    page.check("#accept")
+    copy = save("#group")
+    assert copy.name == "reviewed.patch"
+    assert {e["target"]: e for e in json.loads(copy.read_text())} == pending
+    assert "glyphry apply . reviewed.patch" in page.inner_text("#status")
+    # Refine the right edge, keeping the Cyrillic link and the earlier
+    # decision to detach Greek. A second handoff must preserve all three.
+    for _ in range(6):
+        grid.press("ArrowRight")
+    grid.press("Space")
+    page.click("#reviewButton")
+    assert page.is_disabled("#group")
+    page.check("#accept")
+    approved = save("#group")
+    reviewed = {e["target"]: e for e in json.loads(approved.read_text())}
+    assert reviewed["O"]["after"][0] == ".......#"
+    assert reviewed["О"]["result"] == reviewed["O"]["after"]
+    for c in "Ο0✦":
+        assert reviewed[c] == pending[c]
     original["!"][10:12] = [".##", ".##"]
     source.write_text(json.dumps(original))
     proof = work / "pending.svg"
-    report = run("preview", project, patch, "OОΟ 0 ✦!", proof)
+    report = run("preview", project, approved, "OОΟ 0 ✦!", proof)
     assert json.loads(source.read_text()) == original
-    assert run("apply", project, patch)["sha256"] == report["sha256"]
+    assert run("apply", project, approved)["sha256"] == report["sha256"]
     revised = json.loads(source.read_text())
     assert revised["Ο"] == original["O"] and revised["О"] == "O"
-    assert revised["O"][0] == "......##" and revised["!"] == original["!"]
+    assert revised["O"][0] == ".......#" and revised["!"] == original["!"]
     assert revised["0"] == json.loads((project / "alt.json").read_text())
     final = work / "final.svg"
     run("proof", project / "PipOrchard.ttf", "OОΟ 0 ✦!", final)
     assert final.read_bytes() == proof.read_bytes()
+    run("studio", project, patch, work / "stale.html", conflict=True)
+    assert not (work / "stale.html").exists()
     run("apply", project, patch, conflict=True)
     assert not errors, errors
     print(
