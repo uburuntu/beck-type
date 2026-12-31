@@ -97,9 +97,46 @@ unapplied patch, use
 
     glyphry spacing puzzle pairs.patch --samples labels.json again.html
 
-Check the candidate in
-your app before applying. After any hand edit, start a fresh review.
-The source fingerprint includes outline.json and every drawing.
+The magnifier estimates the shortest ink gap between the selected letters.
+A dot locates contact. An exclamation point flags a fit to review. The
+chain marks a deliberate join. Run glyphry clearance --help to set minimum
+gaps and joins. Check the patch and the candidate in your app before applying.
+After any hand edit, start a fresh review. The source fingerprint covers
+outline.json and every drawing.
+
+# Measure the gap
+
+A wider stroke can touch its neighbor without moving either letter. For
+an outline project, save your headings and scores in labels.json, e.g.
+
+    [{"text":"TOO","min_gap":40,"joins":["OO"]},{"text":"980790","guard":true},"СТАРТ"]
+
+    glyphry clearance puzzle --samples labels.json
+    glyphry propose puzzle T new.svg > edit.json
+    glyphry clearance puzzle edit.json --samples labels.json --proof detail.svg
+
+Supply 1 to 64 labels with 1 to 32 characters each. Use directly mapped
+precomposed Latin, Cyrillic or Greek, one script per label. A string
+checks for unexpected contact. min_gap sets a minimum in font units
+(1,000 per em). In joins, name pairs that should touch or overlap in
+this label. An opened join counts as a concern. guard checks that digits
+and tabular characters stay put. Use --samples - for stdin.
+
+Check the current project alone, or add a pending drawing or kerning
+patch. Neither command writes the project. The report measures the
+compiled contours at shaped origins. Lines start at 1. Each pair's at
+array gives two character indices starting at 0. Look under current and
+candidate for relation, gap and any concern. The left and right points
+use the first origin, positive y up. For overlap they indicate shared ink.
+Distant overhangs appear if they make contact in either version.
+
+Review concerns and protected_scores_moved for the candidate, or the
+current project if no patch was supplied. Counts are advisory and leave
+the command successful. Add --proof NEW.svg to see one detail per label,
+prioritizing concerns, fixes and changed pairs. A ring locates the detail.
+Check uncertain results by eye. The spacing page estimates editable
+pairs only. Check your final patch here, then look at the text at actual
+size. Keep reports and proofs private. They include your lettering.
 
 # Conditional revision
 
@@ -130,7 +167,9 @@ Each advances pair is [old, new] in font units. Changes use zero-based
 sample indices and UTF-8 byte ranges. A mismatch returns a report on stdout
 and exit status 1. Invalid or incomplete samples give a diagnostic on stderr.
 A different drawing with identical positioning can pass compare-text.
-Run both checks for a redesign.
+Run both checks for a redesign. You can use the same JSON file as spacing
+and clearance. Compare-text reads the text of each object. Check joins,
+ink gaps and score guards separately with glyphry clearance.
 
 # Review a group
 

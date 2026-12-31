@@ -28,6 +28,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   inspect FONT TEXT                Report direct gaps and shaped glyphs
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
+  clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...]  Review one or more SVG edits
@@ -142,7 +143,7 @@ fn save_svg(dest: &str, svg: &str) -> Result<(), String> {
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","inspect","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -166,6 +167,28 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["clearance", dir, args @ ..] => {
+            use glyphry::outline::spacing::clearance;
+            let (args, dest) = match args {
+                [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
+                other => (other, None),
+            };
+            let (patch, labels) = match args {
+                ["--samples", file] => (None, file),
+                [path, "--samples", file] if !path.starts_with("--") => (Some(read(path)?), file),
+                _ => return Err("invalid_arguments".into()),
+            };
+            let dir = Path::new(dir);
+            let data = sample_bytes(labels)?;
+            let result = if let Some(path) = dest {
+                let (report, svg) = clearance::proof(dir, &data, patch.as_deref())?;
+                save_svg(path, &svg)?;
+                report
+            } else {
+                clearance(dir, &data, patch.as_deref())?
+            };
+            Ok(json!(result))
+        }
         ["spacing", dir, flags @ .., dest] if !dest.starts_with("--") => {
             use glyphry::outline::spacing;
             let (patch, samples) = match flags {
@@ -220,8 +243,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             let (labels, flags) = match args {
                 ["--samples", file, flags @ ..] => {
                     let data = sample_bytes(file)?;
-                    let labels: Vec<String> = serde_json::from_slice(&data)
-                        .map_err(|_| "expected a JSON array of labels")?;
+                    let labels = glyphry::label::sample_texts(&data)?;
                     (labels, flags)
                 }
                 [] | ["--samples"] => return Err("invalid_arguments".into()),
@@ -351,6 +373,7 @@ fn command_help(name: &str) -> Option<String> {
         "web-plan" | "web" | "web-update" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "kern" | "spacing" => "# Adjust pairs",
+        "clearance" => "# Measure the gap",
         "paths" => "# Set a label in your own illustration",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
@@ -403,7 +426,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         [name, "--help" | "-h"]
         | ["help", name]
         | [
-            name @ ("propose" | "spacing" | "studio"),
+            name @ ("propose" | "spacing" | "clearance" | "studio"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,

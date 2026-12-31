@@ -60,6 +60,7 @@ the generated delivery directory.
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
+| Measure contacts in the current or proposed lettering | `outline::spacing::clearance`, `outline::spacing::clearance::proof` | `clearance`, `clearance --proof` |
 | [Try a pending font](arcade/snail/#try-a-change-before-accepting-it) | `revision::preview_fonts` | `preview --fonts` |
 | Compile a project | `build` | `build` |
 | Check shapes and fallback risk | `inspect`, `label::inspect`, `proof::svg`, `proof::render` | `inspect`, `proof` |

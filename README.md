@@ -10,7 +10,7 @@ Glyphry is a font toolkit for people and their agents. The goal is a usable font
 
 ## Game showcase
 
-[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/)
+[Apple Run](arcade/proof/) · [Moon Harvest](arcade/godot/) · [Moon Bazaar](arcade/bazaar/) · [Morning Market](arcade/grove/) · [Pine Post](arcade/post/) · [Berry Rally](arcade/rally/) · [Snail Mail](arcade/snail/) · [Nectar](arcade/nectar/) · [Wren Express](arcade/wren/) · [Rescue Signal](arcade/fathom/) · [Spin Star](arcade/spin/)
 
 [Install Glyphry](#develop-glyphry) once to build the games below. Open
 each generated HTML file offline. Moon Harvest runs in Godot.
@@ -124,6 +124,17 @@ each zero and the diver’s hook on seven. Run
 [web tools](WEB.md) installed. [See a rescue in Russian](arcade/fathom/phone.png)
 or [try a 320 px screen](arcade/fathom/compact.png).
 
+### Spin Star · Volt!
+
+[![A pixel cat kicks toward a purple sky, with a pink sun, matching arrows and a score of 055000](arcade/spin/dance.png)](arcade/spin/)
+
+[Help the cat finish all 24 steps](arcade/spin/). Run
+`python3 arcade/spin/build.py Spin-Star.html`. Match the first arrow
+with a key or tap. Take your time or chain quick steps for a bonus.
+[Play in Russian](arcade/spin/phone-ru.png) ·
+[See the victory pose](arcade/spin/clear-ru.png) ·
+[Spot the two letters that started touching](outlines/spin/)
+
 ### Make your own
 
 [Redraw a tile](arcade/#paint-instead-of-editing-rows) · [Share accents](arcade/#share-accents-across-letters) · [Fix stress marks on Forest Express](arcade/stress/) · [Deliver a web font](WEB.md) · [Fit a map in 35 KB](meridian/lantern/)
@@ -145,6 +156,12 @@ currency symbol in the price. Each started as 22 editable SVG drawings.
 [Try a redraw](outlines/) or run `glyphry init flare Flare --outline`
 to start a private display face. [Keep groups and strokes in the originals](outlines/orbit/editor/)
 or [redraw three letters on a lemonade cart](outlines/fizz/).
+
+[![The warm lights of Moon Café under a hand-lettered TOOVO sign at twilight](outlines/toovo/sign.png)](outlines/toovo/)
+
+[Zoom in on the sparkle](outlines/toovo/). The two O forms are meant to
+join. The T needs a little room. The [spacing editor](outlines/spacing/)
+measures the ink as you move it.
 
 ## Redraw a licensed letter
 

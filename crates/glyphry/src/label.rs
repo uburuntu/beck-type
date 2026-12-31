@@ -6,6 +6,8 @@ mod drawing;
 pub use drawing::{Drawing, paths};
 pub(crate) mod placement;
 pub use placement::{MarkReview, Reason};
+pub(crate) mod samples;
+pub use samples::sample_texts;
 mod scripts;
 pub(crate) mod settings;
 mod variation;

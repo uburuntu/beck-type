@@ -93,13 +93,23 @@ def check_edits(binary):
             adjustment = Path(tmp) / "spacing.patch"
             adjustment.write_text(adjust)
             editor = Path(tmp) / "spacing.html"
-            run(*prefix, "spacing", curves, adjustment, editor)
+            labels = Path(tmp) / "labels.json"
+            labels.write_text('[{"text":"AA","min_gap":36},{"text":"00","guard":true}]')
+            run(*prefix, "spacing", curves, adjustment, "--samples", labels, editor)
+            fit = Path(tmp) / "ink.svg"
+            ink = json.loads(run(*prefix, "clearance", curves, adjustment, "--samples", labels,
+                                 "--proof", fit, capture=True))
+            assert ink["concerns"] == 1 and not ink["protected_scores_moved"]
+            assert ink["lines"][0]["pairs"][0]["candidate"]["concern"] == "too_close"
             redraw = Path(tmp) / "outline.patch"
             redraw.write_text(run(*prefix, "propose", curves, "0", curves / "diamond.svg", capture=True))
             trial, candidate = try_fonts(prefix, curves, redraw)
             report = run(*prefix, "apply", curves, redraw, capture=True)
             outline = json.loads(report), (curves / "Flare.ttf").read_bytes()
             assert trial["sha256"] == outline[0]["sha256"]
+            matches = json.loads(run(*prefix, "compare-text", curves / "Flare.ttf",
+                                     candidate / "Flare.ttf", "--samples", labels, capture=True))
+            assert matches["matches"] and matches["checked"] == 2
             assert (candidate / trial["file"]).read_bytes() == outline[1]
             family = Path(tmp) / "family"
             run(*prefix, "init", family, "Harbor", "--styles", "Regular,Bold")
@@ -139,7 +149,7 @@ def check_edits(binary):
             applied = run(*prefix, "apply", project, patch, capture=True)
             assert grid["sha256"] == json.loads(applied)["sha256"]
             assert (page / grid["file"]).read_bytes() == (project / "CrestKiln.ttf").read_bytes()
-            results.append((json.loads(adjust), editor.read_bytes(), trial, outline,
+            results.append((json.loads(adjust), editor.read_bytes(), ink, fit.read_bytes(), matches, trial, outline,
                             json.loads(mixed), group, json.loads(anchors), grid,
                             drawing, sheet.read_bytes(), json.loads(recut.read_text()), proposed, change,
                             json.loads(preview), proof.read_bytes(), json.loads(applied),

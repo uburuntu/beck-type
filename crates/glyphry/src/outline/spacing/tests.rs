@@ -178,3 +178,162 @@ fn labels_must_be_reviewable_and_never_appear_in_a_diagnostic() {
             .contains("conflict")
     );
 }
+
+fn trial(name: &str) -> std::path::PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../outlines")
+        .join(name)
+}
+
+#[test]
+fn shared_drawing_hides_two_contacts_from_the_placement_check() {
+    let root = trial("spin");
+    let dir = root.join("project");
+    let labels = read(&root, "labels.json").unwrap();
+    let texts = label::sample_texts(&labels).unwrap();
+    let p = project(&dir).unwrap();
+    let font = compile(&p, &Source::load(&dir, &p).unwrap()).unwrap();
+    for (drawing, count) in [("remix.svg", 2), ("kick.svg", 0)] {
+        let patch = serde_json::to_vec(
+            &outline::propose(&dir, "TТ", &read(&root, drawing).unwrap()).unwrap(),
+        )
+        .unwrap();
+        let actual = preview(&dir, &patch).unwrap().font;
+        assert!(
+            crate::compare::placement(&font, &actual, &texts, Default::default())
+                .unwrap()
+                .matches
+        );
+        let report = clearance(&dir, &labels, Some(&patch)).unwrap();
+        assert_eq!(report.font_sha256, crate::digest(&font));
+        assert_eq!(report.candidate_sha256, Some(crate::digest(&actual)));
+        assert_eq!(report.concerns, count);
+        assert_eq!(report.protected_scores_moved, 0);
+        for (i, key, at) in [(0, "LT", 2), (1, "ЬТ", 3)] {
+            let pair = &report.lines[i].pairs[at];
+            assert_eq!((pair.pair.as_str(), pair.at), (key, [at, at + 1]));
+            assert!((pair.current.gap - 50.).abs() < distance::TOUCH);
+            assert!(pair.current.concern.is_none());
+            assert_eq!(
+                pair.candidate.unwrap().concern,
+                (count > 0).then_some(clearance::Concern::Touch)
+            );
+        }
+    }
+}
+
+#[test]
+fn curved_gap_and_intentional_overlaps_survive_a_second_review() {
+    use clearance::Concern::*;
+    let root = trial("toovo");
+    let dir = root.join("project");
+    let labels = read(&root, "labels.json").unwrap();
+    let report = clearance(&dir, &labels, None).unwrap();
+    assert_eq!(report.concerns, 1);
+    assert_eq!(report.lines[0].pairs[0].current.concern, Some(Overlap));
+    for (n, gap, problem) in [(-142, 2.847, Some(TooClose)), (-89, 46.085, None)] {
+        let patch = proposal(&dir, json!({"TO":n}).to_string().as_bytes());
+        let r = clearance(&dir, &labels, Some(&patch)).unwrap();
+        assert_eq!(r.concerns, usize::from(problem.is_some()));
+        let change = r.lines[0].pairs[0].candidate.unwrap();
+        assert_eq!(change.concern, problem);
+        assert!((change.gap - gap).abs() < 0.002, "{change:?}");
+        for line in &r.lines {
+            let oo = &line.pairs[1];
+            assert!(oo.join);
+            let joined = oo.candidate.unwrap();
+            assert_eq!(joined.relation, Relation::Overlap);
+            assert_eq!(joined.left, joined.right);
+            assert_eq!(joined.concern, None);
+        }
+    }
+    let patch = proposal(&dir, br#"{"TO":-89,"OO":null}"#);
+    let r = clearance(&dir, &labels, Some(&patch)).unwrap();
+    assert_eq!(r.concerns, 1);
+    assert_eq!(
+        r.lines[0].pairs[1].candidate.unwrap().concern,
+        Some(OpenedJoin)
+    );
+}
+
+#[test]
+fn overhangs_can_hit_a_distant_letter_and_moving_a_digit_is_separate() {
+    let (_owner, dir) = draft();
+    let labels = br#"[{"text":"AAA0","guard":true,"joins":["AA"]},"A A"]"#;
+    let patch = proposal(&dir, br#"{"AA":-600}"#);
+    let r = clearance(&dir, labels, Some(&patch)).unwrap();
+    assert_eq!(r.protected_scores_moved, 1);
+    assert!(r.lines[0].score_moved);
+    assert!(!r.lines[1].score_moved);
+    assert!(r.lines[1].pairs.is_empty());
+    let hit = r.lines[0]
+        .pairs
+        .iter()
+        .find(|pair| pair.at == [0, 2])
+        .unwrap();
+    assert!(!hit.join);
+    assert!(hit.current.concern.is_none());
+    assert_eq!(
+        hit.candidate.unwrap().concern,
+        Some(clearance::Concern::Overlap)
+    );
+    let former = read(&dir, "art/A.svg").unwrap();
+    fs::write(dir.join("art/A.svg"), [former.as_slice(), b"\n"].concat()).unwrap();
+    assert!(
+        clearance(&dir, labels, Some(&patch))
+            .unwrap_err()
+            .contains("conflict")
+    );
+    assert!(!dir.join("Flare.ttf").exists());
+}
+
+#[test]
+fn policies_are_local_to_each_label_and_join_keys_must_occur() {
+    let (_owner, dir) = draft();
+    for joins in [
+        json!(["0A"]),
+        json!(["AA", "AA"]),
+        json!(["A "]),
+        json!(["AAA"]),
+    ] {
+        let data = json!([{"text":"AA 0","joins":joins}]);
+        assert!(
+            clearance(&dir, data.to_string().as_bytes(), None)
+                .unwrap_err()
+                .contains("join")
+        );
+    }
+    for bad in [
+        br#"[{"text":"AA","min_gap":-1}]"#.as_slice(),
+        br#"[{"text":"AA","join":["AA"]}]"#,
+    ] {
+        assert!(label::sample_texts(bad).is_err());
+    }
+    let data = br#"["AA",{"text":"AA","min_gap":60},{"text":"AA","joins":["AA"]}]"#;
+    let r = clearance(&dir, data, None).unwrap();
+    assert_eq!(r.concerns, 2);
+    assert_eq!(r.lines[0].pairs[0].current.concern, None);
+    assert_eq!(
+        r.lines[1].pairs[0].current.concern,
+        Some(clearance::Concern::TooClose)
+    );
+    assert_eq!(
+        r.lines[2].pairs[0].current.concern,
+        Some(clearance::Concern::OpenedJoin)
+    );
+}
+
+#[test]
+fn clearance_proof_escapes_punctuation_and_handles_a_single_character() {
+    let (_owner, dir) = draft();
+    let filename = dir.join("outline.json");
+    let data = fs::read_to_string(&filename)
+        .unwrap()
+        .replace("\"A\":", "\"A<&\":");
+    fs::write(&filename, data).unwrap();
+    let labels = br#"["<&","0"]"#;
+    let (report, svg) = clearance::proof(&dir, labels, None).unwrap();
+    assert_eq!(report.lines[0].pairs[0].pair, "<&");
+    assert!(svg.contains("&lt;&amp;") && svg.contains("No adjacent ink"));
+    assert!(!svg.contains("PROPOSED") && !svg.contains("<&") && !svg.contains("NaN"));
+}

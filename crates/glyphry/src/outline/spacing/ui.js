@@ -8,7 +8,7 @@ const useFace = [...brand].every((c) => Object.hasOwn(model.advance, c));
 $("brand").textContent = useFace ? brand : model.name;
 $("brand").title = model.name;
 $("brand").classList.toggle("proof", useFace);
-const labels = model.labels.map(({ text, guard = false }) => ({ text, guard }));
+const labels = model.labels;
 const edits = new Map(),
   pins = new Set(),
   history = [];
@@ -18,6 +18,7 @@ let active = 0,
   original = false,
   lastAction;
 const icon = {
+  join: '<path d="M9 8H6a4 4 0 0 0 0 8h3m6 0h3a4 4 0 0 0 0-8h-3M8 12h8"/>',
   pin: '<path d="M8 4h8M9 4v6l-4 5h14l-4-5V4M12 15v6"/>',
   check: '<path d="M5 13l4 4L19 7"/>',
   next: '<path d="M4 12h16m-6-6 6 6-6 6"/>',
@@ -92,11 +93,123 @@ function proof(text, size, isOriginal = false, highlight = "") {
   span.style.width = x / model.upem + "em";
   return span;
 }
+// One result per (pair, spacing). Only the active label needs estimates.
+// The CLI also checks distant overhangs, tabular neighbors and actual shaping.
+const readings = new Map();
+function estimate(key, before = false) {
+  const [left, right] = Array.from(key);
+  const dx = model.advance[left] + (before ? source(key) : value(key));
+  const cacheKey = key + ":" + dx;
+  if (!readings.has(cacheKey)) {
+    if (readings.size >= 1024) readings.clear();
+    readings.set(cacheKey, gap(model.ink[left], model.ink[right], dx));
+  }
+  return { left, right, dx, result: readings.get(cacheKey) };
+}
+
+function assess(key, before = false) {
+  const { joins, min_gap } = labels[active];
+  const join = joins.includes(key);
+  const measurement = estimate(key, before);
+  const result = measurement.result;
+  const report = (state, title, detail) => ({ ...measurement, state, title, detail });
+  if (!result) return report("unknown", "No estimate", "Check with glyphry clearance.");
+  if (result.relation !== "separate") {
+    const contact = result.relation === "touch" ? "Edges touch" : "Ink overlaps";
+    if (join) return report("joined", "Intentional join", contact);
+    return report(
+      "review",
+      contact,
+      min_gap ? "Aim for " + min_gap + " units." : "Review this pair.",
+    );
+  }
+  const rounded = (n) => (n < 0.005 ? "<0.01" : Number(n.toFixed(2)));
+  const units = rounded(result.gap) + " units";
+  const size = rounded((result.gap * 24) / model.upem) + " px at 24 px";
+  if (join) return report("review", "Join opened", units + " apart");
+  if (result.gap + 1e-8 < min_gap)
+    return report("review", "Gap below " + min_gap + " units", units + " · " + size);
+  return report("clear", "Ink gap ≈ " + units, size + (min_gap ? " · Target ≥ " + min_gap : ""));
+}
+
+// A close-up in font coordinates. Reuse the actual outlines for the lens.
+// A point in shared ink is shown as a ring, a gap as a segment with endpoints.
+function drawLens({ left, right, dx, result, state }) {
+  const lens = $("lens");
+  lens.replaceChildren();
+  lens.toggleAttribute("hidden", !result);
+  if (!result) return;
+  const element = (type, attrs) => {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", type);
+    for (const [attr, value] of Object.entries(attrs)) node.setAttribute(attr, value);
+    lens.append(node);
+  };
+  const { a, b } = result;
+  const x = (a[0] + b[0]) / 2,
+    y = (a[1] + b[1]) / 2;
+  const size = Math.max(175, result.gap * 1.55);
+  lens.setAttribute("viewBox", [x - size / 2, -y - size / 2, size, size].join(" "));
+  lens.setAttribute("preserveAspectRatio", "xMidYMid slice");
+  function glyph(c, offset, color) {
+    const d = model.ink[c]
+      .map(
+        (ring) =>
+          ring
+            .map((cmd, i) => (i === 0 ? "M" : cmd.length === 2 ? "L" : "Q") + cmd.join(" "))
+            .join("") + "Z",
+      )
+      .join("");
+    element("path", {
+      d,
+      transform: "translate(" + offset + " 0) scale(1 -1)",
+      fill: color,
+      opacity: 0.84,
+    });
+  }
+  glyph(left, 0, "#252444");
+  glyph(right, dx, "#7253e0");
+  const ink = state === "review" ? "#ec4e27" : "#007d67";
+  if (result.gap) {
+    element("line", {
+      x1: a[0],
+      x2: b[0],
+      y1: -a[1],
+      y2: -b[1],
+      stroke: ink,
+      "stroke-width": size * 0.022,
+    });
+  }
+  for (const point of result.gap ? [a, b] : [a]) {
+    element("circle", {
+      cx: point[0],
+      cy: -point[1],
+      r: size * (result.gap ? 0.038 : 0.075),
+      stroke: "white",
+      "stroke-width": size * 0.022,
+      fill: ink,
+    });
+  }
+}
+
+function renderFit(key) {
+  $("reading").hidden = !key;
+  if (!key) {
+    $("lens").setAttribute("hidden", "");
+    return;
+  }
+  const fit = assess(key);
+  $("reading").dataset.check = fit.state;
+  $("fit").textContent = fit.title;
+  $("distance").textContent = fit.detail;
+  drawLens(fit);
+}
+
 function ensureSelected() {
   const choices = pairs(labels[active].text);
   if (!choices.includes(selected))
     selected =
       choices.find((key) => edits.has(key)) ||
+      choices.find((key) => assess(key).state === "review") ||
       choices.find((key) => source(key)) ||
       choices[0] ||
       "";
@@ -177,9 +290,14 @@ function renderHero() {
       " " +
       key +
       " · " +
-      fmt(value(key)) +
+      fmt(original ? source(key) : value(key)) +
       " units" +
       (pins.has(key) ? " · pinned" : "");
+    const fit = assess(key, original);
+    btn.dataset.check = fit.state;
+    btn.title += " · " + fit.title + " · " + fit.detail;
+    btn.setAttribute("aria-label", btn.title);
+    if (fit.state === "joined") btn.insertAdjacentHTML("beforeend", svg("join"));
     if (pins.has(key)) btn.insertAdjacentHTML("beforeend", svg("pin"));
     btn.onclick = () => selectPair(key);
     $("pairs").append(btn);
@@ -217,6 +335,7 @@ function renderTools() {
   const smallest = key ? Math.max(-1000, 1 - model.advance[Array.from(key)[0]]) : -1000;
   $("scope").textContent = key ? scope(key) : "Read only";
   $("pair").replaceChildren(key ? proof(key, window.innerWidth <= 740 ? 32 : 64) : "—");
+  renderFit(key);
   $("codepoints").textContent = Array.from(key, code).join("  ·  ");
   $("status").textContent = isPinned
     ? "Pinned"

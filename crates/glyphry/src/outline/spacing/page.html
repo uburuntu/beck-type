@@ -193,6 +193,19 @@ dialog{padding:18px 12px}
 dialog th,dialog td{font-size:12px;padding-right:6px}
 dialog .bare{font-size:12px;padding:0}
 }
+#pairs button[data-check=review]{border-color:#ff977b}
+#pairs button[data-check=review]::before{content:"!";display:inline-block;color:var(--ink);background:#ffa68d;border-radius:5px;font-size:12px;width:14px;line-height:17px}
+#pairs button[data-check=joined] svg{width:16px;height:16px}
+.pairBox{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+#pairType{min-width:0;overflow:auto;scrollbar-width:thin}
+#lens{flex:none;display:block;width:92px;height:86px;border:1px solid #dddbe9;border-radius:14px;background:#f6f5fc}
+#reading{padding:10px 12px;border-radius:10px;font-size:13px;background:#ebf7f2;color:#175548}
+#reading strong{font-size:14px}
+#reading small{color:inherit;display:block;margin-top:2px}
+#reading[data-check=review]{background:#ffede8;color:#8b2c19}
+#reading[data-check=unknown]{color:var(--muted);background:var(--paper)}
+#reading[data-check=joined]{background:var(--lav);color:#423297}
+@media(max-width:740px){#lens{width:68px;height:56px}#reading{grid-column:1/3;padding:8px 10px}}
 </style>
 <body>
 <header>
@@ -233,10 +246,10 @@ dialog .bare{font-size:12px;padding:0}
 <section class="panel" id="controls" aria-label="Pair controls">
  <div class="spread pairHead"><div class="kicker">Selected pair</div><div id="scope"></div></div>
  <div class="pairBox">
-   <div class="proof" id="pair"></div>
-   <div class="mono muted" id="codepoints"></div>
+   <div id="pairType"><div class="proof" id="pair"></div><div class="mono muted" id="codepoints"></div></div>
+   <svg id="lens" role="img" aria-label="Close-up of the two outlines" hidden></svg>
  </div>
- <hr>
+ <div id="reading" role="status" title="Estimated from the embedded outlines. Check the patch with glyphry clearance."><strong id="fit"></strong><small id="distance"></small></div>
  <div id="sliderBox">
   <div class="spread"><label for="exact"><strong>Kerning</strong> <small>in units</small></label><span id="status"></span></div>
   <div class="nudge"><button id="subtract" aria-label="Tighten by 10" title="Tighten by 10 units"><svg><path d="M5 12h14"/></svg></button><input type="number" id="exact" step="1" inputmode="numeric"><button id="add" aria-label="Loosen by 10" title="Loosen by 10 units"><svg><path d="M5 12h14M12 5v14"/></svg></button></div>

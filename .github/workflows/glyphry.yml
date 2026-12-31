@@ -113,6 +113,12 @@ jobs:
           python3 arcade/fathom/check.py "$RUNNER_TEMP/rescue.html" "$RUNNER_TEMP/final" --compare "$RUNNER_TEMP/early/browser.json"
       - name: Fit a heading without shifting the score
         run: python3 outlines/spacing/replay.py
+      - name: Check an intentional join and dance both Spin Star routines
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 outlines/toovo/replay.py
+          python3 arcade/spin/build.py "$RUNNER_TEMP/spin.html"
+          python3 arcade/spin/check.py "$RUNNER_TEMP/spin.html"
       - name: Check line clipping and deliver six letters in Chromium
         run: |
           python3 outlines/knotbit/clipping_test.py "$RUNNER_TEMP/Knotbit.ttf"

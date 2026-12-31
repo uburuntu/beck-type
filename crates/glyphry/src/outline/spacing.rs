@@ -5,6 +5,11 @@ use crate::{Project, document::Unique, label, project, revision::Preview};
 use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, path::Path};
 
+pub mod clearance;
+pub use clearance::clearance;
+mod distance;
+pub use distance::Relation;
+mod labels;
 mod manifest;
 mod page;
 pub use page::{page, review};

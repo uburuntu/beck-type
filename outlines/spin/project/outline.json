@@ -1,0 +1,40 @@
+{
+  "page": {
+    "top": -50,
+    "height": 800,
+    "baseline": 700
+  },
+  "ascent": 825,
+  "cap_height": 700,
+  "space": 250,
+  "drawings": {
+    "V": "glyph0056.svg",
+    "OО0": "glyph004F.svg",
+    "L": "glyph004C.svg",
+    "TТ": "glyph0054.svg",
+    "В": "glyph0412.svg",
+    "Л": "glyph041B.svg",
+    "Ь": "glyph042C.svg",
+    "!": "glyph0021.svg",
+    "8": "glyph0038.svg",
+    "9": "glyph0039.svg",
+    "7": "glyph0037.svg",
+    "1": "glyph0031.svg",
+    "2": "glyph0032.svg",
+    "3": "glyph0033.svg",
+    "4": "glyph0034.svg",
+    "5": "glyph0035.svg",
+    "6": "glyph0036.svg"
+  },
+  "kern": {
+    "LT": -250,
+    "OL": -50,
+    "T!": -50,
+    "VO": -50,
+    "ВО": -50,
+    "ЛЬ": -50,
+    "ОЛ": -50,
+    "Т!": -50,
+    "ЬТ": -250
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "page": { "top": -50, "height": 800, "baseline": 700 },
+  "ascent": 825,
+  "cap_height": 700,
+  "space": 220,
+  "drawings": { "TТ": "comet.svg", "OО": "moon.svg", "V": "valley.svg", "В": "bean.svg" },
+  "kern": {
+    "OO": -88,
+    "OV": -80,
+    "TO": -164,
+    "VO": -60,
+    "ВО": -12,
+    "ОВ": -26,
+    "ОО": -88,
+    "ТО": -89
+  }
+}

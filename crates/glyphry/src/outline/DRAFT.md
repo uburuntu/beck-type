@@ -26,6 +26,8 @@ Set `required` in `project.json` to the characters the finished face needs. Put 
 
 To fit pairs visually, run `glyphry spacing . pairs.html`. Open the page, choose two adjacent letters and compare the result at game sizes. Review edits and save a patch. To keep working on an unapplied patch use `glyphry spacing . pairs.patch more.html`. See `glyphry spacing --help` to supply labels and protect digit positions.
 
+A drawing can touch its neighbor even if both advances stay fixed. Run `glyphry clearance . edit.json --samples labels.json --proof detail.svg` before applying an SVG or kerning edit. Use `glyphry clearance --help` for intentional joins and minimum gaps. The proof includes your labels.
+
 To try a proposed edit in your own app before applying, run `glyphry preview . pairs.patch --fonts candidate`. Keep the notice with the font.
 
 This is a private draft. Verify the rights to every source before distribution.

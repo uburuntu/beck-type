@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#211448">
+<title>Spin Star · Volt! / Вольт!</title>
+<style>
+@font-face {
+  font-family: Spin;
+  src: url(data:font/ttf;base64,{{SPINSTAR_TTF_BASE64}}) format('truetype');
+}
+:root {
+  --night:#211448; --plum:#472787; --pink:#ff4f8c; --acid:#d6ff44;
+  --lilac:#b89bff; --white:#fff8de; --cyan:#43f7dc; --sky:#7054f6;
+  --sans:"DejaVu Sans", Arial, sans-serif;
+}
+* {box-sizing: border-box}
+body {
+  margin:0; min-height:100vh; min-height:100svh; display:grid; place-items:center;
+  color:var(--white); font:700 16px "DejaVu Sans Mono", Menlo, monospace;
+  background:radial-gradient(#392461 1px,transparent 1.5px) 0 0 / 22px 22px #170e34;
+}
+main {
+  position:relative; width:min(1120px, 100vw, 125svh); container-type:inline-size;
+  background:var(--night); box-shadow:0 10px 0 #10092b;
+}
+header,.brand,.heading,.readout,.keys,button,#queue,.scores,.controls {display:flex; align-items:center}
+header {height:max(48px,7.5cqw); padding:0 3.75cqw; gap:1cqw}
+.brand {margin-right:auto; gap:1.25cqw; font:bold italic 2.23cqw var(--sans); letter-spacing:-.04em}
+.brand svg {width:3.57cqw; color:var(--acid)}
+button {
+  font:inherit; border:0; padding:0; cursor:pointer; color:inherit; background:none; justify-content:center;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none;
+}
+button:focus-visible {outline:3px solid white; outline-offset:3px}
+button:disabled {opacity:.45; cursor:default}
+header button {
+  width:max(44px,4cqw); height:max(42px,4cqw); color:var(--lilac);
+  font-size:max(15px,1.7cqw);
+}
+header button svg {width:max(18px,1.95cqw); fill:currentColor}
+#language {color:var(--cyan)}
+@media(hover:hover) {
+  header button:enabled:hover {color:var(--white); background:var(--plum)}
+  .keys button:hover {filter:brightness(1.1)}
+}
+.ticket {display:grid; grid-template-columns:650fr 470fr}
+.panel {background:var(--acid); color:var(--night); container-type:inline-size; position:relative; aspect-ratio:650/440}
+.heading {
+  position:absolute; top:4.62cqw; left:6.77cqw; right:9.3cqw; gap:2cqw;
+  font-size:2.95cqw; white-space:nowrap;
+}
+#stage {background:var(--night); color:var(--white); padding:.77cqw 1.54cqw; letter-spacing:.06em}
+#progress {display:flex; flex:1; gap:.48cqw}
+#progress i {height:2.6cqw; background:#b2d739; flex:1}
+#progress .done {background:var(--night)}
+#progress .current {background:var(--pink)}
+.face {
+  font:400 1em/1 Spin, monospace; font-kerning:normal; font-synthesis:none;
+  text-rendering:geometricPrecision; white-space:nowrap; font-variant-numeric:tabular-nums;
+}
+h1 {margin:0}
+.title,.subtitle {position:absolute; display:block}
+.title {top:11.23cqw; left:4.923cqw; font-size:32.30769cqw}
+.subtitle {top:39.077cqw; left:5.538cqw; font-size:25.38462cqw}
+.stage {position:relative; display:flex; flex-direction:column}
+.stage::before {
+  content:''; position:absolute; z-index:1; left:0; top:0; bottom:0; width:.714cqw;
+  background:repeating-linear-gradient(var(--night) 0 .714cqw,var(--acid) .714cqw 1.428cqw);
+}
+#art {background:var(--sky); display:block; width:100%; height:auto; aspect-ratio:94/75}
+#art:not(.clear) #portrait, #art.clear #routine {display:none}
+#queue {flex:1; justify-content:space-evenly; gap:1.8cqw; padding:0 2.4cqw 0 3.4cqw}
+#queue span {width:5cqw; height:5cqw; display:grid; place-items:center}
+#queue svg {width:63%; fill:var(--color)}
+#queue span:first-child {background:var(--white); box-shadow:0 .37cqw var(--lilac)}
+#queue span:first-child svg {width:74%; fill:var(--night)}
+#queue span:empty::before {content:''; width:16%; height:16%; background:var(--plum)}
+#queue span:empty,#queue.clear span:first-child {background:none; box-shadow:none}
+#queue.clear svg {width:74%; color:var(--acid)}
+#queue.clear span:first-child svg {color:var(--cyan)}
+#queue.clear span:last-child svg {color:var(--pink)}
+[data-dir=L] {--color:var(--cyan)}
+[data-dir=D] {--color:var(--pink)}
+[data-dir=U] {--color:var(--acid)}
+[data-dir=R] {--color:var(--lilac)}
+.scores {height:13.93cqw; padding:0 3.93cqw; justify-content:space-between}
+.readout {gap:1.786cqw}
+.legend {letter-spacing:.055em; color:var(--lilac); font-size:1.607cqw; line-height:1.5}
+.readout .face {font-size:6.875cqw}
+#score {width:4.2em}
+#combo {width:1.4em; color:var(--cyan)}
+.divider {height:6.25cqw; width:2px; background:#655691}
+#badge {
+  text-align:center; white-space:pre; font:bold italic 2.48cqw/1.05 var(--sans);
+  letter-spacing:-.04em; color:var(--night); background:var(--pink); transform:rotate(-5deg);
+  width:16.6cqw; padding:.88cqw 0 1.05cqw; box-shadow:.53cqw .53cqw var(--white);
+}
+.controls {margin:0 3.93cqw; padding:1.75cqw 0 2.5cqw; border-top:2px solid #443579; gap:1.7cqw}
+.copy {width:43cqw}
+#prompt {font:bold 2.23cqw/1.2 var(--sans); margin:0}
+#tip {font-size:1.47cqw; color:var(--lilac); margin:.5em 0 0}
+.keys {flex:1; gap:1.3cqw}
+.keys button {
+  width:100%; background:var(--color); color:var(--night); height:max(44px,6.75cqw);
+  border-bottom:.55cqw solid #21144851; font:bold italic max(18px,2.2cqw) var(--sans);
+}
+.keys svg {width:3.22cqw; fill:currentColor}
+.keys button:is(:active,.pressed) {background:var(--white)}
+.keys [data-dir]:focus-visible {outline:3px solid var(--night); outline-offset:-6px}
+.keys .hint {box-shadow:0 0 0 2px var(--night), 0 0 0 5px var(--white)}
+#action {--color:var(--acid)}
+[hidden] {display:none !important}
+footer {text-align:center; background:#170e34; color:#c1b3ee; padding:.65em 1em; font:400 max(11px,1.1cqw)/1.4 var(--sans)}
+.sr {position:absolute; clip-path:inset(50%); white-space:nowrap; width:1px; height:1px; overflow:hidden}
+@media(max-aspect-ratio:11/10), (max-width:620px) and (orientation:portrait) {
+  main {width:min(100vw, 578px, max(320px,49svh))}
+  header {height:max(48px,14cqw); gap:.7cqw; padding:0 2.6cqw 0 4cqw}
+  .brand {font-size:4.45cqw; gap:2cqw}
+  .brand svg {width:7cqw}
+  header button {width:max(42px,11cqw); height:max(42px,11cqw); font-size:4.2cqw}
+  header button svg {width:5cqw}
+  .ticket {display:block; background:var(--acid)}
+  .panel {width:67%}
+  .heading {right:-42cqw; font-size:4.6cqw}
+  #progress i {height:3.6cqw}
+  .stage::before {
+    width:100%; height:1.2cqw;
+    background:repeating-linear-gradient(90deg,var(--night) 0 1.2cqw,var(--acid) 1.2cqw 2.4cqw);
+  }
+  .stage {background:var(--night)}
+  #art {height:63cqw; aspect-ratio:auto}
+  #queue {padding:1.5cqw 5cqw 1cqw; gap:4cqw}
+  #queue span {width:13cqw; height:13cqw}
+  #queue span:first-child {box-shadow:0 .8cqw var(--lilac)}
+  .scores {height:16cqw; padding:0 5cqw}
+  .readout {gap:2.5cqw}
+  .readout .face {font-size:10.25cqw}
+  .legend {font-size:max(10px,2.9cqw)}
+  .divider {height:10cqw}
+  .divider:nth-child(4) {display:none}
+  #badge {position:absolute; top:calc(max(48px,14cqw) + 17cqw); right:5cqw; width:28cqw; font-size:4.1cqw;
+          padding:2cqw 0; box-shadow:1cqw 1cqw var(--night)}
+  .controls {display:block; padding:2cqw 0 4cqw}
+  .controls .copy {width:auto; text-align:center; padding-bottom:3.1cqw}
+  #prompt {font-size:4.5cqw}
+  #tip {font-size:max(10px,3cqw); margin-top:.25em}
+  .keys {gap:3cqw}
+  .keys button {height:17cqw; border-bottom-width:1.3cqw}
+  .keys svg {width:8cqw}
+  footer {font-size:max(10px,2.5cqw)}
+}
+@media(max-height:642px) and (orientation:portrait) {
+  #art {height:clamp(24cqw, 100svh - 126cqw, 47cqw)}
+}
+@media(max-height:460px) and (orientation:landscape) {
+  main {width:min(100vw,118svh)}
+  .copy {width:40cqw}
+  .heading {font-size:max(9px,2.95cqw)}
+  .legend {font-size:max(10px,1.607cqw)}
+  #prompt {font-size:max(10px,2.45cqw)}
+  #tip {font-size:max(10px,1.95cqw)}
+  .brand {font-size:3.7cqw}
+  .brand svg {width:5.5cqw}
+  .keys svg {width:5cqw}
+}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">
+      <svg aria-hidden="true" viewBox="0 0 10 10">
+        <path id="star" fill="currentColor" d="M4 0h2v2h1v1h3v2H9v1H8v2h1v2H7V9H6V8H4v1H3v1H1V8h1V6H1V5H0V3h3V2h1z"/>
+        <path fill="var(--night)" d="M3 4h1v2H3zm3 0h1v2H6z"/>
+      </svg>
+      SPIN STAR
+    </div>
+    <button id="language" lang="ru">РУ</button>
+    <button id="motion">
+      <svg aria-hidden="true" viewBox="0 0 12 12"><path d="M1 2h5v1H1zM0 5h7v2H0zm1 4h5v1H1zM7 1h2v2h1v1h1v1h1v2h-1v1h-1v1H9v2H7V9h1V8h1V7h1V5H9V4H8V3H7z"/><path id="slash" fill="var(--pink)" d="M0 11h1V9h2V7h2V5h2V3h2V1h2V0h1v3h-1v2H9v2H7v2H5v2H3v1H0z"/></svg>
+    </button>
+    <button id="pause" aria-keyshortcuts="Escape p">
+      <svg aria-hidden="true" viewBox="0 0 12 12"><path id="pauseIcon" d="M2 1h3v10H2zm5 0h3v10H7z"/></svg>
+    </button>
+    <button id="restart" aria-keyshortcuts="r">
+      <svg aria-hidden="true" viewBox="0 0 12 12"><path d="M0 0h2v2h1V1h2V0h4v1h2v2h1v6h-1v2H9v1H4v-1H2V9H1V8h2v1h2v1h3V9h2V3H8V2H5v1H4v1h2v2H0z"/></svg>
+    </button>
+  </header>
+  <div class="ticket">
+    <section class="panel">
+      <div class="heading"><span id="stage"></span><span id="step"></span><span id="progress" aria-hidden="true"></span></div>
+      <h1><span class="title face" lang="en">VOLT!</span><span class="subtitle face" lang="ru">ВОЛЬТ!</span></h1>
+    </section>
+    <div class="stage">
+      <svg id="art" aria-hidden="true" viewBox="0 0 94 75" shape-rendering="crispEdges"></svg>
+      <div id="queue" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="scores">
+    <div class="readout">
+      <div class="legend"><span lang="en">SCORE</span><br><span lang="ru">СЧЁТ</span></div>
+      <span id="score" class="face">000000</span>
+    </div>
+    <div class="divider"></div>
+    <div class="readout">
+      <div class="legend"><span lang="en">COMBO</span><br><span lang="ru">КОМБО</span></div>
+      <span id="combo" class="face">00</span>
+    </div>
+    <div class="divider"></div>
+    <div id="badge"></div>
+  </div>
+  <div class="controls">
+    <div class="copy">
+      <p id="prompt"></p>
+      <p id="tip"></p>
+    </div>
+    <div class="keys">
+      <button data-dir="L" aria-keyshortcuts="ArrowLeft"></button>
+      <button data-dir="D" aria-keyshortcuts="ArrowDown"></button>
+      <button data-dir="U" aria-keyshortcuts="ArrowUp"></button>
+      <button data-dir="R" aria-keyshortcuts="ArrowRight"></button>
+      <button id="action" hidden></button>
+    </div>
+  </div>
+  <div class="sr" role="status" id="status"></div>
+  <footer lang="en">{{PRIVATE_DRAFT_NOTICE}}</footer>
+</main>
+<script>
+"use strict";
+const byId = id => document.getElementById(id);
+
+// Original ticket art. Independent sprite parts allow four dance poses.
+function drawStage() {
+  const parts=['<g id="routine">'];
+  const P='#211448',V='#472787',A='#d6ff44',W='#fff8de',H='#ff4f8c',R='#bf3277',T='#43f7dc',D='#039eac',B='#b89bff',Y='#ffcd47',O='#ff923e';
+  function rect(x,y,w,h,c){parts.push('<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'"/>')}
+  function streak(x,y,w,h,c){for(let i=0;i<h;i++)rect(x-i,y+i,w,1,c)}
+  function cross(x,y,k,c){rect(x-k,y,2*k+1,1,c);rect(x,y-k,1,2*k+1,c);if(k>=3)rect(x-1,y-1,3,3,c)}
+  function box(x,y,w,h,c,k=1){for(let i=0;i<k;i++){rect(x+k-i,y+i,w-2*(k-i),1,c);rect(x+k-i,y+h-1-i,w-2*(k-i),1,c)}rect(x,y+k,w,h-2*k,c)}
+  // Repeat the stepped stripes across both full-height and short phone screens.
+  function stripes(id,period,offset,width,background,ink) {
+    parts.push(`<defs><pattern id="${id}" patternUnits="userSpaceOnUse" width="${period}" height="${period}">`);
+    rect(0,0,period,period,background);
+    for(const x of [offset,offset+period,offset+2*period]) streak(x,0,width,period,ink);
+    parts.push('</pattern></defs>');
+    rect(-115,0,324,75,`url(#${id})`);
+  }
+  stripes('sunset',30,0,9,'#7054f6','#7e60ff');
+  for(let i=0;i<80;i++){let x=(i*53+17)%94,y=(71*i+13)%88;if((x>8&&x<86)&&(y>4&&y<84))rect(x,y,1,1,B)}
+  for(let i of [[12,19,2,W],[22,7,2,T],[74,10,2,A],[81,29,3,W],[15,52,3,A],[66,48,1,W],[29,25,1,W],[7,28,1,A],[85,45,1,T],[44,6,1,A]])cross(...i)
+  // sunset disc
+  for(let i=-29;i<30;i++){let m=Math.round(Math.sqrt(30*30-i*i));if(i<=10||i%4!==1)rect(47-m,39+i,m*2,1,i<0?H:i<14?'#ff7880':Y)}
+  parts.push('<g id="dancer"><g id="turn"><g id="kick">');
+  // raised back leg and high top
+  box(52,52,15,9,P,2);box(57,48,10,10,P,2);rect(55,54,9,4,B);rect(60,50,4,6,W);
+  box(62,43,12,11,P,2);box(64,38,9,13,P,2);box(66,40,5,11,T,1);rect(64,46,6,5,T);rect(63,49,5,2,D);rect(66,40,3,3,W);rect(70,40,1,11,W);rect(71,41,1,9,W);rect(65,47,3,1,P);rect(66,45,3,1,P);
+  parts.push('</g>');
+  // planted leg
+  box(35,53,16,10,P,3);rect(36,57,9,10,P);rect(38,56,6,9,W);rect(41,59,3,5,B);
+  box(29,63,17,9,P,2);rect(34,61,12,7,P);box(31,65,13,5,T);rect(36,63,8,6,T);rect(41,64,3,5,D);rect(31,68,13,2,W);rect(36,65,3,1,P);rect(35,67,3,1,P);
+  parts.push('<g id="torso">');
+  // tail
+  box(56,36,21,6,P,2);rect(69,32,7,9,P);rect(64,31,12,6,P);rect(64,30,5,5,P);
+  rect(59,38,15,2,Y);rect(71,33,3,6,Y);rect(66,32,6,3,Y);rect(66,32,3,3,W);
+  parts.push('<g id="arm">');
+  // arms
+  for(let i=0;i<7;i++)box(30-i*2,35-i*2,10,11,P,1)
+  for(let i=0;i<7;i++)box(32-i*2,37-i*2,6,7,i>4?Y:T,1)
+  box(14,19,13,12,P,3);box(15,13,6,11,P,1);rect(17,15,2,9,Y);box(16,21,9,8,Y,2);rect(17,21,3,3,W);rect(20,26,5,3,O);rect(21,21,1,4,P)
+  parts.push('</g>');
+  box(51,40,12,9,P,2);box(55,43,10,11,P,2);box(54,47,13,10,P,3);box(53,42,8,5,T);box(57,45,6,5,D);box(56,49,9,6,Y,1);rect(57,50,2,3,W);rect(59,54,5,1,O);
+  // body
+  box(32,36,26,20,P,4);rect(34,45,22,11,P);box(34,38,22,15,T,3);rect(36,47,18,7,T);rect(34,46,4,7,D);rect(36,51,12,3,D);rect(52,47,4,6,D);rect(37,54,16,2,P);rect(40,47,1,2,W);rect(52,46,1,4,W)
+  streak(47,45,3,4,P);streak(46,48,4,4,P)
+  parts.push('<g id="head">');
+  // ears
+  for(let i=0;i<13;i++){rect(34,9+i,5+i,1,P);rect(58-i,9+i,5+i,1,P)}
+  for(let i=0;i<11;i++){rect(36,11+i,2+i,1,Y);rect(61-i-2,11+i,2+i,1,Y)}
+  for(let i=0;i<6;i++){rect(38,15+i,1+i,1,H);rect(58-i,15+i,1+i,1,H)}
+  // headphones
+  box(31,13,34,22,P,6);box(33,15,30,20,T,5);box(35,17,26,18,P,4);
+  // cat face
+  box(30,18,36,26,P,6);box(32,20,32,22,Y,5);box(34,19,28,20,Y,4);rect(32,26,3,9,O);rect(33,35,4,3,O);rect(36,38,3,2,O)
+  rect(41,21,6,2,W);rect(39,22,2,2,W);
+  // lightning visor
+  box(34,25,28,10,P,1);rect(33,26,1,6,P);rect(62,26,1,6,P);
+  for(let x of [36,50]){rect(x,27,11,1,V);streak(x+4,27,2,6,T);streak(x+9,27,1,4,T)}
+  // mouth
+  rect(46,35,4,2,P);rect(47,37,2,1,P);rect(43,38,4,1,P);rect(49,38,4,1,P);rect(42,36,1,2,P);rect(53,36,1,2,P);rect(37,36,4,2,H);rect(55,36,4,2,H);
+  for(let x of [26,61]){box(x,23,9,14,P,2);box(x+2,25,5,10,H);rect(x+3,25,3,2,W);rect(x+3,33,3,2,R)}
+  parts.push('</g></g></g></g><g id="notes">');
+  // side notes
+  function note(x,y,c){rect(x,y,2,8,c);box(x-4,y+6,6,4,c);rect(x+2,y+1,2,2,c);rect(x+4,y+2,1,3,c)}
+  note(81,15,W);note(12,33,T);note(80,55,A);
+  parts.push('</g></g>');
+
+  // Finish-line photo. Draw at the ticket's native pixel scale, with extra
+  // confetti in the wings for the wider phone crop.
+  parts.push('<g id="portrait">');
+  stripes('ribbons',26,-4,12,'#7e60ff','#907aff');
+  for(let i=-34;i<=34;i++){
+    const m=Math.round(Math.sqrt(35*35-i*i));
+    rect(47-m,39+i,m*2,1,i<-13?H:i<0?'#ff7880':Y);
+  }
+  for(const row of [[-19,20,3,A],[-6,60,2,W],[7,13,2,W],[41,4,2,A],[74,19,3,T],
+                    [87,28,2,W],[93,2,2,Y],[102,49,3,A],[113,17,3,T],[124,57,1,W]])cross(...row);
+  for(const [x,y,c] of [[-22,46,H],[-9,33,T],[4,24,A],[11,4,T],[28,8,W],[50,6,W],
+                         [65,8,Y],[84,10,H],[96,61,T],[104,24,H],[116,37,W]])streak(x,y,3,4,c);
+
+  // Hoodie and neon lightning patch.
+  box(10,53,63,30,P,8);box(14,56,55,24,T,8);
+  box(20,56,43,11,D,4);box(24,56,35,8,P,3);
+  rect(26,65,2,8,W);rect(55,65,2,8,W);
+  streak(42,66,6,5,P);streak(42,70,6,5,P);
+  // Ears under the headphone band.
+  for(let i=0;i<17;i++){
+    rect(16,4+i,6+i,1,P);rect(60-i,4+i,6+i,1,P);
+    if(i>=3){rect(19,4+i,i,1,Y);rect(63-i,4+i,i,1,Y)}
+    if(i>=6){rect(21,4+i,i-5,1,H);rect(66-i,4+i,i-5,1,H)}
+  }
+  box(10,11,62,36,P,13);box(13,14,56,34,T,11);box(16,17,50,31,P,9);
+  // Face with tabby stripes.
+  box(11,19,60,43,P,12);box(14,22,54,37,Y,10);
+  rect(18,50,4,5,O);rect(21,54,6,3,O);rect(26,56,11,3,O);
+  rect(27,24,6,2,W);rect(25,26,3,2,W);
+  rect(39,22,4,6,O);rect(34,22,3,4,O);rect(45,22,3,4,O);
+  // Two expressions in the visor. The trophy catches the left lens.
+  box(16,30,50,15,P,3);
+  streak(25,32,2,8,V);streak(49,32,2,8,V);
+  cross(30,37,5,T);cross(30,37,2,W);
+  rect(51,34,4,3,T);rect(49,36,3,3,T);rect(54,36,3,3,T);
+  rect(47,38,3,3,T);rect(56,38,3,3,T);
+  // Rose cheek dots, nose, fangs and tongue.
+  rect(23,46,9,3,H);rect(50,46,9,3,H);
+  rect(38,45,6,2,P);rect(40,47,2,2,P);
+  box(33,49,16,8,P,3);rect(31,49,20,3,P);rect(30,48,2,2,P);rect(50,48,2,2,P);
+  rect(34,49,3,2,W);rect(45,49,3,2,W);
+  rect(36,54,10,2,H);rect(38,53,6,1,H);
+  for(let x of [6,63]){
+    box(x,27,13,22,P,3);box(x+3,30,7,16,H,2);
+    rect(x+4,31,5,3,W);rect(x+4,42,5,3,R);
+  }
+
+  // A peace sign beside the lens.
+  box(7,68,18,14,P,3);box(10,70,12,9,T);
+  box(3,45,9,18,P,2);box(14,43,9,19,P,2);
+  box(4,54,10,12,P,2);box(12,52,9,14,P,2);
+  box(6,47,3,10,Y);rect(8,54,3,8,Y);
+  box(17,45,3,10,Y);rect(15,53,4,8,Y);
+  rect(6,48,3,3,W);rect(17,46,3,3,W);
+  box(4,58,21,14,P,4);box(7,60,15,9,Y,2);
+  rect(9,67,11,2,O);rect(10,60,2,4,P);rect(14,60,2,4,P);
+  box(17,56,10,10,P,2);box(19,58,5,6,Y);rect(19,58,3,2,W);
+
+  // Handheld gold star statuette, using the tiny mascot from the header.
+  box(72,50,11,18,P,2);rect(75,53,5,13,O);rect(75,60,2,5,W);
+  box(64,65,27,12,P,3);box(67,68,21,6,V,1);rect(71,69,13,4,Y);
+  parts.push(`<use href="#star" transform="translate(67 34) scale(2)" color="${P}" stroke="${P}" stroke-width="2"/>
+              <use href="#star" transform="translate(67 36) scale(2)" color="${O}" stroke="${P}" stroke-width="2"/>
+              <use href="#star" transform="translate(67 36) scale(2)" color="${O}"/>
+              <use href="#star" transform="translate(67 34) scale(2)" color="${Y}"/>`);
+  rect(75,35,4,2,W);rect(68,40,6,2,W);rect(73,42,2,4,P);rect(79,42,2,4,P);
+  rect(71,46,3,2,H);rect(80,46,3,2,H);
+  box(60,56,19,15,P,4);box(63,59,14,9,Y,2);
+  rect(64,60,4,2,W);rect(71,62,6,1,P);rect(71,65,6,1,P);
+  cross(89,37,3,W);
+  parts.push('</g>');
+  byId('art').innerHTML = parts.join('');
+}
+drawStage();
+
+// One short routine. A late step still counts and never costs a combo.
+const chart = 'LDUR UDUD RLRL LDUR RDUL LUDR'.replaceAll(' ', '');
+const keys = {ArrowLeft:'L', ArrowDown:'D', ArrowUp:'U', ArrowRight:'R'};
+const arrow = dir => `<svg aria-hidden="true" viewBox="0 0 8 8" shape-rendering="crispEdges">
+  <path transform="rotate(${'URDL'.indexOf(dir) * 90} 4 4)"
+    d="M3 0h2v1h1v1h1v1h1v2H6V4H5V3H3v1H2v1H0V3h1V2h1V1h1zM3 4h2v4H3z"/>
+</svg>`;
+const pads = Array.from(document.querySelectorAll('.keys [data-dir]'));
+const text = {
+  en: {
+    L:'Left', D:'Down', U:'Up', R:'Right', stage:'STAGE 07', step:'STEP', clear:'STAGE CLEAR',
+    pause:'Pause (P)', resume:'Resume (P)', restart:'Restart (R)', motion:'Reduce motion',
+    start:'YOUR\nTURN!', nice:'NICE\nMOVE!', sync:'IN\nSYNC!', retry:'TRY\nAGAIN!', paused:'PAUSED',
+    perfect:'PERFECT\nSYNC!', finish:'YOU\nDID IT!',
+    prompt:'Match the first arrow', tip:'Tap a pad or use the arrow keys.',
+    bonus:'Quick steps earn 5,000 extra.', help:dir => `Try the ${dir} arrow.`,
+    pauseTitle:'Take a breather', pauseHint:'Your place is saved.', play:'RESUME', again:'PLAY AGAIN',
+    result:'Stage clear!', longest:'Best combo', score:'Score',
+  },
+  ru: {
+    L:'Влево', D:'Вниз', U:'Вверх', R:'Вправо', stage:'ЭТАП 07', step:'ШАГ', clear:'ЭТАП ПРОЙДЕН',
+    pause:'Пауза (P)', resume:'Продолжить (P)', restart:'Сначала (R)', motion:'Меньше движения',
+    start:'ТВОЙ\nХОД!', nice:'ТАК\nДЕРЖАТЬ!', sync:'В\nРИТМЕ!', retry:'ЕЩЁ\nРАЗ!', paused:'ПАУЗА',
+    perfect:'ТОЧНО\nВ РИТМ!', finish:'БРАВО!',
+    prompt:'Повтори первую стрелку', tip:'Жми на экран или на стрелки.',
+    bonus:'Быстрый шаг даёт ещё 5 000.', help:dir => `Нажми «${dir}».`,
+    pauseTitle:'Передышка', pauseHint:'Шаг сохранён.', play:'ПРОДОЛЖИТЬ', again:'ЕЩЁ РАЗ',
+    result:'Этап пройден!', longest:'Лучшее комбо', score:'Счёт',
+  },
+};
+const motion = matchMedia('(prefers-reduced-motion: reduce)');
+let reduce = motion.matches;
+let language = navigator.language.startsWith('ru') ? 'ru' : 'en';
+let step, score, combo, best, paused, feedback, lastHit, pausedAt, pauseFocus;
+const padded = n => String(n).padStart(2, '0');
+const now = () => performance.now();
+
+function reset() {
+  const fromAction = document.activeElement === byId('action');
+  step = score = combo = best = 0;
+  paused = false;
+  lastHit = null;
+  feedback = 'start';
+  rest();
+  render();
+  if (fromAction) pads[0].focus({preventScroll:true});
+}
+
+function render() {
+  const t = text[language];
+  const won = step === chart.length;
+  const active = !(paused || won);
+  const label = (button, description) => {
+    button.title = description;
+    button.setAttribute('aria-label', description);
+  };
+  document.documentElement.lang = language;
+  byId('language').lang = language === 'en' ? 'ru' : 'en';
+  byId('language').textContent = language === 'en' ? 'РУ' : 'EN';
+  label(byId('language'), language === 'en' ? 'Русский' : 'English');
+  label(byId('motion'), t.motion);
+  byId('motion').setAttribute('aria-pressed', reduce);
+  byId('slash').style.display = reduce ? 'block' : 'none';
+  label(byId('pause'), paused ? t.resume : t.pause);
+  byId('pause').disabled = won;
+  byId('pauseIcon').setAttribute('d', paused ? 'M3 1l8 5-8 5z' : 'M2 1h3v10H2zm5 0h3v10H7z');
+  label(byId('restart'), t.restart);
+  byId('stage').textContent = t.stage;
+  byId('step').textContent = won ? t.clear : `${t.step} ${padded(step+1)}/${chart.length}`;
+  Array.from(byId('progress').children).forEach((dot, i) => {
+    dot.className = i < step ? 'done' : i === step ? 'current' : '';
+  });
+  byId('art').classList.toggle('clear', won);
+  byId('queue').classList.toggle('clear', won);
+  Array.from(byId('queue').children).forEach((slot, i) => {
+    const dir = chart[step+i];
+    slot.dataset.dir = dir || '';
+    slot.innerHTML = won ? '<svg viewBox="0 0 10 10"><use href="#star"/></svg>'
+                         : dir ? arrow(dir) : '';
+  });
+  byId('score').textContent = String(score).padStart(6, '0');
+  byId('combo').textContent = padded(combo);
+  byId('badge').textContent = paused ? t.paused : t[feedback];
+  byId('prompt').textContent = paused ? t.pauseTitle : won ? t.result : t.prompt;
+  byId('tip').textContent = paused ? t.pauseHint : won ? `${t.longest} · ${best}/${chart.length}`
+                         : feedback === 'retry' ? t.help(t[chart[step]]) : step ? t.bonus : t.tip;
+  byId('action').hidden = active;
+  byId('action').textContent = paused ? t.play : t.again;
+  for (const pad of pads) {
+    const dir = pad.dataset.dir;
+    label(pad, t[dir]);
+    pad.hidden = !active;
+    pad.classList.toggle('hint', feedback === 'retry' && chart[step] === dir);
+  }
+  byId('status').textContent = paused ? t.paused : won ? `${t.result} ${t.score} ${score}. ${t.longest} ${best}.`
+                            : `${t[feedback]} ${t.step} ${step + 1}. ${t[chart[step]]}`;
+}
+
+let clearPose;
+function rest() {
+  clearTimeout(clearPose);
+  for (const pad of pads) pad.classList.remove('pressed');
+  for (const id of ['turn','torso','kick','arm','head','notes','dancer']) {
+    byId(id).removeAttribute('transform');
+    byId(id).getAnimations().forEach(a => a.cancel());
+  }
+}
+
+function dance(dir, match) {
+  rest();
+  pads.find(pad => pad.dataset.dir === dir).classList.add('pressed');
+  clearPose = setTimeout(rest, 340);
+  if (reduce || !match) return;
+  const jump = dir === 'U', dip = dir === 'D';
+  const side = dir === 'L' ? -1 : dir === 'R' ? 1 : 0;
+  if (side > 0) byId('turn').setAttribute('transform','translate(94 0) scale(-1 1)');
+  byId('torso').setAttribute('transform', dip ? 'translate(0 6)' : 'translate(-1 -1)');
+  byId('head').setAttribute('transform', dip ? 'translate(0 2)' : 'translate(-2 0)');
+  byId('kick').setAttribute('transform', dip ? 'translate(0 7)' : 'translate(2 -2)');
+  byId('arm').setAttribute('transform', jump ? 'translate(1 -2)' : 'translate(-2 2)');
+  byId('notes').setAttribute('transform','translate(0 -3)');
+  const pose = `translate(${side*6}px,${jump ? -6 : dip ? 0 : -2}px)`;
+  byId('dancer').animate([{transform:'none'}, {transform:pose, offset:.25},
+                          {transform:pose, offset:.66}, {transform:'none'}],
+                         {duration:335, easing:'steps(8)'});
+}
+
+function move(dir) {
+  if (paused || step === chart.length) return;
+  const match = dir === chart[step];
+  dance(dir, match);
+  if (!match) {
+    combo = 0;
+    feedback = 'retry';
+    lastHit = null;
+  } else {
+    const time = now();
+    const quick = lastHit !== null && time - lastHit <= 1100;
+    lastHit = time;
+    step++;
+    combo++;
+    best = Math.max(combo, best);
+    score += quick ? 15000 : 10000;
+    feedback = quick ? 'sync' : 'nice';
+    if (step === chart.length) feedback = combo === step ? 'perfect' : 'finish';
+  }
+  render();
+  if (step === chart.length) byId('action').focus({preventScroll:true});
+}
+
+function togglePause() {
+  if (step === chart.length) return;
+  const fromAction = document.activeElement === byId('action');
+  paused = !paused;
+  if (paused) {
+    pauseFocus = document.activeElement.closest('button') || pads[0];
+    pausedAt = now();
+    rest();
+  } else if (lastHit !== null) {
+    lastHit += now() - pausedAt;
+  }
+  render();
+  if (paused) byId('action').focus({preventScroll:true});
+  else if (fromAction) pauseFocus.focus({preventScroll:true});
+}
+function autoPause() {
+  if (step && !paused) togglePause();
+}
+function setReducedMotion(value) {
+  reduce = value;
+  rest();
+  render();
+}
+motion.addEventListener('change', event => setReducedMotion(event.matches));
+byId('motion').onclick = () => setReducedMotion(!reduce);
+byId('pause').onclick = togglePause;
+byId('restart').onclick = reset;
+byId('action').onclick = () => paused ? togglePause() : reset();
+byId('language').onclick = () => {
+  language = language === 'en' ? 'ru' : 'en';
+  render();
+};
+for (const pad of pads) {
+  pad.innerHTML = arrow(pad.dataset.dir);
+  pad.onclick = () => move(pad.dataset.dir);
+}
+document.addEventListener('keydown', event => {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  if (event.repeat) {
+    if (Object.hasOwn(keys, event.key) || event.key === 'Enter') event.preventDefault();
+    return;
+  }
+  if (Object.hasOwn(keys, event.key)) {
+    event.preventDefault();
+    move(keys[event.key]);
+  } else if (event.key === 'Escape' || event.code === 'KeyP') {
+    togglePause();
+  } else if (event.code === 'KeyR') {
+    reset();
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) autoPause();
+});
+window.addEventListener('blur', autoPause);
+byId('queue').innerHTML = '<span></span>'.repeat(5);
+byId('progress').innerHTML = '<i></i>'.repeat(chart.length);
+reset();
+</script>
+</body>
+</html>

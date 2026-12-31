@@ -1,0 +1,275 @@
+//! Measure the ink in the current or proposed TTF at actual shaped origins.
+//! Only pairs appear in the report. Labels and decisions never enter a patch.
+mod sheet;
+use super::{
+    Source, compile,
+    distance::{self, Relation},
+    labels::Layout,
+};
+use crate::{digest, outline, project};
+use kurbo::{BezPath, Vec2};
+use serde::Serialize;
+use std::{collections::BTreeMap, path::Path};
+use ttf_parser::Face;
+
+/// Review requests are advisory. An intended join can be a touch or overlap.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Concern {
+    Touch,
+    Overlap,
+    TooClose,
+    OpenedJoin,
+    Uncertain,
+}
+
+/// Witness points relative to the first glyph's origin in y-up font units.
+/// For overlapping shapes both points coincide in the common ink.
+#[derive(Debug, Clone, Copy, Serialize)]
+pub struct Reading {
+    pub origin_delta: i64,
+    pub relation: Relation,
+    pub gap: f64,
+    pub left: [f64; 2],
+    pub right: [f64; 2],
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concern: Option<Concern>,
+}
+
+impl Reading {
+    fn assess(mut self, minimum: u16, join: bool) -> Self {
+        self.concern = match self.relation {
+            Relation::Uncertain => Some(Concern::Uncertain),
+            Relation::Separate if join => Some(Concern::OpenedJoin),
+            Relation::Separate if self.gap + distance::TOUCH < f64::from(minimum) => {
+                Some(Concern::TooClose)
+            }
+            Relation::Touch if !join => Some(Concern::Touch),
+            Relation::Overlap if !join => Some(Concern::Overlap),
+            _ => None,
+        };
+        self
+    }
+}
+
+#[derive(Debug, Serialize)]
+pub struct Pair {
+    pub pair: String,
+    /// Zero-based character positions. A distant overhang can hit a
+    /// non-neighbor. That case also appears when one revision clears it.
+    pub at: [usize; 2],
+    pub join: bool,
+    pub current: Reading,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub candidate: Option<Reading>,
+}
+
+#[derive(Debug, Serialize)]
+pub struct Line {
+    /// One-based index in the supplied sample list.
+    pub label: usize,
+    pub min_gap: u16,
+    pub guard: bool,
+    pub score_moved: bool,
+    pub pairs: Vec<Pair>,
+}
+
+/// The concern count applies to the candidate, or to the current font
+/// when no proposal was supplied. Count occurrences, including repeats.
+#[derive(Debug, Serialize)]
+pub struct Report {
+    pub source_sha256: String,
+    pub font_sha256: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub candidate_sha256: Option<String>,
+    pub units_per_em: u16,
+    pub concerns: usize,
+    pub protected_scores_moved: usize,
+    pub lines: Vec<Line>,
+}
+
+struct Ink {
+    paths: Vec<BezPath>,
+    left: i64,
+    right: i64,
+}
+
+struct Reader {
+    ink: BTreeMap<char, Ink>,
+    seen: BTreeMap<(char, char, i64), Reading>,
+}
+
+impl Reader {
+    fn new(font: &[u8], layout: &Layout) -> Result<Self, String> {
+        let face = Face::parse(font, 0).map_err(|_| "invalid spacing font")?;
+        let mut ink = BTreeMap::new();
+        for c in layout.labels.iter().flat_map(|l| l.text.chars()) {
+            if c == ' ' || ink.contains_key(&c) {
+                continue;
+            }
+            let id = face.glyph_index(c).ok_or("missing spacing glyph")?;
+            let bounds = face.glyph_bounding_box(id).ok_or("missing spacing ink")?;
+            ink.insert(
+                c,
+                Ink {
+                    paths: outline::paths(&face, id),
+                    left: bounds.x_min.into(),
+                    right: bounds.x_max.into(),
+                },
+            );
+        }
+        Ok(Self {
+            ink,
+            seen: BTreeMap::new(),
+        })
+    }
+    fn may_contact(&self, a: char, b: char, dx: i64) -> bool {
+        self.ink[&a].right >= self.ink[&b].left + dx
+    }
+    fn read(&mut self, a: char, b: char, dx: i64) -> Result<Reading, String> {
+        if let Some(value) = self.seen.get(&(a, b, dx)) {
+            return Ok(*value);
+        }
+        let (relation, g) = distance::measure(
+            &self.ink[&a].paths,
+            &self.ink[&b].paths,
+            Vec2::new(dx as f64, 0.),
+        )
+        .ok_or("unable to resolve ink clearance within the curve limits")?;
+        let result = Reading {
+            origin_delta: dx,
+            relation,
+            gap: g.distance,
+            left: [g.left.x, g.left.y],
+            right: [g.right.x, g.right.y],
+            concern: None,
+        };
+        self.seen.insert((a, b, dx), result);
+        Ok(result)
+    }
+}
+
+/// Shape and measure every non-blank neighbor in a list of spacing labels.
+/// Include non-neighbors if either build has ink contact. Review the current
+/// font alone or compare to an SVG or spacing proposal without installing it.
+/// A label can request a minimum gap in font units and name intentional joins,
+/// for example `{"text":"TOO","min_gap":40,"joins":["OO"]}`.
+/// Geometric clearance is not a judgment of optical balance or rasterization.
+pub fn clearance(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Report, String> {
+    Ok(review(dir, samples, patch)?.report)
+}
+
+/// Include a portable SVG close-up of one pair per label. The sheet uses
+/// the same compiled curves as the report and contains the supplied text.
+pub fn proof(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<(Report, String), String> {
+    let review = review(dir, samples, patch)?;
+    let svg = sheet::render(&review);
+    Ok((review.report, svg))
+}
+
+struct Review {
+    report: Report,
+    layout: Layout,
+    before: Reader,
+    after: Option<(Reader, Vec<Vec<i64>>)>,
+}
+
+fn review(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Review, String> {
+    let p = project(dir)?;
+    let source = Source::load(dir, &p)?;
+    let font = compile(&p, &source)?;
+    let layout = Layout::load(&source, &p, &font, Some(samples))?;
+    let mut before = Reader::new(&font, &layout)?;
+    let mut after = if let Some(data) = patch {
+        let proposal = outline::preview(dir, &p, data)?;
+        Some((
+            digest(&proposal.font),
+            Reader::new(&proposal.font, &layout)?,
+            layout.revised(&proposal)?,
+        ))
+    } else {
+        None
+    };
+    let mut lines = Vec::new();
+    let mut concerns = 0;
+    let mut protected_scores_moved = 0;
+    for (index, label) in layout.labels.iter().enumerate() {
+        let chars: Vec<_> = label.text.chars().collect();
+        let positions = &layout.origins[index];
+        let mut pairs = Vec::new();
+        let mut score_moved = false;
+        for (i, &a) in chars.iter().enumerate() {
+            if a == ' ' {
+                continue;
+            }
+            if layout.scores.contains(a)
+                && after
+                    .as_ref()
+                    .is_some_and(|(_, _, next)| next[index][i] != positions[i])
+            {
+                score_moved = true;
+            }
+            for (j, &b) in chars.iter().enumerate().skip(i + 1) {
+                if b == ' ' {
+                    continue;
+                }
+                let dx = positions[j] - positions[i];
+                let adjacent = j == i + 1;
+                let next = after
+                    .as_mut()
+                    .map(|(_, reader, x)| (reader, x[index][j] - x[index][i]));
+                if !adjacent
+                    && !before.may_contact(a, b, dx)
+                    && !next
+                        .as_ref()
+                        .is_some_and(|(reader, d)| reader.may_contact(a, b, *d))
+                {
+                    continue;
+                }
+                let pair = format!("{a}{b}");
+                let join = adjacent && label.joins.contains(&pair);
+                let min = if adjacent { label.min_gap } else { 0 };
+                let current = before.read(a, b, dx)?.assess(min, join);
+                let candidate = next
+                    .map(|(reader, d)| reader.read(a, b, d).map(|v| v.assess(min, join)))
+                    .transpose()?;
+                let active = candidate.unwrap_or(current);
+                if !adjacent && current.concern.is_none() && active.concern.is_none() {
+                    continue;
+                }
+                concerns += usize::from(active.concern.is_some());
+                pairs.push(Pair {
+                    pair,
+                    at: [i, j],
+                    join,
+                    current,
+                    candidate,
+                });
+            }
+        }
+        protected_scores_moved += usize::from(score_moved && label.guard);
+        lines.push(Line {
+            label: index + 1,
+            min_gap: label.min_gap,
+            guard: label.guard,
+            score_moved,
+            pairs,
+        });
+    }
+    source.confirm(dir, &p)?;
+    let report = Report {
+        source_sha256: source.fingerprint,
+        font_sha256: digest(&font),
+        candidate_sha256: after.as_ref().map(|(digest, _, _)| digest.clone()),
+        units_per_em: 1000,
+        concerns,
+        protected_scores_moved,
+        lines,
+    };
+    Ok(Review {
+        report,
+        layout,
+        before,
+        after: after.map(|(_, reader, origins)| (reader, origins)),
+    })
+}

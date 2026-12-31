@@ -27,6 +27,11 @@ To see how close two letters should sit, open the [pair editor](spacing/)
 with `glyphry spacing flare pairs.html`. Use it with a sample from your
 game once the project covers all the letters in that sample.
 
+[Check for touching edges in a proposed drawing](spin/) or [leave
+just enough room beside a curve](toovo/). The sample file works with
+`spacing`, `clearance` and `compare-text`. Only the ink check can find
+a new contact when every glyph position stays fixed.
+
 ## Reproduce a TTF
 
 Use the FontTools version listed by `glyphry doctor`. TTF builds of

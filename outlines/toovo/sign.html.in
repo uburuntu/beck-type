@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TOOVO · Лунное кафе</title>
+<style>
+@font-face {font-family: Toovo; src: url(data:font/ttf;base64,%FONT%) format('truetype'); }
+*{box-sizing:border-box}
+body{margin:0;background:#081630;display:grid;place-items:center;min-height:100vh}
+svg{display:block;width:min(100vw,150vh);height:auto}
+text{text-anchor:middle}
+.brand{font-family:Toovo;font-kerning:normal;text-rendering:geometricPrecision;fill:#fff2c8;filter:drop-shadow(0 7px 0 #da5f48) drop-shadow(0 7px 1px #290e36)}
+.russian{font-family:Toovo;font-kerning:normal;text-rendering:geometricPrecision;fill:#ffc36f}
+.sub{font:700 19px "DejaVu Sans",sans-serif;letter-spacing:4px;fill:#ffe6a8}
+</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="TOOVO moon café, ТООВО лунное кафе. A smiling crescent cradles a cup of coffee.">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+  <stop stop-color="#101934"/><stop offset=".6" stop-color="#277487"/><stop offset=".78" stop-color="#fe9260"/><stop offset="1" stop-color="#8e4567"/>
+ </linearGradient>
+ <radialGradient id="sign" cy=".32" r=".8">
+  <stop stop-color="#38416a"/><stop offset=".69" stop-color="#202849"/><stop offset="1" stop-color="#0c1632"/>
+ </radialGradient>
+ <linearGradient id="metal" x2="0" y2="1">
+  <stop stop-color="#fff1bd"/><stop offset=".26" stop-color="#ffd775"/><stop offset=".78" stop-color="#ee7d46"/><stop offset="1" stop-color="#a43840"/>
+ </linearGradient>
+ <linearGradient id="moon" x2="0.45" y2="1">
+  <stop stop-color="#fff4a8"/><stop offset=".54" stop-color="#ffd364"/><stop offset="1" stop-color="#ef813b"/>
+ </linearGradient>
+ <linearGradient id="cup" x2=".2" y2="1">
+  <stop stop-color="#fff9c7"/><stop offset="1" stop-color="#ffbe66"/>
+ </linearGradient>
+ <linearGradient id="wire">
+  <stop stop-color="#713849"/><stop offset=".32" stop-color="#f59850"/><stop offset=".49" stop-color="#ffda82"/><stop offset="1" stop-color="#692e42"/>
+ </linearGradient>
+ <path id="star" d="M0 -20 Q2 -2 16 0 Q2 2 0 20 Q-2 2 -16 0 Q-2 -2 0 -20"/>
+ <path id="panel" d="M 245 211 Q340 211 428 183 C468 170 462 53 600 53 C738 53 732 170 772 183 Q860 211 955 211 C1021 211 1047 228 1062 276 Q1077 313 1114 320 V521 Q1077 528 1062 565 C1047 613 1021 630 955 630 Q793 630 684 660 Q635 675 600 702 Q565 675 516 660 Q407 630 245 630 C179 630 153 613 138 565 Q123 528 86 521 V320 Q123 313 138 276 C153 228 179 211 245 211Z"/>
+ <g id="chain" stroke-linecap="round">
+   <rect width="13" x="-6.5" y="-20" height="225" fill="url(#wire)"/>
+   <rect width="25" x="-12.5" y="141" height="36" rx="7" fill="url(#wire)"/>
+   <ellipse cx="0" cy="193" rx="23" ry="29" stroke="#45283f" fill="none" stroke-width="20"/>
+   <ellipse cx="0" cy="193" rx="23" ry="29" stroke="url(#wire)" fill="none" stroke-width="14"/>
+   <rect width="23" x="-11.5" y="178" height="45" rx="8" fill="url(#wire)"/>
+   <path d="M -11 148 H10 M-11 168H10" stroke="#60203b" stroke-width="3"/>
+ </g>
+ <g id="wing">
+   <path d="M 191 311 Q 259 288 409 288 L421 293 Q285 292 191 311Z" fill="#ee8f5a"/>
+   <path d="M 185 538 Q 246 557 380 549 L387 555 Q264 566 185 538Z" fill="#ee8f5a"/>
+   <path d="M 207 546 Q 233 576 354 577 C307 573 244 568 207 546Z" fill="#e0624c"/>
+   <circle cx="407" cy="552" r="5" fill="#ffe2a3"/>
+   <use href="#star" transform="translate(145 423) scale(1.25 1.62)" fill="#ffe393"/>
+   <circle cx="145" cy="376" r="3" fill="#ef7755"/>
+   <circle cx="145" cy="470" r="3" fill="#ef7755"/>
+ </g>
+ <g id="hills">
+   <path d="M0 0 Q70 -62 146 -19 T345 -7 Q383 -33 439 -11 L440 148H0Z" fill="#402953"/>
+   <path d="M0 22Q110 -17 204 22T426 12 Q540 -12 651 52V166H0Z" fill="#191d40"/>
+ </g>
+ <g id="fir">
+   <path d="M0 0Q-3 17 -10 25L-5 23Q-10 36 -16 39L-9 37Q-14 51 -25 56L-14 53Q-26 68 -29 71L-3 66L-4 79H4L3 66L24 70Q18 66 12 53L22 55Q14 47 9 37L14 39Q8 33 4 23L9 25Q3 15 0 0Z"/>
+ </g>
+ <g id="burst">
+  <path d="M0 -8V-27M30 -2L42 -16M51 16L70 9" stroke="#ee8148" stroke-width="4" stroke-linecap="round"/>
+ </g>
+</defs>
+<rect width="1200" height="800" fill="url(#sky)"/>
+<g fill="#fff1bd">%STARS%</g>
+<path d="M0 340 Q80 273 217 322 L0 361 M1200 453 Q1128 392 1057 437 L1200 465 M0 497Q60 486 128 509L0 515" fill="#91ccc0" opacity=".25"/>
+<use href="#hills" transform="translate(0 640) scale(1.7 1)"/>
+<use href="#hills" transform="translate(1200 637) scale(-1.65 1)"/>
+<path d="M144 735 Q440 700 1200 702 L1200 800H0V765Z" fill="#f99e64"/>
+<path d="M155 743 H682L540 748L726 750L363 754Z M750 713H1149L1110 717L1179 719L775 723L955 717Z" fill="#ffd990"/>
+<path d="M0 641 Q138 677 382 740L251 735L365 759Q407 753 607 800H0ZM1200 618 Q986 700 789 740L1063 725L839 753L1027 742Q777 775 746 800H1200Z" fill="#121831"/>
+<g fill="#10182f">%FOREST%</g>
+<g fill="#080f24">%NEAR%</g>
+<use href="#chain" x="225"/><use href="#chain" x="975"/>
+<g stroke-linejoin="round">
+ <use href="#panel" stroke="#0c1227" stroke-width="43" transform="translate(0 13)"/>
+ <use href="#panel" stroke="#ae3c44" stroke-width="34" transform="translate(0 10)"/>
+ <use href="#panel" stroke="#3f1a3e" stroke-width="29"/>
+ <use href="#panel" stroke="url(#metal)" stroke-width="23"/>
+ <use href="#panel" fill="url(#sign)" stroke="#211533" stroke-width="10"/>
+ <use href="#panel" fill="none" stroke="#ed8554" stroke-width="2.5" transform="translate(11 8) scale(.982 .978)"/>
+</g>
+<use href="#wing"/><use href="#wing" transform="translate(1200 0) scale(-1 1)"/>
+<g transform="translate(600 201)">
+ <path d="M-130 54Q-96 124 0 128Q96 124 130 54" fill="none" stroke="#e07951" stroke-width="2" opacity=".75"/>
+ <circle r="126" fill="#181c43"/>
+ <path d="M31 -101 C-31 -104 -95 -68 -101 -6 C-112 115 44 143 95 45 C114 12 104 -19 98 -32 C100 44 2 59 -34 10 C-77 -51 -13 -99 31 -101Z" fill="url(#moon)"/>
+ <path d="M-94 -19 Q-79 -77 -20 -88 Q-80 -69 -94 -19" fill="#fff6bb"/>
+ <g fill="#f49b4a"><circle cx="-65" cy="34" r="6"/><circle cx="-51" cy="48" r="3"/><circle cx="-77" cy="44" r="2"/></g>
+ <path d="M-87 -7 Q-81 10 -69 -4 M-84 -4L-90 -1 M-62 10 Q-58 15 -52 11" stroke-linecap="round" fill="none" stroke="#2f1835" stroke-width="4"/>
+ <ellipse cx="-80" cy="14" rx="9" ry="5" fill="#ec6c40"/>
+ <g fill="#fff2ac">
+ <use href="#star" transform="translate(64 -72) scale(.95)"/>
+ <use href="#star" transform="translate(85 -52) scale(.4)"/>
+ <use href="#star" transform="translate(-115 4) scale(.35)"/>
+ <circle cx="-84" cy="-69" r="3"/><circle cx="109" cy="-19" r="3"/>
+ </g>
+ <g transform="translate(19 5)">
+   <path d="M-56 -7C-59 83 60 83 56 -7 Q51 7 0 7 Q-51 7 -56 -7" fill="#331936" stroke="#40213b" stroke-width="9"/>
+   <path d="M50 -4C89 -26 90 24 44 24" fill="none" stroke="#ffc16b" stroke-width="10"/>
+   <path d="M-56 -7C-59 79 60 79 56 -7" fill="url(#cup)"/>
+   <path d="M-43 17Q-42 36 -23 39Q-35 30 -43 17" fill="#fffbd7"/>
+   <ellipse cy="-6" rx="56" ry="14" fill="#fff2c8"/>
+   <ellipse cy="-5" rx="49" ry="9" fill="#612943"/>
+   <path d="M-30 -5Q-19 -15 11 -8T45 -6Q26 -5 10 -5T-30 -5" fill="#c36741"/>
+   <path d="M-9 -13 C13 -33 -38 -41 -12 -69 C-19 -45 17 -31 -9 -13 M8 -21 C24 -43 -25 -58 14 -92 C-1 -56 39 -43 8 -21" fill="#fba16f"/>
+   <path d="M-69 41 Q-1 51 65 41 Q50 61 -1 61Q-48 61 -69 41" fill="#f0784b" stroke="#321933" stroke-width="3"/>
+   <path d="M-66 43 Q-2 51 62 43" stroke="#fff0ae" stroke-width="4" fill="none"/>
+ </g>
+</g>
+<text class="sub" x="321" y="266">MOON CAFÉ</text>
+<text class="sub" x="881" y="266" lang="ru">ЛУННОЕ КАФЕ</text>
+<text class="brand" x="600" y="499" font-size="224">TOOVO</text>
+<text class="russian" x="600" y="586" font-size="85" lang="ru">ТООВО</text>
+<g fill="#ffc367">
+ <use href="#star" transform="translate(600 635) scale(.8 1)"/>
+ <use href="#star" transform="translate(558 629) scale(.4 .4)"/>
+ <use href="#star" transform="translate(642 629) scale(.4 .4)"/>
+ <circle cx="530" cy="624" r="2.5"/><circle cx="670" cy="624" r="2.5"/>
+</g>
+</svg>
+</html>
