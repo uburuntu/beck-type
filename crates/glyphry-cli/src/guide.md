@@ -1234,7 +1234,7 @@ the compiled cuts and features.
     glyphry sizes text display new-sizes --samples titles.json
 
 Draw a small text master at 12 pt and a display master at 72 pt.
-Use the same family, page, contour structure, mappings and pair keys.
+Use the same family, page, contour structure and mappings.
 Glyphry builds a continuous opsz axis and Text, Subhead, Headline and
 Display cuts at 12, 24, 48 and 72 points. The default is Text. All four
 keep regular weight. Open sizes.html to match each size explicitly, try
@@ -1245,8 +1245,15 @@ weight interpolation. Each export supports one axis.
     glyphry weights regular bold new-family --samples titles.json --tnum
 
 Start with two different outline projects for the same family. Match the
-rights record, vertical settings, characters, tabular group, pair keys and
+rights record, vertical settings, characters, tabular group and
 order of mark rules. Advances, adjustments and anchor coordinates can vary.
+Fit kerning separately on each master. If only one master adjusts a pair,
+the other contributes zero. Review implicit_zero_pairs in masters and
+report.json. The first and second lists identify zero adjustments in
+input order (Regular then Bold, or Text then Display). This
+leaves both projects intact. The staged tables and exported UFOs use
+the union of the two lists. All pairs are checked at every sampled cut.
+
 Draw corresponding contours in the same order with the same start points
 and commands. Use filled lines and quadratics for control over point count.
 A changed stroke expansion can break correspondence. The exporter

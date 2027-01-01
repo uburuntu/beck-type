@@ -49,14 +49,20 @@ pub fn sheets(
     Ok(inspect(&a, &b, page, inputs, alignment, issue, html))
 }
 
-/// Check two accepted outline projects, including mapping and pair
-/// agreement. A compatible review still requires an actual export.
+/// Check two accepted outline projects, including mapping agreement and
+/// any implicit zero pairs. A compatible review still requires an actual export.
 pub fn projects(first: &Path, second: &Path, html: bool) -> Check<Review> {
     let mut a = Master::load(first).map_err(|e| format!("first project: {e}"))?;
     let mut b = Master::load(second).map_err(|e| format!("second project: {e}"))?;
     let alignment = align::drawings(&mut a.art, &mut b.art);
     let reason = compatible(&a, &b, false, super::WEIGHT).err();
-    let inputs = json!({"scope":"projects","source_sha256":[a.src.fingerprint,b.src.fingerprint]});
+    let mut inputs =
+        json!({"scope":"projects","source_sha256":[a.src.fingerprint,b.src.fingerprint]});
+    if reason.is_none()
+        && let Some(zeros) = super::stage_pairs(&mut a, &mut b)
+    {
+        inputs["implicit_zero_pairs"] = zeros;
+    }
     for m in [&a, &b] {
         m.src.confirm(m.dir, &m.p)?;
     }

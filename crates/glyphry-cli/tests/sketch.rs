@@ -1713,3 +1713,42 @@ fn review_draft_masters_before_export_and_keep_every_problem_visible() {
     assert_eq!(revised["matches"], true);
     assert_ne!(report["source_sha256"][1], revised["source_sha256"][1]);
 }
+
+#[test]
+fn family_stages_zero_only_for_missing_pairs_in_either_direction() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    for (name, x, kern) in [
+        ("one", 55, json!({"AA": -37, "AV": -49})),
+        ("two", 42, json!({"VA": 10, "AV": -14})),
+    ] {
+        check(dir, &["init", name, "Parade", "--outline", "--empty"], 0);
+        fs::write(dir.join("ink.svg"), sheet(&(ink("A", x) + &ink("V", 70)))).unwrap();
+        let patch = check(dir, &["propose", name, "--sheet", "ink.svg"], 0);
+        fs::write(dir.join("ink.patch"), patch.to_string()).unwrap();
+        check(dir, &["apply", name, "ink.patch"], 0);
+        let path = dir.join(name).join("outline.json");
+        let mut file: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        file["kern"] = kern;
+        fs::write(path, file.to_string()).unwrap();
+    }
+    let read = |name: &str| fs::read(dir.join(name).join("outline.json")).unwrap();
+    let original = (read("one"), read("two"));
+    let inspect = check(dir, &["masters", "one", "two"], 0);
+    let expected = json!({"first":["VA"], "second":["AA"]});
+    assert_eq!(inspect["implicit_zero_pairs"], expected);
+    let family = check(dir, &["weights", "one", "two", "cuts"], 0);
+    assert_eq!(family["pairs"], 3);
+    assert_eq!(family["implicit_zero_pairs"], expected);
+    assert_eq!((read("one"), read("two")), original);
+
+    // No pairs at all on the default master.
+    let mut blank: Value = serde_json::from_slice(&original.0).unwrap();
+    blank.as_object_mut().unwrap().remove("kern");
+    fs::write(dir.join("one/outline.json"), blank.to_string()).unwrap();
+    let axis = check(dir, &["sizes", "one", "two", "opsz"], 0);
+    assert_eq!(
+        axis["implicit_zero_pairs"],
+        json!({"first":["AV","VA"], "second":[]})
+    );
+}

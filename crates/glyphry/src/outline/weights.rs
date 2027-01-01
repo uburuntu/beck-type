@@ -84,6 +84,33 @@ impl<'a> Master<'a> {
     }
 }
 
+// One master may need no adjustment at all. Supply the implicit zero
+// only to the staging compiler, after validating both complete projects.
+// This keeps GPOS, the Designspace fork and the cut checks on the same
+// pair set. The projects still forbid explicit zero entries.
+fn stage_pairs(a: &mut Master<'_>, b: &mut Master<'_>) -> Option<Value> {
+    use crate::document::Unique;
+
+    let fill = |dest: &mut Master<'_>, other: &Master<'_>| {
+        let mut added = Vec::new();
+        for pair in other.pairs().into_keys() {
+            let map = dest
+                .src
+                .design
+                .kern
+                .get_or_insert_with(|| Unique(BTreeMap::new()));
+            if !map.0.contains_key(pair) {
+                map.0.insert(pair.to_owned(), 0);
+                added.push(pair.to_owned());
+            }
+        }
+        added
+    };
+    let first = fill(a, b);
+    let second = fill(b, a);
+    (!first.is_empty() || !second.is_empty()).then(|| json!({"first":first, "second":second}))
+}
+
 fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool, range: Range) -> Check<()> {
     let (first, last) = (range.cuts[0].1, range.cuts[3].1);
     let (p, q) = (&a.p, &b.p);
@@ -131,14 +158,6 @@ fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool, range: Range) -> Check
         };
         if let Some(problem) = issue {
             issues.push(format!("{c} U+{:04X} {problem}", c as u32));
-        }
-    }
-    let (left, right) = (a.pairs(), b.pairs());
-    for (name, from, to) in [(first, &right, &left), (last, &left, &right)] {
-        for pair in from.keys().filter(|p| !to.contains_key(**p)) {
-            issues.push(format!(
-                "add pair {pair} to {name} or remove it from the other master"
-            ));
         }
     }
     if tnum && (a.art.len() > 65524 || !DIGITS.chars().all(|c| a.art.contains_key(&c))) {
@@ -229,6 +248,7 @@ fn interpolate(
     let mut b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
     let alignment = align::drawings(&mut a.art, &mut b.art);
     compatible(&a, &b, tnum, range)?;
+    let zeros = stage_pairs(&mut a, &mut b);
     let labels = proof::labels(&a, samples)?;
     let mut result = Value::Null;
     crate::start_project(dest, &a.p.family, |root| {
@@ -279,6 +299,9 @@ fn interpolate(
             "mapping_count":a.art.len(),"pairs":a.pairs().len(),"anchors":a.design().attachments.len(),
             "tnum":tnum,(if optical {"checked_sizes"} else {"checked_weights"}):range.test,"static":range.cuts,"sha256":files,"proof":page,
             "editable_fork":"Sources/Family.designspace"});
+        if let Some(implicit) = zeros {
+            result["implicit_zero_pairs"] = implicit;
+        }
         if !alignment.is_empty() {
             result["alignment"] = json!(alignment);
         }
