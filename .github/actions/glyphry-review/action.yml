@@ -1,0 +1,26 @@
+name: Review a Glyphry font revision
+description: Check exact drawing and metric changes and preserve shaped labels with a local Glyphry CLI
+inputs:
+  before:
+    description: Baseline font path
+    required: true
+  after:
+    description: Proposed font path
+    required: true
+  plan:
+    description: Version 1 expected changes JSON path
+    required: true
+  samples:
+    description: Path to a local JSON list of protected samples
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Compare exports without uploading artwork or sample text
+      shell: bash
+      env:
+        REVIEW_BEFORE: ${{ inputs.before }}
+        REVIEW_AFTER: ${{ inputs.after }}
+        REVIEW_PLAN: ${{ inputs.plan }}
+        REVIEW_SAMPLES: ${{ inputs.samples }}
+      run: python3 -I "$GITHUB_ACTION_PATH/report.py"

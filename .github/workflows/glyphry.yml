@@ -253,6 +253,13 @@ jobs:
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
       - name: Verify an intended change and catch independent regressions together
         run: python3 -B outlines/editions/regression.py "$RUNNER_TEMP/editions/Lintel"
+      - name: Report the intended Lintel revision without posting samples
+        uses: ./.github/actions/glyphry-review
+        with:
+          before: ${{ runner.temp }}/editions/Lintel/optical/Lintel.ttf
+          after: ${{ runner.temp }}/editions/Lintel/reopened/Lintel.ttf
+          plan: outlines/editions/revision.json
+          samples: outlines/editions/revision-samples.json
       - name: Test fixed label and column widths at matched x-height
         run: |
           python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"
