@@ -60,10 +60,23 @@ function rows(i) {
     line.lang = report.language || 'und';
     line.dir = 'auto';
     line.style.fontFamily = 'Reading' + source;
-    line.style.fontSize = size + 'px';
+    const metrics = report.fonts[source];
+    const actual = size * metrics.scale;
+    line.style.fontSize = actual + 'px';
     const copy = element('span','copy');
     if (key) copy.append(element('span','identity',set.map(n => 'Font ' + n + ' · ' + report.fonts[n-1].sha256.slice(0,10)).join('  /  ')));
-    copy.append(line);
+    if (report.measure) {
+      const frame = element('span','frame');
+      frame.style.width = report.measure + 'px';
+      frame.append(line);
+      copy.append(frame);
+    } else copy.append(line);
+    if (key && (report.measure || report.match_height)) {
+      const clip = metrics.overflow.find(v => v.sample === i + 1 && v.size === size);
+      const fit = !report.measure ? '' : clip ? ' · exceeds by ' + clip.over_by.toFixed(2) + ' px' : ' · fits';
+      const limit = metrics.fit ? ' · set fits at '+metrics.fit.css_px+' px with '+metrics.fit.left_padding.toFixed(2)+' px left padding' : '';
+      copy.append(element('span','identity',actual.toFixed(2)+' px'+fit+limit));
+    }
     button.append(element('span','letter',letters[j]),copy);
     return button;
   });
@@ -146,6 +159,8 @@ $('notes').oninput = () => {
 $('save').onclick = () => {
   const data = {
     samples_sha256:report.samples_sha256, language:report.language,
+    match_height:report.match_height, measure:report.measure,
+    scales:report.fonts.map(f=>f.scale), sizes:report.sizes,
     fonts:report.fonts.map(f => f.sha256),
     responses:notes.map((record,i) => ({sample:i+1,order:order[i].map(n=>n+1),...record}))
   };
@@ -156,6 +171,13 @@ $('save').onclick = () => {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 5000);
 };
+if(report.match_height || report.measure) {
+  $('frame').textContent = [
+    report.match_height && 'Sizes matched by the ink height of '+report.match_height,
+    report.measure && report.measure+' px measure'
+  ].filter(Boolean).join(' · ');
+  $('frame').hidden = false;
+}
 for (const px of report.sizes) {
   const button = element('button', '', px + ' px');
   button.value = px;

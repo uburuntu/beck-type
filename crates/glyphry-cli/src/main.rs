@@ -38,7 +38,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
-  audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--proof NEW.html]
+  audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -154,7 +154,8 @@ fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
 }
 
 fn audition(args: &[&str]) -> Result<Value, String> {
-    use glyphry::compare::audition::{Options, audition};
+    use glyphry::compare::audition::{Frame, Options, framed};
+    let mut frame = Frame::default();
     let files = args.iter().take_while(|s| !s.starts_with("--")).count();
     if !(1..=6).contains(&files) {
         return Err("choose one to six fonts".into());
@@ -173,6 +174,20 @@ fn audition(args: &[&str]) -> Result<Value, String> {
             return Err("invalid_arguments".into());
         }
         match key {
+            "--match-height" if frame.match_height.is_none() => {
+                frame.match_height = Some(
+                    group(value)?
+                        .parse::<char>()
+                        .map_err(|_| "choose one height reference character")?,
+                )
+            }
+            "--measure" if frame.measure.is_none() => {
+                frame.measure = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| "choose a width in CSS pixels")?,
+                )
+            }
             "--samples" if samples.is_none() => samples = Some(sample_bytes(value)?),
             "--language" if language.is_none() => language = Some(value),
             "--proof" if proof.is_none() => proof = Some(Path::new(value)),
@@ -197,7 +212,7 @@ fn audition(args: &[&str]) -> Result<Value, String> {
         .map(|path| read(path))
         .collect::<Result<Vec<_>, _>>()?;
     let fonts = data.iter().map(Vec::as_slice).collect::<Vec<_>>();
-    let result = audition(
+    let result = framed(
         &fonts,
         &samples,
         Options {
@@ -205,6 +220,7 @@ fn audition(args: &[&str]) -> Result<Value, String> {
             sizes: &sizes,
             page: proof.is_some(),
         },
+        frame,
     )?;
     if let (Some(path), Some(html)) = (proof, result.html) {
         sketch::save(path, html.as_bytes(), false)?;

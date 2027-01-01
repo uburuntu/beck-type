@@ -110,3 +110,30 @@ and 1,192 pairs survived. Lintel got a broader foot on page number 1,
 preserving all advances and 1,399 pairs. A conflicting edit in ж
 blocked both stale patches. This was a single-agent technical trial.
 A new editor and independent readers are still needed.
+
+## Fit a label or a column
+
+After the replay, run the following on the **same** folder.
+
+```sh
+python3 -B frame.py /path/to/new-folder
+```
+
+This uses the reopened revisions. Sixteen new roastery names must fit a
+300 px label and sixteen journal captions have 280 px. The reference
+is the [vendored Inter](../../vendor/inter/) at its default weight.
+Each pair is shown at equal outline height of x. Open the private
+`frames/*-en.html` or `*-ru.html` files locally. Expose the key to see
+which rows cross the rule.
+
+| Revision | Starting size | Height of x | Overflows | Inter overflows | Largest setting EN / RU |
+|---|---:|---:|---:|---:|---:|
+| Crema | 48 px | 23.708 px | 6 | 3 | 43 / 44 px |
+| Lintel | 32 px | 15.136 px | 0 | 1 | 35 / 38 px |
+
+Chromium agreed on all 64 fit decisions with a maximum width difference
+below 0.08 px locally. We tested each language and font at the suggested
+size and one pixel higher. Every increase pushed a line over the rule.
+Use 43 px for both Crema editions and 35 px for both Lintel editions to
+keep the setting consistent. These limits depend on the copy. The trial
+measures fit, leaving perceived size and legibility to reviewers.

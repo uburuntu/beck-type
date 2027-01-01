@@ -58,6 +58,14 @@ verify the interface, then compares nominal widths, actual browser
 font selection and line widths. Its words are now exposed. The trial
 does not supply reader preferences. Use fresh matched text for those.
 
+Compare families at similar apparent sizes. Use `--match-height x`
+for lowercase or `--match-height H` for capitals. The first font sets
+the size. Add `--measure 300` to mark a 300 px column without wrapping.
+After recording choices, reveal the key and review the actual sizes,
+overflow and largest whole CSS pixel setting per font across all lines.
+This last estimate reserves a common left inset for overhanging ink.
+Verify it in the target renderer with the actual margins and tracking.
+
 ## Unfamiliar names
 
 For C45, carry one accepted design into new language contexts. Include Latin, Cyrillic and Greek samples, plus Vietnamese diacritics. Across at least 1,000 held-out names and strings, compare two target rendering environments. Check the actual selected fonts, glyph placement and line clipping. Require no unexplained fallback or missing required text. Include negative controls outside the declared coverage.

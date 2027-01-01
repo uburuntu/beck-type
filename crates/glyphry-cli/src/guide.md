@@ -431,6 +431,14 @@ nonblank strings. Each may contain up to 128 characters. For example
 
     glyphry audition first.ttf second.ttf --samples names.json --language ru --sizes 16,32,64 --proof private.html
 
+For faces with different proportions add --match-height x or another
+visible character. Glyphry scales each comparison to match that letter's
+ink height in the first font. Add --measure 300 for a fixed 300 CSS pixel
+slot. Scrolling keeps long lines readable. The key reveals actual sizes
+and overflows. Each font's fit reports a whole CSS size for the entire
+set, allowing left padding for overhangs. This estimate uses the shaped
+outlines and advances. Test the result in the target layout.
+
 The private HTML embeds your font files and text. Keep it local.
 Omit --proof for a JSON check alone. It lists font digests in input
 order and sample numbers starting at one. Use missing_direct to review

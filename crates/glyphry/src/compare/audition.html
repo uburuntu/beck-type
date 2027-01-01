@@ -34,7 +34,8 @@ p{margin:.4rem 0;color:var(--muted)}
 .letter{display:inline-grid;place-items:center;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;font-size:.95rem;font-weight:650;color:var(--green);border:1px solid var(--faint)}
 .choice[aria-pressed=true] .letter{color:white;background:var(--green)}
 .copy{display:block;min-width:0;overflow-x:auto;padding:.15rem 0}
-.specimen{display:block;width:max-content;color:#14221f;white-space:pre;line-height:1.5;font-kerning:normal;font-synthesis:none;letter-spacing:normal;text-transform:none;text-rendering:geometricPrecision}
+.frame{display:block;border-right:1px dashed #b7a98e;box-sizing:content-box}
+.specimen{font-optical-sizing:none;display:block;width:max-content;color:#14221f;white-space:pre;line-height:1.5;font-kerning:normal;font-synthesis:none;letter-spacing:normal;text-transform:none;text-rendering:geometricPrecision}
 .identity{font:600 .75rem system-ui;color:var(--green)}
 .jump{margin:1rem 0}#number{width:5.1rem;text-align:center;padding:.38rem .4rem}
 #answer{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
@@ -59,6 +60,7 @@ textarea{display:block;width:100%;resize:vertical;margin:.35rem 0 .6rem;backgrou
 <div id="sizes" class="group" aria-label="Type size"></div>
 <div class="right"><label id="collapse" hidden><input type="checkbox" id="group" checked> Group matching outlines</label><label id="filter" hidden><input type="checkbox" id="changed"> Differences only</label><button id="reveal" aria-pressed="false">Reveal key</button></div>
 </div>
+<p id="frame" hidden></p>
 <div id="single">
 <div id="deck"></div>
 <div class="jump">
