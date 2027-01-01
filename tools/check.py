@@ -253,6 +253,12 @@ def check_edits(binary):
             matches = json.loads(run(*prefix, "compare-text", curves / "Flare.ttf",
                                      candidate / "Flare.ttf", "--samples", labels, capture=True))
             assert matches["matches"] and matches["checked"] == 2
+            trial_page = Path(tmp) / "reading.html"
+            identical = json.loads(run(*prefix, "audition", curves / "Flare.ttf",
+                                       candidate / "Flare.ttf", "--samples", labels,
+                                       "--proof", trial_page, capture=True))
+            assert not identical["different"] and trial_page.is_file()
+            assert identical["groups"] == [[[1, 2]], [[1, 2]]]
             assert (candidate / trial["file"]).read_bytes() == outline[1]
             family = Path(tmp) / "family"
             run(*prefix, "init", family, "Harbor", "--styles", "Regular,Bold")

@@ -29,6 +29,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
+  audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--proof NEW.html]
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -140,6 +141,65 @@ fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
         .read_to_end(&mut data)
         .map_err(|_| "cannot read samples")?;
     Ok(data)
+}
+
+fn audition(args: &[&str]) -> Result<Value, String> {
+    use glyphry::compare::audition::{Options, audition};
+    let files = args.iter().take_while(|s| !s.starts_with("--")).count();
+    if !(1..=6).contains(&files) {
+        return Err("choose one to six fonts".into());
+    }
+    let (input, flags) = args.split_at(files);
+    let (flags, extra) = flags.as_chunks::<2>();
+    if !extra.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    let mut samples = None;
+    let mut language = None;
+    let mut proof = None;
+    let mut sizes = vec![];
+    for &[key, value] in flags {
+        if value.starts_with("--") {
+            return Err("invalid_arguments".into());
+        }
+        match key {
+            "--samples" if samples.is_none() => samples = Some(sample_bytes(value)?),
+            "--language" if language.is_none() => language = Some(value),
+            "--proof" if proof.is_none() => proof = Some(Path::new(value)),
+            "--sizes" if sizes.is_empty() => {
+                sizes = value
+                    .split(',')
+                    .map(|n| {
+                        n.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+    }
+    let samples = samples.ok_or("choose a --samples file")?;
+    if proof.is_some_and(|p| p.extension().is_none_or(|e| e != "html")) {
+        return Err("choose a new HTML file".into());
+    }
+    let data = input
+        .iter()
+        .map(|path| read(path))
+        .collect::<Result<Vec<_>, _>>()?;
+    let fonts = data.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    let result = audition(
+        &fonts,
+        &samples,
+        Options {
+            language,
+            sizes: &sizes,
+            page: proof.is_some(),
+        },
+    )?;
+    if let (Some(path), Some(html)) = (proof, result.html) {
+        sketch::save(path, html.as_bytes(), false)?;
+    }
+    Ok(result.report)
 }
 
 fn save_html(dest: &str, html: &str) -> Result<Value, String> {
@@ -331,7 +391,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -380,6 +440,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["bearings", dir, svg, flags @ ..] => optical::fit(Path::new(dir), svg, flags),
+        ["audition", args @ ..] => audition(args),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
         ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
         ["board", dir, flags @ ..] => {
@@ -688,6 +749,7 @@ fn command_help(name: &str) -> Option<String> {
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
         "bearings" => "# Set sidebearings",
+        "audition" => "# Run a reading trial",
         "optical" => "# Optical spacing",
         "sketch" => "# Sketch a sheet",
         "board" | "sheet" => "# Draw a sheet",

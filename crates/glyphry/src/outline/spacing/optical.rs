@@ -218,11 +218,11 @@ fn round(gap: f64) -> f64 {
 }
 
 fn controls(options: &Options<'_>, model: &Model<'_>) -> Check<Option<f64>> {
-    if !(1..=4096).contains(&options.limit)
+    if !(1..=8192).contains(&options.limit)
         || !(1..=250).contains(&options.threshold)
         || !(1..=250).contains(&options.min_gap)
     {
-        return Err("choose 1 to 4096 edits and a minimum gap and threshold from 1 to 250".into());
+        return Err("choose 1 to 8192 edits and a minimum gap and threshold from 1 to 250".into());
     }
     match (options.target, options.reference) {
         (None, None) => Ok(None),

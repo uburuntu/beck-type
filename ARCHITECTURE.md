@@ -96,6 +96,7 @@ the generated delivery directory.
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Separate one member of a shared outline and refit adjacent letters | `outline::redraw`, `outline::propose_set`, `outline::Request` | `redraw`, `propose --detach`, `propose --kern` |
 | Fit the first sheet before locking advances | `outline::sketch::bearings::fit` | `bearings` |
+| Check identical readings and prepare a private trial | `compare::audition::audition` | `audition` |
 | Compare optical spacing | `outline::spacing::optical::advise` | `optical` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
 | Measure contacts in the current or proposed lettering | `outline::spacing::clearance`, `outline::spacing::clearance::proof` | `clearance`, `clearance --proof` |

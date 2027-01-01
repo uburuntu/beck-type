@@ -388,6 +388,36 @@ list cannot silently undo a later edit. For an older unnamed icon, first
 supply its exact accepted flat page or the original layers that reproduce
 that page byte for byte. The points and advance must match as well.
 
+# Run a reading trial
+
+Give a reader unfamiliar names before showing the intended spelling.
+Use one to six trusted local fonts and a JSON array of up to 2048
+nonblank strings. Each may contain up to 128 characters. For example
+
+    glyphry audition first.ttf second.ttf --samples names.json --language ru --sizes 16,32,64 --proof private.html
+
+The private HTML embeds your font files and text. Keep it local.
+Omit --proof for a JSON check alone. It lists font digests in input
+order and sample numbers starting at one. Use missing_direct to review
+raw characters missing from the cmap even when shaping succeeded.
+Missing shaped glyphs or blank visible text stop a trial.
+
+Look at same_ink. It groups distinct spellings that yield identical
+outline commands at the same relative positions in one font. Identical
+shapes can be deliberate or an effect of normalization. This check
+misses near matches and equivalent drawings with different commands.
+Check actual pixels in the intended renderer too.
+
+The browser shuffles lines independently for each word. Matching
+outlines with the same leading origin, advance and units per em share
+a vote. Disable grouping to inspect rendering or hinting differences.
+Use Differences only to skip unchanged samples. Give a reading or a
+note, choose a line or a tie and save the review before closing the
+page. A choice is a list of one-based font numbers, tie or null.
+The file includes row order, sizes and key exposure. Notes may contain
+private text. There is no upload or automatic scoring. The key hides
+names for a casual reading trial. Anyone with the page can inspect it.
+
 # Set sidebearings
 
 A sidebearing is the space between the outer edge of a drawing and
@@ -446,7 +476,7 @@ Suggestions must clear --min-gap 36 or a stricter label minimum.
 Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
 labels and digits stay fixed. Use --all-pairs to include unsampled
 same-script letters. The report ranks sampled pairs first. --limit 64
-caps the patch. Limits range from 1 to 4096. The heuristic covers
+caps the patch. Limits range from 1 to 8192. The heuristic covers
 direct horizontal Latin, Cyrillic and Greek. Check words at actual
 sizes, especially close neighbours and decorations. It cannot judge
 legibility. Zero proposed changes means no patch file.
