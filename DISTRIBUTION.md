@@ -1,6 +1,6 @@
 # Getting Glyphry into a real project
 
-A proposed route for [D1–D5](PLAN.md#distribution). The [development install](README.md#develop-glyphry) and [Beck Type collection](README.md#beck-type) remain available today. The packages, integrations and launch ideas below are candidates.
+A proposed route for [D1–D5](PLAN.md#distribution). The [development install](README.md#develop-glyphry) and [Beck Type collection](README.md#beck-type) remain available today. The private wheel is a local experiment. The public packages, integrations and launch ideas below are candidates.
 
 **One example should travel all the way.** Type a name in a bilingual display face. Try a different zero at 16 px. Download the font and editable project. Ask a different agent to soften a shared corner while preserving that zero and the widths of the figures. Show the changed words and the untouched controls. Use synthetic text and artwork cleared for every delivery format.
 
@@ -8,7 +8,7 @@ A proposed route for [D1–D5](PLAN.md#distribution). The [development install](
 
 The [first external trial](qa/OUTLINE-TRIAL.md) reported a 5 min 19 s source install on a busy Mac. Establish a clean baseline. The key measure is time to the first useful proof, including setup. Time the next edit separately.
 
-The [SDK](crates/glyphry/src/lib.rs) can inspect a TTF natively. Compilation invokes `python3 -I` and `doctor` checks pinned packages. A prebuilt Rust executable alone leaves a new creator with setup work. Start by testing the following release candidates locally.
+The [SDK](crates/glyphry/src/lib.rs) can inspect a TTF natively. Native compilation defaults to `python3 -I`. The wheel passes its own interpreter to both the compiler and `doctor`. A prebuilt Rust executable alone leaves a new creator with setup work. Start by testing the following release candidates locally.
 
 | Route | What to ship and verify |
 |---|---|
@@ -22,6 +22,32 @@ On fresh macOS arm64 and Linux x86-64 environments without Rust or a checkout, t
 Keep one release job responsible for the platform artifacts. Test each wrapper from its final package, record its digest in the release manifest and compare the same synthetic project across channels. Make a failed or partial publication recoverable without silently replacing an existing version.
 
 Before publication, confirm the [software license decision](README.md#sources-and-licensing), [third-party notices](references/REUSE.md), sample rights and ownership of names and namespaces. Rehearse release jobs without credentials. Use [PyPI](https://docs.pypi.org/trusted-publishers/) and [npm](https://docs.npmjs.com/trusted-publishers/) trusted publishing where supported. The owner decides when to publish.
+
+### Private wheel trial
+
+On Linux x86-64 with the repository toolchain, Python 3.12 and uv 0.13.9, run the following in a clean checkout. The [build hook](bindings/python/hatch_build.py) uses the locked native host target and checks the version in the executable. Build locally for the intended host. A linux_x86_64 tag makes no portability promise across libc versions. The Apple Silicon build path still needs testing.
+
+```sh
+uv build --wheel bindings/python -o target/wheels
+python3 bindings/python/test_wheel.py target/wheels/glyphry_local-*.whl
+```
+
+For a personal trial, take only that wheel to an empty directory on a compatible system with uv and Python installed. Pick one of the following routes. Both need access to the pinned compiler packages during setup. The second route keeps the installation in the specified directories and leaves existing tools alone.
+
+```sh
+uv tool run --python 3.12 --no-build --from ./glyphry_local-*.whl glyphry doctor
+
+export UV_TOOL_DIR="$PWD/tools" UV_TOOL_BIN_DIR="$PWD/bin"
+uv tool install --python 3.12 --no-build ./glyphry_local-*.whl
+export PATH="$UV_TOOL_BIN_DIR:$PATH"
+glyphry doctor
+glyphry describe
+glyphry sketch --help
+```
+
+After installation, use `glyphry` directly. The Python entry point selects the shipped executable and supplies its own interpreter to the SDK via `GLYPHRY_PYTHON`. A native caller can set this to an absolute path. An invalid override fails closed.
+
+The [probe](bindings/python/test_wheel.py) runs from a new directory with an empty uv cache. After setup only the installed tool and a failing python3 are on PATH. It checks both the adapter and CLI, preserves a reviewed index mark and a custom zero while redrawing Latin and Cyrillic O, then reproduces all files of the licensed Meridian web kit. An offline one-shot invocation uses the cache. One Linux run took 0.94 s for a local wheel plus dependency installation, 0.66 s more through the first two-script proof and 0.83 s for the scripted reopen and edit. Python and uv were present. These timings exclude drawing, reading the proof, fetching the wheel and building it. They measure automation in a development container. Repeat with a new creator on a clean machine before making any onboarding claim.
 
 ## One workflow across agents
 

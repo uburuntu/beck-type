@@ -77,6 +77,20 @@ fn installed_guide_and_capabilities_agree() {
 }
 
 #[test]
+fn a_managed_compiler_cannot_fall_back_to_another_python() {
+    let out = Command::new(env!("CARGO_BIN_EXE_glyphry"))
+        .env("GLYPHRY_PYTHON", "python3")
+        .arg("doctor")
+        .output()
+        .unwrap();
+    assert!(out.status.success());
+    let doctor: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap();
+    assert!(doctor["installed"].is_null());
+    assert_eq!(doctor["matches_pins"]["ttf"], false);
+    assert_eq!(doctor["matches_pins"]["web"], false);
+}
+
+#[test]
 fn web_help_explains_selection_cost_and_installation() {
     for command in ["web", "web-plan", "web-update"] {
         let output = run(&[command, "--help"]);

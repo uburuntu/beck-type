@@ -242,10 +242,13 @@ jobs:
       - name: Build the creator tools
         run: |
           rustup toolchain install
-          cargo build --release --locked
-          echo "$PWD/target/release" >> "$GITHUB_PATH"
+          python3 -m pip install uv==0.13.9
+          uv build --wheel bindings/python -o "$RUNNER_TEMP/wheels"
+          echo "$PWD/target/$(rustc --print host-tuple)/release" >> "$GITHUB_PATH"
           python3 -m pip install fonttools==4.61.1 brotli==1.2.1 freetype-py==2.5.1 uharfbuzz==0.55.0 playwright==1.62.0 pillow==13.0.0
           python3 -m playwright install --with-deps --only-shell chromium
+      - name: Install the wheel outside the checkout and reopen a bilingual project
+        run: python3 -B bindings/python/test_wheel.py "$RUNNER_TEMP"/wheels/*.whl
       - name: Compare two mixed-case designs on unseen words and reopen both
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
       - name: Test fixed label and column widths at matched x-height

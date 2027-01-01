@@ -8,8 +8,9 @@
 //! proposed TTF without writing it. [build] also handles families and repairs.
 //! [web::export] builds a WOFF2 kit.
 //!
-//! All writes are local. Font compilation uses an isolated python3 on PATH
-//! with FontTools. Web exports also use Brotli and uharfbuzz. [doctor]
+//! All writes are local. Font compilation uses an isolated Python with
+//! FontTools. The wheel sets GLYPHRY_PYTHON to its interpreter. A native
+//! invocation defaults to python3 on PATH. Web exports also use Brotli and uharfbuzz. [doctor]
 //! checks the installed versions. Inspection of TTFs uses Rust only.
 //!
 //! ```
@@ -83,19 +84,28 @@ fn write(dir: &Path, name: &str, bytes: &[u8]) -> Result<(), String> {
 }
 
 fn python(script: &str, input: &[u8]) -> Result<Vec<u8>, String> {
-    let mut child = Command::new("python3")
+    // Keep doctor and the compiler in the same environment, including
+    // when uv links the tool into a different directory on PATH.
+    let interpreter = match std::env::var_os("GLYPHRY_PYTHON") {
+        Some(exe) if Path::new(&exe).is_absolute() => exe,
+        Some(_) => return Err("GLYPHRY_PYTHON must be an absolute interpreter path".into()),
+        None => "python3".into(),
+    };
+    let mut child = Command::new(interpreter)
         .args(["-I", "-c", script])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| "install python3")?;
+        .map_err(|_| "cannot run Python. Check GLYPHRY_PYTHON or install python3")?;
     let written = child.stdin.take().unwrap().write_all(input);
     let output = child
         .wait_with_output()
         .map_err(|_| "compiler interrupted")?;
     if written.is_err() || !output.status.success() {
-        return Err("font serialization failed; check python3 -I with locked FontTools (uv sync --locked, activate .venv)".into());
+        return Err(
+            "font serialization failed. Check the compiler environment with glyphry doctor".into(),
+        );
     }
     Ok(output.stdout)
 }
@@ -407,7 +417,7 @@ pub fn doctor() -> Value {
         "summary":if web{"Ready for TTF and web"}else if grid{"Ready for TTF. Web dependencies differ or are missing."}else{"Native commands available. Check FontTools before building."},
         "matches_pins":{"ttf":grid,"web":web},
         "setup":["python3 -m venv .glyphry-env",". .glyphry-env/bin/activate","python3 -m pip install fonttools==4.61.1 brotli==1.2.1 uharfbuzz==0.55.0"],
-        "interpreter":"python3 -I",
+        "interpreter":if std::env::var_os("GLYPHRY_PYTHON").is_some() { "GLYPHRY_PYTHON -I" } else { "python3 -I" },
         "native":["init","studio","show","inspect TTF","proof TTF","paths TTF","compare TTF","compare-text TTF"]
     })
 }

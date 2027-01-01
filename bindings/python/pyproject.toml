@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling==1.29.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "glyphry-local"
+version = "0.1.0.dev0"
+description = "Private local trial of the Glyphry CLI, Python adapter and compiler"
+requires-python = ">=3.11"
+classifiers = ["Private :: Do Not Upload"]
+dependencies = ["fonttools==4.61.1", "brotli==1.2.1", "uharfbuzz==0.55.0"]
+
+[project.scripts]
+glyphry = "glyphry:main"
+
+[tool.hatch.build.targets.wheel]
+bypass-selection = true
+
+[tool.hatch.build.targets.wheel.force-include]
+"glyphry.py" = "glyphry/__init__.py"
+"../../crates/glyphry/THIRD_PARTY.md" = "glyphry/THIRD_PARTY.md"
+
+[tool.hatch.build.targets.wheel.hooks.custom]

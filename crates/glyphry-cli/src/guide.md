@@ -13,10 +13,10 @@ the help for your task.
 
 # From a blank grid
 
-Run glyphry doctor. For reproducible exports, install the reported packages
-in a Python 3.11+ virtual environment and activate it before invoking the CLI.
-The SDK calls python3 -I. No model, research checkout or network is needed
-once installed.
+Run glyphry doctor. The local wheel uses its managed interpreter.
+With a native binary, install the reported packages in a Python 3.11+
+virtual environment and activate it before invoking the CLI. The SDK
+uses Python in isolated mode. No network is needed after setup.
 
     glyphry init lantern "Lantern"
     cd lantern

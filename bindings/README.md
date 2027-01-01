@@ -18,6 +18,8 @@ console.log(await describe('./target/debug/glyphry'));
 Omit the path to find `glyphry` on PATH. An unavailable binary, failed command, malformed JSON or unsupported protocol raises an exception in Python or rejects the promise in Node. The [workspace check](../tools/check.py) compares both results with the actual binary. Neither adapter is published as a package.
 
 
+The [private wheel trial](../DISTRIBUTION.md#private-wheel-trial) also supports `uv pip install ./glyphry_local-*.whl` in a fresh virtual environment. Outside the checkout, use `from glyphry import describe, invoke`. In the installed package, omitting the binary uses the shipped executable and the same environment for compilation. Passing an explicit path continues to select an independent installation.
+
 After checking the protocol, use any JSON command. Pass the binary as
 shown above if it is outside PATH. Run `glyphry guide` in a terminal for
 human-readable instructions.
