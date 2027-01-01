@@ -2,6 +2,8 @@
 
 Run from the root of a clean Glyphry checkout. These tools are optional for local development. A normal font build works offline after dependency setup.
 
+For an original face, use the [type design trials](TYPE-DESIGN.md) to compare unseen text, check spacing and multilingual forms, and test whether someone else can revise the result.
+
 ## Check the pixel game trial
 
 [Run the independent file checks](../references/PIXEL_GAME.md#independent-reference-measurements) on an original face, a pinned Pixelify Sans input or its two-letter repair. [Synthetic controls](../tests/test_pixel_game.py) run in the normal test suite. Rendering and design review remain separate.
