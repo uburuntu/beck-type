@@ -20,7 +20,7 @@ from fontTools.varLib.instancer import instantiateVariableFont
 def names(font, family, style, weight):
     font.cfg[USE_HARFBUZZ_REPACKER] = False
     font.recalcTimestamp = False
-    linked = weight in (400, 700)
+    linked = style in ("Regular", "Bold")
     full = f"{family} {style}"
     ps = family.replace(" ", "") + "-" + style
     labels = {
@@ -151,13 +151,15 @@ def export_ufo(path, font, family, style, pairs, positions, feature):
 
 
 def main():
-    root, family, cuts, masters, tnum = json.load(sys.stdin.buffer)
+    root, family, tag, cuts, masters, tnum = json.load(sys.stdin.buffer)
     root = Path(root).resolve()
     src = root / "Sources"
     src.mkdir()
     doc = DesignSpaceDocument()
+    axis = "Weight" if tag == "wght" else "Optical Size"
+    start = cuts[0][0]
     doc.addAxisDescriptor(
-        name="Weight", tag="wght", minimum=400, maximum=700, default=400
+        name=axis, tag=tag, minimum=start, maximum=cuts[-1][0], default=start
     )
     for (weight, style), (pairs, positions) in zip(
         [cuts[0], cuts[-1]], masters, strict=True
@@ -165,7 +167,7 @@ def main():
         path = src / (style + ".ufo")
         tmp = root / ("input-" + style + ".ttf")
         with TTFont(tmp, recalcTimestamp=False, lazy=False) as font:
-            names(font, family, style, weight)
+            names(font, family, style, weight if tag == "wght" else 400)
             class_pairs(font)
             feature = figures(font) if tnum else ""
             export_ufo(path, font, family, style, pairs or {}, positions, feature)
@@ -174,14 +176,14 @@ def main():
                 familyName=family,
                 styleName=style,
                 path=str(path),
-                location={"Weight": weight},
+                location={axis: weight},
                 font=font,
             )
             font.ensureDecompiled()
         tmp.unlink()
     for weight, style in cuts:
         doc.addInstanceDescriptor(
-            familyName=family, styleName=style, location={"Weight": weight}
+            familyName=family, styleName=style, location={axis: weight}
         )
     doc.write(src / "Family.designspace")
     variable, _, _ = build(doc)
@@ -191,16 +193,17 @@ def main():
         ps = family.replace(" ", "") + "-Variable"
         variable["name"].setName(ps, 6, *platform)
         variable["name"].setName("1.000;NONE;" + ps, 3, *platform)
-    values = [{"name": s, "value": w, "flags": 2 if w == 400 else 0} for w, s in cuts]
-    values[0]["linkedValue"] = 700
-    buildStatTable(variable, [{"tag": "wght", "name": "Weight", "values": values}])
+    values = [{"name": s, "value": w, "flags": 2 if w == start else 0} for w, s in cuts]
+    if tag == "wght":
+        values[0]["linkedValue"] = 700
+    buildStatTable(variable, [{"tag": tag, "name": axis, "values": values}])
     variable.save(root / "Variable.ttf")
     # Reload the encoded table versions before instancing. A GDEF
     # promoted to 1.3 by varLib can still have 1.0 fields in memory.
     variable = TTFont(root / "Variable.ttf", recalcTimestamp=False, lazy=False)
     for weight, style in cuts:
-        font = instantiateVariableFont(variable, {"wght": weight}, static=True)
-        names(font, family, style, weight)
+        font = instantiateVariableFont(variable, {tag: weight}, static=True)
+        names(font, family, style, weight if tag == "wght" else 400)
         font.save(root / (style + ".ttf"))
 
 

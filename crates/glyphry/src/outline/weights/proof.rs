@@ -37,7 +37,8 @@ pub(super) fn write_html(
     font: &[u8],
     labels: &[String],
     tnum: bool,
-) -> Check<()> {
+    range: super::Range,
+) -> Check<&'static str> {
     let rows = labels
         .iter()
         .map(|s| {
@@ -55,19 +56,31 @@ pub(super) fn write_html(
         ""
     };
     let mut faces = String::new();
-    for (w, style) in super::CUTS {
+    let optical = range.tag == super::OPTICAL.tag;
+    for (w, style) in range.cuts {
         let data = crate::read(root, &format!("{style}.ttf"))?;
+        let descriptor = if optical {
+            format!("Static{w}")
+        } else {
+            format!("Static;font-weight:{w}")
+        };
         faces.push_str(&format!(
-            "@font-face{{font-family:Static;src:url(data:font/ttf;base64,{});font-weight:{w}}}\n",
+            "@font-face{{font-family:{descriptor};src:url(data:font/ttf;base64,{})}}\n",
             STANDARD.encode(data)
         ));
     }
-    let html = include_str!("proof.html")
+    let (name, template) = if optical {
+        ("sizes.html", include_str!("sizes.html"))
+    } else {
+        ("weights.html", include_str!("proof.html"))
+    };
+    let html = template
         .replace("@STATIC@", &faces)
         .replace("@FONT@", &STANDARD.encode(font))
         .replace("@NAME@", &p.family)
         .replace("@NOTICE@", p.notice_name())
         .replace("@DIGITS@", digits)
         .replace("@ROWS@", &rows);
-    write(root, "weights.html", html.as_bytes())
+    write(root, name, html.as_bytes())?;
+    Ok(name)
 }

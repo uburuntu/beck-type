@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@NAME@ | Optical sizes</title>
+<style>
+@STATIC@
+@font-face{font-family:Study;src:url(data:font/ttf;base64,@FONT@)}
+*{box-sizing:border-box}body{background:#fbf7ef;color:#23223b;margin:0;font:15px system-ui}
+header,section{padding:1.25rem 4vw}header{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;background:#292641;color:#fff;position:sticky;top:0}
+input{accent-color:#fe9d74;vertical-align:middle}output{display:inline-block;min-width:3ch;font-variant-numeric:tabular-nums}
+section{border-bottom:1px solid #ccc8c0;overflow:auto}small{display:block;font-weight:600;letter-spacing:.07em;margin-bottom:.6rem}
+section div{font:var(--size,24pt)/1.35 Study;white-space:pre;font-synthesis:none;text-rendering:geometricPrecision;font-optical-sizing:none;font-variation-settings:"opsz" var(--axis,24)}
+body:has(#static:checked) #stack section div{font-family:var(--face)}
+body:has(#digits:checked) section div{font-variant-numeric:tabular-nums}
+body:has(#zoom:checked) section div{font-size:72pt}
+body:has(#auto:checked) #focus div{font-optical-sizing:auto;font-variation-settings:normal}
+@media print{header{position:static}section{break-inside:avoid}}
+</style>
+<header><b>@NAME@ &nbsp; / &nbsp; Optical sizes</b>
+<label>Size <input id=size type=range min=12 max=72 value=24> <output id=value>24</output> pt</label>
+<label><input id=auto type=checkbox> Browser auto</label>
+<label><input id=zoom type=checkbox> Compare at 72 pt</label>
+@DIGITS@ <label><input id=static type=checkbox checked> Static cuts</label> <a style="color:inherit" href="@NOTICE@">@NOTICE@</a></header>
+<section id=focus>@ROWS@</section><main id=stack></main>
+<script>
+const slider=document.querySelector('#size'), sample=document.querySelector('#focus')
+const browserAuto=document.querySelector('#auto'), zoom=document.querySelector('#zoom')
+browserAuto.onchange=()=>{if(browserAuto.checked) zoom.checked=false}
+zoom.onchange=()=>{if(zoom.checked) browserAuto.checked=false}
+function setSize(el, n){
+ el.style.setProperty('--size',n+'pt')
+ el.style.setProperty('--axis',n)
+}
+slider.oninput=()=>{
+ setSize(sample,slider.value)
+ document.querySelector('#value').value=slider.value
+}
+for(const [n,name] of [[12,'TEXT'],[24,'SUBHEAD'],[48,'HEADLINE'],[72,'DISPLAY']]){
+ const cut=sample.cloneNode(true), label=document.createElement('small')
+ cut.removeAttribute('id');setSize(cut,n);cut.style.setProperty('--face','Static'+n)
+ label.textContent=n+' PT / '+name;cut.prepend(label)
+ document.querySelector('#stack').append(cut)
+}
+</script>

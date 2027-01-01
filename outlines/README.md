@@ -107,6 +107,15 @@ every contour against the expected translation. Inspect the comparison
 before applying `first.json`. Use `fitted.svg` as the next master.
 See `glyphry bearings --help` for rounding and opt-outs.
 
+## Draw for a range of sizes
+
+When one detail works in a title but disappears at reading size, try
+[a pair of optical masters](drowse/#one-design-at-two-extremes).
+Use `glyphry sizes text display family --samples words.json` to check
+the interpolation and compare the cuts in `family/sizes.html`. Use
+`glyphry weights` for [a weight axis](stave/) instead. Both commands
+leave the input drawings alone and include a separate UFO fork.
+
 ## Ask for optical spacing
 
 Once the advances look right in straight and round controls, try words.

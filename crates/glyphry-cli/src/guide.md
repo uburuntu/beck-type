@@ -1068,6 +1068,17 @@ and shape substitutions in place. Check the result in context.
 
 # Interpolate a family
 
+    glyphry sizes text display new-sizes --samples titles.json
+
+Draw a small text master at 12 pt and a display master at 72 pt.
+Use the same family, page, contour structure, mappings and pair keys.
+Glyphry builds a continuous opsz axis and Text, Subhead, Headline and
+Display cuts at 12, 24, 48 and 72 points. The default is Text. All four
+keep regular weight. Open sizes.html to match each size explicitly, try
+the browser’s automatic optical sizing or enlarge the cuts together.
+Use --tnum for tabular alternates. The same master checks apply to
+weight interpolation. Each export supports one axis.
+
     glyphry weights regular bold new-family --samples titles.json --tnum
 
 Start with two different outline projects for the same family. Match the

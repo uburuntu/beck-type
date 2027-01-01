@@ -713,7 +713,17 @@ fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handof
     fail("A U+0041");
     square("two", "M590 650H50V50H590Z");
     fail("wght 550");
+    let bad_sizes = cli(root, &["sizes", "one", "two", "sizes"]);
+    assert!(!bad_sizes.status.success());
+    assert!(String::from_utf8_lossy(&bad_sizes.stderr).contains("opsz 42"));
+    assert!(!root.join("sizes").exists());
     square("two", "M10 50H630V650H10Z");
+    let sizes = check(root, &["sizes", "one", "two", "sizes"], 0);
+    assert_eq!(sizes["axis"], "opsz");
+    assert_eq!(sizes["checked_sizes"], json!([12, 24, 27, 42, 48, 57, 72]));
+    assert!(root.join("sizes/sizes.html").is_file());
+    assert!(root.join("sizes/Sources/Text.ufo").is_dir());
+    assert!(root.join("sizes/Sources/Display.ufo").is_dir());
     let result = check(root, &["weights", "one", "two", "out"], 0);
     assert_eq!(
         result["checked_weights"],

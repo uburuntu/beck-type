@@ -1,11 +1,11 @@
 //! Sample the actual binary, including HVAR, gvar, GSUB and GPOS. End
 //! points must match exactly. Allow one unit for intermediate rounding.
+use super::Range;
 use super::{BTreeMap, Check, DIGITS, Drawing, Master, contours, paths};
 use crate::outline::{attachment, geometry};
 use kurbo::{BezPath, PathEl, Point};
 use rustybuzz::{Face, Feature, UnicodeBuffer, Variation};
 use ttf_parser::{GlyphId, Tag};
-const AXIS: Tag = Tag::from_bytes(b"wght");
 
 struct Location {
     t: f64,
@@ -48,9 +48,10 @@ pub(super) fn cut(
     a: &Master<'_>,
     b: &Master<'_>,
     data: &[u8],
-    weight: u16,
+    coordinate: u16,
     tnum: bool,
     variable: bool,
+    range: Range,
 ) -> Check<()> {
     let mut face = Face::from_slice(data, 0).ok_or("cannot reopen exported cut")?;
     if face.is_variable() != variable
@@ -60,25 +61,32 @@ pub(super) fn cut(
     {
         return Err("wrong font kind or vertical metrics".into());
     }
+    let tag = Tag::from_bytes(&range.tag);
+    let (lo, hi) = (range.cuts[0].0, range.cuts[3].0);
+    let expected = if range.tag == *b"opsz" {
+        400
+    } else {
+        coordinate
+    };
     if variable {
         let axes = face.variation_axes();
-        let axis = axes.get(0).ok_or("missing weight axis")?;
+        let axis = axes.get(0).ok_or("missing variation axis")?;
         if axes.len() != 1
-            || axis.tag != AXIS
-            || (axis.min_value, axis.def_value, axis.max_value) != (400., 400., 700.)
+            || axis.tag != tag
+            || (axis.min_value, axis.def_value, axis.max_value) != (lo.into(), lo.into(), hi.into())
         {
-            return Err("wrong weight range".into());
+            return Err("wrong axis range".into());
         }
         face.set_variations(&[Variation {
-            tag: AXIS,
-            value: f32::from(weight),
+            tag,
+            value: f32::from(coordinate),
         }]);
-    } else if face.weight().to_number() != weight {
+    } else if face.weight().to_number() != expected {
         return Err("wrong static weight".into());
     }
     let loc = Location {
-        t: f64::from(weight - 400) / 300.,
-        tolerance: if matches!(weight, 400 | 700) {
+        t: f64::from(coordinate - lo) / f64::from(hi - lo),
+        tolerance: if coordinate == lo || coordinate == hi {
             0.
         } else {
             1.01

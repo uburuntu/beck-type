@@ -151,3 +151,42 @@ At 24 px the successive miss counts were 30, 16, 2, a rejected shape,
 row has a diagnostic and no patch. The trial applies option 05 to a copy,
 checks the reopened font against the comparison's digest and rejects
 option 06 as stale. Timings are observations from one Linux workspace.
+
+## One design at two extremes
+
+The 44-unit detail still faded at 16 px. Increasing the stroke further
+made eyes break through the outline on A and M. The stroke expansion
+also produced different numbers of curves at the extremes. I drew the
+eyelids as six explicit quadratic segments each, added a little cheek
+around the cut and moved the faces on T and O up 10 and 7 units. Both
+masters use the same points in the same order. Changes stay confined
+to ten letters including the Cyrillic equivalents.
+
+After replay.py, choose a new directory and run the following.
+
+```sh
+python3 -B sizes.py /path/to/replay/type /path/to/study
+cd /path/to/study
+glyphry sizes Text Display another --samples signs.json
+```
+
+Open Cuts/sizes.html offline. Drag the slider or compare all four cuts
+at the same magnification. With explicit settings, 12 points corresponds
+to 16 CSS pixels. The upper line can also use browser automatic sizing.
+Applications differ in how they map text size to the optical axis. Use
+an explicit opsz value when the exact drawing matters.
+
+| Cut at 16 px | Glyphry misses | FreeType misses |
+|---|---:|---:|
+| Display | 40 / 40 | 40 / 40 |
+| Text | 0 / 40 | 0 / 40 |
+
+Both cuts passed at 48 px. The variable font interpolates from Text at
+12 pt to Display at 72 pt, with static Subhead at 24 and Headline at 48.
+The SDK checks all 82 mappings and 28 pairs at seven settings. In
+Chromium at 72 pt the same three signs produced seven different images.
+Default browser rounding changed a line by up to three pixels despite
+unchanged advances. Setting geometric precision in the proof kept the
+line lengths fixed. We checked the custom font on 24 lines across
+static and variable settings. This is a raster test. At 16 px two
+light marks may still read as a single opening to a person.

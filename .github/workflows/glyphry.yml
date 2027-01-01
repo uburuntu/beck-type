@@ -270,4 +270,7 @@ jobs:
           python3 -B outlines/drowse/replay.py "$RUNNER_TEMP/repeat-source"
           python3 -B outlines/drowse/repeats.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/repeated"
       - name: Compare small counter coverage with independent FreeType renders
-        run: python3 -B outlines/drowse/detail.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/detail"
+        run: |
+          python3 -B outlines/drowse/detail.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/detail"
+      - name: Check optical sizes from Text to Display
+        run: python3 -B outlines/drowse/sizes.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/sizes"
