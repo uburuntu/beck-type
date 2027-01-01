@@ -182,28 +182,57 @@ fn focus<'a>(review: &Review, line: &'a Line) -> Option<&'a Pair> {
 pub(super) fn render(review: &Review) -> String {
     let report = &review.report;
     let mut rows: Vec<_> = report.lines.iter().collect();
-    let caption = if review.isolated {
-        rows.sort_by_key(|line| {
-            let pair = &line.pairs[0];
-            let active = pair.candidate.unwrap_or(pair.current);
-            let priority = match active.concern {
-                Some(Concern::Overlap | Concern::Touch | Concern::Uncertain) => 0,
-                Some(_) => 1,
-                None if pair.current.concern.is_some() => 2,
-                None => 3,
-            };
-            (priority, (active.gap * 1000.).round() as u64)
+    let long = !review.isolated && rows.len() > 64;
+    if review.isolated || long {
+        // Limit very long proofs. Keep the original label numbers in the
+        // margin, so a creator can return to the full JSON report.
+        rows.sort_by_cached_key(|line| {
+            if line.guard && line.score_moved {
+                return (0, 0);
+            }
+            line.pairs
+                .iter()
+                .map(|pair| {
+                    let active = pair.candidate.unwrap_or(pair.current);
+                    let rank = match active.concern {
+                        Some(Concern::Overlap | Concern::Touch | Concern::Uncertain) => 1,
+                        Some(_) => 2,
+                        None if pair.current.concern.is_some() => 3,
+                        None => 4,
+                    };
+                    (rank, (active.gap * 1000.).round() as u64)
+                })
+                .min()
+                .unwrap_or((5, 0))
         });
-        rows.truncate(12);
-        if let Some(scope) = &report.coverage {
-            format!("{} details · {} pairs checked", rows.len(), scope.checked)
-        } else {
-            format!(
-                "Showing {} of {} kerned pairs",
-                rows.len(),
-                report.lines.len()
-            )
+        if long {
+            // A repeated problem in a common pair should not hide the rest.
+            let mut seen = std::collections::BTreeSet::new();
+            rows.retain(|line| {
+                let pair = focus(review, line);
+                seen.insert((
+                    line.guard && line.score_moved,
+                    pair.map(|p| p.pair.as_str()),
+                    pair.is_some_and(|p| p.candidate.unwrap_or(p.current).concern.is_some()),
+                ))
+            });
         }
+        rows.truncate(12);
+    }
+    let caption = if let Some(scope) = &report.coverage {
+        format!("{} details · {} pairs checked", rows.len(), scope.checked)
+    } else if review.isolated {
+        format!(
+            "Showing {} of {} kerned pairs",
+            rows.len(),
+            report.lines.len()
+        )
+    } else if long {
+        format!(
+            "{} details · {} labels checked",
+            rows.len(),
+            report.lines.len()
+        )
     } else {
         "One detail per label".to_string()
     };
@@ -274,6 +303,9 @@ pub(super) fn render(review: &Review) -> String {
         }
         let pair = focus(review, line);
         writeln!(svg, r#"<g transform="translate(0 {})">"#, 110 + 194 * row).unwrap();
+        if long {
+            writeln!(svg, r##"<text transform="translate(20 90) rotate(-90)" text-anchor="middle" fill="#fffbe9" font-size="13">Label {}</text>"##, line.label).unwrap();
+        }
         a.panel(&mut svg, line, pair, bounds, 31);
         if let Some(b) = &b {
             b.panel(&mut svg, line, pair, bounds, 563);

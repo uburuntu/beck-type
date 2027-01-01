@@ -523,7 +523,12 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
     if !pending.is_empty() {
         super::verify(&font, &pending)?;
     }
-    let mut layout = Layout::load(&source, &version, &font, options.samples)?;
+    let mut layout = Layout::load(
+        &source,
+        &version,
+        &font,
+        super::labels::Input::Editor(options.samples),
+    )?;
     // A pending deletion is just as intentional as a value. Keep it
     // protected, but never propagate a zero to a recipient.
     for key in pending.keys() {

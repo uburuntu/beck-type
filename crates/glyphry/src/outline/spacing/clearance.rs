@@ -6,7 +6,7 @@ mod sheet;
 use super::{
     Source,
     distance::{self, Relation},
-    labels::Layout,
+    labels::{Input, Layout},
 };
 use crate::{digest, outline, project};
 use kurbo::{BezPath, Vec2};
@@ -165,15 +165,43 @@ impl Reader {
 /// for example `{"text":"TOO","min_gap":40,"joins":["OO"]}`.
 /// Geometric clearance is not a judgment of optical balance or rasterization.
 pub fn clearance(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<Report, String> {
-    Ok(review(dir, Selection::Labels(samples), patch)?.report)
+    Labels {
+        samples,
+        min_gap: 0,
+    }
+    .check(dir, patch)
 }
 
 /// Include a portable SVG close-up of one pair per label. The sheet uses
 /// the same compiled curves as the report and contains the supplied text.
 pub fn proof(dir: &Path, samples: &[u8], patch: Option<&[u8]>) -> Result<(Report, String), String> {
-    let review = review(dir, Selection::Labels(samples), patch)?;
-    let svg = sheet::render(&review);
-    Ok((review.report, svg))
+    Labels {
+        samples,
+        min_gap: 0,
+    }
+    .proof(dir, patch)
+}
+
+/// A batch of up to 1,024 labels. A stricter per-label minimum wins.
+/// Intentional joins are still assessed as joins.
+#[derive(Clone, Copy)]
+pub struct Labels<'a> {
+    pub samples: &'a [u8],
+    pub min_gap: u16,
+}
+
+impl Labels<'_> {
+    /// Check all occurrences without recording full strings in the report.
+    pub fn check(self, dir: &Path, patch: Option<&[u8]>) -> Result<Report, String> {
+        Ok(review(dir, Selection::Labels(self), patch)?.report)
+    }
+
+    /// For more than 64 labels, show up to 12 priority details in the SVG.
+    pub fn proof(self, dir: &Path, patch: Option<&[u8]>) -> Result<(Report, String), String> {
+        let review = review(dir, Selection::Labels(self), patch)?;
+        let svg = sheet::render(&review);
+        Ok((review.report, svg))
+    }
 }
 
 /// Select the set of adjacent drawings to inspect. Use [clearance] with
@@ -208,7 +236,7 @@ impl Pairs {
 }
 
 enum Selection<'a> {
-    Labels(&'a [u8]),
+    Labels(Labels<'a>),
     Pairs(Pairs, u16),
 }
 
@@ -228,8 +256,8 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
         .transpose()?
         .unwrap_or_default();
     let samples = match selection {
-        Selection::Labels(data) => Some(data),
-        Selection::Pairs(_, _) => None,
+        Selection::Labels(data) => Input::Clearance(data.samples, data.min_gap),
+        Selection::Pairs(_, _) => Input::Editor(None),
     };
     let super::Baseline {
         bytes: font,
@@ -339,7 +367,7 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
         lines,
     };
     Ok(Review {
-        isolated: samples.is_none(),
+        isolated: matches!(selection, Selection::Pairs(_, _)),
         report,
         layout,
         before,

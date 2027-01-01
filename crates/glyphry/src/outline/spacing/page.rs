@@ -36,7 +36,13 @@ fn snapshot(dir: &Path, samples: Option<&[u8]>, patch: Option<&[u8]>) -> Result<
         mut layout,
         added,
         tabular,
-    } = super::baseline(dir, &p, &source, &drawings, samples)?;
+    } = super::baseline(
+        dir,
+        &p,
+        &source,
+        &drawings,
+        super::labels::Input::Editor(samples),
+    )?;
     // A redraw keeps the advance. Embed the actual earlier shapes
     // separately so the artist can compare spacing and artwork.
     let mut names = source.design.icon_names.clone();

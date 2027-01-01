@@ -1384,3 +1384,70 @@ fn reserve_an_odd_gap_on_automatic_sides_but_report_protected_edges() {
     assert_eq!(clean["concerns"], 0);
     assert_eq!(clean["lines"][0]["pairs"][0]["current"]["gap"], 46.);
 }
+
+#[test]
+fn batch_clearance_checks_every_label_and_shows_distinct_priorities() {
+    let root = project();
+    let dir = root.path();
+    let art = sheet(&(ink("X", 110) + &ink("Y", 10) + &ink("Z", 60)));
+    fs::write(dir.join("art.svg"), art).unwrap();
+    check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "art.svg",
+            "--proof",
+            "deck.png",
+            "--patch",
+            "art.patch",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "art.patch"], 0);
+    let mut labels = vec![json!("XY"); 1022];
+    labels.push(json!({"text":"ZZ","min_gap":140}));
+    labels.push(json!({"text":"YX","joins":["YX"]}));
+    let write = |list: &[Value]| {
+        fs::write(dir.join("batch"), serde_json::to_vec(list).unwrap()).unwrap();
+    };
+    write(&labels);
+    let args = [
+        "clearance",
+        "face",
+        "--samples",
+        "batch",
+        "--min-gap",
+        "44",
+        "--proof",
+        "pick.svg",
+    ];
+    let report = check(dir, &args, 0);
+    let lines = report["lines"].as_array().unwrap();
+    assert_eq!(lines.len(), 1024);
+    assert_eq!(report["concerns"], 1024);
+    assert_eq!(lines[0]["min_gap"], 44);
+    assert_eq!(lines[1022]["min_gap"], 140);
+    assert_eq!(lines[1023]["pairs"][0]["current"]["concern"], "opened_join");
+    let svg = fs::read_to_string(dir.join("pick.svg")).unwrap();
+    for text in [
+        "3 details · 1024 labels checked",
+        ">Label 1<",
+        ">Label 1023<",
+        ">Label 1024<",
+    ] {
+        assert!(svg.contains(text), "{text}");
+    }
+    assert!(!svg.contains(">Label 2<"));
+    assert!(
+        !cli(
+            dir,
+            &["spacing", "face", "--samples", "batch", "review.html"]
+        )
+        .status
+        .success()
+    );
+    labels.push(json!("XY"));
+    write(&labels);
+    assert!(!cli(dir, &args[..6]).status.success());
+}

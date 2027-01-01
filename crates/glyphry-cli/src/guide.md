@@ -687,8 +687,12 @@ an outline project, save your headings and scores in labels.json, e.g.
     glyphry propose puzzle T new.svg > edit.json
     glyphry clearance puzzle edit.json --samples labels.json --proof detail.svg
 
-Supply 1 to 64 labels with 1 to 32 drawn characters each. Use Latin,
-Cyrillic or Greek, one script per label. A base and its accents count
+Supply 1 to 1,024 labels with 1 to 32 drawn characters each. Above
+64 labels the proof shows up to 12 priority details with
+one-based label numbers. The report covers all occurrences. Add
+--min-gap 44 after --samples labels.json for a shared minimum. A
+stricter per-label min_gap wins. Declared joins stay intentional.
+Use Latin, Cyrillic or Greek, one script per label. A base and its accents count
 as one if they shape exactly as the mapped letter. The pair keys and
 indices refer to those drawings. A string
 checks for unexpected contact. min_gap sets a minimum in font units

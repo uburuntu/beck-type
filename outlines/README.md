@@ -227,6 +227,14 @@ unchanged. Only run `apply` with the version you approve. An empty
 result has no patch. `--all-pairs` also tries unseen combinations.
 Inspect the JSON for skipped pairs and any truncated results.
 
+For a longer test after fitting, try a separate list of up to 1,024
+unfamiliar words with `glyphry clearance type --samples test.json
+--min-gap 44 --proof detail.svg`. A stricter minimum on a label wins.
+Declared joins stay intentional. JSON includes all occurrences. Above
+64 labels the SVG selects up to 12 different details and shows their
+one-based label numbers. An optical proposal and the interactive editor
+still use at most 64 design samples.
+
 ## Combine marks on the baseline
 
 Use `glyphry attach --help` for a conditional proposal with zero-advance

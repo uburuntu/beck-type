@@ -30,7 +30,7 @@ fn baseline(
     p: &Project,
     source: &Source,
     items: &[Item],
-    samples: Option<&[u8]>,
+    samples: labels::Input<'_>,
 ) -> Result<Baseline, String> {
     let additions: Vec<_> = items
         .iter()

@@ -29,17 +29,30 @@ fn script(c: char) -> Option<&'static str> {
 
 type Widths = BTreeMap<char, u16>;
 
+#[derive(Clone, Copy)]
+pub(super) enum Input<'a> {
+    Editor(Option<&'a [u8]>),
+    Clearance(&'a [u8], u16),
+}
+
 fn labels(
-    samples: Option<&[u8]>,
+    samples: Input<'_>,
     advance: &Widths,
     tabular: &str,
     scores: &str,
     pairs: &BTreeMap<String, i16>,
 ) -> Result<Vec<Label>, String> {
-    if let Some(bytes) = samples {
-        let input = samples::read(bytes)?;
-        if !(1..=64).contains(&input.len()) {
-            return Err("expected 1 to 64 labels".into());
+    let (data, limit, floor) = match samples {
+        Input::Editor(bytes) => (bytes, 64, 0),
+        Input::Clearance(bytes, minimum) => (Some(bytes), 1024, minimum),
+    };
+    if let Some(bytes) = data {
+        let mut input = samples::read(bytes)?;
+        if !(1..=limit).contains(&input.len()) {
+            return Err(format!("expected 1 to {limit} labels"));
+        }
+        for label in &mut input {
+            label.min_gap = label.min_gap.max(floor);
         }
         return Ok(input);
     }
@@ -221,7 +234,7 @@ impl Layout {
         source: &Source,
         p: &Project,
         bytes: &[u8],
-        samples: Option<&[u8]>,
+        samples: Input<'_>,
     ) -> Result<Self, String> {
         let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid spacing font")?;
         let mut advance = Widths::new();

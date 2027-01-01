@@ -60,7 +60,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   optical DIR --inherit SIDES.json [--adapt] [--samples FILE] [--patch NEW.json] [--proof NEW.png]
   optical DIR ... [--review PATCH.json] [--min-gap N] [--threshold N] [--limit N] [--proof NEW.png] [--sizes 24,64] [--patch NEW.json]
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
-  clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
+  clearance DIR [PATCH.json] --samples LABELS.json [--min-gap N] [--proof NEW.svg]  Locate touching or tightly spaced ink
   clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
   clearance DIR [PATCH.json] --all-pairs [--min-gap N] [--proof NEW.svg]  Include unadjusted neighbors
   kern DIR VALUES.json             Propose absolute pair adjustments or removals
@@ -634,29 +634,34 @@ fn run(args: &[&str]) -> Result<Value, String> {
             };
             let patch = patch.as_deref();
             let dir = Path::new(dir);
+            let (args, min_gap) = match args {
+                [rest @ .., "--min-gap", n] => (
+                    rest,
+                    n.parse()
+                        .map_err(|_| "choose a minimum gap from 0 to 65535")?,
+                ),
+                rest => (rest, 0),
+            };
             let result = match args {
                 ["--samples", file] => {
                     let data = sample_bytes(file)?;
+                    let labels = clearance::Labels {
+                        samples: &data,
+                        min_gap,
+                    };
                     if let Some(path) = dest {
-                        let (report, svg) = clearance::proof(dir, &data, patch)?;
+                        let (report, svg) = labels.proof(dir, patch)?;
                         save_svg(path, &svg)?;
                         report
                     } else {
-                        clearance(dir, &data, patch)?
+                        labels.check(dir, patch)?
                     }
                 }
-                [scan @ ("--kerned" | "--all-pairs"), options @ ..] => {
+                [scan @ ("--kerned" | "--all-pairs")] => {
                     let scope = if *scan == "--kerned" {
                         clearance::Pairs::Kerned
                     } else {
                         clearance::Pairs::All
-                    };
-                    let min_gap = match options {
-                        [] => 0,
-                        ["--min-gap", n] => n
-                            .parse()
-                            .map_err(|_| "choose a minimum gap from 0 to 65535")?,
-                        _ => return Err("invalid_arguments".into()),
                     };
                     if let Some(path) = dest {
                         let (report, svg) = scope.proof(dir, min_gap, patch)?;
