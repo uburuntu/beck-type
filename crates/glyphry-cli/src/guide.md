@@ -388,6 +388,40 @@ list cannot silently undo a later edit. For an older unnamed icon, first
 supply its exact accepted flat page or the original layers that reproduce
 that page byte for byte. The points and advance must match as well.
 
+# Optical spacing
+
+Start with sidebearings you like on H O n o and Н О п о. Use an
+accepted outline project. Try up to 64 short labels in the spacing
+format below, with one script per line. Keep samples and proofs private.
+
+    glyphry optical type --samples labels.json --proof fit.png --patch fit.json
+    glyphry spacing type fit.json --samples labels.json review.html
+
+Compare OLD and NEW at 24 and 64 px or use --sizes 18,36,72. The first
+12 labels can appear in the PNG. A red + marks clipping. Inspect
+profiles in the JSON for left and right sidebearings, mean interior
+white space and filled area. A zero interior can mean a solid stroke.
+The optical gap averages horizontal edge separation on 96 sections
+between baseline and cap height. Deep recesses count less. The nearest
+curve distance is an independent clearance check in font units.
+
+By default each pair follows the case and script of its first letter.
+The controls are HH, nn, НН, пп, ΗΗ and ηη, falling back to 14 percent
+of cap height. Set --reference OO or --target 110 to change the goal.
+To compare against distance alone try --minimum-only --min-gap 44.
+
+Suggestions must clear --min-gap 36 or a stricter label minimum.
+Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
+labels and digits stay fixed. Use --all-pairs to include unsampled
+same-script letters. The report ranks sampled pairs first. --limit 64
+caps the patch. Limits range from 1 to 4096. The heuristic covers
+direct horizontal Latin, Cyrillic and Greek. Check words at actual
+sizes, especially close neighbours and decorations. It cannot judge
+legibility. Zero proposed changes means no patch file.
+
+Try changes in the editor, preview and apply the version you choose.
+A patch is tied to the source revision. Refit after changing any drawing.
+
 # Adjust pairs
 
 Use an outline project with directly mapped letters. Preview at three

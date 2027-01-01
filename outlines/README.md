@@ -89,6 +89,24 @@ accepted project with `glyphry sketch lamps --proof current.png` or any
 existing outline proposal with `glyphry sketch lamps --review edit.json
 --proof pending.png`. Both accept the same samples and sizes.
 
+## Ask for optical spacing
+
+Once the advances look right in straight and round controls, try words.
+[The Drowse samples](drowse/spacing.json) include a protected price.
+See `glyphry optical --help` for the measurements, limits and controls.
+
+```sh
+glyphry optical type --samples spacing.json --proof fit.png --patch fit.json
+glyphry spacing type fit.json --samples spacing.json review.html
+glyphry clearance type fit.json --samples spacing.json --proof gaps.svg
+```
+
+Read each OLD line above NEW. Enlarge a pair in the offline editor.
+Try a different target, discard individual edits or keep the source
+unchanged. Only run `apply` with the version you approve. An empty
+result has no patch. `--all-pairs` also tries unseen combinations.
+Inspect the JSON for skipped pairs and any truncated results.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)

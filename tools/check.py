@@ -190,8 +190,12 @@ def check_sheet(prefix, tmp):
     scan = json.loads(run(*prefix, "clearance", project, "--all-pairs", "--min-gap", "25",
                           "--proof", gaps, capture=True))
     assert scan["coverage"]["checked"] == 5
+    changes = tmp / "advice.patch"
+    proposal = json.loads(run(*prefix, "optical", project, "--samples", samples,
+                              "--target", "180", "--patch", changes, capture=True))
+    assert proposal["proposed"] > 0
     return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
-            draft, sketch.read_bytes(), scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
+            draft, sketch.read_bytes(), proposal, changes.read_bytes(), scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
 
 
 def check_icons(prefix, tmp):

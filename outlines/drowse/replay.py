@@ -97,6 +97,33 @@ def replay(root):
     assert call("apply", src, patch)["sha256"] == proof["candidate_sha256"]
     assert call("build", src)["sha256"] == proof["candidate_sha256"]
 
+    pairs = root / "spacing.patch"
+    advice = call(
+        "optical",
+        src,
+        "--samples",
+        HERE / "spacing.json",
+        "--proof",
+        root / "spacing.png",
+        "--patch",
+        pairs,
+    )
+    (root / "spacing.json").write_text(json.dumps(advice, ensure_ascii=False, indent=2))
+    changes = {s["pair"]: s["adjustment"] for s in advice["suggestions"]}
+    assert changes["LT"] < -100 and changes["TA"] == changes["ТА"] < -100
+    assert all(s["gap_after"] >= 36 for s in advice["suggestions"])
+    assert not changes.keys() & {"SL", "LE", "EE", "EP"}
+    old = drawings(src / "Drowse.ttf")
+    assert call("apply", src, pairs)["sha256"] == advice["candidate_sha256"]
+    assert old == drawings(src / "Drowse.ttf")
+    # A wordmark with intentional contacts and previously adjusted pairs.
+    moon = HERE.parent / "toovo"
+    held = call("optical", moon / "project", "--samples", moon / "labels.json")
+    assert held["proposed"] == 0 and held["skipped"] == {
+        "existing": 6,
+        "intentional_join": 2,
+    }
+
     # Split Cyrillic С from Latin C, with a diamond aperture in the left stem.
     page = root / "exception.svg"
     call("redraw", src, "С", page)
@@ -159,6 +186,7 @@ def replay(root):
         == sha256(output.read_bytes()).hexdigest()
     )
     assert call("build", copy)["sha256"] == result["sha256"]
+    assert json.loads((copy / "outline.json").read_bytes())["kern"] == changes
     after = drawings(output)
     assert original.keys() == after.keys() and len(after) == 82
     assert all(original[c][0] == after[c][0] for c in after)

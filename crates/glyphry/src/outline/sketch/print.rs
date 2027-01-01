@@ -147,6 +147,7 @@ pub(super) fn render(
     samples: &[String],
     sizes: &[u16],
     plain: Option<&Art>,
+    before: Option<&[u8]>,
     report: &mut Value,
 ) -> Check<Vec<u8>> {
     if sizes.is_empty() || sizes.len() > 6 || sizes.iter().any(|px| !(8..=256).contains(px)) {
@@ -170,7 +171,7 @@ pub(super) fn render(
     let ascent = f32::from(face.ascender());
     let depth = ascent - f32::from(face.descender());
     let rows = |px: u16| (depth * f32::from(px) / 1000.).ceil() as u32 + 12;
-    let styles = 1 + u32::from(plain.is_some());
+    let styles = 1 + u32::from(plain.is_some() || before.is_some());
     let line_height = sizes.iter().map(|px| rows(*px) * styles).sum::<u32>() + 20;
     let mut chars: Vec<_> = panels
         .iter()
@@ -219,13 +220,22 @@ pub(super) fn render(
         let line = instance
             .shape(text)
             .map_err(|_| format!("check printable characters in sample {}", i + 1))?;
+        let prior = before
+            .map(|bytes| label::inspect(bytes, text, Default::default()))
+            .transpose()?;
         let mut visible = Vec::new();
         for &px in sizes {
             let s = f32::from(px) / 1000.;
             let start = MARGIN + 102;
-            let mut end = 0;
             for off in 0..styles {
+                let shown = if off == 0 {
+                    prior.as_ref().unwrap_or(&line)
+                } else {
+                    &line
+                };
                 let suffix = match (styles, off) {
+                    (2, 0) if prior.is_some() => " OLD",
+                    (2, 1) if prior.is_some() => " NEW",
                     (2, 0) => " ON",
                     (2, 1) => " OFF",
                     _ => "",
@@ -238,7 +248,8 @@ pub(super) fn render(
                     1,
                     NOTE,
                 );
-                for (j, g) in line.glyphs.iter().enumerate() {
+                let mut end = 0;
+                for (j, g) in shown.glyphs.iter().enumerate() {
                     let x = start as f32 + g.x as f32 * s;
                     let right = g.ink.map_or(g.x, |b| b[2]).max(g.x + i64::from(g.advance));
                     if start as f32 + right as f32 * s > (WIDTH - MARGIN) as f32 {
@@ -257,13 +268,28 @@ pub(super) fn render(
                     end = j + 1;
                 }
                 y += rows(px);
+                if end < shown.glyphs.len() && (prior.is_some() || off == 0) {
+                    let mut cut = json!({"label":i+1,"px":px,"shown":end});
+                    if prior.is_some() {
+                        cut["version"] = json!(suffix.trim())
+                    }
+                    clipped.push(cut);
+                }
+                if off == styles - 1 {
+                    visible.push(end);
+                }
             }
-            if end < line.glyphs.len() {
-                clipped.push(json!({"label":i+1,"px":px,"shown":end}));
-            }
-            visible.push(end);
         }
         placements.push(json!({"label":i+1,"origins":line.glyphs.iter().take(visible.into_iter().max().unwrap_or(0)).map(|g|[g.x,i64::from(g.y_offset)]).collect::<Vec<_>>()}));
+        if let Some(prior) = prior {
+            placements.last_mut().unwrap()["original_origins"] = json!(
+                prior
+                    .glyphs
+                    .iter()
+                    .map(|g| [g.x, i64::from(g.y_offset)])
+                    .collect::<Vec<_>>()
+            );
+        }
         y += 10;
     }
     for row in &bars {

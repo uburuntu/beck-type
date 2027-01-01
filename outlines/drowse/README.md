@@ -34,6 +34,22 @@ glyphry sketch type art.svg --cutout white --hide nap --tabular 0123456789 --sam
 glyphry apply type title.patch
 ```
 
+## Fit the title
+
+```sh
+glyphry optical type --samples spacing.json --proof spacing.png --patch fit.patch
+glyphry spacing type fit.patch --samples spacing.json pairs.html
+```
+
+The first model tightened 37 of the 50 pairs and left little air
+around the I in LITTLE. Reducing the influence of distant edges and
+raising the change threshold left 28 suggestions. The closest gap in
+LT went from 279 to 60 units. TA and ТА went from 255.48 to 64.28.
+SLEEP 08:55 is guarded. The proof compares both versions at 24 and
+64 px. Try applying the proposal on a copy. The replay checks every
+pair again after changing the eyelids. It also checks that the
+[Moon Café](../toovo/) joins and six other manual pairs stay put.
+
 ## Evidence and limits
 
 On 1 January 2027 the local Linux release build at `0bd4c10` took

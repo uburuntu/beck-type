@@ -6,6 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, path::Path};
 
 pub mod clearance;
+pub mod optical;
 pub use clearance::clearance;
 mod distance;
 pub use distance::Relation;

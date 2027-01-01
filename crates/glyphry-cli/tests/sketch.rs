@@ -230,3 +230,173 @@ fn hiding_a_decoration_preserves_positions_and_never_alters_the_patch() {
         fs::read(dir.join("b.patch")).unwrap()
     );
 }
+
+fn optical_project() -> tempfile::TempDir {
+    let root = project();
+    let dir = root.path();
+    let body = r#"
+    <g data-chars="HН" data-width="600"><rect x="40" y="0" width="520" height="700"/></g>
+    <g data-chars="L" data-width="600"><path d="M40 0H140V600H560V700H40Z"/></g>
+    <g data-chars="TТ" data-width="600"><path d="M40 0H560V100H350V700H250V100H40Z"/></g>
+    <g data-chars="I" data-width="100"><rect x="25" y="0" width="50" height="700"/></g>
+    <g data-chars="0" data-width="430"><rect x="50" y="0" width="300" height="700"/></g>
+    "#;
+    fs::write(dir.join("sheet.svg"), sheet(body)).unwrap();
+    fs::write(dir.join("values.json"), r#"{"TL":-10}"#).unwrap();
+    check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "sheet.svg",
+            "--proof",
+            "first.png",
+            "--kern",
+            "values.json",
+            "--patch",
+            "first.json",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "first.json"], 0);
+    root
+}
+
+#[test]
+fn reversible_optical_spacing_respects_manual_values_joins_and_scores() {
+    let root = optical_project();
+    let dir = root.path();
+    let before = fs::read(dir.join("face/outline.json")).unwrap();
+    fs::write(dir.join("list"),r#"[{"text":"LTLT","min_gap":140},{"text":"LH","joins":["LH"]},{"text":"TH0","guard":true},"HH","НН"]"#).unwrap();
+    let args = [
+        "optical",
+        "face",
+        "--samples",
+        "list",
+        "--proof",
+        "advice.png",
+        "--patch",
+        "choices",
+    ];
+    let result = check(dir, &args, 0);
+    assert_eq!(result["proposed"], 1);
+    assert_eq!(result["profiles"]["H"]["left"], 40.);
+    assert_eq!(result["profiles"]["H"]["right"], 40.);
+    assert_eq!(result["profiles"]["H"]["interior"], 0.);
+    let best = &result["suggestions"][0];
+    assert_eq!(best["pair"], "LT");
+    assert_eq!(best["reference"], "HH");
+    assert_eq!(best["target"], 80.);
+    assert_eq!(best["occurrences"], 2);
+    assert_eq!(best["adjustment"], -150);
+    assert_eq!(best["limited"], true);
+    assert_eq!(best["gap_after"], 140.);
+    assert_eq!(
+        result["skipped"],
+        json!({"guarded_label":2,"existing":1,"intentional_join":1,"within_threshold":2})
+    );
+    let line = &result["image"]["placements"][0];
+    assert_eq!(line["origins"][1][0], 450);
+    assert_eq!(line["original_origins"][1][0], 600);
+    assert_eq!(before, fs::read(dir.join("face/outline.json")).unwrap());
+    let choices = fs::read_to_string(dir.join("choices")).unwrap();
+    assert!(!choices.contains("LTLT"));
+    assert_eq!(
+        serde_json::from_str::<Value>(&choices).unwrap()["edits"],
+        json!({"LT":{"before":null,"after":-150}})
+    );
+    assert!(!cli(dir, &args).status.success());
+    check(
+        dir,
+        &[
+            "spacing",
+            "face",
+            "choices",
+            "--samples",
+            "list",
+            "words.html",
+        ],
+        0,
+    );
+    let applied = check(dir, &["apply", "face", "choices"], 0);
+    assert_eq!(applied["sha256"], result["candidate_sha256"]);
+    let rerun = check(
+        dir,
+        &[
+            "optical",
+            "face",
+            "--samples",
+            "list",
+            "--patch",
+            "redundant",
+        ],
+        0,
+    );
+    assert_eq!(rerun["proposed"], 0);
+    assert!(!dir.join("redundant").exists());
+    assert!(!cli(dir, &["apply", "face", "choices"]).status.success());
+}
+
+#[test]
+fn optical_controls_and_scope() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(dir.join("list"), r#"["HH","НН","TH","LT","H0"]"#).unwrap();
+    let run = |flags: &[&str]| {
+        check(
+            dir,
+            &[&["optical", "face", "--samples", "list"], flags].concat(),
+            0,
+        )
+    };
+    let by_gap = run(&["--minimum-only", "--min-gap", "44"]);
+    assert_eq!(by_gap["skipped"]["figures"], 1);
+    for s in by_gap["suggestions"].as_array().unwrap() {
+        assert_eq!(s["gap_after"], 44.);
+    }
+    let chosen = run(&["--target", "120"]);
+    assert!(
+        chosen["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH" && s["adjustment"] == 40)
+    );
+    let single = run(&["--reference", "НН", "--limit", "1"]);
+    assert_eq!(single["proposed"], 1);
+    assert_eq!(single["suggestions"][0]["pair"], "LT");
+    let all = check(
+        dir,
+        &[
+            "optical",
+            "face",
+            "--all-pairs",
+            "--min-gap",
+            "61",
+            "--threshold",
+            "1",
+        ],
+        0,
+    );
+    assert_eq!(all["checked"], 20);
+    for s in all["suggestions"].as_array().unwrap() {
+        assert!(s["gap_after"].as_f64().unwrap() >= 61.);
+        assert_ne!(s["pair"], "TL");
+        let p = s["pair"].as_str().unwrap();
+        assert!(p.is_ascii() || p.chars().all(|c| "ТН".contains(c)));
+    }
+    for extra in [
+        &[][..],
+        &["--reference", "TT"],
+        &["--all-pairs", "--reference", "TТ"],
+        &["--all-pairs", "--threshold", "0"],
+        &["--all-pairs", "--target", "30", "--minimum-only"],
+        &["--all-pairs", "--all-pairs"],
+    ] {
+        assert!(
+            !cli(dir, &[&["optical", "face"][..], extra].concat())
+                .status
+                .success()
+        );
+    }
+}

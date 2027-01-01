@@ -25,6 +25,8 @@ A [board](crates/glyphry/src/outline/prepare/board.rs) resolves the same local c
 
 A [sketch](crates/glyphry/src/outline/sketch.rs) collects local failures after group ownership is established. Its complete path reuses the sheet proposal, verifies the compiled font and checks actual shaping runs. The fallback builds only the successful panels in memory. It returns an explicitly incomplete PNG and no patch or font. [tiny-skia and png](crates/glyphry/THIRD_PARTY.md#png-proofs) draw reopened outlines at Rustybuzz origins without an installed font or browser. Hiding parts only changes the comparison ink.
 
+[Optical advice](crates/glyphry/src/outline/spacing/optical.rs) measures horizontal slices of the final quadratic outlines with Kurbo. A weighted gap supplies a preference. The curve distance engine separately checks each endpoint, and a conservative advance bound limits reductions around narrow neighbours. The first proof uses both compiled layouts. The same conditional pair patch flows through review and approval. No optical setting becomes a hidden build dependency.
+
 The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
 
 [Typed forms](crates/glyphry/src/outline/composition.rs) are specific to a compiled font. The SDK checks candidate spellings against glyph identity, positions and advances. The label editor retains the original input and uses the mapped drawing for pair keys. The [pair scan](crates/glyphry/src/outline/spacing/clearance/pairs.rs) tests the union of both kerning tables. Static outline exports place unadjusted neighbors at nominal advances, so separated ink bounds can rule out close contact cheaply. Only the supported one-script horizontal model uses that shortcut.
@@ -93,6 +95,7 @@ the generated delivery directory.
 | [Prepare strokes and layered SVG objects](outlines/splash/) | `outline::prepare::unite`, `outline::prepare::stage_united` | `prepare --unite`, `--cutout COLOR` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Separate one member of a shared outline and refit adjacent letters | `outline::redraw`, `outline::propose_set`, `outline::Request` | `redraw`, `propose --detach`, `propose --kern` |
+| Compare optical spacing | `outline::spacing::optical::advise` | `optical` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
 | Measure contacts in the current or proposed lettering | `outline::spacing::clearance`, `outline::spacing::clearance::proof` | `clearance`, `clearance --proof` |
 | [Try a pending font](arcade/snail/#try-a-change-before-accepting-it) | `revision::preview_fonts` | `preview --fonts` |

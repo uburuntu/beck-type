@@ -2,7 +2,7 @@ use super::{Path, Value, fs, read, sample_bytes};
 use glyphry::outline::sketch::{Options, is_sketch, review, sketch};
 use std::io::Write;
 
-fn save(path: &Path, bytes: &[u8], refresh: bool) -> Result<(), String> {
+pub(super) fn save(path: &Path, bytes: &[u8], refresh: bool) -> Result<(), String> {
     let parent = path
         .parent()
         .filter(|p| !p.as_os_str().is_empty())

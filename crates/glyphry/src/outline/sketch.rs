@@ -53,6 +53,39 @@ struct Proof {
     patch: Option<Vec<u8>>,
 }
 
+// Spacing edits preserve glyph IDs and outlines. Shape each version
+// independently to show the actual change to each word.
+pub(super) fn compare(
+    before: &[u8],
+    after: Option<&[u8]>,
+    art: &Art,
+    texts: &[String],
+    sizes: &[u16],
+    report: &mut Value,
+) -> Check<Vec<u8>> {
+    let proof = Proof {
+        font: after.unwrap_or(before).to_owned(),
+        art: art.clone(),
+        pairs: BTreeMap::new(),
+        patch: None,
+    };
+    report["status"] = json!(if after.is_some() {
+        "spacing"
+    } else {
+        "unchanged"
+    });
+    report["complete"] = json!(true);
+    print::render(
+        &proof,
+        &[],
+        texts,
+        sizes,
+        None,
+        after.map(|_| before),
+        report,
+    )
+}
+
 fn issues(panels: &[TrialPanel], design: &Design) -> Vec<Value> {
     let mut problems = vec![];
     for panel in panels {
@@ -269,6 +302,7 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
         &samples,
         sizes,
         plain.as_ref(),
+        None,
         &mut report,
     )?;
     source.confirm(dir, &project)?;
@@ -356,6 +390,7 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
         &samples,
         sizes,
         plain.as_ref(),
+        None,
         &mut report,
     )?;
     Ok(Sketch {
