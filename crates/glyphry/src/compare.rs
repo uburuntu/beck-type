@@ -1,6 +1,7 @@
 //! Compare direct default-instance artwork and metrics by Unicode scalar.
 //! Does not compare shaping, instructions, names or unencoded alternates.
 pub mod audition;
+pub mod review;
 mod text;
 use crate::{digest, label::LineMetrics, path::Path, sfnt, web::codes};
 use serde::{Deserialize, Serialize};
@@ -19,7 +20,8 @@ pub struct Changes {
 
 /// Horizontal metrics in font units, in `[before, after]` order.
 /// An unavailable metric is distinct from a measured zero.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
 pub struct MetricChange {
     pub advance: [Option<u16>; 2],
     pub left_side_bearing: [Option<i16>; 2],

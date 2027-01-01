@@ -153,3 +153,14 @@ one embedded TrueType subset per publication. I inspected the four
 Crema pages and two Lintel pages with `pdftoppm -png -scale-to 900`.
 These are synthetic print proofs. Physical printing, language review
 and the decision to keep either design remain open.
+
+## Check a revision
+
+The revised Lintel 1 has a longer foot. Its left bearing moves from 87 to 78 and its advance stays at 545. The [plan](revision.json) names both measurements. Every other mapping, drawing, advance, bearing and line metric must survive. Each [sample](revision-samples.json) must be complete in both fonts and keep the same cluster boundaries, offsets and advances. With the edition replay in `$trial`, run
+
+```sh
+glyphry check "$trial/Lintel/optical/Lintel.ttf" "$trial/Lintel/reopened/Lintel.ttf" outlines/editions/revision.json --samples outlines/editions/revision-samples.json
+python3 -B outlines/editions/regression.py "$trial/Lintel"
+```
+
+[Disposable copies](regression.py) exercise an omitted edit, a missing Ж, a shifted 7, a changed 1 advance inside the approved metric set, altered clipping bounds and a kerning change without a drawing change. When Ж and 1 both break, sample 0 is incomplete, samples 1 and 4 shift by two and one units and the advance check fails independently. Passing the tests does not judge the new shape. Compare the two proofs at reading size.

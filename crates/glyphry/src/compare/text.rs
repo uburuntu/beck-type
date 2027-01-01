@@ -92,55 +92,27 @@ pub fn placement(
     samples: &[impl AsRef<str>],
     options: label::Options<'_>,
 ) -> Result<Placement, String> {
-    if samples.is_empty() {
-        return Err("expected at least one label".into());
-    }
-    let old = sfnt(before)?;
-    let new = sfnt(after)?;
-    let mut a = Face::from_slice(&old, 0).ok_or("invalid baseline")?;
-    let mut b = Face::from_slice(&new, 0).ok_or("invalid candidate")?;
-    if a.units_per_em() != b.units_per_em() {
-        return Err("different units per em".into());
-    }
-    let a =
-        Instance::new(&mut a, before, options.clone()).map_err(|e| format!("before font: {e}"))?;
-    let b = Instance::new(&mut b, after, options).map_err(|e| format!("after font: {e}"))?;
     let mut advances = Vec::with_capacity(samples.len());
     let mut changes = Vec::new();
-    for (index, sample) in samples.iter().enumerate() {
-        let text = sample.as_ref();
-        if text.is_empty() {
-            return Err(format!("sample {index}: expected a nonempty label"));
-        }
-        let shape = |side: &str, instance: &Instance<'_, '_>| {
-            let r = instance
-                .shape(text)
-                .map_err(|err| format!("sample {index} in {side} font: {err}"))?;
-            if r.shaped_missing || !r.unrendered.is_empty() || r.glyphs.is_empty() {
-                return Err(format!(
-                    "sample {index} in {side} font is incomplete. Inspect this label"
-                ));
+    let [left, right] = walk(
+        before,
+        after,
+        samples,
+        options,
+        |index, outcome| match outcome {
+            Outcome::Compared { widths, change } => {
+                advances.push(widths);
+                changes.extend(change);
+                Ok(())
             }
-            Ok(r)
-        };
-        let left = shape("before", &a)?;
-        let right = shape("after", &b)?;
-        let total = |r: &label::Report| r.glyphs.iter().map(|g| i64::from(g.advance)).sum();
-        advances.push([total(&left), total(&right)]);
-        let differences = positions(&left.glyphs, &right.glyphs);
-        if !matches!(&differences, Differences::Aligned { changes } if changes.is_empty()) {
-            changes.push(Sample {
-                index,
-                direction: left.direction,
-                glyph_count: [left.glyphs.len(), right.glyphs.len()],
-                differences,
-            });
-        }
-    }
-    // Empty inspection yields exactly the settings of the prepared instances.
-    // Never depend on a particular label to describe the shared options.
-    let left = a.shape("")?;
-    let right = b.shape("")?;
+            Outcome::Incomplete { before, .. } => {
+                let side = if before { "before" } else { "after" };
+                Err(format!(
+                    "sample {index} in {side} font is incomplete. Inspect this label"
+                ))
+            }
+        },
+    )?;
     let lines = [left.line_metrics, right.line_metrics];
     Ok(Placement {
         before_sha256: left.sha256,
@@ -155,6 +127,78 @@ pub fn placement(
         advances,
         changes,
     })
+}
+
+pub(super) enum Outcome {
+    Compared {
+        widths: [i64; 2],
+        change: Option<Sample>,
+    },
+    Incomplete {
+        before: bool,
+        after: bool,
+    },
+}
+
+// Prepare both shapers once. Callers choose whether to stop on the first
+// missing drawing or keep checking the other labels in a revision.
+pub(super) fn walk(
+    before: &[u8],
+    after: &[u8],
+    samples: &[impl AsRef<str>],
+    options: label::Options<'_>,
+    mut visit: impl FnMut(usize, Outcome) -> Result<(), String>,
+) -> Result<[label::Report; 2], String> {
+    if samples.is_empty() {
+        return Err("expected at least one label".into());
+    }
+    let old = sfnt(before)?;
+    let new = sfnt(after)?;
+    let mut a = Face::from_slice(&old, 0).ok_or("invalid baseline")?;
+    let mut b = Face::from_slice(&new, 0).ok_or("invalid candidate")?;
+    if a.units_per_em() != b.units_per_em() {
+        return Err("different units per em".into());
+    }
+    let a =
+        Instance::new(&mut a, before, options.clone()).map_err(|e| format!("before font: {e}"))?;
+    let b = Instance::new(&mut b, after, options).map_err(|e| format!("after font: {e}"))?;
+    for (index, sample) in samples.iter().enumerate() {
+        let text = sample.as_ref();
+        if text.is_empty() {
+            return Err(format!("sample {index}: expected a nonempty label"));
+        }
+        let shape = |side: &str, instance: &Instance<'_, '_>| {
+            instance
+                .shape(text)
+                .map_err(|err| format!("sample {index} in {side} font: {err}"))
+        };
+        let left = shape("before", &a)?;
+        let right = shape("after", &b)?;
+        let incomplete =
+            |r: &label::Report| r.shaped_missing || !r.unrendered.is_empty() || r.glyphs.is_empty();
+        let (before, after) = (incomplete(&left), incomplete(&right));
+        if before || after {
+            visit(index, Outcome::Incomplete { before, after })?;
+            continue;
+        }
+        let total = |r: &label::Report| r.glyphs.iter().map(|g| i64::from(g.advance)).sum();
+        let differences = positions(&left.glyphs, &right.glyphs);
+        let same = matches!(&differences, Differences::Aligned { changes } if changes.is_empty());
+        visit(
+            index,
+            Outcome::Compared {
+                widths: [total(&left), total(&right)],
+                change: (!same).then_some(Sample {
+                    index,
+                    direction: left.direction,
+                    glyph_count: [left.glyphs.len(), right.glyphs.len()],
+                    differences,
+                }),
+            },
+        )?;
+    }
+    // Empty inspection yields the settings of each prepared instance.
+    Ok([a.shape("")?, b.shape("")?])
 }
 
 #[cfg(test)]

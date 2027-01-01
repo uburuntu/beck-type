@@ -745,6 +745,31 @@ Compare two files with glyphry compare old.ttf Lantern.ttf. An optional
 third argument is a JSON file of exact change sets, such as {"redrawn":["A"]}.
 Omitted groups (added, removed, redrawn, metrics) must be empty.
 
+# Check a revision
+
+    glyphry check old.ttf new.ttf plan.json --samples labels.json
+
+Require the exact drawing, coverage and horizontal metric changes in
+plan.json. Require unchanged line metrics and complete labels with the
+same positions and clusters under default shaping. Pass --samples - for
+a JSON array on stdin. Omit fields that should have no changes.
+
+For a longer foot on 1 with the same advance, an example plan is
+
+    {"version":1,"redrawn":["1"],"metric_details":{"1":{"advance":[545,545],"left_side_bearing":[87,78]}}}
+
+Use added, removed and redrawn arrays of individual characters. Read
+both metric pairs in [before, after] order from glyphry compare. Review
+the measurements before approving them. A metric name alone is never
+enough. For unchanged drawings and metrics use {"version":1}.
+
+A mismatch returns JSON on stdout and exits 1. Compare unexpected and
+missing change sets, wrong_metrics and actual.metric_details. The lists
+incomplete_before, incomplete_after and shifted use zero-based sample
+indices. One missing letter does not suppress other labels. A changed
+kern can move a label even if no direct mapping changed. For alternate
+features or variation settings, also use glyphry compare-text.
+
 # Check two exports
 
     glyphry compare old.ttf new.ttf

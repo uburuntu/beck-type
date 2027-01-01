@@ -41,6 +41,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
+  check OLD NEW PLAN.json --samples FILE  Verify a revision and protected labels together
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -432,7 +433,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
             "skill":{"name":"glyphry","version":SKILL_VERSION},
             "handoffs":glyphry::outline::handoff::FORMATS,
-            "commands":["describe","doctor","guide","skill","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","skill","show","audition","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
@@ -770,6 +771,15 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ),
         ["web-plan", recipe] => glyphry::web::plan(Path::new(recipe)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
+        ["check", old, new, plan, "--samples", file] => {
+            let samples = glyphry::label::sample_texts(&sample_bytes(file)?)?;
+            Ok(json!(glyphry::compare::review::check(
+                &read(old)?,
+                &read(new)?,
+                &read(plan)?,
+                &samples
+            )?))
+        }
         ["compare", old, new, rest @ ..] if rest.len() <= 1 => {
             let report = glyphry::compare::fonts(&read(old)?, &read(new)?)?;
             let mut value = json!(report);
@@ -925,6 +935,7 @@ fn command_help(name: &str) -> Option<String> {
         "sketch" => "# Sketch a sheet",
         "board" | "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
+        "check" => "# Check a revision",
         "compare" | "compare-text" => "# Check two exports",
         "anchors" => "# Attach an existing mark",
         "redraw" => "# Redraw a licensed letter",

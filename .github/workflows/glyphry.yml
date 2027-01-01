@@ -251,6 +251,8 @@ jobs:
         run: python3 -B bindings/python/test_wheel.py "$RUNNER_TEMP"/wheels/*.whl
       - name: Compare two mixed-case designs on unseen words and reopen both
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
+      - name: Verify an intended change and catch independent regressions together
+        run: python3 -B outlines/editions/regression.py "$RUNNER_TEMP/editions/Lintel"
       - name: Test fixed label and column widths at matched x-height
         run: |
           python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"
