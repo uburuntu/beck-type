@@ -164,3 +164,29 @@ python3 -B outlines/editions/regression.py "$trial/Lintel"
 ```
 
 [Disposable copies](regression.py) exercise an omitted edit, a missing Ж, a shifted 7, a changed 1 advance inside the approved metric set, altered clipping bounds and a kerning change without a drawing change. When Ж and 1 both break, sample 0 is incomplete, samples 1 and 4 shift by two and one units and the advance check fails independently. Passing the tests does not judge the new shape. Compare the two proofs at reading size.
+
+## Give close strokes more room
+
+The first optical pass closed the wide triangles well. It could also overcorrect at a deep recess. In [Shoal](../shoal/), the optical estimate for re was 150 units. The nearest curves were 89 units apart. Matching nn pulled the letters 45 units closer and left less than 46 between the strokes. Hand tuning left about 80.
+
+Try `glyphry optical type --method restrained --samples words.json --proof new.png`. It uses the same case and script controls, or your chosen reference. While tightening, it stops when either the optical gap or the nearest curves reach the target. The physical bound is rounded up. A closer pair stays put. Widening still uses the optical estimate. All the earlier safeguards apply. This method is optional.
+
+After both the editions and Shoal replays, run the [comparison](restraint.py) from this folder. Supply a new output directory.
+
+```sh
+python3 -B restraint.py /tmp/editions /tmp/shoal /tmp/restraint
+```
+
+The first test repeats the earlier 600 word settings across the three designs, including the examples used to diagnose overcorrection. Across 2,978 adjacent pairs, both optical methods closed all 114 gaps over 150 units. Standard fitting introduced 223 gaps under 55 units. Restrained fitting introduced none.
+
+Freeze the method and the three proposals. Next try the same 100 new [English](music-en.txt) and 100 new [Russian](music-ru.txt) concert words in each font. They share no words with the earlier lists or spacing samples after case folding. Each face has 1,114 adjacent occurrences. For each occurrence, measure the absolute difference between the closest curve distance and the distance in the hand-tuned version. The last two columns show that mean in font units.
+
+| Design | Optical edits | Restrained edits | Initial gaps over 150 | New gaps under 55, optical | New gaps under 55, restrained | Optical difference | Restrained difference |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Shoal | 1,791 | 412 | 20 | 93 | 0 | 7.32 | 1.47 |
+| Crema | 1,192 | 460 | 45 | 48 | 0 | 7.93 | 2.20 |
+| Lintel | 1,399 | 445 | 34 | 125 | 0 | 7.82 | 2.88 |
+
+Both methods removed all 99 gaps over 150 in the new copy. The hand controls are sparse. Many ordinary pairs therefore reward a method that leaves the initial fit untouched. Neither this measure nor the cutoffs establish a reader preference. Use the music-en.html and music-ru.html sheets for a separate reading trial with fresh readers.
+
+Twenty gaps below 44 units remain across the new settings. For the complete alphabets, the separate opening pass still needs to widen 57 pairs in Crema and 309 in Lintel. Applying those proposals in preview clears both full scans. Shoal starts clear. These extra corrections are excluded from the comparison.

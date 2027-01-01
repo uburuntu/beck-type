@@ -211,6 +211,11 @@ leave the input drawings alone and include a separate UFO fork.
 
 ## Ask for optical spacing
 
+For a less aggressive fit try `--method restrained`. It uses the optical
+target as a minimum on the actual curves when tightening. This protects
+the closest strokes near an open shoulder. [Three comparisons](editions/#give-close-strokes-more-room)
+include the cases where this helps and the narrow pairs left to review.
+
 Once the advances look right in straight and round controls, try words.
 [The Drowse samples](drowse/spacing.json) include a protected price.
 See `glyphry optical --help` for the measurements, limits and controls.

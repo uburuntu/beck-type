@@ -12,7 +12,11 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut samples = None;
     let mut sizes = vec![];
     while let [flag, rest @ ..] = args {
-        if !seen.insert(flag) {
+        let key = match *flag {
+            "--minimum-only" | "--open-tight" => "--method",
+            _ => flag,
+        };
+        if !seen.insert(key) {
             return Err("invalid_arguments".into());
         }
         args = rest;
@@ -39,6 +43,19 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
                         .map_err(|_| format!("choose a whole number for {flag}"))
                 };
                 match *flag {
+                    "--method" => {
+                        options.method = match *value {
+                            "optical" => Method::Optical,
+                            "restrained" => Method::Restrained,
+                            "minimum-gap" => Method::MinimumGap,
+                            "open-tight" => Method::OpenTight,
+                            _ => {
+                                return Err(
+                                    "choose optical, restrained, minimum-gap or open-tight".into(),
+                                );
+                            }
+                        }
+                    }
                     "--samples" => samples = Some(sample_bytes(value)?),
                     "--target" => options.target = Some(number()?),
                     "--review" => pending = Some(super::read(value)?),

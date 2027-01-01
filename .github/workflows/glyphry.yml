@@ -266,6 +266,8 @@ jobs:
           python3 -B outlines/shoal/register.py "$RUNNER_TEMP/shoal"
           python3 -B outlines/shoal/check_register.py "$RUNNER_TEMP/shoal"
           python3 -B outlines/shoal/lookalikes.py "$RUNNER_TEMP/shoal"
+      - name: Check restrained spacing on three faces and a fresh bilingual list
+        run: python3 -B outlines/editions/restraint.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/shoal" "$RUNNER_TEMP/restraint"
       - name: Check the shared edit and 200 unseen words in Shoal
         uses: ./.github/actions/glyphry-review
         with:

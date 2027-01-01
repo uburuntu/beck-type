@@ -611,7 +611,21 @@ curve distance is an independent clearance check in font units.
 By default each pair follows the case and script of its first letter.
 The controls are HH, nn, НН, пп, ΗΗ and ηη, falling back to 14 percent
 of cap height. Set --reference OO or --target 110 to change the goal.
-To compare against distance alone try --minimum-only --min-gap 44.
+To compare against distance alone use --method minimum-gap --min-gap 44.
+
+If straight pairs look good but the fit pulls letters too close to a
+crossbar, try --method restrained. When tightening, stop as soon as
+the optical gap or the physical clearance reaches the reference target.
+For example, if nn sets the target at 105, a pair with 89 units between
+the closest curves will not tighten. Widening follows the usual optical
+rule. Review skipped.already_close and the minimum for each suggestion.
+This still leaves small gaps that were present before fitting.
+
+    glyphry optical type --method restrained --samples labels.json --proof trial.png --patch trial.json
+
+The default method is optical. The earlier --minimum-only and
+--open-tight forms still select minimum-gap and open-tight. Choose
+one method. Use --inherit separately.
 
 The minimum applies to edited pairs. Close neighbours under the change
 threshold can remain as drawn. After accepting a fit, scan it separately.

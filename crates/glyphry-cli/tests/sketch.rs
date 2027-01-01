@@ -1551,3 +1551,64 @@ fn arranging_reserves_space_for_overhangs_and_respects_existing_guides() {
     assert!(String::from_utf8_lossy(&cli(dir, &args).stderr).contains("guides"));
     assert!(!dir.join("stale.svg").exists());
 }
+
+#[test]
+fn restrained_fit_tucks_open_pairs_without_crowding_nearby_strokes() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(dir.join("set"), r#"["HT","TH","LT","TL","HH","НТ","H0"]"#).unwrap();
+    let args = ["optical", "face", "--samples", "set"];
+    let run = |extra: &[&str]| check(dir, &[&args[..], extra].concat(), 0);
+    let legacy = run(&[]);
+    assert_eq!(legacy, run(&["--method", "optical"]));
+    assert!(
+        legacy["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "TH" && s["gap_after"] == 41.)
+    );
+    let fit = run(&["--method", "restrained", "--patch", "adjust"]);
+    assert_eq!(fit["proposed"], 1);
+    assert_eq!(fit["skipped"]["already_close"], 3);
+    assert_eq!(fit["skipped"]["existing"], 1);
+    assert_eq!(fit["skipped"]["figures"], 1);
+    let pair = &fit["suggestions"][0];
+    assert_eq!(pair["pair"], "LT");
+    assert_eq!(pair["target"], 80.);
+    assert_eq!(pair["minimum"], 80);
+    assert_eq!(pair["gap_after"], 80.);
+    assert_eq!(pair["limited"], true);
+    let higher = run(&[
+        "--method",
+        "restrained",
+        "--reference",
+        "HH",
+        "--min-gap",
+        "110",
+    ]);
+    assert_eq!(higher["suggestions"][0]["gap_after"], 110.);
+    let wider = run(&["--method", "restrained", "--target", "120"]);
+    assert!(
+        wider["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH" && s["adjustment"] == 40)
+    );
+    assert_eq!(run(&["--method", "minimum-gap"]), run(&["--minimum-only"]));
+    assert_eq!(run(&["--method", "open-tight"]), run(&["--open-tight"]));
+    for extra in [
+        &["--method", "more"][..],
+        &["--method", "optical", "--open-tight"],
+        &["--minimum-only", "--method", "restrained"],
+        &["--method", "minimum-gap", "--target", "140"],
+        &["--method", "open-tight", "--threshold", "10"],
+    ] {
+        assert!(!cli(dir, &[&args[..], extra].concat()).status.success());
+    }
+    assert_eq!(
+        check(dir, &["apply", "face", "adjust"], 0)["sha256"],
+        fit["candidate_sha256"]
+    );
+}

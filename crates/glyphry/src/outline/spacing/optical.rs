@@ -22,10 +22,19 @@ type Check<T> = Result<T, String>;
 pub enum Method {
     #[default]
     Optical,
+    /// Keep at least the target separation on the actual curves when
+    /// tightening. Leave pairs already closer than the target alone.
+    Restrained,
     /// Fit every eligible pair to its nearest curve distance.
     MinimumGap,
     /// Only widen gaps below the minimum. Include one-unit corrections.
     OpenTight,
+}
+
+impl Method {
+    fn uses_target(self) -> bool {
+        matches!(self, Self::Optical | Self::Restrained)
+    }
 }
 
 /// All lengths are in font units. Supply a target, a two-letter reference,
@@ -248,9 +257,7 @@ fn controls(options: &Options<'_>, model: &Model<'_>) -> Check<Option<f64>> {
     }
     match (options.target, options.reference) {
         (None, None) => Ok(None),
-        _ if options.method != Method::Optical => {
-            Err("clearance methods use --min-gap alone".into())
-        }
+        _ if !options.method.uses_target() => Err("clearance methods use --min-gap alone".into()),
         (Some(value), None) if (1..=500).contains(&value) => Ok(Some(f64::from(value))),
         (None, Some(pair)) => model
             .reference(pair)
@@ -321,7 +328,7 @@ fn suggestions(
         };
         let desired = (target - optical).round() as i16;
         let minimum = options.min_gap.max(item.min_gap);
-        if options.method == Method::Optical && desired.unsigned_abs() < options.threshold {
+        if options.method.uses_target() && desired.unsigned_abs() < options.threshold {
             skip("within_threshold");
             continue;
         }
@@ -331,13 +338,27 @@ fn suggestions(
             continue;
         };
         let desired = match options.method {
-            Method::Optical => desired,
+            Method::Optical | Method::Restrained => desired,
             Method::MinimumGap => -260,
             Method::OpenTight if before + distance::TOUCH >= f64::from(minimum) => {
                 skip("already_clear");
                 continue;
             }
             Method::OpenTight => 0,
+        };
+        // A deep recess can make the optical gap look generous even
+        // when the nearest strokes are already close. Apply the target
+        // as a second floor only on reductions. Using a larger global
+        // min_gap instead would also spread ordinary short pairs apart.
+        let minimum = if options.method == Method::Restrained && desired < 0 {
+            let floor = minimum.max(target.ceil() as u16);
+            if before <= f64::from(floor) + distance::TOUCH {
+                skip("already_close");
+                continue;
+            }
+            floor
+        } else {
+            minimum
         };
         let bound = (i32::from(left.width) * 45 / 100).min(260) as i16;
         // Do not tuck a disconnected detail through its neighbour.
@@ -383,7 +404,7 @@ fn suggestions(
             continue;
         }
         let after_optical = optical + f64::from(delta);
-        if options.method == Method::Optical
+        if options.method.uses_target()
             && (after_optical - target).abs() >= (optical - target).abs()
         {
             skip("clearance_conflict");
@@ -393,12 +414,12 @@ fn suggestions(
             donor: donor.cloned(),
             pair: pair.clone(),
             occurrences: item.occurrences,
-            reference: if options.method != Method::Optical {
+            reference: if !options.method.uses_target() {
                 "minimum_gap"
             } else {
                 reference
             },
-            target: if options.method != Method::Optical {
+            target: if !options.method.uses_target() {
                 f64::from(minimum)
             } else {
                 target
@@ -409,7 +430,7 @@ fn suggestions(
             gap_after: round(after),
             minimum,
             adjustment: delta,
-            limited: if options.method != Method::Optical {
+            limited: if !options.method.uses_target() {
                 delta == -bound
             } else {
                 delta != desired
