@@ -510,10 +510,15 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Ok(json!({"file":dest,"bytes":svg.len(),"repeat":c}))
         }
         ["redraw", dir, "--sheet", dest] => {
-            let data = glyphry::outline::sheet::original(Path::new(dir))?;
+            let (data, edits) = glyphry::outline::sheet::editable(Path::new(dir))?;
             save_svg(dest, &data)?;
+            let next = if edits.independent.is_empty() && edits.outside_sheet.is_empty() {
+                "Keep this file for --from and edit a separate copy"
+            } else {
+                "The raw sheet omits accepted drawings. Keep this project or pack a kit. Use this file for --from and edit a separate copy"
+            };
             Ok(
-                json!({"file":dest,"bytes":data.len(),"next":"Keep this file for --from and edit a separate copy"}),
+                json!({"file":dest,"bytes":data.len(),"independent":edits.independent,"outside_sheet":edits.outside_sheet,"next":next}),
             )
         }
         ["redraw", dir, c, dest, flags @ ..] if matches!(flags, [] | ["--inkscape"]) => {

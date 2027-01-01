@@ -379,7 +379,11 @@ glyphry sketch shop next.svg --from before.svg --strict --proof check.png --patc
 
 Review the changes before applying them. Translating the outer group
 repositions a drawing on the sheet. Translating the path changes the glyph.
-Independent revisions remain separate. A full editor save may rewrite
+Both commands list accepted edits to master drawings under
+`independent` and pages absent from that master under `outside_sheet`.
+The HTML board highlights affected panels. A raw master can still show
+the old zero instead of the one you approved. Keep the project or use
+`pack` to send the whole design. A full editor save may rewrite
 unrelated paths or add unsupported attributes. Test an untouched save first.
 The [Shoal editor trial](shoal/#move-a-path-in-inkscape) does both passes.
 

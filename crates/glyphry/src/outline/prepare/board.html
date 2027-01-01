@@ -32,6 +32,8 @@
   .between { justify-content: space-between }
   .brand { color: var(--red); text-transform: uppercase; letter-spacing: .09em; font-weight: bold }
   .identity { gap: 14px; margin-bottom: 5px }
+  #edits { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--red); background: #f4e6d5 }
+  .tile.hand .row { color: var(--red); background: #f4e6d5 }
   #total { border-left: 1px solid var(--rule); padding-left: 14px }
   #notice { margin-top: 6px; max-width: 100ch }
   button, input, select {
@@ -123,7 +125,9 @@
     main { margin-top: 14px }
     .identity { gap: 4px 9px; font-size: .69rem }
     #download { padding: 0 8px; font-size: .82rem }
-    #total { padding: 0; border: 0 }
+    #edits { margin-top: 12px; padding: 10px 14px; border-left: 3px solid var(--red); background: #f4e6d5 }
+  .tile.hand .row { color: var(--red); background: #f4e6d5 }
+  #total { padding: 0; border: 0 }
     .try { gap: 8px }
     .try label { display: none }
     .try .small { font-size: .7rem }
@@ -148,6 +152,7 @@
     </button>
   </header>
   <p class="small muted" id="notice" hidden></p>
+  <p id="edits" hidden></p>
   <section class="hero" aria-label="Sample">
     <div id="sample"></div>
     <p id="missing" class="small" role="status" hidden></p>
@@ -221,6 +226,15 @@ $("family").textContent = family;
 $("total").textContent = count(panels.length, "drawing") + " · " + count(chars.size, "character");
 $("notice").hidden = !notice;
 $("notice").textContent = notice || "";
+const hand = new Set(data.independent.flatMap(s => [...s]));
+const changed = p => [...p.group].some(c => hand.has(c));
+const edits = [];
+if (hand.size) edits.push("Independent edits · " + data.independent.join(" / "));
+if (data.outside_sheet.length) edits.push("Stored separately · " + data.outside_sheet.join(" / "));
+if (edits.length) {
+  $("edits").hidden = false;
+  $("edits").textContent = edits.join("   ·   ") + ". This view shows the raw master. Keep the project or pack an editable kit to retain those drawings.";
+}
 $("page").textContent = "Page " + pageTop + " to " + bottom;
 $("cap").textContent = "Cap " + capY;
 $("baseline").textContent = "Baseline " + baseline;
@@ -329,7 +343,7 @@ function drawing(p, box, guides) {
 }
 const label = p => [...p.group].join(" · ");
 const flags = p => p.outside.map(edge => ({top:"↑", bottom:"↓", left:"←", right:"→"})[edge]).join("");
-const describe = p => [...p.group].map(c => c + " " + code(c)).join(" · ") + " · Advance " + p.advance +
+const describe = p => (changed(p) ? "Hand edit stored separately · " : "") + [...p.group].map(c => c + " " + code(c)).join(" · ") + " · Advance " + p.advance +
   (p.outside.length ? " · Check " + p.outside.join(" and ") : "");
 const outside = panels.filter(p => p.outside.length);
 $("suggestion").hidden = !outside.some(p => p.excess.top || p.excess.bottom) || !data.suggested_page;
@@ -348,14 +362,14 @@ function zoom() {
 }
 function tile(p) {
   const button = document.createElement("button");
-  button.className = "tile" + (p.outside.length ? " outside" : "");
+  button.className = "tile" + (changed(p) ? " hand" : "") + (p.outside.length ? " outside" : "");
   button.title = describe(p);
   button.setAttribute("aria-label", button.title);
   button.setAttribute("aria-haspopup", "dialog");
   button.tabIndex = p === active ? 0 : -1;
   const head = document.createElement("span"), name = document.createElement("b"), value = document.createElement("code");
   head.className = "row between";
-  name.textContent = label(p) + " " + flags(p);
+  name.textContent = label(p) + " " + flags(p) + (changed(p) ? " *" : "");
   value.className = p.outside.length ? "" : "muted";
   value.textContent = p.advance;
   head.append(name, value);
@@ -473,7 +487,7 @@ $("download").onclick = () => {
   const w = parseInt(grid.style.getPropertyValue("--cell")), h = Math.ceil(box.height * drawingWidth / box.width) + 30;
   const width = w * cols, height = h * Math.ceil(shown.length / cols);
   const sheet = svg("svg", {width, height, viewBox: [0, 0, width, height].join(" "), "font-family": "sans-serif", "font-size": 14});
-  sheet.append(svg("title", {}, family), svg("desc", {}, notice), svg("rect", {width, height, fill: paper}));
+  sheet.append(svg("title", {}, family), svg("desc", {}, [notice, $("edits").textContent].filter(Boolean).join(" ")), svg("rect", {width, height, fill: paper}));
   shown.forEach((p, i) => {
     const g = svg("g", {transform: "translate(" + (i % cols * w) + " " + (Math.floor(i / cols) * h) + ")"});
     const face = drawing(p, box, $("guides").checked);

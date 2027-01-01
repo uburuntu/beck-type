@@ -59,6 +59,39 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
     })
 }
 
+type Panels<'a> = BTreeMap<char, (&'a String, &'a prepare::Panel)>;
+
+pub(super) fn prepare_master(
+    art: &super::Source,
+    cache: &mut prepare::PageCache,
+) -> Check<BTreeMap<String, prepare::Panel>> {
+    match &art.design.sheet {
+        Some(spec) => cache.sheet(art.design.page, &art.files[FILE], spec.cutout.as_deref()),
+        None => Ok(BTreeMap::new()),
+    }
+}
+
+pub(super) fn panels(prepared: &BTreeMap<String, prepare::Panel>) -> Panels<'_> {
+    let mut result = BTreeMap::new();
+    for (group, panel) in prepared {
+        for c in group.chars() {
+            result.insert(c, (group, panel));
+        }
+    }
+    result
+}
+
+pub(super) fn independent(
+    art: &super::Source,
+    group: &str,
+    file: &str,
+    panels: &Panels<'_>,
+) -> bool {
+    panels
+        .get(&group.chars().next().unwrap())
+        .is_some_and(|(key, p)| group != *key || art.files[file] != p.page.svg)
+}
+
 /// Identify independent artwork by exact source bytes, even when a hand
 /// edit happens to produce the same contours or metrics as the master.
 pub(crate) fn groups(
@@ -66,22 +99,13 @@ pub(crate) fn groups(
     cache: &mut prepare::PageCache,
 ) -> Check<Vec<serde_json::Value>> {
     let art = &proof.source;
-    let mut panels = BTreeMap::new();
-    let prepared;
-    let master = art.design.sheet.as_ref();
-    if let Some(spec) = master {
-        prepared = cache.sheet(art.design.page, &art.files[FILE], spec.cutout.as_deref())?;
-        for (group, panel) in &prepared {
-            for c in group.chars() {
-                panels.insert(c, (group, panel));
-            }
-        }
-    }
+    let prepared = prepare_master(art, cache)?;
+    let panels = panels(&prepared);
     let mut groups = vec![];
     for (group, file) in &art.design.drawings.0 {
         let c = group.chars().next().unwrap();
         let panel = panels.get(&c);
-        let separate = panel.is_some_and(|(key, p)| group != *key || art.files[file] != p.page.svg);
+        let separate = independent(art, group, file, &panels);
         let tile = &proof.glyphs[&c];
         let before = proof.previous.as_ref().and_then(|glyphs| glyphs.get(&c));
         let extra: String = group

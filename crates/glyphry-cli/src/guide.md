@@ -214,6 +214,11 @@ on revisions. Combine those options with either output mode.
 
     glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --patch first.json
     glyphry apply lamps first.json
+
+In the redraw report check independent for edits and outside_sheet for pages
+stored separately. Raw SVG exports omit those changes. The HTML board
+highlights affected groups. Pack the project for a complete handoff.
+
     glyphry redraw lamps --sheet before.svg
     glyphry sketch lamps --proof accepted.png --samples words.json
 

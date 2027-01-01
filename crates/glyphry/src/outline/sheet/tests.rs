@@ -429,6 +429,12 @@ fn extending_a_changed_part_preserves_independent_neighbors() {
     apply(&dir, &data).unwrap();
     assert_eq!(fs::read_to_string(file).unwrap(), hand);
     let kit = outline::handoff::pack(&dir).unwrap();
+    let (copy, edits) = super::editable(&dir).unwrap();
+    assert_eq!(copy, joined);
+    assert_eq!(edits.independent, ["I"]);
+    assert!(edits.outside_sheet.is_empty());
+    let board = outline::prepare::board(&dir, None, None).unwrap();
+    assert_eq!(board.report["independent"], kit.report["independent"]);
     assert_eq!(kit.report["independent"], json!(["I"]));
     assert_eq!(kit.report["regenerated"], 1);
 }

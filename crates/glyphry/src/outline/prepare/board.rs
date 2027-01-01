@@ -28,6 +28,7 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
     let design = &source.design;
     let page = design.page;
     let original = design.sheet.as_ref();
+    let exceptions = crate::outline::sheet::exceptions(&source)?;
     let svg = svg
         .or_else(|| original.map(|_| source.files[crate::outline::sheet::FILE].as_str()))
         .ok_or("supply a new sheet or apply one first")?;
@@ -83,7 +84,7 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
             bottom.max((b.y1 - 1e-6).ceil() as i32),
         ]
     });
-    let report = json!({"family":project.family,"top":top,"bottom":bottom,"baseline":page.baseline,"cap":design.cap_height,"space":design.space,"suggested_page":recommended,"panels":report,"sheet_sha256":digest(svg.as_bytes())});
+    let report = json!({"independent":exceptions.independent,"outside_sheet":exceptions.outside_sheet,"family":project.family,"top":top,"bottom":bottom,"baseline":page.baseline,"cap":design.cap_height,"space":design.space,"suggested_page":recommended,"panels":report,"sheet_sha256":digest(svg.as_bytes())});
     let mut data = report.clone();
     data["notice"] = json!(notice.trim());
     data["panels"] = Value::Array(panels);

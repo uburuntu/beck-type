@@ -299,6 +299,46 @@ pub fn original(dir: &Path) -> Check<String> {
     Ok(source.files[FILE].clone())
 }
 
+/// Source pages that a raw master alone cannot reproduce. A later
+/// independent edit may differ in bytes even if it renders identically.
+#[derive(Default, Serialize)]
+pub struct Exceptions {
+    pub independent: Vec<String>,
+    pub outside_sheet: Vec<String>,
+}
+
+pub(super) fn exceptions(source: &Source) -> Check<Exceptions> {
+    let mut result = Exceptions::default();
+    if source.design.sheet.is_none() {
+        return Ok(result);
+    }
+    let mut cache = prepare::PageCache::default();
+    let prepared = proof::prepare_master(source, &mut cache)?;
+    let panels = proof::panels(&prepared);
+    for (group, file) in &source.design.drawings.0 {
+        if proof::independent(source, group, file, &panels) {
+            result.independent.push(group.clone());
+        } else if !panels.contains_key(&group.chars().next().unwrap()) {
+            result.outside_sheet.push(group.clone());
+        }
+    }
+    Ok(result)
+}
+
+/// Copy the original alongside a list of accepted drawings stored separately.
+pub fn editable(dir: &Path) -> Check<(String, Exceptions)> {
+    let p = project(dir)?;
+    let source = Source::load(dir, &p)?;
+    let svg = source
+        .files
+        .get(FILE)
+        .filter(|_| source.design.sheet.is_some())
+        .ok_or("no sheet yet. Use propose DIR --sheet ART.svg")?;
+    let edits = exceptions(&source)?;
+    source.confirm(dir, &p)?;
+    Ok((svg.clone(), edits))
+}
+
 /// Propose a first sheet or a revision of the provided previous copy.
 /// The cutout color is inherited on revisions. New characters may join
 /// the project's tabular set. Other widths and local edits are protected.
