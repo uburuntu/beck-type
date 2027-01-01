@@ -137,3 +137,19 @@ size and one pixel higher. Every increase pushed a line over the rule.
 Use 43 px for both Crema editions and 35 px for both Lintel editions to
 keep the setting consistent. These limits depend on the copy. The trial
 measures fit, leaving perceived size and legibility to reviewers.
+
+## Typeset the editions
+
+Run `python3 -B print.py /path/to/new-folder` after frame.py. Inspect
+the HTML or PDFs in print/. Keep them local. Each uses the smaller
+of the two language limits for the whole series. The sixteen labels
+use four original illustrations. The two journal indexes use one
+architectural study per caption.
+
+Chromium selected the intended custom font for 96 label elements and
+40 journal elements. Each text box stayed inside its container. All
+sixteen prices occupied the same width. With Poppler, `pdffonts` showed
+one embedded TrueType subset per publication. I inspected the four
+Crema pages and two Lintel pages with `pdftoppm -png -scale-to 900`.
+These are synthetic print proofs. Physical printing, language review
+and the decision to keep either design remain open.

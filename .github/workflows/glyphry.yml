@@ -249,7 +249,9 @@ jobs:
       - name: Compare two mixed-case designs on unseen words and reopen both
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
       - name: Test fixed label and column widths at matched x-height
-        run: python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"
+        run: |
+          python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"
+          python3 -B outlines/editions/print.py "$RUNNER_TEMP/editions"
       - name: Set 1000 synthetic name cards in Chromium and FreeType
         run: python3 -B outlines/editions/languages/study.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/cards"
       - name: Interpolate Stave and reopen the Designspace in fontmake
