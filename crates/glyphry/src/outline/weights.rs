@@ -11,6 +11,7 @@ use std::{
 mod align;
 mod check;
 mod proof;
+pub mod review;
 
 type Check<T> = Result<T, String>;
 const CUTS: [(u16, &str); 4] = [

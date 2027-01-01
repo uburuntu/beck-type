@@ -103,3 +103,27 @@ The [endpoint test](../endpoints.py) compares every mapping at 16, 28, 44
 and 96 px in Regular and Bold. It checks bitmap origins, dimensions, advance
 and all coverage bytes. All 336 readings now match on Linux. This test
 does not predict hinted rendering or compare the appearance of other cuts.
+
+## Inspect corresponding points
+
+Before applying either sheet, run the first command on two valid SVGs and
+an outline project with the intended page. For the accepted Stave projects
+above, use the second command.
+
+```sh
+glyphry masters type --sheets light.svg heavy.svg --proof draft.html
+glyphry masters "$trial/Regular" "$trial/Bold" --proof accepted.html
+```
+
+Pick a contour, then a command or an endpoint. The centre shows the
+interpolated shape or an overlay if the two lists disagree. Look for a
+joint that spills past a stem, a counter that closes or a point travelling
+towards the wrong corner. The raw sheet comparison ignores separate page
+edits. Repeat on the projects before exporting.
+
+The tool checks 25%, 50% and 75% without compiling. Its report includes
+any starting point and straight-line adjustments made on staged copies.
+An issue at an endpoint includes the contour, command and local position
+where the command lists first diverged. Examine nearby points too. All
+41 Stave characters besides space passed this check. The [browser
+replay](check.py) tried each at five positions at phone and desktop widths.

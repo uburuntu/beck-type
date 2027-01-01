@@ -3,6 +3,7 @@
 import json
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import uharfbuzz as hb
 from draw import draw, run
@@ -125,10 +126,50 @@ def verify(root):
         print(w, [tag for tag, _ in versions], "passed")
 
 
+def correspondence(root, chrome):
+    with TemporaryDirectory() as tmp:
+        dest = Path(tmp) / "commands.html"
+        report = run("masters", root / "Regular", root / "Bold", "--proof", dest)
+        assert report["checked"] == 41 and report["matches"]
+        page = chrome.new_page(offline=True)
+        errors = []
+        page.on("pageerror", lambda error: errors.append(error))
+        page.goto(dest.as_uri())
+        for width in (320, 1024):
+            page.set_viewport_size({"width": width, "height": 850})
+            changed = page.evaluate("""() => {
+              const letters = document.getElementById('letter');
+              const slider = document.getElementById('percent');
+              const between = document.querySelector('figure:nth-child(2) svg');
+              const paths = new Set();
+              for (const option of letters.options) {
+                letters.value=option.value;
+                letters.dispatchEvent(new Event('change'));
+                if(slider.disabled || document.documentElement.scrollWidth>innerWidth) throw Error('layout');
+                for (const value of [0,25,50,75,100]) {
+                  slider.value=value;
+                  slider.dispatchEvent(new Event('input'));
+                  const d=between.querySelector('path:last-of-type').getAttribute('d');
+                  if(!d || d.includes('NaN'))throw Error('missing outline');
+                  paths.add(d);
+                }
+              }
+              return paths.size;
+            }""")
+            assert changed > 41
+        page.locator('figure:first-child .node[data-step="1"]').first.dispatch_event(
+            "click"
+        )
+        assert page.locator("#command").input_value() == "1"
+        assert not errors, errors
+        page.close()
+
+
 def browser(root):
     out = root / "Cuts"
     with sync_playwright() as playwright:
         chrome = playwright.chromium.launch()
+        correspondence(root, chrome)
         page = chrome.new_page(viewport={"width": 1310, "height": 956})
         page.goto((out / "weights.html").as_uri())
         page.evaluate("document.fonts.ready")

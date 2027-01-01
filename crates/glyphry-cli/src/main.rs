@@ -35,6 +35,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
   sizes TEXT_DIR DISPLAY_DIR NEW_DIR [--samples FILE] [--tnum]  Interpolate optical sizes from 12 to 72 pt
+  masters FIRST_DIR SECOND_DIR [--proof NEW.html]  Check correspondence before family export
+  masters DIR --sheets FIRST.svg SECOND.svg [--cutout COLOR] [--proof NEW.html]
   weights REGULAR_DIR BOLD_DIR NEW_DIR [--samples FILE] [--tnum]  Export four cuts, variable font and editable UFOs
   repeat DIR CHAR ALT.svg [CHAR ALT.svg ...] [--remove CHAR] [--review PATCH]  Alternate repeated letters
   sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
@@ -484,7 +486,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
             "skill":{"name":"glyphry","version":SKILL_VERSION},
             "handoffs":glyphry::outline::handoff::FORMATS,
-            "commands":["describe","doctor","guide","skill","show","audition","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","skill","show","audition","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","masters","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
@@ -542,6 +544,40 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["bearings", dir, svg, flags @ ..] => optical::fit(Path::new(dir), svg, flags),
+        ["masters", first, args @ ..] => {
+            use glyphry::outline::weights::review;
+            let (args, dest) = match args {
+                [rest @ .., "--proof", path] if !path.starts_with("--") => {
+                    (rest, Some(Path::new(path)))
+                }
+                _ => (args, None),
+            };
+            if dest.is_some_and(|p| p.extension().is_none_or(|e| e != "html")) {
+                return Err("choose a new HTML proof".into());
+            }
+            let html = dest.is_some();
+            let result = match args {
+                [other] if !other.starts_with("--") => {
+                    review::projects(Path::new(first), Path::new(other), html)?
+                }
+                ["--sheets", a, b, opts @ ..] => {
+                    let cutout = match opts {
+                        [] => None,
+                        ["--cutout", color] => Some(*color),
+                        _ => return Err("invalid_arguments".into()),
+                    };
+                    let svg = |file: &str| {
+                        String::from_utf8(read(file)?).map_err(|_| "expected UTF-8 SVG".to_owned())
+                    };
+                    review::sheets(Path::new(first), &svg(a)?, &svg(b)?, cutout, html)?
+                }
+                _ => return Err("invalid_arguments".into()),
+            };
+            if let (Some(path), Some(page)) = (dest, result.html) {
+                sketch::save(path, page.as_bytes(), false)?;
+            }
+            Ok(result.report)
+        }
         [
             command @ ("weights" | "sizes"),
             regular,
@@ -996,7 +1032,7 @@ fn command_help(name: &str) -> Option<String> {
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
         "bearings" => "# Set sidebearings",
-        "sizes" | "weights" => "# Interpolate a family",
+        "masters" | "sizes" | "weights" => "# Interpolate a family",
         "sweep" => "# Compare several SVG edits",
         "detail" => "# Check detail at use size",
         "repeat" => "# Give repeated letters alternatives",

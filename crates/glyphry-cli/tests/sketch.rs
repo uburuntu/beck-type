@@ -713,6 +713,18 @@ fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handof
     fail("A U+0041");
     square("two", "M590 650H50V50H590Z");
     fail("wght 550");
+    let matched = check(
+        root,
+        &["masters", "one", "two", "--proof", "collapsed.html"],
+        1,
+    );
+    assert_eq!(matched["issues"][0]["stage"], "interpolation");
+    assert!(
+        matched["issues"][0]["message"]
+            .as_str()
+            .unwrap()
+            .contains("50%")
+    );
     let bad_sizes = cli(root, &["sizes", "one", "two", "sizes"]);
     assert!(!bad_sizes.status.success());
     assert!(String::from_utf8_lossy(&bad_sizes.stderr).contains("opsz 42"));
@@ -1625,8 +1637,11 @@ fn family_aligns_only_staged_straight_lines_and_unique_starts() {
         check(root, &["init", dir, "Column", "--outline"], 0);
         fs::write(root.join(dir).join("art/A.svg"),format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="{path}"/></svg>"#)).unwrap();
     }
+    let dry = check(root, &["masters", "one", "two"], 0);
+    assert_eq!(dry["matches"], true);
     for command in ["weights", "sizes"] {
         let result = check(root, &[command, "one", "two", command], 0);
+        assert_eq!(result["alignment"], dry["alignment"]);
         assert_eq!(result["alignment"].as_array().unwrap().len(), 1);
         let change = &result["alignment"][0];
         assert_eq!(change["character"], "A");
@@ -1640,4 +1655,61 @@ fn family_aligns_only_staged_straight_lines_and_unique_starts() {
             );
         }
     }
+}
+
+#[test]
+fn review_draft_masters_before_export_and_keep_every_problem_visible() {
+    let root = project();
+    let dir = root.path();
+    let square = ink("HН", 50);
+    let triangle = r#"<g data-chars="HН" data-width="420"><path d="M50 20L350 690H50Z"/></g>"#;
+    fs::write(
+        dir.join("left.svg"),
+        sheet(&(square.clone() + &ink("D", 60) + &ink("Z", 50))),
+    )
+    .unwrap();
+    fs::write(
+        dir.join("right.svg"),
+        sheet(&(triangle.to_owned() + &ink("E", 60) + &ink("Z", 90))),
+    )
+    .unwrap();
+    let args = [
+        "masters",
+        "face",
+        "--sheets",
+        "left.svg",
+        "right.svg",
+        "--proof",
+        "inspect.html",
+    ];
+    let report = check(dir, &args, 1);
+    assert_eq!(report["checked"], 5);
+    assert_eq!(report["matches"], false);
+    let issues = report["issues"].as_array().unwrap();
+    assert_eq!(issues.len(), 4);
+    for ch in ["H", "Н"] {
+        let row = issues.iter().find(|row| row["character"] == ch).unwrap();
+        assert_eq!(row["stage"], "structure");
+        assert_eq!(row["at"]["contour"], 1);
+        assert_eq!(row["at"]["endpoints"][1]["kind"], "end");
+        assert_eq!(
+            row["at"]["endpoints"][1]["svg"].as_array().unwrap().len(),
+            2
+        );
+    }
+    assert_eq!(issues.iter().filter(|r| r["stage"] == "missing").count(), 2);
+    let html = fs::read_to_string(dir.join("inspect.html")).unwrap();
+    assert!(html.contains("Master comparison"));
+    assert!(!html.contains("@@DATA@@"));
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(fs::read_to_string(dir.join("inspect.html")).unwrap(), html);
+    assert!(!dir.join("face/Morning.ttf").exists());
+    fs::write(
+        dir.join("right.svg"),
+        sheet(&(square + &ink("D", 60) + &ink("Z", 90))),
+    )
+    .unwrap();
+    let revised = check(dir, &args[..5], 0);
+    assert_eq!(revised["matches"], true);
+    assert_ne!(report["source_sha256"][1], revised["source_sha256"][1]);
 }

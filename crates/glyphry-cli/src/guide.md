@@ -1209,6 +1209,28 @@ and shape substitutions in place. Check the result in context.
 
 # Interpolate a family
 
+Check two sheets before applying either of them. Use a project with
+the intended page grid. Resolve any invalid panels with sketch first.
+
+    glyphry masters type --sheets light.svg heavy.svg --proof points.html
+    glyphry masters regular bold --proof accepted.html
+
+The first command compares only the supplied artwork. It applies the
+same --cutout color to both sheets if requested. The second compares
+two accepted projects including independent pages, paired adjustments
+and family settings. Neither calls Python or writes font files.
+
+The JSON lists automatic alignment, the first unresolved difference
+per affected character and three intermediate checks where commands
+match. For structure issues, at gives a one-based contour and command
+including the initial move. Each endpoint gives the command type and
+local SVG coordinates. End denotes a shorter contour. The proof shows
+both sets of points and either a slider or an overlay. A mismatch
+returns status 1 with JSON on stdout and the requested proof. Check
+summary for other issues. Missing visuals, rights changes or malformed
+sheets may instead prevent the comparison. Family export still verifies
+the compiled cuts and features.
+
     glyphry sizes text display new-sizes --samples titles.json
 
 Draw a small text master at 12 pt and a display master at 72 pt.
