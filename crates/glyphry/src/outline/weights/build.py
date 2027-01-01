@@ -14,7 +14,7 @@ from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 from fontTools.ufoLib import UFOWriter
 from fontTools.varLib import build
-from fontTools.varLib.instancer import instantiateVariableFont
+from fontTools.varLib.instancer import OverlapMode, instantiateVariableFont
 
 
 def names(font, family, style, weight):
@@ -202,7 +202,15 @@ def main():
     # promoted to 1.3 by varLib can still have 1.0 fields in memory.
     variable = TTFont(root / "Variable.ttf", recalcTimestamp=False, lazy=False)
     for weight, style in cuts:
-        font = instantiateVariableFont(variable, {tag: weight}, static=True)
+        # Every static cut is checked for intersections. Do not mark
+        # these simple contours as overlapping, which changes FreeType
+        # rasterization even at the exact master coordinates.
+        font = instantiateVariableFont(
+            variable,
+            {tag: weight},
+            static=True,
+            overlap=OverlapMode.KEEP_AND_DONT_SET_FLAGS,
+        )
         names(font, family, style, weight if tag == "wght" else 400)
         font.save(root / (style + ".ttf"))
 

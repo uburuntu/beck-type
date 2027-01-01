@@ -10,6 +10,7 @@ from [CI](../../.github/workflows/glyphry.yml) and a new destination
 ```sh
 trial=$(mktemp -d)/stave
 python3 -B outlines/stave/draw.py "$trial"
+python3 -B outlines/endpoints.py "$trial" Stave Cuts
 python3 -m venv "$trial/tools"
 other="$trial/tools/bin/python"
 "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
@@ -88,3 +89,17 @@ This is a one-way handoff of quadratic outlines. Keep the accompanying
 RIGHTS.txt with the fork. The event, text and use are synthetic. No
 independent design review, professional endorsement or later adoption
 has been recorded.
+
+## Reopen both ends of the axis
+
+The glyph coordinates and advances matched, but FreeType produced different
+pixels in 319 of 336 unhinted comparisons between the standalone masters
+and the matching family cuts. FontTools normally marks static instances as
+potentially overlapping. This changed rasterization. The compiler now
+preserves the existing flags. The exporter separately checks each cut for
+actual contour intersections before handing it back.
+
+The [endpoint test](../endpoints.py) compares every mapping at 16, 28, 44
+and 96 px in Regular and Bold. It checks bitmap origins, dimensions, advance
+and all coverage bytes. All 336 readings now match on Linux. This test
+does not predict hinted rendering or compare the appearance of other cuts.
