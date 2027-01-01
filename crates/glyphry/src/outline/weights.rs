@@ -18,7 +18,7 @@ const CUTS: [(u16, &str); 4] = [
     (600, "Semibold"),
     (700, "Bold"),
 ];
-const TEST: [u16; 7] = [400, 475, 500, 550, 600, 625, 700];
+pub(crate) const TEST: [u16; 7] = [400, 475, 500, 550, 600, 625, 700];
 const DIGITS: &str = "0123456789";
 
 struct Master<'a> {

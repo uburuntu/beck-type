@@ -1085,3 +1085,28 @@ and two UFOs are an independent editable fork containing the compiled
 quadratic shapes, advances, native kerning, anchors and figure alternates.
 They lose SVG construction, sharing and proposal history. Edit that fork
 in a UFO editor and rebuild with fontmake. Changes there do not flow back.
+
+# Original web kit
+
+For your original private SVG outline projects only. Keep licensed inputs
+on the OFL route. Ask the owner to supply attribution, intended_use and
+terms as three nonblank strings in terms.json. Use the complete terms
+for local TTF production and the intended WOFF2 use.
+
+    glyphry web-review regular terms.json > review.json
+
+For a variable face append --bold bold and optionally --tnum before the
+redirection. Give the exact record to the owner for review. It starts
+with approved set to false. Only the owner or an authorized representative
+should change that value to true, keeping everything else intact. Store
+their approved copy separately. This records a decision. Glyphry cannot
+verify authority or interpret legal terms.
+
+    glyphry web-original regular approval.json new-kit
+    glyphry web-check new-kit --approval approval.json
+
+Repeat --bold bold on web-original for a variable face. A new revision
+needs a fresh review. Keep the source project private and unchanged.
+Keep approval.json and base.ttf private too. Review web/ locally. It
+includes the complete web font, CSS, test page and TERMS.txt. Observe
+the stated scope and obtain separate permission before publishing.

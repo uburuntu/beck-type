@@ -27,8 +27,8 @@ pub(super) struct Design {
     pub icon_names: BTreeMap<char, String>,
 }
 
-pub(super) struct Source {
-    pub design: Design,
+pub(crate) struct Source {
+    pub(super) design: Design,
     pub settings: Vec<u8>,
     pub manifest: Vec<u8>,
     pub files: BTreeMap<String, String>,

@@ -12,7 +12,7 @@ pub mod prepare;
 mod proof;
 pub mod sheet;
 pub mod sketch;
-mod source;
+pub(crate) mod source;
 pub mod spacing;
 mod svg;
 mod verify;
@@ -69,7 +69,7 @@ use serde_json::{Value, json};
 use source::Source;
 use std::path::Path;
 
-fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
+pub(crate) fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
     compile_drawings(p, &source.design, &source.drawings()?)
 }
 

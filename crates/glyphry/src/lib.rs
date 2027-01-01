@@ -345,6 +345,10 @@ fn start(dir: &Path, family: &str, draft: Option<family::Draft>) -> Result<Value
     })
 }
 
+const DRAFT_NOTICE: &[u8] =
+    b"Private design draft. Ownership and permission for distribution have not been established.\n";
+const DRAFT_COPYRIGHT: &str = "Private draft. Rights unverified.";
+
 fn start_with(
     dir: &Path,
     family: &str,
@@ -352,8 +356,8 @@ fn start_with(
     seed: impl FnOnce(&Path) -> Result<&'static str, String>,
 ) -> Result<Value, String> {
     start_project(dir, family, |stage| {
-        let rights=b"Private design draft. Ownership and permission for distribution have not been established.\n";
-        let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":"Private draft. Rights unverified.","notice_sha256":digest(rights)});
+        let rights = DRAFT_NOTICE;
+        let project = json!({"family":family,"kind":kind,"required":" ","tabular":"","draft":true,"copyright":DRAFT_COPYRIGHT,"notice_sha256":digest(rights)});
         write(stage, "RIGHTS.txt", rights)?;
         write(
             stage,

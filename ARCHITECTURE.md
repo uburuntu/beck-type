@@ -109,6 +109,7 @@ the generated delivery directory.
 | Compare actual glyph placement | `compare::placement` | `compare-text` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
 | Measure, deliver and revise a web kit | `web::plan`, `web::export`, `web::update` | `web-plan`, `web`, `web-update` |
+| Review owner-supplied terms and prepare an original outline kit | `web::original::{review, export, verify}` | `web-review`, `web-original`, `web-check` |
 | Check the isolated Python environment | `doctor` | `doctor` |
 
 Use `cargo doc --locked -p glyphry --no-deps` for the API and a tested

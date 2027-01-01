@@ -26,6 +26,9 @@ const HELP: &str = "Usage: glyphry COMMAND
   pack DIR NEW.html                Keep editable outline sources with an offline type tester
   pack DIR --source NEW.json       Save just the editable outline handoff
   unpack HANDOFF NEW_DIR           Restore from pack HTML or JSON and verify the rebuilt TTF
+  web-review DIR TERMS.json [--bold DIR] [--tnum]  Prepare unapproved original web terms
+  web-original DIR APPROVAL.json NEW_DIR [--bold DIR]  Build an owner-approved local kit
+  web-check KIT [--approval FILE]  Reopen an original web kit and check its contents
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
@@ -394,7 +397,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","attach","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -638,6 +641,27 @@ fn run(args: &[&str]) -> Result<Value, String> {
             glyphry::outline::handoff::unpack(&read(file)?, Path::new(dir))
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
+        ["web-review", dir, terms, flags @ ..] => {
+            let (bold, tnum) = match flags {
+                [] => (None, false),
+                ["--bold", other] => (Some(Path::new(other)), false),
+                ["--bold", other, "--tnum"] => (Some(Path::new(other)), true),
+                _ => return Err("invalid_arguments".into()),
+            };
+            glyphry::web::original::review(Path::new(dir), bold, tnum, &read(terms)?)
+        }
+        ["web-original", dir, approval, dest, flags @ ..] => {
+            let bold = match flags {
+                [] => None,
+                ["--bold", other] => Some(Path::new(other)),
+                _ => return Err("invalid_arguments".into()),
+            };
+            glyphry::web::original::export(Path::new(dir), bold, &read(approval)?, Path::new(dest))
+        }
+        ["web-check", kit, "--approval", file] => {
+            glyphry::web::original::verify(Path::new(kit), Some(&read(file)?))
+        }
+        ["web-check", kit] => glyphry::web::original::check(Path::new(kit)),
         ["web-update", recipe, project, chars, dest] => glyphry::web::update(
             Path::new(recipe),
             Path::new(project),
@@ -781,6 +805,7 @@ fn command_help(name: &str) -> Option<String> {
         return None;
     }
     let topic = match name {
+        "web-review" | "web-original" | "web-check" => "# Original web kit",
         "web-plan" | "web" | "web-update" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "kern" | "spacing" => "# Adjust pairs",
