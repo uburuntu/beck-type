@@ -1,0 +1,60 @@
+# Drowse
+
+A sleepy cat alphabet for English and Russian titles. The ears sit on a
+few broad strokes, with two white cuts for eyelids. [The drawing program](draw.py)
+outputs editable paths and a shared part named `nap`. The text is synthetic.
+
+## Make a first proof
+
+With a release build on PATH and the project Python environment active,
+start in this folder. The first command that draws a proof deliberately
+returns 1. Inspect the PNG and JSON before continuing.
+
+```sh
+glyphry init type Drowse --outline --empty --page -230 930 --space 254
+python3 draw.py --first > art.svg
+glyphry sketch type art.svg --cutout white --hide nap --tabular 0123456789 --samples words.json --sizes 28,68 --refresh desk.png --patch title.patch
+```
+
+The first pass shows 69 of 70 panels. The missing Л is visible in ЦАПЛЯ
+and ЛАПЫ. A tiny contour near x=92.46, y=569.00 appeared at a curved
+stroke cap. Giving the stroke a horizontal tangent removed it. I raised
+the ears, widened the eyelid cuts and dropped the face from the side of
+C and С. Its ears had broken the silhouette at small sizes.
+
+Look at Ш, Щ and Ц. The last two bars finish 61 and 55 units above Ш.
+Here Щ models an intentional offset and Ц a misplaced bar.
+Both looked distracting next to Ш in this drawing. The replay keeps
+a version with both offsets and a corrected Л. It compiles, and the
+measurement still asks for review. The aligned version keeps the tails.
+
+```sh
+python3 draw.py > art.svg
+glyphry sketch type art.svg --cutout white --hide nap --tabular 0123456789 --samples words.json --sizes 28,68 --refresh desk.png --patch title.patch
+glyphry apply type title.patch
+```
+
+## Evidence and limits
+
+On 1 January 2027 the local Linux release build at `0bd4c10` took
+0.316 s to show the first PNG and 0.317 s for the corrected candidate.
+These are single warm command times excluding setup, drawing and review.
+One artwork generator, two sketch runs and no custom build, screenshot,
+spacing or specimen helpers were needed to reach the first valid font.
+That version exposed the bars by eye. The measurement was added afterward.
+This was a new brief executed by the implementing agent. It supplies no
+independent preference, reader transcription or speed comparison with M1.
+
+From the repository root, use a fresh directory to replay the work.
+
+```sh
+python3 -B outlines/drowse/replay.py /path/to/new-directory
+```
+
+[The regression](replay.py) rebuilds all three variants, cuts a diamond
+out of Cyrillic С alone, reopens the handoff and thickens the shared
+eyelids. The reopened TTF matches the original. The later edit changes
+ten characters and protects the other 72 mappings, including space.
+All ten figures retain 630-unit advances. An intervening edit must
+reject the patch and preserve the previous export. This tests source
+continuity on one machine. Independent editing remains a separate trial.

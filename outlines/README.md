@@ -73,6 +73,13 @@ right edge. The PNG contains up to twelve samples. All supplied lines
 are checked, including ones beyond the image. Keep private samples and
 proofs local. The TTF contours are drawn without platform hinting.
 
+The [Drowse trial](drowse/) shows what to do with a raised lower bar.
+When the font has at least two measurable bars in ШЩЦ or шщц, compare
+their signed heights in the proof. A spread greater than 2.5% of cap
+height prompts a review. The heuristic needs a straight underside near
+the baseline spanning at least 32% of the drawing’s ink width. A curved
+or angled bar may be absent. Intentional offsets remain valid.
+
 When the drawing is ready, add `--patch first.json` to the sketch command.
 Review the candidate with `glyphry sheet lamps first.json --proof first.html`
 and use `glyphry apply lamps first.json` to accept. `candidate_sha256` is

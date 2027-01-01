@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
 mod print;
+mod related;
 
 /// Recognize a previous private sketch for explicit refresh. This tag
 /// identifies disposable images, not their authenticity or source.

@@ -185,7 +185,8 @@ pub(super) fn render(
             .map(|&c| (c, true)),
     );
     let grid_height = TILE * (chars.len() as u32).div_ceil(COLUMNS);
-    let fixed = grid_height + 162;
+    let bars = super::related::rows(&proof.art, f64::from(face.capital_height().unwrap_or(700)));
+    let fixed = grid_height + 162 + bars.len() as u32 * 148;
     if fixed > MAX_HEIGHT || line_height > MAX_HEIGHT - fixed && !samples.is_empty() {
         return Err("use fewer characters or smaller sizes for this PNG".into());
     }
@@ -265,6 +266,50 @@ pub(super) fn render(
         placements.push(json!({"label":i+1,"origins":line.glyphs.iter().take(visible.into_iter().max().unwrap_or(0)).map(|g|[g.x,i64::from(g.y_offset)]).collect::<Vec<_>>()}));
         y += 10;
     }
+    for row in &bars {
+        paper.block(MARGIN, y, width, 1, RULE);
+        let col = if row.review { RED } else { NOTE };
+        paper.legend(MARGIN, y + 35, "LOWER BAR", 1, NOTE);
+        paper.legend(MARGIN, y + 51, "ABOVE BASE", 1, NOTE);
+        let scale = (86. / depth).min(0.096);
+        let baseline = y + 12 + (ascent * scale).round() as u32;
+        for (idx, bar) in row.bars.iter().enumerate() {
+            let d = &proof.art[&bar.character];
+            let left = MARGIN + 102 + idx as u32 * 162;
+            let s = scale.min(148. / f32::from(d.width));
+            let x = left as f32 + (150. - f32::from(d.width) * s) * 0.5;
+            paper.block(left, baseline, 150, 1, 0xa0b9b4);
+            paper.glyph(&d.paths, x, baseline as f32, s, INK);
+            let x0 = (x + bar.span[0] as f32 * s).round() as u32;
+            let x1 = (x + bar.span[1] as f32 * s).round() as u32;
+            paper.block(
+                x0,
+                (baseline as f32 - bar.height as f32 * s).round() as u32,
+                x1 - x0,
+                2,
+                col,
+            );
+            paper.legend(
+                left + 28,
+                y + 116,
+                &format!("U+{:04X} / {:+.0}", bar.character as u32, bar.height),
+                1,
+                col,
+            );
+        }
+        paper.legend(
+            MARGIN + 640,
+            y + 54,
+            &format!("BAR SPREAD   {:.0} UNITS", row.spread),
+            1,
+            col,
+        );
+        if row.review {
+            paper.legend(MARGIN + 640, y + 76, "CHECK INTENTIONAL OFFSET", 1, col);
+        }
+        y += 148;
+    }
+    report["lower_bars"] = json!(bars);
     paper.block(MARGIN, y, width, 1, INK);
     paper.legend(
         MARGIN,
