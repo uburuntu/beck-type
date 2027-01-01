@@ -8,7 +8,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **Current bet.** Can two agents who have never seen this repository create and revise a distinctive font for a real project? Use the same project to test both the typography and [distribution](#distribution).
 
-- **Design.** Give fresh agents unrelated non-game briefs. Try a different construction from [Crema and Lintel](outlines/editions/), which share the starting paths for 104 of 118 letters. Compare optical, manual and nearest-gap spacing on unseen words. Resolve the [reading sheet bias](qa/TYPE-DESIGN.md#reading-sheets) before collecting preferences.
+- **Design.** Give fresh agents unrelated non-game briefs. Try a different construction from [Crema and Lintel](outlines/editions/), which share the starting paths for 104 of 118 letters. Compare optical, manual and nearest-gap spacing on unseen words. Use [fresh reading sheets](qa/TYPE-DESIGN.md#reading-sheets). The previous shuffle favored larger groups on 272 of 390 comparisons. [Exhaustive tests](outlines/editions/browser.py) now give distinct layouts equal odds. Reader preferences remain open.
 - **Handoff.** Test a local install and portable skill outside the checkout. Time the first useful proof. Give another agent just the editable kit and a revision request. Show what changed and whether a hand-drawn exception and tabular widths survived.
 - **Regression check.** Use that revision to try a read-only GitHub Action. A maintainer should be able to see the intended change and catch a lost Cyrillic letter or a shifted digit before shipping.
 

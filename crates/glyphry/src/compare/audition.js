@@ -11,14 +11,23 @@ const {fonts, words, report} = JSON.parse(new TextDecoder().decode(decode('PAYLO
 const letters = 'ABCDEF';
 const one = fonts.length === 1;
 let size = report.sizes[0], key = false, index = 0, sheet = false;
-const order = words.map(() => {
-  const shuffled = fonts.map((_, i) => i);
+// Sample layouts directly. Taking the first font of each group after
+// shuffling fonts would favor groups with more matching treatments.
+function shuffle(items, random) {
+  const shuffled = items.slice();
   for (let i = shuffled.length - 1; i > 0; --i) {
-    const pick = Math.floor(Math.random() * (i + 1));
+    const pick = Math.floor(random() * (i + 1));
     [shuffled[i], shuffled[pick]] = [shuffled[pick], shuffled[i]];
   }
   return shuffled;
-});
+}
+function presentation(sets, random = Math.random) {
+  const grouped = shuffle(sets, random);
+  const single = sets.every(set => set.length === 1)
+    ? grouped : shuffle(sets.flat().map(n => [n]), random);
+  return {grouped, single};
+}
+const orders = report.groups.map(sets => presentation(sets));
 const all = words.map((_, i) => i);
 const notes = words.map(() => ({choice:null, notes:'', revealed:false}));
 function subset() {
@@ -29,13 +38,7 @@ function count() {
   $('count').textContent = done + ' / ' + words.length + ' reviewed';
 }
 function groups(i) {
-  const sets = [];
-  for (const source of order[i]) {
-    const n = source + 1;
-    if (sets.some(g => g.includes(n))) continue;
-    sets.push($('group').checked ? report.groups[i].find(g => g.includes(n)) : [n]);
-  }
-  return sets;
+  return $('group').checked ? orders[i].grouped : orders[i].single;
 }
 function vote(i, value) {
   const n = notes[i];
@@ -153,6 +156,7 @@ $('notes').oninput = () => {
   const record = notes[index];
   record.notes = $('notes').value;
   record.noteSize = size;
+  record.noteRows = groups(index);
   record.notesAfterReveal = record.revealed;
   count();
 };
@@ -162,7 +166,9 @@ $('save').onclick = () => {
     match_height:report.match_height, measure:report.measure,
     scales:report.fonts.map(f=>f.scale), sizes:report.sizes,
     fonts:report.fonts.map(f => f.sha256),
-    responses:notes.map((record,i) => ({sample:i+1,order:order[i].map(n=>n+1),...record}))
+    responses:notes.map((record,i) => ({
+      sample:i+1, order:orders[i].single.flat(), groupOrder:orders[i].grouped, ...record
+    }))
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)], {type:'application/json'}));
   const a = element('a');

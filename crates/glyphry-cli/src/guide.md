@@ -476,13 +476,14 @@ shapes can be deliberate or an effect of normalization. This check
 misses near matches and equivalent drawings with different commands.
 Check actual pixels in the intended renderer too.
 
-The browser shuffles lines independently for each word. Matching
+The browser shuffles distinct layouts once per word. Matching
 outlines with the same leading origin, advance and units per em share
 a vote. Disable grouping to inspect rendering or hinting differences.
 Use Differences only to skip unchanged samples. Give a reading or a
 note, choose a line or a tie and save the review before closing the
 page. A choice is a list of one-based font numbers, tie or null.
-The file includes row order, sizes and key exposure. Notes may contain
+The fields rows and noteRows record the order at each choice and note edit.
+The file includes sizes and key exposure. Notes may contain
 private text. There is no upload or automatic scoring. The key hides
 names for a casual reading trial. Anyone with the page can inspect it.
 

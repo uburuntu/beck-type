@@ -2,23 +2,76 @@
 
 import json
 import sys
+from collections import Counter
+from itertools import product
+from math import factorial
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
 
+def permutations(page):
+    # Enumerate every equally likely path through both Fisher-Yates shuffles
+    # in the actual delivered page. Sampling frequencies would make CI flaky.
+    for groups in (
+        [[1, 2, 3], [4]],
+        [[1, 2], [3], [4]],
+        [[1, 2], [3, 4]],
+        [[1], [2], [3], [4]],
+        [[1, 2, 3, 4]],
+    ):
+        lengths = [len(groups)] + ([4] if len(groups) < 4 else [])
+        draws = [
+            [(k + 0.5) / n for k in range(n)]
+            for length in lengths
+            for n in range(length, 1, -1)
+        ]
+        paths = list(product(*draws))
+        orders = page.evaluate(
+            """([sets, paths]) => paths.map(path => {
+            const result = presentation(sets, () => path.shift());
+            if (path.length) throw Error("unused shuffle draws");
+            return result;
+        })""",
+            [groups, paths],
+        )
+        grouped = Counter(tuple(row[0] for row in o["grouped"]) for o in orders)
+        single = Counter(tuple(row[0] for row in o["single"]) for o in orders)
+        assert (
+            len(grouped) == factorial(len(groups)) and len(set(grouped.values())) == 1
+        )
+        assert len(single) == 24 and len(set(single.values())) == 1
+        assert all(sorted(o["grouped"]) == groups for o in orders)
+
+
+def displayed(page):
+    return page.locator("#deck .specimen").evaluate_all(
+        "lines => lines.map(line => Number(line.style.fontFamily.slice(7)) + 1)"
+    )
+
+
 def controls(page, report, out):
     assert page.locator("#deck .choice").count() == len(report["groups"][0])
     assert page.locator(".identity").count() == 0
+    original = displayed(page)
+    page.locator("#sizes button").last.click()
+    assert displayed(page) == original
+    page.locator("#sizes button").first.click()
     page.locator(".choice").first.click()
     page.locator("#notes").fill("Synthetic control")
     page.locator("#reveal").click()
     assert page.locator(".identity").count() == len(report["groups"][0])
+    assert displayed(page) == original
+    page.locator("#group").uncheck()
+    separate = displayed(page)
+    page.locator("#group").check()
+    assert displayed(page) == original
     page.locator("#next").click()
     assert page.locator(".identity").count() == 0
     page.locator("#group").uncheck()
     page.locator("#tie").click()
     page.locator("#prev").click()
+    assert displayed(page) == separate
     assert page.locator("#notes").input_value() == "Synthetic control"
     with page.expect_download() as saved:
         page.locator("#save").click()
@@ -26,6 +79,10 @@ def controls(page, report, out):
     responses = json.loads(out.read_bytes())
     assert responses["fonts"] == [s["sha256"] for s in report["fonts"]]
     a, b = responses["responses"][:2]
+    assert a["groupOrder"] == a["rows"] == a["noteRows"]
+    assert [row[0] for row in a["rows"]] == original
+    assert a["order"] == separate
+    assert b["rows"] == [[n] for n in b["order"]]
     assert a["choice"] == a["rows"][0] and not a["afterReveal"] and a["revealed"]
     assert a["notes"] == "Synthetic control" and not a["notesAfterReveal"]
     assert b["choice"] == "tie" and not b["revealed"]
@@ -51,6 +108,8 @@ def audit(browser, folder, family, lang):
     report = json.loads((folder / f"{lang}-audit.json").read_bytes())
     page.goto((folder / f"{lang}.html").resolve().as_uri())
     page.wait_for_selector("#ready", timeout=8000)
+    if family == "Crema" and lang == "en":
+        permutations(page)
     page.screenshot(path=folder / f"{lang}-review.png")
     controls(page, report, folder / f"{lang}-scripted.json")
     page.locator("#mode").click()

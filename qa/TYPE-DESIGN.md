@@ -45,7 +45,21 @@ Compare identical outlines with initial spacing, proposed spacing and a manually
 glyphry audition initial.ttf optical.ttf manual.ttf distance.ttf --samples words.json --language ru --proof reading.html
 ```
 
-Before collecting preferences, fix the [ordering bias in the reading sheet](https://github.com/uburuntu/beck-type/blob/bb75419548add2fcea7740f9d002b4d4f7b452ff24772efcc3a85232a14180f1/crates/glyphry/src/compare/audition.js#L14-L38). When three fonts share a layout and a fourth differs, shuffling fonts before grouping puts the shared layout first in 18 of 24 orders. Shuffle the distinct layouts for each sample. Test that both have equal odds of appearing first and that resizing or revealing the key preserves the order.
+Use newly generated sheets. The [old shuffle](https://github.com/uburuntu/beck-type/blob/bb75419548add2fcea7740f9d002b4d4f7b452ff24772efcc3a85232a14180f1/crates/glyphry/src/compare/audition.js#L14-L38)
+gave a layout shared by three fonts first place in 18 of 24 orders when
+a fourth font differed. In the edition trials 156 words had that split
+and 116 had one pair of matches plus two distinct layouts. Of 400 words,
+ten had no choice. That left 272 of 390 comparisons exposed to this bias.
+
+The [reading sheet](../crates/glyphry/src/compare/audition.js) now
+shuffles distinct layouts once per sample. The [browser test](../outlines/editions/browser.py)
+enumerates every shuffle path for all five partitions of four fonts
+and checks every row permutation occurs equally often. Revealing the key,
+changing size and returning from ungrouped mode keep the same order.
+The JSON preserves the separate font order in `order`, grouped rows in
+`groupOrder`, the rows at vote time in `rows` and those shown when
+the note was last edited in `noteRows`. Use the recorded rows for each
+decision, including when someone later changed modes.
 
 Use a private copy with trusted local fonts. The key uses input numbers
 and digest prefixes. Keep it hidden while collecting transcriptions or
