@@ -44,8 +44,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
-  sketch DIR [--review PATCH.json] --proof NEW.png [--samples FILE] [--sizes 24,64]
-  sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART]
+  sketch DIR [--review PATCH.json] --proof NEW.png [--samples FILE] [--sizes 24,64] [--guard-outlines]
+  sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--guard-outlines]
   sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
   board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
   sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
@@ -961,7 +961,8 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
                     writeln!(out, "{v}")?;
                 }
                 if v.get("matches") == Some(&Value::Bool(false))
-                    || (args.first() == Some(&"sketch") && v["complete"] == false)
+                    || (args.first() == Some(&"sketch")
+                        && (v["complete"] == false || v["outline_review"]["blocked"] == true))
                 {
                     return Ok(ExitCode::FAILURE);
                 }

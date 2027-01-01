@@ -191,6 +191,15 @@ impl<'a, 'input, 'm> Painter<'a, 'input, 'm> {
             self.active.pop();
         } else {
             scene.paint(node, style, matrix, self.mode)?;
+            if let Some(&owner) = self.active.last()
+                && let Some(def) = node.document().get_node(owner)
+                && let Some(id) = def.attribute("id")
+            {
+                // Bound retained labels even when a large id is instantiated many times.
+                let label = if id.len() <= 256 { id } else { "" };
+                scene.layers.last_mut().unwrap().shared =
+                    Some((label.to_owned(), node.range().start));
+            }
         }
         Ok(())
     }

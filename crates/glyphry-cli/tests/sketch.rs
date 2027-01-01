@@ -943,3 +943,179 @@ fn sweep_keeps_comments_and_other_groups_and_rejects_ambiguous_targets() {
         .success()
     );
 }
+
+#[test]
+fn guard_holds_only_the_patch_and_distinguishes_projections_from_recesses() {
+    let root = project();
+    let dir = root.path();
+    let page = |point: i32| {
+        sheet(&format!(
+            r#"<g data-chars="IІ" data-width="360"><path d="M50 10 H250 V200 L{point} 210 L250 220 V500 Q{point} 535 250 570 V690 H50 Z"/></g>"#
+        ))
+    };
+    fs::write(dir.join("trial.svg"), page(262)).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "trial.svg",
+        "--refresh",
+        "desk.png",
+        "--patch",
+        "draft.json",
+        "--guard-outlines",
+    ];
+    let guarded = check(dir, &args, 1);
+    assert_eq!(guarded["complete"], true);
+    assert_eq!(guarded["outline_review"]["blocked"], true);
+    assert_eq!(guarded["outline_review"]["shown"], json!([0, 1]));
+    let findings = guarded["outline_review"]["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 2);
+    assert!(
+        findings
+            .iter()
+            .all(|f| f["kind"] == "edge_projection" && f["group"] == "IІ")
+    );
+    assert!(
+        findings
+            .iter()
+            .any(|f| f["svg_bounds"] == json!([250., 200., 262., 220.]))
+    );
+    assert!(findings.iter().any(|f| f["measurement"]["excess"] == 6.));
+    assert!(dir.join("desk.png").exists());
+    assert!(!dir.join("draft.json").exists());
+    let passing = check(dir, &args[..7], 0);
+    assert_eq!(passing["outline_review"]["blocked"], false);
+    assert_eq!(passing["candidate_sha256"], guarded["candidate_sha256"]);
+    let proposed = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "--guard-outlines",
+            "--review",
+            "draft.json",
+            "--refresh",
+            "desk.png",
+        ],
+        1,
+    );
+    assert_eq!(proposed["outline_review"], guarded["outline_review"]);
+    fs::write(dir.join("trial.svg"), page(238)).unwrap();
+    let mut fixed = args;
+    fixed[6] = "next.json";
+    let good = check(dir, &fixed, 0);
+    assert_eq!(good["outline_review"]["findings"], json!([]));
+    assert!(dir.join("next.json").exists());
+}
+
+#[test]
+fn shared_detail_requires_visible_evidence_on_another_drawing() {
+    let root = project();
+    let dir = root.path();
+    let make = |y| {
+        sheet(&format!(
+            r##"<defs><g id="detail"><path d="M-40 0L0 -80L40 0Z"/><circle cy="40" r="15" fill="white"/></g></defs>
+        <g data-chars="A" data-width="400"><rect x="50" y="120" width="300" height="560"/><use href="#detail" x="140" y="{y}"/></g>
+        <g data-chars="MМ" data-width="400"><rect x="40" y="100" width="300" height="590"/><use href="#detail" x="180" y="280"/></g>"##
+        ))
+    };
+    let args = [
+        "sketch",
+        "face",
+        "trial.svg",
+        "--refresh",
+        "desk.png",
+        "--cutout",
+        "white",
+    ];
+    fs::write(dir.join("trial.svg"), make(125)).unwrap();
+    let review = &check(dir, &args, 0)["outline_review"];
+    assert_eq!(review["shared_layers"], 2);
+    let findings = review["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 1);
+    assert_eq!(findings[0]["group"], "MМ");
+    assert_eq!(findings[0]["kind"], "hidden_layer");
+    assert_eq!(findings[0]["measurement"]["peer"], "A");
+    assert_eq!(findings[0]["measurement"]["exposed_fraction"], 0.);
+    fs::write(dir.join("trial.svg"), make(260)).unwrap();
+    assert_eq!(
+        check(dir, &args, 0)["outline_review"]["findings"],
+        json!([])
+    );
+}
+
+#[test]
+fn compare_round_stems_and_keep_part_corners_separate_from_join_turns() {
+    let root = project();
+    let dir = root.path();
+    let make = |part, last| {
+        let mut body = format!(r#"<defs><path id="tip" d="{part}"/></defs>"#);
+        for (c, x) in [('a', 140), ('n', 200), ('i', 160)] {
+            body.push_str(&format!(r#"<g data-chars="{c}" data-width="400"><path d="M{x} 220V650" stroke="black" fill="none" stroke-width="100" stroke-linecap="round"/>"#));
+            if c != 'i' || last {
+                body.push_str(&format!(r##"<use x="{x}" y="650" href="#tip"/>"##));
+            }
+            body.push_str("</g>");
+        }
+        sheet(&body)
+    };
+    let args = ["sketch", "face", "trial.svg", "--refresh", "desk.png"];
+    fs::write(dir.join("trial.svg"), make("M20 -12H84L20 34Z", false)).unwrap();
+    let review = &check(dir, &args, 0)["outline_review"];
+    let findings = review["findings"].as_array().unwrap();
+    assert_eq!(
+        findings
+            .iter()
+            .filter(|f| f["kind"] == "abrupt_terminal")
+            .count(),
+        2
+    );
+    let peers = findings
+        .iter()
+        .find(|f| f["kind"] == "terminal_distribution")
+        .unwrap();
+    assert_eq!(peers["measurement"]["with"], json!(["a", "n"]));
+    assert_eq!(peers["measurement"]["without"], json!(["i"]));
+    // Tangent to the vertical on top and the rounded bottom at the baseline.
+    fs::write(
+        dir.join("trial.svg"),
+        make("M50 -20V0Q50 10 84 10L84 50H0V-20Z", true),
+    )
+    .unwrap();
+    let clean = check(dir, &args, 0);
+    assert_eq!(clean["outline_review"]["findings"], json!([]));
+}
+
+#[test]
+fn guard_distinguishes_a_clean_scan_from_a_truncated_one() {
+    let root = project();
+    let dir = root.path();
+    let id = "x".repeat(257);
+    let svg = sheet(&format!(
+        r##"<defs><rect id="{id}" x="50" y="10" width="110" height="640"/></defs>
+        <g data-chars="I" data-width="260"><use href="#{id}"/></g>"##
+    ));
+    fs::write(dir.join("trial.svg"), svg).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "trial.svg",
+        "--refresh",
+        "desk.png",
+        "--patch",
+        "draft.json",
+        "--guard-outlines",
+    ];
+    let guarded = check(dir, &args, 1);
+    assert_eq!(guarded["complete"], true);
+    let review = &guarded["outline_review"];
+    assert_eq!(review["findings"], json!([]));
+    assert_eq!(review["truncated"], true);
+    assert_eq!(review["blocked"], true);
+    assert!(!dir.join("draft.json").exists());
+    assert_eq!(
+        check(dir, &args[..7], 0)["outline_review"]["blocked"],
+        false
+    );
+    assert!(dir.join("draft.json").exists());
+}

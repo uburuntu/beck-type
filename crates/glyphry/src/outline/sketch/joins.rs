@@ -1,0 +1,280 @@
+//! Review visual joins after boolean composition and TrueType rounding.
+//! Preserve the evidence separately from fatal drawing errors.
+use super::{Art, Drawing, TrialPanel, Value, json, svg};
+use crate::outline::Page;
+use kurbo::{Affine, BezPath, ParamCurve, ParamCurveNearest, Point, Rect, Shape, Vec2};
+use serde::Serialize;
+use std::collections::BTreeMap;
+
+mod edges;
+
+#[derive(Default, Serialize)]
+pub(super) struct Audit {
+    pub findings: Vec<Finding>,
+    pub truncated: bool,
+    pub blocked: bool,
+    pub shared_layers: usize,
+}
+
+#[derive(Serialize)]
+pub(super) struct Finding {
+    pub group: String,
+    pub kind: &'static str,
+    pub svg_bounds: [f64; 4],
+    pub measurement: Value,
+    message: &'static str,
+    #[serde(skip)]
+    pub bounds: Rect,
+    #[serde(skip)]
+    pub overlay: Option<BezPath>,
+}
+
+impl Finding {
+    fn new(
+        group: &str,
+        kind: &'static str,
+        bounds: Rect,
+        measurement: Value,
+        message: &'static str,
+    ) -> Self {
+        Self {
+            group: group.into(),
+            kind,
+            bounds,
+            measurement,
+            message,
+            svg_bounds: [0.; 4],
+            overlay: None,
+        }
+    }
+}
+
+// Sample along the transformed edge, probing on opposite sides. Merely
+// checking the part's bounding box cannot tell whether its outline survived.
+fn exposure(path: &BezPath, d: &Drawing) -> f64 {
+    let mut visible = 0.;
+    let mut length = 0.;
+    for seg in path.segments() {
+        let mut a = seg.start();
+        for i in 1..=8 {
+            let b = seg.eval(i as f64 / 8.);
+            let delta = b - a;
+            let len = delta.hypot();
+            if len > 0.001 {
+                let n = Vec2::new(-delta.y, delta.x) * (1.5 / len);
+                let middle = seg.eval((i as f64 - 0.5) / 8.);
+                let inside = |p| d.paths.iter().map(|path| path.winding(p)).sum::<i32>() != 0;
+                if inside(middle + n) != inside(middle - n) {
+                    visible += len;
+                }
+                length += len;
+            }
+            a = b;
+        }
+    }
+    if length > 0. { visible / length } else { 0. }
+}
+
+// Compare tangents only at a transition from the letter onto the part,
+// never at a corner drawn entirely within the ornament.
+fn turn(path: &BezPath, d: &Drawing) -> f64 {
+    let near = |p: Point| {
+        path.segments()
+            .any(|s| s.nearest(p, 0.1).distance_sq <= 1.5 * 1.5)
+    };
+    let mut worst: f64 = 0.;
+    for outline in &d.paths {
+        let segments: Vec<_> = outline
+            .segments()
+            .filter(|s| s.start() != s.end())
+            .collect();
+        for (i, a) in segments.iter().enumerate() {
+            let b = segments[(i + 1) % segments.len()];
+            let p = a.end();
+            if !near(p) || near(a.eval(0.5)) == near(b.eval(0.5)) {
+                continue;
+            }
+            let before = p - a.eval(0.99);
+            let after = b.eval(0.01) - p;
+            worst = worst.max(
+                before
+                    .cross(after)
+                    .atan2(before.dot(after))
+                    .abs()
+                    .to_degrees(),
+            );
+        }
+    }
+    worst
+}
+
+struct Instance {
+    group: String,
+    part: String,
+    bounds: Rect,
+    ratio: f64,
+    path: BezPath,
+}
+
+struct Foot {
+    group: String,
+    width: f64,
+    slope: f64,
+    center: Point,
+    parts: Vec<String>,
+}
+
+fn compare_feet(feet: &[Foot], out: &mut Vec<Finding>) {
+    let mut seen = std::collections::BTreeSet::new();
+    for f in feet {
+        for part in &f.parts {
+            if seen.contains(&(part, &f.group)) {
+                continue;
+            }
+            let mut applied = Vec::new();
+            let mut plain = Vec::new();
+            for other in feet {
+                if (other.width - f.width).abs() > 2.
+                    || (other.slope - f.slope).abs() > 0.03
+                    || (other.center.y - f.center.y).abs() > 5.
+                {
+                    continue;
+                }
+                if other.parts.contains(part) {
+                    seen.insert((part, &other.group));
+                    applied.push(other.group.as_str())
+                } else {
+                    plain.push(other.group.as_str())
+                }
+            }
+            if applied.len() >= 2 && !plain.is_empty() {
+                out.push(Finding::new(
+                    &f.group,
+                    "terminal_distribution",
+                    Rect::from_center_size(f.center, (f.width * 2., f.width * 1.5)),
+                    json!({"part":part,"with":applied,"without":plain,"width":f.width}),
+                    "Compare similar round-ended strokes. Decide which should share this finish",
+                ));
+            }
+        }
+    }
+}
+
+pub(super) fn inspect(art: &Art, panels: &[TrialPanel], page: Page, guard: bool) -> Audit {
+    let mut audit = Audit::default();
+    let mut seen = std::collections::BTreeSet::new();
+    let mut layers: BTreeMap<usize, Vec<Instance>> = BTreeMap::new();
+    let mut feet = Vec::new();
+    let baseline = f64::from(page.baseline);
+    let flip = Affine::new([1., 0., 0., -1., 0., baseline]);
+    let mut budget = 3_000_000usize;
+    for panel in panels {
+        let Ok(prepared) = &panel.page else { continue };
+        // Never blame a master for a detached or independently edited page.
+        let Ok(master) = svg::parse(&page, &prepared.svg) else {
+            audit.truncated = true;
+            continue;
+        };
+        let group: String = panel
+            .group
+            .chars()
+            .filter(|c| art.get(c).is_some_and(|g| g.paths == master.paths))
+            .collect();
+        if group.is_empty() {
+            continue;
+        }
+        let d = &master;
+        seen.extend(group.chars());
+        edges::check(&group, d, &mut audit.findings);
+        audit.truncated |= panel.truncated;
+        let segments = d.paths.iter().map(|p| p.elements().len()).sum::<usize>();
+        let right = d.paths.iter().map(|p| p.bounding_box().x1).reduce(f64::max);
+        let foot = panel
+            .ends
+            .iter()
+            .filter(|e| right.is_some_and(|right| right - e.center.x <= e.width * 1.2))
+            .max_by(|a, b| a.center.x.total_cmp(&b.center.x));
+        let mut parts = vec![];
+        for (id, offset, source) in &panel.shared {
+            let work = segments.saturating_mul(source.elements().len());
+            if work > budget {
+                audit.truncated = true;
+                continue;
+            }
+            budget -= work;
+            let path = flip * source;
+            let bounds = path.bounding_box();
+            let ratio = exposure(&path, d);
+            audit.shared_layers += 1;
+            layers.entry(*offset).or_default().push(Instance {
+                group: group.clone(),
+                part: id.clone(),
+                bounds,
+                ratio,
+                path: path.clone(),
+            });
+            if let Some(end) = foot {
+                let center = flip * end.center;
+                let width = end.width;
+                if bounds.width() > 1.6 * width
+                    || bounds.height() > 1.6 * width
+                    || bounds.center().distance(center) > width
+                {
+                    continue;
+                }
+                if !parts.contains(id) {
+                    parts.push(id.clone());
+                }
+                let angle = turn(&path, d);
+                if angle >= 35. {
+                    audit.findings.push(Finding::new(
+                        &group,
+                        "abrupt_terminal",
+                        bounds,
+                        json!({"part":id,"turn_degrees":angle}),
+                        "Inspect both sides of the join. Check that the finishing stroke follows the stem",
+                    ));
+                }
+            }
+        }
+        if let Some(end) = foot {
+            feet.push(Foot {
+                group,
+                width: end.width,
+                slope: end.slope,
+                center: flip * end.center,
+                parts,
+            });
+        }
+    }
+    for (&c, d) in art {
+        if !seen.contains(&c) {
+            edges::check(&c.to_string(), d, &mut audit.findings);
+        }
+    }
+    for instances in layers.values() {
+        let Some(best) = instances.iter().max_by(|a, b| a.ratio.total_cmp(&b.ratio)) else {
+            continue;
+        };
+        for item in instances {
+            if item.group != best.group && best.ratio >= 0.5 && item.ratio < 0.1 {
+                let mut finding = Finding::new(
+                    &item.group,
+                    "hidden_layer",
+                    item.bounds,
+                    json!({"part":item.part,"exposed_fraction":item.ratio,"peer":best.group,"peer_fraction":best.ratio}),
+                    "Compare this shared outline with its peer. Check whether overlapping strokes cover the detail",
+                );
+                finding.overlay = Some(item.path.clone());
+                audit.findings.push(finding);
+            }
+        }
+    }
+    compare_feet(&feet, &mut audit.findings);
+    for finding in &mut audit.findings {
+        let r = finding.bounds;
+        finding.svg_bounds = [r.x0, baseline - r.y1, r.x1, baseline - r.y0];
+    }
+    audit.blocked = guard && (audit.truncated || !audit.findings.is_empty());
+    audit
+}

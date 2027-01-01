@@ -293,6 +293,32 @@ def revision(folder, name):
         edit,
     )
     assert font.read_bytes() == original.read_bytes()
+    # Frozen field cases. Both sheets compile, but their joins need review.
+    review = next_version["outline_review"]
+    assert not review["truncated"] and not review["blocked"]
+    findings = review["findings"]
+    if name == "Crema":
+        turns = {
+            f["group"]: f["measurement"]["turn_degrees"]
+            for f in findings
+            if f["kind"] == "abrupt_terminal" and f["measurement"]["part"] == "flick"
+        }
+        peers = next(
+            f["measurement"] for f in findings if f["kind"] == "terminal_distribution"
+        )
+        assert set(turns) == set(peers["with"]) == {"aа", *"dhmnuийлнп"}
+        assert min(turns.values()) > 60 and "i" in peers["without"]
+    else:
+
+        def excess(group):
+            return sorted(
+                f["measurement"]["excess"]
+                for f in findings
+                if f["kind"] == "edge_projection" and f["group"] == group
+            )
+
+        assert excess("aа") == [8, 10] and excess("d") == [3]
+    save(folder / "outline-review.json", review)
     old = json.loads((fresh / "outline.json").read_bytes())
     protected = fresh / "art" / old["drawings"]["ж"]
     saved = protected.read_bytes()

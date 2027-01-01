@@ -43,7 +43,18 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut sizes = vec![];
     let mut dest = None;
     let mut patch = None;
-    while let [flag, value, rest @ ..] = args {
+    let mut guard_outlines = false;
+    while !args.is_empty() {
+        if let ["--guard-outlines", rest @ ..] = args
+            && !guard_outlines
+        {
+            guard_outlines = true;
+            args = rest;
+            continue;
+        }
+        let [flag, value, rest @ ..] = args else {
+            return Err("invalid_arguments".into());
+        };
         if value.starts_with("--") {
             return Err("invalid_arguments".into());
         }
@@ -72,9 +83,6 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         }
         args = rest;
     }
-    if !args.is_empty() {
-        return Err("invalid_arguments".into());
-    }
     let (png, refresh) = dest.ok_or("choose --proof NEW.png or --refresh PROOF.png")?;
     if png.extension().and_then(|s| s.to_str()) != Some("png") {
         return Err("choose a .png proof".into());
@@ -85,6 +93,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         return Err("choose a new path for the conditional patch".into());
     }
     let options = Options {
+        guard_outlines,
         previous: previous.as_deref(),
         cutout,
         tabular,

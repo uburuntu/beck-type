@@ -15,6 +15,7 @@ use std::{collections::BTreeMap, path::Path};
 pub mod bearings;
 mod detail;
 pub use detail::detail;
+mod joins;
 mod print;
 mod related;
 pub mod sweep;
@@ -32,6 +33,8 @@ type Art = BTreeMap<char, Drawing>;
 /// as [sheet::propose]. A hidden part only affects the comparison row.
 #[derive(Default)]
 pub struct Options<'a> {
+    /// Withhold a patch when visual findings need a decision or review ran out of budget.
+    pub guard_outlines: bool,
     pub previous: Option<&'a [u8]>,
     pub cutout: Option<&'a str>,
     pub tabular: Option<&'a str>,
@@ -51,6 +54,7 @@ pub struct Sketch {
 }
 
 struct Proof {
+    audit: joins::Audit,
     font: Vec<u8>,
     art: Art,
     pairs: BTreeMap<String, spacing::Change>,
@@ -68,6 +72,7 @@ pub(super) fn compare(
     report: &mut Value,
 ) -> Check<Vec<u8>> {
     let proof = Proof {
+        audit: Default::default(),
         font: after.unwrap_or(before).to_owned(),
         art: art.clone(),
         pairs: BTreeMap::new(),
@@ -213,6 +218,7 @@ fn scratch(
     disposable.tabular.clear();
     let font = compile_drawings(&disposable, &design, &art)?;
     Ok(Proof {
+        audit: Default::default(),
         font,
         art,
         pairs,
@@ -233,6 +239,7 @@ fn candidate(dir: &Path, svg: &str, options: &Options<'_>, cache: &mut PageCache
     let art = plan.source.drawings()?;
     let font = compile_drawings(&plan.project, &plan.source.design, &art)?;
     Ok(Proof {
+        audit: Default::default(),
         font,
         art,
         pairs: plan.pairs,
@@ -277,6 +284,7 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
     } else {
         scratch(&source, &project, &panels, &options, &mut problems)?
     };
+    proof.audit = joins::inspect(&proof.art, &panels, design.page, options.guard_outlines);
     let mut verified_pairs = proof.pairs.len();
     for issue in spacing::pair_failures(&proof.font, &proof.pairs)? {
         verified_pairs -= 1;
@@ -322,7 +330,11 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
     Ok(Sketch {
         report,
         png,
-        patch: proof.patch,
+        patch: if proof.audit.blocked {
+            None
+        } else {
+            proof.patch
+        },
     })
 }
 
@@ -392,6 +404,12 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
     });
     snapshot.confirm(dir)?;
     let proof = Proof {
+        audit: joins::inspect(
+            &snapshot.glyphs,
+            &panels,
+            design.page,
+            options.guard_outlines,
+        ),
         font: snapshot.font,
         art: snapshot.glyphs,
         pairs: BTreeMap::new(),

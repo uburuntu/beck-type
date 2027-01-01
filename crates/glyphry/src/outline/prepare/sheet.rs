@@ -341,6 +341,10 @@ pub(in crate::outline) struct TrialPanel {
     pub bounds: Option<kurbo::Rect>,
     pub width: Option<u16>,
     pub page: Check<Prepared>,
+    // Resolved positive paint, before the union hides any detail.
+    pub shared: Vec<(String, usize, kurbo::BezPath)>,
+    pub ends: Vec<super::terminals::End>,
+    pub truncated: bool,
 }
 
 impl PageCache {
@@ -352,14 +356,32 @@ impl PageCache {
     ) -> Check<Vec<TrialPanel>> {
         use kurbo::Shape;
         let mut panels = Vec::new();
+        let mut remaining = 100_000usize;
         scan(page, source, cutout, |group, line, resolved| {
             let mut stage = "resolve";
             let mut bounds = None;
             let mut width = None;
             let mut parts = Vec::new();
+            let mut shared = Vec::new();
+            let mut ends = Vec::new();
+            let mut truncated = false;
             let page = resolved.and_then(|(scene, used)| {
                 width = Some(scene.width);
                 parts = used;
+                ends = super::terminals::ends(&scene);
+                for layer in &scene.layers {
+                    if let Some((id, offset)) = &layer.shared
+                        && !layer.cutter
+                        && let Ok((path, _)) = unite::painted(layer)
+                    {
+                        if id.is_empty() || path.elements().len() > remaining {
+                            truncated = true;
+                            break;
+                        }
+                        remaining -= path.elements().len();
+                        shared.push((id.clone(), *offset, path));
+                    }
+                }
                 self.cached(group, scene, |scene| {
                     stage = "paint";
                     let path = unite::silhouette(scene)?;
@@ -377,6 +399,9 @@ impl PageCache {
                 group: group.to_owned(),
                 line,
                 parts,
+                shared,
+                ends,
+                truncated,
                 stage,
                 bounds,
                 width,

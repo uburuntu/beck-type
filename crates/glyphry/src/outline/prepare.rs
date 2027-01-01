@@ -5,6 +5,7 @@ pub use board::{Board, board};
 mod parts;
 mod shapes;
 mod sheet;
+mod terminals;
 pub(super) use sheet::{PageCache, TrialPanel};
 pub use sheet::{Panel, sheet};
 mod unite;
@@ -130,6 +131,8 @@ struct Layer {
     path: BezPath,
     id: Option<String>,
     cutter: bool,
+    // Closest local definition and source element, independent of placement.
+    shared: Option<(String, usize)>,
 }
 #[derive(PartialEq)]
 struct Scene {
@@ -256,6 +259,7 @@ impl Scene {
             matrix,
             path,
             id: None,
+            shared: None,
             cutter,
         });
         Ok(())

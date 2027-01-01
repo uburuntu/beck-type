@@ -73,6 +73,46 @@ right edge. The PNG contains up to twelve samples. All supplied lines
 are checked, including ones beyond the image. Keep private samples and
 proofs local. The TTF contours are drawn without platform hinting.
 
+### Review the silhouette
+
+Read the close-ups alongside the words. For a finish that should feel
+drawn in one motion, trace both borders from the stem to the tip. Check
+that the taper and direction make sense at the intended reading size.
+State which strokes should end this way and compare the letters on both
+sides of the divider. The presence of a shared part alone says little
+about whether it belongs there.
+
+`sketch` reports `outline_review.findings` on the final rounded contours.
+Each finding includes the group, local `svg_bounds` in the 1,000-unit
+page grid, measurements and a next step. `shown` lists the zero-based
+finding indices that fit in the PNG. Read the JSON for the rest.
+
+| Finding | What prompts a second look |
+|---|---|
+| `abrupt_terminal` | At least 35° of direction change at a transition between the contour and a small shared part near a round stroke end. Inspect the two borders in the enlarged join. |
+| `terminal_distribution` | Two or more similar ends carry the same part and another lacks it. Compare the two sets before extending or removing the finish. |
+| `hidden_layer` | Under 10% of a shared shape’s sampled edge survives where at least half is visible in another group. Red marks the source shape over the result. |
+| `edge_projection` | A straight edge leaves its line by 1–24 units toward the outside and returns within 100 units. Look for a protruding cap or bowl. |
+
+The terminal checks use the rightmost eligible near-vertical, round-ended
+stroke near the baseline. They compare width, slope and height. They need
+open strokes and local SVG instances on the source sheet. Visibility
+compares positive shapes inside the same definition. A detail hidden in
+every use can escape the comparison. Loose pages and independent redraws
+still get the straight-edge check. These are prompts for judgment.
+
+To pause before creating a patch, run
+
+```sh
+glyphry sketch lamps lamps.svg --guard-outlines --refresh desk.png --patch first.json
+```
+
+Findings or a truncated scan set `outline_review.blocked`, return status 1
+and leave the PNG and report available for review. A buildable candidate
+still reports `complete: true`. After inspecting deliberate exceptions,
+run without the guard to keep the patch. This opt-in check applies to
+`sketch` only. It never redraws letters or changes approval rules.
+
 The [Drowse trial](drowse/) shows what to do with a raised lower bar.
 When the font has at least two measurable bars in ШЩЦ or шщц, compare
 their signed heights in the proof. A spread greater than 2.5% of cap

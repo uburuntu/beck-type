@@ -50,6 +50,24 @@ def master(src, root, name, dimensions):
         json.dumps(call("propose", work, "--sheet", source, "--from", old))
     )
     call("apply", work, patch)
+    # Even when both eye counters are open, the M can swallow both ears.
+    report = call(
+        "sketch",
+        work,
+        "--guard-outlines",
+        "--proof",
+        root / f"{name}-joins.png",
+        status=1,
+    )
+    review = report["outline_review"]
+    assert report["complete"] and review["blocked"] and not review["truncated"]
+    assert any(
+        f["kind"] == "hidden_layer"
+        and f["group"] == "MМ"
+        and f["measurement"]["part"] == "nap"
+        and f["measurement"]["exposed_fraction"] < 0.05
+        for f in review["findings"]
+    )
     return call(
         "detail",
         work,

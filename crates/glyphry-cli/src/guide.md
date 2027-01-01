@@ -170,6 +170,20 @@ sketch PNG. Add --hide PART to compare the words without uses of a local
 SVG definition. Repeat it for multiple parts. Both lines use the same
 glyph positions. Check image.blank_without_parts for lost punctuation.
 
+Look above the grid for enlarged joins. outline_review.findings gives
+the group, local SVG bounds, measurements and a suggested check. Compare
+the with and without rows before deciding where a shared finish belongs.
+A sharp join, a covered detail or a small projection may be deliberate.
+
+    glyphry sketch lamps lamps.svg --guard-outlines --refresh desk.png --patch first.json
+
+With --guard-outlines, any finding or truncated outline scan returns
+status 1, keeps the PNG and JSON and withholds the patch. Check
+outline_review.blocked separately from complete, which describes build
+validity. To keep an intentional shape, review it and repeat without the
+guard. This check only runs on sketch. It never changes existing files
+in the project.
+
 Add --patch NEW.json when you want to keep the proposal. As with
 propose --sheet, add --cutout white for erasers, --tabular 0123456789
 for new fixed digits, --kern FILE for pair edits, and --from BEFORE.svg

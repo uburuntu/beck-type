@@ -6,6 +6,8 @@ use std::collections::BTreeMap;
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Rect, Transform};
 use ttf_parser::{Face, GlyphId};
 
+mod inspection;
+
 pub(super) const INK: u32 = 0x172421;
 pub(super) const NOTE: u32 = 0x546962;
 pub(super) const PAPER: u32 = 0xfcfbf6;
@@ -215,6 +217,8 @@ pub(super) fn render(
         .min(12)
         .min(((MAX_HEIGHT - fixed) / line_height) as usize);
     let height = fixed + count as u32 * line_height;
+    let review = inspection::rows(proof, MAX_HEIGHT - height);
+    let height = height + review.len() as u32 * inspection::HEIGHT;
     let mut paper = Paper(Pixmap::new(WIDTH, height).ok_or("cannot allocate proof")?);
     paper.0.fill(color(PAPER));
     let ready = report["complete"] == true;
@@ -222,6 +226,7 @@ pub(super) fn render(
     paper.block(0, 0, WIDTH, 6, accent);
     paper.legend(MARGIN, 29, report["family"].as_str().unwrap(), 2, INK);
     let status = report["status"].as_str().unwrap();
+    let reviewing = !matches!(status, "unchanged" | "spacing");
     paper.legend(
         WIDTH - MARGIN - 14 * status.len() as u32,
         29,
@@ -229,6 +234,25 @@ pub(super) fn render(
         2,
         accent,
     );
+    if proof.audit.truncated || proof.audit.blocked || !proof.audit.findings.is_empty() {
+        let action = if proof.audit.blocked {
+            "GUARD BLOCKED"
+        } else {
+            "REVIEW"
+        };
+        let more = if proof.audit.truncated {
+            " / INCOMPLETE SCAN"
+        } else {
+            ""
+        };
+        paper.legend(
+            WIDTH - MARGIN - 350,
+            51,
+            &format!("{action} / {} FINDINGS{more}", proof.audit.findings.len()),
+            1,
+            RED,
+        );
+    }
     let width = WIDTH - 2 * MARGIN;
     let mut y = 68;
     let mut clipped = vec![];
@@ -338,6 +362,10 @@ pub(super) fn render(
         }
         y += 10;
     }
+    for row in &review {
+        inspection::draw(&mut paper, proof, row, y);
+        y += inspection::HEIGHT;
+    }
     for row in &bars {
         paper.block(MARGIN, y, width, 1, RULE);
         let col = if row.review { RED } else { NOTE };
@@ -380,6 +408,10 @@ pub(super) fn render(
             paper.legend(MARGIN + 640, y + 76, "CHECK INTENTIONAL OFFSET", 1, col);
         }
         y += 148;
+    }
+    if reviewing {
+        report["outline_review"] = json!(proof.audit);
+        report["outline_review"]["shown"] = json!(review.iter().flatten().collect::<Vec<_>>());
     }
     report["lower_bars"] = json!(bars);
     paper.block(MARGIN, y, width, 1, INK);
