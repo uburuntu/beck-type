@@ -192,8 +192,8 @@ in lint.diagnostics into a new exception. Add a nonblank reason explaining
 the visual intent. Each location points to measurements in the same report.
 A matching exception becomes a note. A changed drawing needs fresh review.
 Check lint.unused_exceptions for zero-based indices to remove. Keep this
-file with your project in version control. It only affects sketch, stays
-out of pack and cannot waive drawing errors.
+file with your project in version control. It only affects sketch and
+cannot waive drawing errors. Use pack --with-lint to include it explicitly.
 
 Add --patch NEW.json when you want to keep the proposal. As with
 propose --sheet, add --cutout white for erasers, --tabular 0123456789
@@ -347,7 +347,22 @@ that smaller file directly, run
     glyphry pack lantern --source Handoff.json
     glyphry unpack Handoff.json AnotherCopy
 
-Only accepted outline sources travel. Keep sketches, samples, project
+To send private review decisions as well, inspect the reasons in
+lint.json before including them. The sender and recipient choose
+independently whether to share and activate the policy.
+
+    glyphry pack lantern --with-lint Handoff.html
+    glyphry unpack Handoff.html NewProject
+
+The recipient can review lint.received.json before renaming it to
+lint.json. For a trusted policy, use --with-lint on unpack to activate
+it immediately. This option requires a policy in the incoming file.
+
+    glyphry pack lantern --source --with-lint Handoff.json
+    glyphry unpack Handoff.json AnotherCopy --with-lint
+    glyphry sketch AnotherCopy --strict --proof review.png
+
+By default only accepted outline sources travel. Keep sketches, samples, project
 notes, patches, games and exports separately. Both files contain original
 artwork and metadata. Share only with permission. A draft stays private.
 For files from others, unpack first without running the HTML. Matching

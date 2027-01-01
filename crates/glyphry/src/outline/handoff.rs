@@ -6,17 +6,18 @@ mod restore;
 #[cfg(test)]
 mod tests;
 
-use super::{composition, prepare, proof, sheet};
+use super::{composition, lint, prepare, proof, sheet};
 use crate::{digest, document::Unique, read};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
-pub use restore::unpack;
+pub use restore::{unpack, unpack_with_lint};
 
 type Check<T> = Result<T, String>;
 const FORMAT: &str = "glyphry-outline/1";
+const WITH_LINT: &str = "glyphry-outline/2";
 const LIMIT: usize = 16 * 1024 * 1024;
 
 // JSON fields contain the *original* text, including whitespace, ordering
@@ -33,6 +34,17 @@ struct Archive {
     sheet: Option<String>,
     #[serde(deserialize_with = "files")]
     drawings: BTreeMap<String, String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    lint: Option<Decisions>,
+}
+
+// Policy is private by default. Keep a separate digest so a change to
+// review notes cannot invalidate a pending artwork edit.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct Decisions {
+    text: String,
+    sha256: String,
 }
 
 fn files<'de, D: Deserializer<'de>>(de: D) -> Result<BTreeMap<String, String>, D::Error> {
@@ -63,7 +75,17 @@ fn regular(dir: &Path, name: &str) -> Check<()> {
 /// independent pages. Ignore previous exports, sample labels, guides and
 /// files outside the declared source. Never change the artist's folder.
 pub fn pack(dir: &Path) -> Check<Package> {
-    let Capture { report, data, .. } = capture(dir, &mut prepare::PageCache::default())?;
+    package(dir, None)
+}
+
+/// Include the project's validated lint.json with its private rationale.
+/// A recipient must opt in separately to activate these exceptions.
+pub fn pack_with_lint(dir: &Path) -> Check<Package> {
+    package(dir, Some("lint.json"))
+}
+
+fn package(dir: &Path, policy: Option<&str>) -> Check<Package> {
+    let Capture { report, data, .. } = capture(dir, &mut prepare::PageCache::default(), policy)?;
     let html = proof::html(include_str!("handoff/board.html"), &data);
     if html.len() > 4 * LIMIT {
         return Err("the handoff specimen exceeds 64 MiB".into());
@@ -78,7 +100,21 @@ struct Capture {
     font: Vec<u8>,
 }
 
-fn capture(dir: &Path, cache: &mut prepare::PageCache) -> Check<Capture> {
+fn capture(dir: &Path, cache: &mut prepare::PageCache, policy: Option<&str>) -> Check<Capture> {
+    let mut metadata = None;
+    let lint = if let Some(name) = policy {
+        let bytes = lint::read_config(dir, name)?
+            .ok_or_else(|| format!("missing {name} for --with-lint"))?;
+        let (strict, exceptions) = lint::Policy::parse(&bytes)?.settings();
+        let sha256 = digest(&bytes);
+        metadata = Some(json!({"sha256":sha256,"strict":strict,"exceptions":exceptions}));
+        Some(Decisions {
+            text: String::from_utf8(bytes).map_err(|_| "expected UTF-8 lint.json")?,
+            sha256,
+        })
+    } else {
+        None
+    };
     regular(dir, "project.json")?;
     let p: crate::Project = crate::parse(&read(dir, "project.json")?, "project.json")?;
     if p.kind != "outline" {
@@ -108,7 +144,8 @@ fn capture(dir: &Path, cache: &mut prepare::PageCache) -> Check<Capture> {
         }
     }
     let payload = Archive {
-        format: FORMAT.into(),
+        format: if lint.is_some() { WITH_LINT } else { FORMAT }.into(),
+        lint,
         source_sha256: source.fingerprint.clone(),
         sha256: digest(font),
         project: String::from_utf8(source.settings.clone())
@@ -124,19 +161,28 @@ fn capture(dir: &Path, cache: &mut prepare::PageCache) -> Check<Capture> {
         return Err("the editable handoff exceeds 16 MiB".into());
     }
     let forms = composition::forms(font, art.keys().copied())?;
-    let report = json!({
+    let mut report = json!({
         "family":p.family,"sha256":payload.sha256,"source_sha256":payload.source_sha256,
         "notice":p.notice_name(),"notice_sha256":p.notice_sha256,"draft":p.draft,
         "groups":groups.len(),"characters":art.len(),"independent":independent,
         "sheet":master.is_some(),"regenerated":groups.len()-payload.drawings.len(),
         "icons":d.icon_names.len(),"pairs":d.kern.as_ref().map_or(0,|k|k.0.len())
     });
-    let data = json!({
+    let mut data = json!({
         "family":p.family,"sha256":payload.sha256,"source_sha256":payload.source_sha256,
         "notice":payload.notice,"draft":p.draft,"tabular":p.tabular,"space":d.space,
         "pair_count":report["pairs"],"coverage":art.keys().collect::<String>(),
         "forms":forms,"groups":groups,"archive":json,"font":STANDARD.encode(font)
     });
+    if let (Some(name), Some(info)) = (policy, metadata) {
+        let latest =
+            lint::read_config(dir, name)?.ok_or("conflict: lint policy removed while packing")?;
+        if info["sha256"] != digest(&latest) {
+            return Err("conflict: lint policy changed while packing".into());
+        }
+        report["lint"] = info.clone();
+        data["lint"] = info;
+    }
     snapshot.confirm(dir)?;
     Ok(Capture {
         report,

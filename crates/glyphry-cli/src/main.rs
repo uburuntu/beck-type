@@ -24,9 +24,9 @@ const HELP: &str = "Usage: glyphry COMMAND
   proof FONT TEXT NEW.svg          Show shaped outlines at 16, 32 and 64 px
   paths FONT TEXT                  Get reusable SVG paths at shaped positions
   build DIR                        Validate and export TTFs
-  pack DIR NEW.html                Keep editable outline sources with an offline type tester
-  pack DIR --source NEW.json       Save just the editable outline handoff
-  unpack HANDOFF NEW_DIR           Restore from pack HTML or JSON and verify the rebuilt TTF
+  pack DIR [--with-lint] NEW.html  Keep editable outline sources with an offline type tester
+  pack DIR --source [--with-lint] NEW.json  Save just the editable outline handoff
+  unpack HANDOFF NEW_DIR [--with-lint]  Restore from pack HTML or JSON and verify the rebuilt TTF
   web-review DIR TERMS.json [--bold DIR] [--tnum]  Prepare unapproved original web terms
   web-original DIR APPROVAL.json NEW_DIR [--bold DIR]  Build an owner-approved local kit
   web-check KIT [--approval FILE]  Reopen an original web kit and check its contents
@@ -685,11 +685,23 @@ fn run(args: &[&str]) -> Result<Value, String> {
             proof(&read(font)?, text, dest, options)
         }
         ["pack", dir, flags @ .., dest]
-            if !dest.starts_with("--") && matches!(flags, [] | ["--source"]) =>
+            if !dest.starts_with("--")
+                && matches!(
+                    flags,
+                    [] | ["--source"]
+                        | ["--with-lint"]
+                        | ["--source", "--with-lint"]
+                        | ["--with-lint", "--source"]
+                ) =>
         {
+            use glyphry::outline::handoff;
             use std::io::Write;
-            let package = glyphry::outline::handoff::pack(Path::new(dir))?;
-            let contents = if flags.is_empty() {
+            let package = if flags.contains(&"--with-lint") {
+                handoff::pack_with_lint(Path::new(dir))?
+            } else {
+                handoff::pack(Path::new(dir))?
+            };
+            let contents = if !flags.contains(&"--source") {
                 &package.html
             } else {
                 &package.json
@@ -702,11 +714,16 @@ fn run(args: &[&str]) -> Result<Value, String> {
             report["bytes"] = json!(contents.len());
             Ok(report)
         }
-        ["unpack", file, dir] => {
+        ["unpack", file, dir, flags @ ..] if matches!(flags, [] | ["--with-lint"]) => {
+            use glyphry::outline::handoff;
             if !fs::metadata(file).is_ok_and(|m| m.is_file() && m.len() <= 64 * 1024 * 1024) {
                 return Err("expected a handoff file up to 64 MiB".into());
             }
-            glyphry::outline::handoff::unpack(&read(file)?, Path::new(dir))
+            if flags.is_empty() {
+                handoff::unpack(&read(file)?, Path::new(dir))
+            } else {
+                handoff::unpack_with_lint(&read(file)?, Path::new(dir))
+            }
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
         ["web-review", dir, terms, flags @ ..] => {

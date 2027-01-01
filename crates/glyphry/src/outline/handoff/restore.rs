@@ -1,4 +1,4 @@
-use super::{Archive, Check, FORMAT, LIMIT, capture, prepare, sheet};
+use super::{Archive, Check, FORMAT, LIMIT, WITH_LINT, capture, prepare, sheet};
 use crate::{
     Project, digest, document::Unique, outline::source::Design, parse, start_project, write,
 };
@@ -41,8 +41,15 @@ fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
         return Err("expected at most 16 MiB of editable sources".into());
     }
     let archive: Archive = parse(body.as_bytes(), "editable handoff")?;
-    if archive.format != FORMAT {
-        return Err("unsupported handoff format".into());
+    match (archive.format.as_str(), &archive.lint) {
+        (FORMAT, None) => (),
+        (WITH_LINT, Some(lint)) => {
+            if digest(lint.text.as_bytes()) != lint.sha256 {
+                return Err("received lint.json differs from its recorded digest".into());
+            }
+        }
+        (FORMAT | WITH_LINT, _) => return Err("mismatched lint policy and handoff format".into()),
+        _ => return Err("unsupported handoff format. Check the sender's Glyphry version".into()),
     }
     Ok((archive, data))
 }
@@ -79,7 +86,20 @@ fn instructions(p: &Project, d: &Design, files: &[String]) -> String {
 /// for exact group matches. Check both fingerprints and, for an HTML
 /// package, its embedded specimen data before publishing the directory.
 pub fn unpack(bytes: &[u8], dir: &Path) -> Check<Value> {
+    restore(bytes, dir, false)
+}
+
+/// Activate the sender's lint policy when restoring a trusted handoff.
+/// Refuse a handoff without the requested policy.
+pub fn unpack_with_lint(bytes: &[u8], dir: &Path) -> Check<Value> {
+    restore(bytes, dir, true)
+}
+
+fn restore(bytes: &[u8], dir: &Path, activate: bool) -> Check<Value> {
     let (mut a, embedded) = decode(bytes)?;
+    if activate && a.lint.is_none() {
+        return Err("this handoff has no lint policy. Omit --with-lint".into());
+    }
     let p: Project = parse(a.project.as_bytes(), "project.json")?;
     if p.kind != "outline" || p.notice_sha256 != digest(a.notice.as_bytes()) {
         return Err("expected an outline project and its original notice".into());
@@ -123,7 +143,21 @@ pub fn unpack(bytes: &[u8], dir: &Path) -> Check<Value> {
         if !a.drawings.is_empty() {
             return Err("unexpected drawing outside the project".into());
         }
-        let restored = capture(stage, &mut cache)?;
+        let mut guide = instructions(&p, &d, &separate);
+        let policy = if let Some(lint) = &a.lint {
+            let name = if activate {
+                guide.push_str("\nThe sender’s review decisions are active in `lint.json`. Inspect them and run `glyphry sketch . --strict --proof review.png`.\n");
+                "lint.json"
+            } else {
+                guide.push_str("\nThe sender’s review decisions are inactive. Read `lint.received.json`. To accept them, rename it to `lint.json` and run `glyphry sketch . --strict --proof review.png`.\n");
+                "lint.received.json"
+            };
+            write(stage, name, lint.text.as_bytes())?;
+            Some(name)
+        } else {
+            None
+        };
+        let restored = capture(stage, &mut cache, policy)?;
         if restored.report["source_sha256"] != a.source_sha256 {
             return Err("restored sources differ from the handoff fingerprint".into());
         }
@@ -148,13 +182,13 @@ pub fn unpack(bytes: &[u8], dir: &Path) -> Check<Value> {
         }
         let file = format!("{}.ttf", p.family.replace(' ', ""));
         write(stage, &file, &restored.font)?;
-        write(
-            stage,
-            "README.md",
-            instructions(&p, &d, &separate).as_bytes(),
-        )?;
+        write(stage, "README.md", guide.as_bytes())?;
         report = restored.report;
         report["file"] = json!(file);
+        if let Some(name) = policy {
+            report["lint"]["file"] = json!(name);
+            report["lint"]["active"] = json!(activate);
+        }
         Ok("Open README.md to edit the rebuilt project")
     })?;
     Ok(report)

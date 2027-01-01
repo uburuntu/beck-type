@@ -1273,3 +1273,55 @@ fn invalid_lint_policy_cannot_silently_relax_checks_or_replace_a_proof() {
         assert_eq!(image, fs::read(dir.join("desk.png")).unwrap());
     }
 }
+
+#[test]
+fn a_private_handoff_can_recover_an_exact_review_without_activating_it_by_default() {
+    let root = project();
+    let dir = root.path();
+    let art = sheet(
+        r#"<g data-chars="IІ" data-width="400"><path d="M50 10H250V200L262 210L250 220V690H50Z"/></g>"#,
+    );
+    fs::write(dir.join("art.svg"), art).unwrap();
+    let trial = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "art.svg",
+            "--proof",
+            "draft.png",
+            "--patch",
+            "edit.json",
+        ],
+        0,
+    );
+    let decision = exception(&trial["lint"]["diagnostics"][0]);
+    fs::write(
+        dir.join("face/lint.json"),
+        json!({"version":1,"strict":true,"exceptions":[decision]}).to_string(),
+    )
+    .unwrap();
+    check(dir, &["apply", "face", "edit.json"], 0);
+    let sketch = |project, code| {
+        check(
+            dir,
+            &["sketch", project, "--refresh", "draft.png", "--strict"],
+            code,
+        )
+    };
+    let before = sketch("face", 0);
+    let packed = check(
+        dir,
+        &["pack", "face", "--source", "--with-lint", "private.json"],
+        0,
+    );
+    assert_eq!(packed["lint"]["exceptions"], 1);
+    assert!(!packed.to_string().contains("index tab"));
+    let pending = check(dir, &["unpack", "private.json", "pending"], 0);
+    assert_eq!(pending["lint"]["active"], false);
+    assert_eq!(sketch("pending", 1)["lint"]["warnings"], 1);
+    let activated = check(dir, &["unpack", "private.json", "active", "--with-lint"], 0);
+    assert_eq!(activated["lint"]["active"], true);
+    assert_eq!(activated["sha256"], pending["sha256"]);
+    assert_eq!(sketch("active", 0)["lint"], before["lint"]);
+}

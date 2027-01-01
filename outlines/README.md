@@ -155,10 +155,9 @@ Avoid granting an exception just to make a check pass.
 
 The file is optional, local to the project root and limited to 256 KiB.
 Unknown fields, duplicate decisions, unsupported rules and blank reasons
-are errors. Reasons stay in the file. This first policy covers `sketch`
-only. Builds, `apply`, spacing and separate detail reports keep their own
-contracts. Send `lint.json` separately from a private `pack` handoff when
-the recipient needs your review decisions.
+are errors. This policy covers `sketch` only. Builds, `apply`, spacing
+and separate detail reports keep their own contracts. The reasons stay
+local unless you [include review decisions](#share-review-decisions).
 
 The [Drowse trial](drowse/) shows what to do with a raised lower bar.
 When the font has at least two measurable bars in ШЩЦ or шщц, compare
@@ -258,7 +257,7 @@ measurements at handoff time.
 
 Use the same version of Glyphry and the pinned compiler at both ends.
 Unpack checks all inputs and recompiles in a staging folder. Compare
-`source_sha256` between pack and unpack to check the entire project.
+`source_sha256` between pack and unpack to check the artwork and settings.
 The same field on a proposal report from `apply` refers to the replacement
 artwork. For the exported TTF, compare `sha256` on all three commands.
 [Tests](../crates/glyphry/src/outline/handoff/tests.rs) reject missing
@@ -274,6 +273,37 @@ See [Miri’s winter lettering](../arcade/miri/) and
 [The Last Ferry](../arcade/ferry/) for two changes after handoff.
 [Browser checks](check_handoff.py) exercise the sample, downloads and
 controls at desktop and phone sizes.
+
+### Share review decisions
+
+By default, handoffs keep the existing `glyphry-outline/1` data format
+and omit `lint.json`. To include that file with its reasons, inspect
+each exception first. Keep the resulting file private.
+
+```sh
+glyphry pack Studio --with-lint Review.html
+glyphry pack Studio --source --with-lint Review.json
+glyphry unpack Review.html Received
+```
+
+Both outputs use `glyphry-outline/2`. The same information appears in
+the editable JSON download. Check the separate `lint.sha256` field in
+the reports. An older client that cannot read this format needs a new
+version or an ordinary handoff. An invalid policy fails before delivery.
+
+Unpack validates the policy but leaves it inactive as
+`Received/lint.received.json`. Inspect that file before renaming it to
+`lint.json`. If you have already reviewed and trust the policy, restore
+it directly into the active filename in a new folder.
+
+```sh
+glyphry unpack Review.json Trusted --with-lint
+glyphry sketch Trusted --strict --proof review.png
+```
+
+Both uses of `--with-lint` require a policy. Recheck the restored project
+before accepting any exceptions. Stale decisions and new warnings are
+still reported. The policy never changes the compiled font.
 
 ## Extend a drawing
 

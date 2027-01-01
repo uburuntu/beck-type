@@ -65,23 +65,43 @@ pub(super) struct Policy {
     exceptions: BTreeMap<String, (usize, Rule, String)>,
 }
 
+pub(super) fn read_config(dir: &Path, name: &str) -> Result<Option<Vec<u8>>, String> {
+    let path = dir.join(name);
+    match path.symlink_metadata() {
+        Err(e) if e.kind() == ErrorKind::NotFound => return Ok(None),
+        Ok(m) if m.is_file() && m.len() <= LIMIT => (),
+        _ => {
+            return Err(format!(
+                "expected {name} to be a regular file up to 256 KiB"
+            ));
+        }
+    }
+    fs::read(path)
+        .map(Some)
+        .map_err(|_| format!("cannot read {name}"))
+}
+
 impl Policy {
     pub fn load(dir: &Path, strict: bool) -> Result<Self, String> {
-        let mut policy = Self::default();
-        policy.report.strict = strict;
-        let path = dir.join(FILE);
-        match path.symlink_metadata() {
-            Err(e) if e.kind() == ErrorKind::NotFound => return Ok(policy),
-            Ok(m) if m.is_file() && m.len() <= LIMIT => (),
-            _ => return Err("expected lint.json to be a regular file up to 256 KiB".into()),
+        let mut policy = match read_config(dir, FILE)? {
+            None => Self::default(),
+            Some(bytes) => Self::parse(&bytes)?,
+        };
+        policy.report.strict |= strict;
+        Ok(policy)
+    }
+
+    pub(super) fn parse(bytes: &[u8]) -> Result<Self, String> {
+        if bytes.len() > LIMIT as usize {
+            return Err("expected lint.json up to 256 KiB".into());
         }
-        let bytes = fs::read(path).map_err(|_| "cannot read lint.json")?;
-        let config: Config = parse(&bytes, FILE)?;
+        let mut policy = Self::default();
+        let config: Config = parse(bytes, FILE)?;
         if config.version != 1 {
             return Err("expected lint.json version 1".into());
         }
         policy.report.configured = true;
-        policy.report.strict |= config.strict;
+        policy.report.strict = config.strict;
         for (i, item) in config.exceptions.into_iter().enumerate() {
             if item.reason.trim().is_empty() || item.group.trim().is_empty() {
                 return Err(format!(
@@ -109,6 +129,10 @@ impl Policy {
             }
         }
         Ok(policy)
+    }
+
+    pub(super) fn settings(&self) -> (bool, usize) {
+        (self.report.strict, self.exceptions.len())
     }
 
     /// Match the exact observed finding, independent of ordering, unrelated

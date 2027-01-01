@@ -41,6 +41,12 @@ def check(browser, path, screenshots):
     assert page.text_content("#sha") == data["sha256"]
     assert page.text_content("#source") == data["source_sha256"]
     assert page.text_content("#unpack") == "glyphry unpack Handoff.html NewProject"
+    assert page.is_visible("#decisions") == ("lint" in data)
+    if "lint" in data:
+        page.click("#policy-title")
+        assert page.locator("#exceptions li").count() == data["lint"]["exceptions"]
+        assert "lint.received.json" in page.inner_text("#decisions")
+        assert not page.locator("#exceptions script, #exceptions img").count()
     assert page.is_visible("#filter") == (len(origins) > 1)
     assert page.locator(".tile").count() == len(groups)
     assert page.locator(".tile.hand").count() == origins["independent"]

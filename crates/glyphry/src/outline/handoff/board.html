@@ -185,6 +185,10 @@
   #clear { text-decoration: underline }
 
   /* Recovery and downloads */
+  #decisions { border-top: 1px solid var(--rule); overflow-wrap: anywhere }
+  #decisions summary { color: var(--red) }
+  #decisions li { margin: 0 0 10px }
+  #decisions ol { padding-left: 22px }
   .restore p { margin-top: 14px }
   .command { margin: 11px 0; background: var(--ink); color: var(--paper); padding: 7px 8px 7px 15px }
   .command code { flex: 1; user-select: all; font-size: .84rem }
@@ -345,6 +349,12 @@
     <section class="restore" aria-labelledby="unpack-title">
       <div class="row section-title"><h2 id="unpack-title">Reopen the project</h2></div>
       <p id="keep"></p>
+      <details id="decisions" hidden>
+        <summary id="policy-title"></summary>
+        <p class="help">This private handoff includes the sender’s review policy in both the HTML and the editable JSON. Review the decisions before sharing or applying them.</p>
+        <ol id="exceptions"></ol>
+        <p class="help">Unpack keeps the policy inactive in <code>lint.received.json</code>. To adopt these decisions, rename it to <code>lint.json</code> and run <code>glyphry sketch NewProject --strict --proof review.png</code></p>
+      </details>
       <p class="help muted">Name this file <code>Handoff.html</code>. With Glyphry installed, run this in the same folder. Choose an unused name for <code>NewProject</code>.</p>
       <div class="row command">
         <code id="unpack">glyphry unpack Handoff.html NewProject</code>
@@ -434,6 +444,19 @@ async function init() {
   const title = family.replace(/[^a-zA-Z0-9]/g, "") || "Typeface";
   $("sha").textContent = data.sha256;
   $("source").textContent = data.source_sha256;
+  if (data.lint) {
+    const policy = JSON.parse(JSON.parse(data.archive).lint.text);
+    $("policy-title").textContent = (data.lint.strict ? "Strict review" : "Review policy")
+      + " · " + plural(data.lint.exceptions, "exception");
+    for (const item of policy.exceptions || []) {
+      const li = document.createElement("li");
+      const label = document.createElement("strong");
+      label.textContent = item.group + " · " + item.rule.replaceAll("_", " ");
+      li.append(label, document.createElement("br"), item.reason);
+      $("exceptions").append(li);
+    }
+    $("decisions").hidden = false;
+  }
   $("fixed").hidden = !tabular;
   const names = new Map(groups.filter(g => g.name).map(g => [first(g), "@" + g.name]));
   $("fixed").textContent = "Equal advances · " +

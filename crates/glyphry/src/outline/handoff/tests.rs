@@ -192,3 +192,72 @@ fn legacy_spelling_list_may_omit_a_new_alias_but_never_remap_it() {
         assert!(!dest.exists());
     }
 }
+
+#[test]
+fn transmitting_and_activating_review_decisions_are_separate_choices() {
+    let (root, dir) = source();
+    let ordinary = pack(&dir).unwrap();
+    let destination = root.path().join("unsupported");
+    assert!(pack_with_lint(&dir).is_err());
+    assert!(unpack_with_lint(ordinary.json.as_bytes(), &destination).is_err());
+    assert!(!destination.exists());
+
+    let text = format!(
+        "{{\"version\":1, \"strict\":true,\"exceptions\":[{{\"rule\":\"edge_projection\",\"group\":\"I\",\"fingerprint\":\"{}\",\"reason\":\"Private </script> marker\"}}]}}\r\n",
+        "e".repeat(64)
+    );
+    write(&dir, "lint.json", text.as_bytes()).unwrap();
+    let package = pack_with_lint(&dir).unwrap();
+    assert_eq!(ordinary.html, pack(&dir).unwrap().html);
+    assert_ne!(package.json, ordinary.json);
+    assert_eq!(
+        package.report["source_sha256"],
+        ordinary.report["source_sha256"]
+    );
+    assert_eq!(package.report["sha256"], ordinary.report["sha256"]);
+    assert_eq!(package.report["lint"]["sha256"], digest(text.as_bytes()));
+    assert!(!package.report.to_string().contains("marker"));
+    assert!(!package.html.contains("Private </script>"));
+    for (i, data) in [&package.html, &package.json].iter().enumerate() {
+        let plain = root.path().join(format!("received{i}"));
+        let report = unpack(data.as_bytes(), &plain).unwrap();
+        assert_eq!(report["lint"]["active"], false);
+        assert_eq!(read(&plain, "lint.received.json").unwrap(), text.as_bytes());
+        assert!(!plain.join("lint.json").exists());
+        assert_eq!(pack(&plain).unwrap().json, ordinary.json);
+
+        let trusted = root.path().join(format!("trusted{i}"));
+        let report = unpack_with_lint(data.as_bytes(), &trusted).unwrap();
+        assert_eq!(report["lint"]["active"], true);
+        assert_eq!(read(&trusted, "lint.json").unwrap(), text.as_bytes());
+        assert_eq!(pack_with_lint(&trusted).unwrap().html, package.html);
+        assert_eq!(
+            read(&plain, "TrainWindow.ttf").unwrap(),
+            read(&trusted, "TrainWindow.ttf").unwrap()
+        );
+    }
+}
+
+#[test]
+fn damaged_or_invalid_policy_is_never_installed() {
+    let (root, dir) = source();
+    write(&dir, "lint.json", br#"{"version":1}"#).unwrap();
+    let package = pack_with_lint(&dir).unwrap();
+    let new = root.path().join("new");
+    let refuse = |body: &str| {
+        assert!(unpack_with_lint(body.as_bytes(), &new).is_err());
+        assert!(unpack(body.as_bytes(), &new).is_err());
+        assert!(!new.exists());
+    };
+    refuse(&package.json.replace(WITH_LINT, FORMAT));
+    refuse(&package.json.replace("version", "versIon"));
+    let mut changed: Value = serde_json::from_str(&package.json).unwrap();
+    changed["lint"]["text"] = json!("{}");
+    changed["lint"]["sha256"] = json!(digest(b"{}"));
+    refuse(&changed.to_string());
+    changed["lint"] = Value::Null;
+    refuse(&changed.to_string());
+    write(&dir, "lint.json", br#"{"version":2}"#).unwrap();
+    assert!(pack_with_lint(&dir).is_err());
+    assert!(pack(&dir).is_ok());
+}
