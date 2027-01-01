@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:">
+<title>Shoal · Tide register</title>
+<style>
+@font-face{font-family:First;src:url(data:font/ttf;base64,{{FIRST}}) format("truetype")}
+@font-face{font-family:Second;src:url(data:font/ttf;base64,{{SECOND}}) format("truetype")}
+:root{--face:Second;--paper:#fffbeb;--navy:#122f42;--light:#badfdd;--ink:#0d4355;--line:#aac2be;--signal:#b33813;--foam:#dcf1ea}
+:root.first{--face:First}
+*{box-sizing:border-box}
+body{background:#e2edeb;margin:0;padding:clamp(10px,3vw,40px);font:20px/1.2 var(--face),sans-serif;color:var(--navy);font-synthesis:none;text-rendering:geometricPrecision}
+main{max-width:1010px;margin:auto;box-shadow:0 14px 42px #0c374819;background:var(--paper)}
+header,article,footer{padding:clamp(16px,3.2vw,42px)}
+header{padding-bottom:0}
+button{appearance:none;text-rendering:inherit;font:inherit;color:inherit;background:transparent;border:0;cursor:pointer;padding:0}
+button:focus-visible{outline:3px solid #e56d2a;outline-offset:-3px}
+button:hover{background:#0d43550d}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.caps{text-transform:uppercase;letter-spacing:.08em;font-size:15px;line-height:1.25}
+.stamp{color:var(--signal);display:flex;align-items:center;gap:11px}
+.stamp svg{flex:none;width:35px;height:35px}
+.selector{display:flex;border:1px solid var(--navy);border-radius:4px;overflow:hidden;flex:none}
+.selector button{min-height:36px;padding:4px 13px;font-size:16px}
+.selector button[aria-pressed=true]{background:var(--navy);color:var(--paper)}
+h1,h2,p{font-weight:400;margin:0}
+h1{font-size:clamp(44px,8vw,84px);letter-spacing:-.027em;line-height:1.2}
+h2{font-size:clamp(24px,3vw,34px)}
+.title{margin:28px 0 22px;align-items:end;border-top:1px solid var(--navy);padding-top:12px}
+.title p{text-align:right;color:var(--ink);font-size:clamp(17px,2.25vw,24px);padding-bottom:5px}
+#dates{display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);border-inline:1px solid var(--line)}
+#dates button{display:grid;justify-items:center;gap:2px;padding:12px 0 10px;font-size:27px}
+#dates button+button{border-left:1px solid var(--line)}
+#dates span{font-size:14px;letter-spacing:.07em;text-transform:uppercase}
+#dates button[aria-pressed=true]{color:white;background:var(--ink)}
+#dates button:hover:not([aria-pressed=true]){background:var(--foam)}
+#sea{background:var(--ink);padding:clamp(16px,3.2vw,42px);color:var(--paper);padding-bottom:18px}
+#sea .caps{color:#b8e6db}
+.measurement{margin-top:6px;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+#height{font-size:clamp(39px,5vw,62px)}
+#at{font-size:24px;color:var(--light)}
+#chart{display:block;width:100%;height:clamp(160px,22vw,248px);overflow:visible}
+.axis{display:flex;justify-content:space-between;align-items:center;color:var(--light);font-size:16px;padding-top:7px}
+article{padding-top:22px;padding-bottom:28px}
+#events{display:grid;grid-template-columns:repeat(4,1fr);margin:14px 0 0;border:1px solid var(--line)}
+#events button{text-align:left;display:grid;padding:16px 18px;gap:5px;font-size:20px}
+#events button+button{border-left:1px solid var(--line)}
+#events [aria-pressed=true]{background:var(--foam);box-shadow:inset 0 -4px var(--signal)}
+#events time{font-size:clamp(26px,3.3vw,42px)}
+#events .caps{color:var(--ink)}
+#events .level{font-size:16px;color:var(--signal)}
+#weather{font-size:17px;text-align:right}
+footer{background:#f3edd8;padding-block:20px}
+footer p{font-size:16px;color:var(--ink)}
+footer .selector{margin-top:7px;width:fit-content}
+footer .row{align-items:end}
+.example{line-height:1.2;font-size:60px;letter-spacing:.02em}
+#notice{font-size:14px;line-height:1.45;margin-top:17px;padding-top:14px;border-top:1px solid var(--line)}
+@media(max-width:620px){
+  .stamp{gap:6px}.stamp svg{width:26px;height:26px}.caps{font-size:12px;letter-spacing:.045em}
+  .selector button{padding:5px 10px}.title{align-items:start;margin:15px 0;flex-direction:column;gap:4px}
+  .title p{text-align:left;padding:0}.title p br{display:none}
+  #dates button{font-size:22px;padding:9px 0;min-width:0}#dates span{font-size:12px}
+  #events{grid-template-columns:repeat(2,1fr)}#events button{gap:2px;padding:11px 12px}
+  #events button:nth-child(3){border-left:0}#events button:nth-child(n+3){border-top:1px solid var(--line)}
+  #weather{max-width:45%;font-size:15px}#at{font-size:19px}.measurement{gap:6px}
+  #sea{padding-bottom:12px}.axis{font-size:14px}.example{font-size:42px}
+  article{padding-block:16px}
+}
+@media(max-width:385px){.example{font-size:32px}.row{gap:6px}.selector button{padding-inline:8px}h2{font-size:22px}}
+@media print{body{padding:0;background:white;print-color-adjust:exact}main{box-shadow:none}#chart{height:184px}header,article,footer,#sea{padding:18px}header{padding-bottom:0}.title{margin:12px 0}}
+</style>
+<main>
+<header>
+  <div class="row">
+    <div class="stamp caps">
+      <svg viewBox="0 0 36 36" aria-hidden="true"><circle fill="none" stroke="currentColor" stroke-width="2" cx="18" cy="18" r="16.6"/>
+      <path fill="currentColor" d="M18 5L26 18L18 14L10 18Z"/>
+      <path fill="none" stroke="currentColor" stroke-width="2.1" d="M6 22Q12 18 18 22T30 22M9 27Q13 24 18 27T27 27"/></svg>
+      <span id="edition"></span>
+    </div>
+    <div class="selector" id="language"><button lang="en" data-lang="en">EN</button><button lang="ru" data-lang="ru">РУ</button></div>
+  </div>
+  <div class="row title"><h1 id="name"></h1><p><span id="location"></span> · <br><span id="month"></span></p></div>
+  <div id="dates"></div>
+</header>
+<div id="sea">
+  <div class="caps" id="event"></div>
+  <div class="measurement" aria-live="polite"><span id="height"></span><span id="at"></span></div>
+  <svg id="chart" role="img" xmlns="http://www.w3.org/2000/svg"></svg>
+  <div class="axis"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>24:00</span></div>
+</div>
+<article>
+  <div class="row"><h2 id="record"></h2><span id="weather"></span></div>
+  <div id="events"></div>
+</article>
+<footer>
+  <div class="row">
+    <div><p id="aperture"></p><div id="cut" class="selector"><button></button><button></button></div></div>
+    <span class="example">e е ё</span>
+  </div>
+  <p id="notice"></p>
+</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const copy={
+  en:{
+    edition:'Pocket tide register',name:'Shoal',location:'Wind Bay',month:'July 2027',
+    record:'Tide times',weather:'Sea breeze · 14°C',aperture:'Compare the opening',
+    notice:'Private type proof · Fictional readings · Do not use for navigation',
+    days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],types:['Low tide','High tide'],
+    cuts:['First','Revised'],unit:'m'
+  },
+  ru:{
+    edition:'Календарь приливов',name:'Отмель',location:'Бухта Ветров',month:'Июль 2027',
+    record:'Время приливов',weather:'Бриз · 14°C',aperture:'Сравните просвет',
+    notice:'Частная проба шрифта · Данные вымышлены · Для навигации не использовать',
+    days:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'],types:['Отлив','Прилив'],
+    cuts:['Первый','Новый'],unit:'м'
+  }
+};
+const observations=[
+  [[35,-49],[422,194],[768,-21],[1146,211]],
+  [[72,-41],[459,185],[804,-16],[1187,202]],
+  [[112,-36],[501,169],[850,-11],[1233,191]],
+  [[153,-30],[546,155],[909,-5],[1281,178]],
+  [[196,-24],[589,143],[955,2],[1325,169]],
+  [[249,-19],[633,137],[1003,8],[1378,156]],
+  [[306,-13],[685,135],[1051,10],[1428,152]]
+];
+let lang='en',day=1,selected=1,cut=1;
+const two=n=>String(n).padStart(2,'0');
+const time=m=>two(Math.floor(m/60))+':'+two(m%60);
+function level(cm){
+  const amount=(Math.abs(cm)/100).toFixed(2);
+  return (cm<0?'−':'+')+(lang==='en'?amount:amount.replace('.',','))+' '+copy[lang].unit;
+}
+function chart(){
+  const svg=$('chart'),w=svg.clientWidth,h=svg.clientHeight;
+  const x=m=>w*m/1440,y=cm=>h*(239-cm)/330;
+  const points=observations[day];
+  const previous=observations[day-1]?.[3]??[1102,216],next=observations[day+1]?.[0]??[354,-11];
+  const knots=[[previous[0]-1440,previous[1]],...points,[next[0]+1440,next[1]]];
+  // Smooth interpolation at each measured extremum. Leave the ends outside
+  // the viewport so midnight is not forced to a high or low reading.
+  let d='M'+x(knots[0][0])+' '+y(knots[0][1]);
+  for(let i=1;i<knots.length;i++){
+    const [a,b]=knots[i-1],[c,e]=knots[i],mid=x((a+c)/2);
+    d+=' C'+mid+' '+y(b)+' '+mid+' '+y(e)+' '+x(c)+' '+y(e);
+  }
+  let drawing='<defs><linearGradient id="water" x2="0%" y2="100%"><stop stop-color="#8ed9c9"/><stop offset="1" stop-color="#358394"/></linearGradient><clipPath id="crop"><rect width="'+w+'" height="'+h+'"/></clipPath></defs>';
+  drawing+='<g clip-path="url(#crop)"><path d="'+d+' V'+h+' H'+x(knots[0][0])+' Z" fill="url(#water)"/>';
+  for(let i=0;i<5;i++){
+    const offset=w*i/4;
+    drawing+='<path d="M'+offset+' 0V'+h+'" stroke="#fffbe9" stroke-opacity=".26" stroke-dasharray="3 5"/>';
+  }
+  drawing+='<path d="M0 '+y(0)+' H'+w+'" stroke="#fffbe9" stroke-opacity=".38"/>';
+  drawing+='<path d="'+d+'" stroke="#d9f6e9" stroke-width="2.4" fill="none"/></g>';
+  points.forEach(([m,cm],i)=>{
+    const active=i===selected;
+    if(active) drawing+='<path d="M'+x(m)+' '+y(cm)+'V'+h+'" stroke="#fffbe9" stroke-width="1.8"/>';
+    drawing+='<circle cx="'+x(m)+'" cy="'+y(cm)+'" r="'+(active?7:4.5)+'" fill="'+(active?'#eb5c20':'#0d4355')+'" stroke="#fffbe9" stroke-width="2.5"/>';
+  });
+  svg.innerHTML=drawing;
+  svg.setAttribute('aria-label',points.map(([m,cm])=>time(m)+' '+level(cm)).join(', '));
+}
+function show(){
+  const text=copy[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.classList.toggle('first',cut===0);
+  for(const id of ['name','record','edition','month','weather','aperture','notice','location']) $(id).textContent=text[id];
+  document.title=text.name+' · '+text.edition;
+  const [minutes,cm]=observations[day][selected];
+  $('event').textContent=text.days[day]+' '+(12+day)+' · '+text.types[selected%2];
+  $('height').textContent=level(cm);
+  $('at').textContent=time(minutes);
+  for(const button of $('language').children)button.setAttribute('aria-pressed',button.dataset.lang===lang);
+  Array.from($('cut').children).forEach((button,i)=>{
+    button.textContent=text.cuts[i];button.setAttribute('aria-pressed',cut===i);
+  });
+  Array.from($('dates').children).forEach((button,i)=>{
+    button.firstChild.textContent=text.days[i];button.setAttribute('aria-pressed',day===i);
+  });
+  Array.from($('events').children).forEach((button,i)=>{
+    const [m,v]=observations[day][i];
+    button.children[0].textContent=text.types[i%2];
+    button.children[1].textContent=time(m);
+    button.children[2].textContent=level(v);
+    button.setAttribute('aria-pressed',selected===i);
+  });
+  chart();
+}
+for(const button of $('language').children) button.onclick=()=>{lang=button.dataset.lang;show()};
+Array.from($('cut').children).forEach((button,i)=>button.onclick=()=>{cut=i;show()});
+observations.forEach((_,i)=>{
+  const button=document.createElement('button');
+  button.append(document.createElement('span'),String(12+i));
+  button.onclick=()=>{day=i;show()};$('dates').append(button);
+});
+observations[0].forEach((_,i)=>{
+  const button=document.createElement('button');
+  button.innerHTML='<span class="caps"></span><time></time><span class="level"></span>';
+  button.onclick=()=>{selected=i;show()};$('events').append(button);
+});
+new ResizeObserver(chart).observe($('chart'));
+show();
+</script>
+</html>

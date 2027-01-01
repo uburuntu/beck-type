@@ -38,3 +38,16 @@ One creator inspected 12 shuffled examples in each language at 18 and 38 px in C
 The creator reopened Shoal.html and replaced the [ebb path](ebb.path) to open the lower aperture in e, е and ё. The [check plan](revision.json) permits only these redraws. All 147 other mappings, 86 adjustments, ten 526-unit advances, the exact independent zero and placement of 218 labels must survive. The new kit must rebuild the same revised TTF. Allow the master digest to change and verify it against the correct sheet on each side.
 
 Next hand the kit to another creator without the generator or prior discussion. Ask them to preserve the zero and prominent words and make a second change. The first replay tests the installed workflow and protected state only.
+
+## Read the register
+
+After the replay, build a private, self-contained comparison and open `/tmp/shoal/register.html`. Switch the language, day and event, then toggle the original and revised openings while reading the same numbers. All observations are fictional. Never use this for navigation.
+
+```sh
+python3 -B outlines/shoal/register.py /tmp/shoal
+python3 -B outlines/shoal/check_register.py /tmp/shoal
+```
+
+The second command uses Playwright and Chromium. It exercises all 28 events in each language at 320, 360, 621, 768 and 1,100 CSS pixels in both cuts. The times, signed levels and chart labels must agree. Text must stay in place and the enlarged openings must change visibly. Check the actual platform fonts at the narrowest width, including buttons. Chromium used only Shoal. Printing an English and a Russian day locally produced one A4 page each with Shoal embedded.
+
+Initially a negative reading at 16 px used 50 pixels and a positive reading used 51. The signs and digits all have the same 526-unit advance. The button style had reset text rendering. Explicitly inheriting geometric precision gave equal widths for all 28 values in each language. A font-only width check would have missed the problem.
