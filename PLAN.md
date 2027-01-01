@@ -41,7 +41,7 @@ The [edge cases](qa/OUTLINE-TRIAL.md#horizontal-bounds) now have [board and trim
 | C48 | Proven | Give repeated letters different expressions | [Eight Drowse alternates](outlines/drowse/#a-wink-on-the-second-letter) changed six lines of Chromium pixels with `calt` enabled. One control and all seven widths stayed fixed. Retiring Cyrillic О preserved Latin O and all 82 default mappings. [Counter checks](outlines/drowse/#inspect-a-small-cut) now localize details lost at reading size. |
 | C44 | Parked | Reconcile two illustrators’ icon handoffs | Resume if a real collaboration needs three-way reconciliation. In [Nightline](arcade/nightline/) the same code meant a skating rink and a kiosk. Keep both ticket redraws, flag the collision and preserve unrelated edits. |
 
-Prefer a small editable skeleton example over a universal drawing model. Revisit color layers (`COLR`) when an approved design needs them and can keep a usable monochrome fallback. Measure setup on a clean machine before prioritizing prebuilt binaries.
+Prefer a small editable skeleton example over a universal drawing model. Revisit color layers (`COLR`) when an approved design needs them and can keep a usable monochrome fallback. Measure [first use outside the repository](#distribution) alongside the design trials. A fresh agent should be able to produce a proof and hand the editable result to a second agent.
 
 The [Mothlight checks](arcade/fair/#check-additional-spellings) distinguish accepted aliases, missing glyphs and invisible inputs. On Linux, Chromium 156 used Thistlewax for K at 24, 63 and 90 px. Glyphry shaped it as glyph 26, advance 652, like K. The alternate acute after e produced a missing glyph. The joiner was invisible. Both still trigger warnings and preserve raw input. Chromium and the handoff agreed with the SDK on 552 cases, including 35 unsupported controls. This only establishes coverage for that font and renderer.
 
@@ -109,6 +109,20 @@ The agent doing the work maintains this file. Keep the decision near the top. Up
 - **Parked** work records what would justify resuming it. On completion or a genuine block, promote the most valuable unblocked outcome and refresh the open question. Deferred maintainer and reader trials below keep their own context.
 
 [Automated checks](tests/test_plan.py) cover the table structure, IDs, states, single focus and evidence links. Judgment about priorities and sufficiency of evidence belongs to whoever is doing the work. CI can establish that an artifact builds. Only follow-up with a creator can establish repeat use.
+
+## Distribution
+
+The [distribution plan](DISTRIBUTION.md) follows the creator milestones. Reuse the same approved example from the first useful proof through a second edit. Start with local release candidates as part of C46. Keep the current creative outcome active. Publishing, licensing, hosting and outreach remain separate owner decisions.
+
+| ID | State | Creator outcome | Evidence that changes the decision |
+|---|---|---|---|
+| D1 | Next | Make a font without a source checkout | [Install the release candidate](DISTRIBUTION.md#one-install-test) on clean Apple Silicon and Linux x86-64 machines. Record setup and first-proof times separately. Build, reopen and revise offline without a Rust toolchain. |
+| D2 | Next | Bring a project to a different agent | [Install the same skill](DISTRIBUTION.md#one-workflow-across-agents) in two independent clients. The second agent revises the result with no prior chat, preserves a hand edit and reports an incompatible version clearly. |
+| D3 | Next | Try a real design before installing anything | [One public-ready specimen](DISTRIBUTION.md#the-first-visit) accepts unfamiliar text, shows a change and delivers an editable sample that passes D2. Verify locally without accounts or uploads. |
+| D4 | Parked | Review a design inside a conversation | Resume once D2 works and the proof can be shared safely. Compare two variants in two compatible hosts, exercise a fallback with no widget and reopen the same accepted project locally. |
+| D5 | Parked | Catch a font regression in an existing project | Resume when a project wants a repeat check. Demonstrate a lost Cyrillic character and shifted digit in a pull request, preserve a clean control and keep private comparisons local by default. |
+
+Use [voluntary follow-up](DISTRIBUTION.md#what-to-measure) to learn which fonts survive a second edit. Keep reach, successful installs, design quality and continued use separate.
 
 ## Longer-term customization
 

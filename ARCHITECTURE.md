@@ -65,6 +65,12 @@ These are directions for [the next creator milestones](PLAN.md#current-sequence)
 
 The [compatibility CLI](toolkit/beck_cli/) remains installable as `beck`. Its wheel, collection runner, saved projects, release format, browser assets and font menu names have existing users or checks. Migrate behavior where valuable, using the old output as a comparison. Preserve the old route until the replacement has evidence for that use case. A new SDK operation may reuse licensed code or call a known tool through an explicit adapter.
 
+## Distribution boundary under consideration
+
+The [distribution plan](DISTRIBUTION.md) uses the same Rust operations for installed tools, skills and optional MCP servers. A client needs to discover compatible operations, obtain a proof, review an explicit revision and recover an editable project. Preserve a machine-readable result and a plain proof when a host lacks interactive UI. Record which engine and project format produced the result. An older client must be able to decline an unsupported edit without changing the source.
+
+Keep local compilation usable offline after setup. Installing a skill grants no permission to upload a project. A remote preview needs a visible boundary between the chosen sample, private source and anything sent to the host. A review image and a [packed project](outlines/#hand-off-an-outline) have different contents. Make that difference clear before sharing either.
+
 ## User extensions later
 
 A creator might want a custom stroke rule, spacing strategy or project-specific check. First see whether an editable recipe or ordinary SDK call suffices. When independent modules earn a stable interface, prefer a versioned request and a proposed edit or diagnostic. The SDK validates the result against the same protected areas and constraints as a built-in operation.

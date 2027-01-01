@@ -1,0 +1,55 @@
+# Getting Glyphry into a real project
+
+A proposed route for [D1–D5](PLAN.md#distribution). The [development install](README.md#develop-glyphry) and [Beck Type collection](README.md#beck-type) remain available today. The packages, integrations and launch ideas below are candidates.
+
+**One example should travel all the way.** Type a name in a bilingual display face. Try a different zero at 16 px. Download the font and editable project. Ask a different agent to soften a shared corner while preserving that zero and the widths of the figures. Show the changed words and the untouched controls. Use synthetic text and artwork cleared for every delivery format.
+
+## One install test
+
+The [first external trial](qa/OUTLINE-TRIAL.md) reported a 5 min 19 s source install on a busy Mac. Establish a clean baseline. The key measure is time to the first useful proof, including setup. Time the next edit separately.
+
+The [SDK](crates/glyphry/src/lib.rs) can inspect a TTF natively. Compilation invokes `python3 -I` and `doctor` checks pinned packages. A prebuilt Rust executable alone leaves a new creator with setup work. Start by testing the following release candidates locally.
+
+| Route | What to ship and verify |
+|---|---|
+| GitHub Releases | One manifest per tag with platform, checksums, build provenance, runtime requirements, CLI protocol and compatible project and skill versions. Label native-only downloads clearly. Provide a complete install route beside them. |
+| Python and PyPI | Try [binary wheels](https://www.maturin.rs/bindings.html) with the Rust executable, the [Python adapter](bindings/) and explicit compiler dependencies. Test [uv tool](https://docs.astral.sh/uv/concepts/tools/) installation and one-shot use. Make the compiler and doctor select the same managed interpreter even when another Python is first on PATH. Keep the [Beck wheel](toolkit/pyproject.toml) separate. |
+| Homebrew and npm | Once the runtime is repeatable, try a tap for Mac users and a Node package for web projects. Reuse the tested release artifacts. Check a clean Node project, platform selection, unsupported targets and an absent compiler. Document any prerequisite before advertising a one-command install. |
+| Rust | Offer the SDK through crates.io and the CLI through Cargo for source builds. Resolve [workspace publication](Cargo.toml), add a registry version alongside the [CLI’s local SDK path](crates/glyphry-cli/Cargo.toml) and verify the published SDK version before shipping the dependent CLI. |
+
+On fresh macOS arm64 and Linux x86-64 environments without Rust or a checkout, test the advertised prebuilt path from outside the repo. Run `doctor`, inspect capabilities, render, compile a TTF and exercise WOFF2 with an approved input. Disconnect after setup, reopen, revise and rebuild. Test one previous kit and a mismatched tool version. Compare the output, notices and protected edits. Keep the previous compatible release reachable. Add Windows and other targets as they pass the same test.
+
+Keep one release job responsible for the platform artifacts. Test each wrapper from its final package, record its digest in the release manifest and compare the same synthetic project across channels. Make a failed or partial publication recoverable without silently replacing an existing version.
+
+Before publication, confirm the [software license decision](README.md#sources-and-licensing), [third-party notices](references/REUSE.md), sample rights and ownership of names and namespaces. Rehearse release jobs without credentials. Use [PyPI](https://docs.pypi.org/trusted-publishers/) and [npm](https://docs.npmjs.com/trusted-publishers/) trusted publishing where supported. The owner decides when to publish.
+
+## One workflow across agents
+
+Maintain one portable [Agent Skill](https://agentskills.io/specification) for Glyphry. Give it a short description tied to real requests, a version check, one editable example and references for deeper operations. Use `glyphry describe` and `glyphry doctor` to adapt to the installation. Keep creative judgment with the external agent. Resolve a missing dependency explicitly and keep unrelated font-selection requests out of the build flow.
+
+The [root skill](SKILL.md) serves Beck Type. A shallow skill can [hide nested skills](https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md). Test the exact listing and installation path from an empty project. Offer a versioned archive or a generated skills-only repository if clients cannot discover Glyphry or clone the SHA-256 repo. Test a pinned skill against the current release and one older supported release. Keep version-specific command details in the installed guide. Preserve the current Beck URLs, pins and old downloads. Generate wrappers from the same reviewed source.
+
+| Surface | First useful interaction |
+|---|---|
+| Local coding agents | Test Codex and Claude Code first, then Cursor, Gemini CLI and VS Code. Verify discovery, an unrelated negative prompt, a real build and a second edit by another agent. Check [skills.sh](https://www.skills.sh/docs/faq) discovery separately. |
+| ChatGPT and Codex | Package the skill for the [shared plugin directory](https://developers.openai.com/plugins/deploy/submission). For a hosted experience, test a bounded sample and downloadable project without requiring access to the user’s machine. |
+| Claude | Wrap local work in a [Claude Code plugin](https://code.claude.com/docs/en/plugins). For interactive chat, test the same sample review in a compatible Claude host. |
+| Repository review | Start with a read-only CI comparison for a project that already has fonts. Show lost mappings, fallback, digit drift and a visual diff. Publish an action only after an external project keeps using it. |
+
+For interactive hosts, share a small [MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps) view. Let the user type, compare A/B, zoom and choose a revision. Offer a static proof and structured result everywhere. Keep tool operations narrow and reuse the [SDK boundary](ARCHITECTURE.md#distribution-boundary-under-consideration). Test host-specific file delivery and permissions. A remotely hosted compiler needs a separate privacy, isolation, retention and cost decision. Start with approved samples. Never send local projects automatically.
+
+## The first visit
+
+Try one fast [Astro page](https://docs.astro.build/en/concepts/islands/) with an interactive specimen, a plain-language brief to copy, an editable sample and a direct path to installation. Keep the existing [collection and workbench](README.md#beck-type) reachable. Test on a phone, with no login, and with a visitor’s own text kept in the browser. Give each approved example a stable URL with its input, expected output, license and a copyable revision request. Only link to a working, tested installer. Make source sharing explicit. A packed handoff can include artwork a designer intended to keep private.
+
+Start with distinct tasks such as checking Cyrillic fallback, distinguishing O and zero, spacing display letters, turning SVG into type and previewing a web subset. Each indexed page should solve its task, show evidence and lead to a usable file or diagnosis. Expand from observed search demand and successful trials. Avoid [near-duplicate pages](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content).
+
+Use the same approved projects for short before-and-after videos, a longer walkthrough and a [Show HN](https://news.ycombinator.com/showhn.html) submission once visitors can actually try the result. Link each example to its specific working page. Let people share a public example or export a clean local kit. Keep generated fonts free of promotional links and tracking.
+
+## What to measure
+
+For a first pilot, aim for four of five newcomers reaching a usable proof without coaching and three of five independently reopening and revising it. Propose a 60-second first web proof and a five-minute first local proof. Record misses and the actual times. Ask at day seven what stayed in the project. Treat this as a small product test, separate from the Tide study.
+
+Start with aggregate release downloads, registry counts and public-page traffic where enabled. These include automation and repeat visits. Use consented trials for the rest. Report all starts and missing follow-ups. Respect the [Tide log study’s privacy rules](qa/FIELD-TRIAL.md).
+
+Keep CLI, SDK, generated files and offline proofs free of automatic reporting. If a specific question remains, try a locally generated report the user can inspect and choose to share. Allow only release version, platform family, operation, coarse duration and a fixed outcome code. Exclude identifiers, text, paths, images, font data, hashes, commands and raw errors. Verify that ordinary work makes no network requests after setup. Keep content out of URLs, request logs and analytics. Document [third-party installer telemetry](https://www.skills.sh/docs/cli) separately.
