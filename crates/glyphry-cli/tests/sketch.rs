@@ -1325,3 +1325,62 @@ fn a_private_handoff_can_recover_an_exact_review_without_activating_it_by_defaul
     assert_eq!(activated["sha256"], pending["sha256"]);
     assert_eq!(sketch("active", 0)["lint"], before["lint"]);
 }
+#[test]
+fn reserve_an_odd_gap_on_automatic_sides_but_report_protected_edges() {
+    let root = project();
+    let dir = root.path();
+    let art =
+        sheet(&(ink("HН", 22) + &ink("XХ", 102) + &ink("T", 12) + &ink("0", 4) + &ink("/", 110)));
+    fs::write(dir.join("s.svg"), art).unwrap();
+    fs::write(dir.join("set"), r#"{"T":[null,24]}"#).unwrap();
+    let fit = [
+        "bearings",
+        "face",
+        "s.svg",
+        "--min-gap",
+        "45",
+        "--set",
+        "set",
+        "--sheet",
+        "fit.svg",
+        "--proof",
+        "fit.png",
+        "--patch",
+        "fit.json",
+    ];
+    for extra in [vec!["--target", "44"], vec!["--min-gap", "44"]] {
+        assert!(!cli(dir, &[&fit[..], &extra].concat()).status.success());
+    }
+    for bad in ["0", "1001", "4.5"] {
+        let mut invalid = fit;
+        invalid[4] = bad;
+        assert!(!cli(dir, &invalid).status.success());
+    }
+    assert!(!dir.join("fit.svg").exists());
+    let report = check(dir, &fit, 0);
+    assert_eq!(report["side_floor"], 23);
+    assert_eq!(report["groups"][0]["after"], json!([23., 98.]));
+    assert_eq!(report["groups"][1]["after"], json!([102., 23.]));
+    assert_eq!(report["groups"][2]["after"], json!([12., 24.]));
+    assert_eq!(
+        report["below_floor"],
+        json!([
+            {"group":"T","after":[12.,24.]},
+            {"group":"0","after":[4.,116.]},
+            {"group":"/","after":[110.,10.]}
+        ])
+    );
+    assert_eq!(report["fixed"], json!(["0", "/"]));
+    assert_eq!(
+        check(dir, &["apply", "face", "fit.json"], 0)["sha256"],
+        report["candidate_sha256"]
+    );
+    fs::write(
+        dir.join("lines"),
+        r#"[{"text":"XH","min_gap":45},{"text":"ХН","min_gap":45}]"#,
+    )
+    .unwrap();
+    let clean = check(dir, &["clearance", "face", "--samples", "lines"], 0);
+    assert_eq!(clean["concerns"], 0);
+    assert_eq!(clean["lines"][0]["pairs"][0]["current"]["gap"], 46.);
+}

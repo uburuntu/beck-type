@@ -536,6 +536,13 @@ below four units and skips figures, symbols and tabular groups.
 Use --tabular 0123456789 for aligned prices and --cutout white for white
 paint used as an eraser.
 
+Use --min-gap 44 alone to widen only narrow sides. Combine it with
+--target 108 for optical fitting with a physical minimum. Half the gap,
+rounded up, goes on each automatic edge, including one-unit corrections.
+Review below_floor for fixed symbols, figures and manual choices. A
+22-unit side on a letter cannot protect it from an 8-unit side on a
+slash. Run clearance --all-pairs after fitting and after pair changes.
+
 For more control try --set sides.json with or without a target. Give
 both physical sidebearings in font units for each named group, using
 the exact data-chars key. A null keeps that side as drawn. For example

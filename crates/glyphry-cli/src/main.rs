@@ -54,7 +54,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
-  bearings DIR ART.svg [--target N] [--set FILE] --sheet NEW.svg --proof NEW.png [--patch NEW.json]
+  bearings DIR ART.svg [--target N] [--min-gap N] [--set FILE] --sheet NEW.svg --proof NEW.png [--patch NEW.json]
   bearings DIR ART.svg ... [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--tabular CHARS]
   optical DIR [--samples LABELS.json] [--all-pairs] [--reference HH | --target N | --minimum-only | --open-tight]
   optical DIR --inherit SIDES.json [--adapt] [--samples FILE] [--patch NEW.json] [--proof NEW.png]

@@ -191,7 +191,14 @@ The fitted sheet has new advance values and local translations. It keeps
 shared definitions, comments and board positions. A fresh build checks
 every contour against the expected translation. Inspect the comparison
 before applying `first.json`. Use `fitted.svg` as the next master.
-See `glyphry bearings --help` for rounding and opt-outs.
+To leave crowded sides room before pair work, add `--min-gap 44`. This
+reserves at least 22 units on each automatically fitted side, even when
+only a single unit is missing. Use it without `--target` to leave wider
+sides alone. An odd minimum rounds up on both sides. Inspect
+`below_floor` for manual exceptions and protected drawings such as
+figures and punctuation. After applying, verify the actual gaps with
+`glyphry clearance type --all-pairs --min-gap 44`. Repeat the scan
+after kerning. See `glyphry bearings --help` for rounding and opt-outs.
 
 ## Draw for a range of sizes
 

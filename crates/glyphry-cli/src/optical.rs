@@ -126,6 +126,13 @@ pub(super) fn fit(dir: &Path, input: &str, args: &[&str]) -> Result<Value, Strin
                         .map_err(|_| "choose a whole number for --target")?,
                 )
             }
+            "--min-gap" => {
+                options.min_gap = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| "choose a whole number for --min-gap")?,
+                )
+            }
             "--set" => exceptions = Some(read(value)?),
             "--tabular" => options.tabular = Some(value),
             "--cutout" => options.cutout = Some(value),

@@ -4,7 +4,7 @@ use super::{
     Check, PageCache, Source, Unique, Value, candidate, digest, json, label, print, project, sizes,
 };
 use crate::outline::{Drawing, spacing::optical::profile::Profile};
-use kurbo::Affine;
+use kurbo::{Affine, Shape};
 use std::{collections::BTreeMap, path::Path};
 
 /// Adjust both sides to half the desired gap. An explicit group uses
@@ -12,6 +12,9 @@ use std::{collections::BTreeMap, path::Path};
 #[derive(Default)]
 pub struct Options<'a> {
     pub target: Option<u16>,
+    /// Optional minimum physical gap. Reserve half on each automatic
+    /// side, rounding up. Explicit and fixed sides remain protected.
+    pub min_gap: Option<u16>,
     pub exceptions: Option<&'a [u8]>,
     pub tabular: Option<&'a str>,
     pub cutout: Option<&'a str>,
@@ -32,18 +35,36 @@ struct Shift {
     advance: u16,
 }
 
-fn adjust(profile: &Profile, target: Option<u16>, sides: Option<Sides>) -> Check<Shift> {
+// Use the physical extremes of all contours, including marks, without
+// the two-decimal rounding used to display optical profiles.
+fn margins(d: &Drawing) -> Option<[f64; 2]> {
+    let bounds = d
+        .paths
+        .iter()
+        .map(Shape::bounding_box)
+        .reduce(|a, b| a.union(b))?;
+    Some([bounds.x0, f64::from(d.width) - bounds.x1])
+}
+
+fn adjust(
+    profile: &Profile,
+    target: Option<u16>,
+    sides: Option<Sides>,
+    floor: Option<[i32; 2]>,
+) -> Check<Shift> {
     let side = |ink: f64, optical: f64, index: usize| {
         if let Some(values) = sides {
-            values[index].map_or(0, |v| (f64::from(v) - ink).round() as i32)
-        } else if let Some(target) = target {
+            return values[index].map_or(0, |v| (f64::from(v) - ink).round() as i32);
+        }
+        let movement = if let Some(target) = target {
             // Never subtract so much from a recess that its outermost
             // point has less than 20 units of breathing room.
             let delta = (f64::from(target) / 2. - optical).max(20. - ink).round() as i32;
             if delta.abs() >= 4 { delta } else { 0 }
         } else {
             0
-        }
+        };
+        floor.map_or(movement, |minimum| movement.max(minimum[index]))
     };
     let left = side(profile.left, profile.optical_left, 0);
     let right = side(profile.right, profile.optical_right, 1);
@@ -131,10 +152,16 @@ pub fn fit(dir: &Path, svg: &str, options: Options<'_>) -> Check<Fit> {
         );
     }
     if !matches!(options.target, None | Some(40..=500))
-        || options.target.is_none() && options.exceptions.is_none()
+        || options.target.is_none() && options.exceptions.is_none() && options.min_gap.is_none()
     {
-        return Err("choose a target gap from 40 to 500 or specify individual bearings".into());
+        return Err("choose a target from 40 to 500, a minimum gap or individual bearings".into());
     }
+    if let Some(minimum) = options.min_gap
+        && (!(1..=1000).contains(&minimum) || options.target.is_some_and(|goal| goal < minimum))
+    {
+        return Err("choose a minimum gap from 1 to 1000 no larger than the target".into());
+    }
+    let side_floor = options.min_gap.map(|v| v.div_ceil(2));
     let mut overrides: BTreeMap<String, Sides> = match options.exceptions {
         Some(bytes) => crate::parse::<Unique<String, Sides>>(bytes, "sidebearing choices")?.0,
         None => BTreeMap::new(),
@@ -175,7 +202,11 @@ pub fn fit(dir: &Path, svg: &str, options: Options<'_>) -> Check<Fit> {
             held.push(group);
             continue;
         };
-        let shift = adjust(&profile, options.target, value).map_err(|e| format!("{group}: {e}"))?;
+        let floor = side_floor.and_then(|v| {
+            margins(d).map(|sides| sides.map(|side| (f64::from(v) - side).ceil() as i32))
+        });
+        let shift =
+            adjust(&profile, options.target, value, floor).map_err(|e| format!("{group}: {e}"))?;
         let right = i32::from(shift.advance) - i32::from(d.width) - shift.left;
         let after = [
             profile.left + f64::from(shift.left),
@@ -214,6 +245,21 @@ pub fn fit(dir: &Path, svg: &str, options: Options<'_>) -> Check<Fit> {
     let mut report = json!({"family":p.family,"status":"bearings","complete":true,"groups":rows,
         "fixed":held,"adjusted":shifts.len(),"target":options.target,"original_sha256":digest(&before.font),
         "sheet_sha256":digest(sheet.as_bytes()),"candidate_sha256":digest(&after.font)});
+    if let Some(floor) = side_floor {
+        let mut exceptions = vec![];
+        for panel in &panels {
+            let group = &panel.group;
+            let c = group.chars().next().unwrap();
+            if let Some(sides) = margins(&after.art[&c])
+                && sides.iter().any(|v| *v < f64::from(floor))
+            {
+                exceptions.push(json!({"group":group,"after":sides}));
+            }
+        }
+        report["min_gap"] = json!(options.min_gap);
+        report["side_floor"] = json!(floor);
+        report["below_floor"] = json!(exceptions);
+    }
     let png = print::render(
         &after,
         &[],
