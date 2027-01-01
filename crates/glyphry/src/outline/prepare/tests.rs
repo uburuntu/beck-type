@@ -436,7 +436,26 @@ fn two_strokes_sharing_an_edge_with_a_third_cutting_object() {
         error.contains("object 3")
             && error.contains("cutout")
             && error.contains("new object")
-            && error.contains("collapsed"),
+            && error.contains("collapsed")
+            && error.contains("contour 1, segment 1 near local SVG (120.0000, 200.0000)"),
+        "{error}"
+    );
+}
+
+#[test]
+fn a_new_layer_can_change_the_grid_under_the_preceding_union() {
+    // A scaled serif meets a straight upright. Adding its foot changes
+    // the conversion bounds. The short edge belongs to the old join.
+    let body = r#"<g transform="translate(0 180) scale(.912 0.7428571428571429)">
+      <path transform="translate(84)" d="M0 23Q170 -17 170 15V157H0V129Q0 99 -33 85Q-69 68 -64 23Z"/>
+      <rect x="84" y="60" width="170" height="580"/>
+      <rect x="84" y="624" width="170" height="76"/>
+    </g>"#;
+    let error = paint(body, None).err().unwrap();
+    assert!(
+        error.contains("object 3")
+            && error.contains("accumulated ink")
+            && error.contains("near local SVG (231.6480, 224.5714)"),
         "{error}"
     );
 }

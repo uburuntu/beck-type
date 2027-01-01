@@ -185,6 +185,55 @@ pub(super) fn painted(layer: &Layer) -> Check<(BezPath, bool)> {
     ))
 }
 
+// i_curve reports totals per operand. On failure only, repeat the
+// conversion with the same combined bounds and locate the first lost
+// edge. Never blame a segment on the incoming layer for prior ink.
+fn collapsed_at(ink: &[Shape], shape: &Shape, subject: bool, scale: f64) -> Option<String> {
+    use i_curve::float::CurveConverter;
+    let all = ink.iter().chain([shape]).cloned().collect::<Vec<_>>();
+    let converter = CurveConverter::<[f64; 2], i32>::try_new(&all).ok()?;
+    if converter.scale() != scale {
+        return None;
+    }
+    let grid = converter.adapter();
+    let operand = if subject {
+        ink
+    } else {
+        std::slice::from_ref(shape)
+    };
+    for (i, path) in operand.iter().flat_map(|shape| shape.iter()).enumerate() {
+        let mut from = path.start();
+        for (j, part) in path.iter().enumerate() {
+            let start = grid.float_to_int(&from);
+            let end = match *part {
+                Part::Line { to } | Part::Quad { to, .. } => Some(to),
+                Part::Cubic { ctrl0, ctrl1, to } => {
+                    // A cubic returning to its start can form a real loop.
+                    let a = grid.float_to_int(&ctrl0);
+                    let b = grid.float_to_int(&ctrl1);
+                    if start != a && start != b && a != b {
+                        from = to;
+                        continue;
+                    }
+                    Some(to)
+                }
+                Part::Arc { .. } => None,
+            }?;
+            if start == grid.float_to_int(&end) {
+                return Some(format!(
+                    "contour {}, segment {} near local SVG ({:.4}, {:.4})",
+                    i + 1,
+                    j + 1,
+                    from[0],
+                    from[1]
+                ));
+            }
+            from = end;
+        }
+    }
+    None
+}
+
 fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
     let (path, even_odd) = painted(layer)?;
     let shape = operand(path)?;
@@ -198,15 +247,18 @@ fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
     let report = op.conversion_report();
     if report.has_degeneracies() {
         let mut faults = Vec::new();
-        for (name, part) in [
-            ("accumulated ink", Some(report.subject)),
-            ("new object", report.clip),
+        for (name, subject, part) in [
+            ("accumulated ink", true, Some(report.subject)),
+            ("new object", false, report.clip),
         ] {
             if let Some(part) = part
                 && part.has_degeneracies()
             {
+                let location = collapsed_at(ink, &shape, subject, op.scale())
+                    .map(|p| format!(", {p}"))
+                    .unwrap_or_default();
                 faults.push(format!(
-                    "{name} ({} contours, {} segments collapsed)",
+                    "{name} ({} contours, {} segments collapsed){location}",
                     part.collapsed_contour_count, part.collapsed_segment_count
                 ));
             }

@@ -73,6 +73,13 @@ right edge. The PNG contains up to twelve samples. All supplied lines
 are checked, including ones beyond the image. Keep private samples and
 proofs local. The TTF contours are drawn without platform hinting.
 
+When a contour collapses while combining objects, check which side
+lost the segment. Adding an object can change the conversion grid for
+earlier ink. The first reported contour and segment count from one on
+that operand, after expanding strokes and transforms. Local SVG
+coordinates are relative to the glyph page. Use them to inspect the
+join even when the original command order changed during a union.
+
 ### Review the silhouette
 
 Read the close-ups alongside the words. For a finish that should feel
