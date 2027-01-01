@@ -472,6 +472,19 @@ The controls are HH, nn, НН, пп, ΗΗ and ηη, falling back to 14 percent
 of cap height. Set --reference OO or --target 110 to change the goal.
 To compare against distance alone try --minimum-only --min-gap 44.
 
+The minimum applies to edited pairs. Close neighbours under the change
+threshold can remain as drawn. After accepting a fit, scan it separately.
+
+    glyphry clearance type --all-pairs --min-gap 44
+    glyphry optical type --all-pairs --open-tight --min-gap 44 --limit 512 --patch open.json
+    glyphry clearance type open.json --all-pairs --min-gap 44
+
+This second proposal only increases separation. It includes single-unit
+corrections. Inspect deferred for edits beyond the limit. Joins, previous
+choices and other skipped pairs stay protected. Resolve deliberate contact
+or an existing value in the editor. A scan with zero unresolved concerns
+is stronger evidence than an empty proposal.
+
 Suggestions must clear --min-gap 36 or a stricter label minimum.
 Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
 labels and digits stay fixed. Use --all-pairs to include unsampled

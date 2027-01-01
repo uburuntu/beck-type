@@ -1,5 +1,5 @@
 use super::{Path, Value, sample_bytes, sketch::save};
-use glyphry::outline::spacing::optical::{Options, advise};
+use glyphry::outline::spacing::optical::{Method, Options, advise};
 use std::collections::BTreeSet;
 
 pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
@@ -16,7 +16,12 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         args = rest;
         match *flag {
             "--all-pairs" => options.all_pairs = true,
-            "--minimum-only" => options.minimum_only = true,
+            "--minimum-only" if options.method == Method::Optical => {
+                options.method = Method::MinimumGap
+            }
+            "--open-tight" if options.method == Method::Optical => {
+                options.method = Method::OpenTight
+            }
             _ => {
                 let [value, rest @ ..] = args else {
                     return Err("invalid_arguments".into());
@@ -52,6 +57,9 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
                 }
             }
         }
+    }
+    if options.method == Method::OpenTight && seen.contains(&"--threshold") {
+        return Err("opening tight pairs includes single units. Omit --threshold".into());
     }
     if let Some(path) = proof {
         if path.extension().and_then(|s| s.to_str()) != Some("png") {

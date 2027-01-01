@@ -16,6 +16,17 @@ use std::{collections::BTreeMap, path::Path};
 
 type Check<T> = Result<T, String>;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum Method {
+    #[default]
+    Optical,
+    /// Fit every eligible pair to its nearest curve distance.
+    MinimumGap,
+    /// Only widen gaps below the minimum. Include one-unit corrections.
+    OpenTight,
+}
+
 /// All lengths are in font units. Supply a target, a two-letter reference,
 /// or neither to use same-script control letters by case.
 pub struct Options<'a> {
@@ -26,8 +37,7 @@ pub struct Options<'a> {
     pub min_gap: u16,
     pub threshold: u16,
     pub limit: usize,
-    /// Use only nearest contour distance as a comparison baseline.
-    pub minimum_only: bool,
+    pub method: Method,
     /// An optional list of sizes for the before/after PNG.
     pub sizes: &'a [u16],
 }
@@ -41,7 +51,7 @@ impl Default for Options<'_> {
             min_gap: 36,
             threshold: 22,
             limit: 64,
-            minimum_only: false,
+            method: Method::Optical,
             sizes: &[],
         }
     }
@@ -226,7 +236,9 @@ fn controls(options: &Options<'_>, model: &Model<'_>) -> Check<Option<f64>> {
     }
     match (options.target, options.reference) {
         (None, None) => Ok(None),
-        _ if options.minimum_only => Err("minimum-only spacing uses --min-gap alone".into()),
+        _ if options.method != Method::Optical => {
+            Err("clearance methods use --min-gap alone".into())
+        }
         (Some(value), None) if (1..=500).contains(&value) => Ok(Some(f64::from(value))),
         (None, Some(pair)) => model
             .reference(pair)
@@ -282,7 +294,7 @@ fn suggestions(
         let (target, reference) = model.target(a, chosen);
         let desired = (target - optical).round() as i16;
         let minimum = options.min_gap.max(item.min_gap);
-        if !options.minimum_only && desired.unsigned_abs() < options.threshold {
+        if options.method == Method::Optical && desired.unsigned_abs() < options.threshold {
             skip("within_threshold");
             continue;
         }
@@ -291,12 +303,14 @@ fn suggestions(
             skip("contact");
             continue;
         };
-        let desired = if options.minimum_only {
-            // A reduction of less than this amount cannot reach the
-            // requested minimum. Start further in for diagonal forms.
-            -260
-        } else {
-            desired
+        let desired = match options.method {
+            Method::Optical => desired,
+            Method::MinimumGap => -260,
+            Method::OpenTight if before + distance::TOUCH >= f64::from(minimum) => {
+                skip("already_clear");
+                continue;
+            }
+            Method::OpenTight => 0,
         };
         let bound = (i32::from(left.width) * 45 / 100).min(260) as i16;
         // Do not tuck a disconnected detail through its neighbour.
@@ -316,19 +330,21 @@ fn suggestions(
             continue;
         }
         let after_optical = optical + f64::from(delta);
-        if !options.minimum_only && (after_optical - target).abs() >= (optical - target).abs() {
+        if options.method == Method::Optical
+            && (after_optical - target).abs() >= (optical - target).abs()
+        {
             skip("clearance_conflict");
             continue;
         }
         candidates.push(Suggestion {
             pair: pair.clone(),
             occurrences: item.occurrences,
-            reference: if options.minimum_only {
+            reference: if options.method != Method::Optical {
                 "minimum_gap"
             } else {
                 reference
             },
-            target: if options.minimum_only {
+            target: if options.method != Method::Optical {
                 f64::from(minimum)
             } else {
                 target
@@ -339,7 +355,7 @@ fn suggestions(
             gap_after: round(after),
             minimum,
             adjustment: delta,
-            limited: if options.minimum_only {
+            limited: if options.method != Method::Optical {
                 delta == -bound
             } else {
                 delta != desired
@@ -404,13 +420,17 @@ fn suggestions(
     report["checked"] = json!(uses.len());
     report["skipped"] = json!(skipped);
     report["eligible"] = json!(count);
+    report["deferred"] = json!(count - candidates.len());
     report["suggestions"] = json!(candidates);
     Ok(edits)
 }
 
 /// Fit the requested words. Existing pairs, deliberate joins, tabular
 /// characters, decimal scores and every pair in a guarded label stay put.
-pub fn advise(dir: &Path, options: Options<'_>) -> Check<Advice> {
+pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
+    if options.method == Method::OpenTight {
+        options.threshold = 1;
+    }
     if !options.all_pairs && options.samples.is_none() {
         return Err("give optical spacing a sample list or choose --all-pairs".into());
     }
@@ -438,7 +458,7 @@ pub fn advise(dir: &Path, options: Options<'_>) -> Check<Advice> {
     };
     let mut report = json!({
         "family":p.family,"source_sha256":source.fingerprint,"font_sha256":digest(&font),
-        "method":if options.minimum_only {"minimum_gap"}else{"optical"},
+        "method":options.method,
         "profiles":model.profiles,"threshold":options.threshold,"limit":options.limit,"min_gap":options.min_gap,
         "reference":options.reference,"target":options.target,"all_pairs":options.all_pairs
     });

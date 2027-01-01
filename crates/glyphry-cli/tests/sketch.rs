@@ -492,3 +492,40 @@ fn bearing_choices_name_whole_groups_and_leave_figures_alone() {
         assert!(!dir.join("fit.svg").exists() && !dir.join("test.png").exists());
     }
 }
+
+#[test]
+fn open_tight_even_by_one_unit_and_change_nothing_else() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(
+        dir.join("words"),
+        r#"["HH","TLT",{"text":"НН0","guard":true},{"text":"TH","joins":["TH"]}]"#,
+    )
+    .unwrap();
+    let args = [
+        "optical",
+        "face",
+        "--samples",
+        "words",
+        "--min-gap",
+        "81",
+        "--open-tight",
+    ];
+    let report = check(dir, &[&args[..], &["--patch", "wider"]].concat(), 0);
+    assert_eq!(report["method"], "open_tight");
+    assert_eq!(report["proposed"], 1);
+    assert_eq!(report["deferred"], 0);
+    assert_eq!(report["suggestions"][0]["pair"], "HH");
+    assert_eq!(report["suggestions"][0]["adjustment"], 1);
+    assert_eq!(report["skipped"]["existing"], 1);
+    assert_eq!(report["skipped"]["already_clear"], 1);
+    for extra in [
+        &["--minimum-only"][..],
+        &["--threshold", "1"],
+        &["--target", "80"],
+    ] {
+        assert!(!cli(dir, &[&args[..], extra].concat()).status.success());
+    }
+    check(dir, &["apply", "face", "wider"], 0);
+    assert_eq!(check(dir, &args, 0)["proposed"], 0);
+}

@@ -188,6 +188,49 @@ def measure(folder, name, lang, labels, words):
     return summaries
 
 
+def open_tight(folder, name):
+    # Keep the four frozen treatments unchanged. This is a separate revision.
+    src = folder / "optical"
+    before = run("clearance", src, "--all-pairs", "--min-gap", "44")
+    patch = folder / "open.patch"
+    fit = run(
+        "optical",
+        src,
+        "--all-pairs",
+        "--open-tight",
+        "--min-gap",
+        "44",
+        "--limit",
+        "8192",
+        "--patch",
+        patch,
+        "--proof",
+        folder / "open.png",
+    )
+    save(folder / "open.json", fit)
+    assert fit["proposed"] == before["concerns"] and fit["deferred"] == 0
+    assert all(s["adjustment"] > 0 and s["gap_after"] >= 44 for s in fit["suggestions"])
+    target = folder / "opened"
+    shutil.copytree(src, target)
+    assert run("apply", target, patch)["sha256"] == fit["candidate_sha256"]
+    after = run("clearance", target, "--all-pairs", "--min-gap", "44")
+    assert (
+        after["coverage"]["checked"] == before["coverage"]["checked"]
+        and not after["concerns"]
+    )
+    assert not run("optical", target, "--all-pairs", "--open-tight", "--min-gap", "44")[
+        "proposed"
+    ]
+    print(
+        name,
+        fit["proposed"],
+        "opened,",
+        after["coverage"]["checked"],
+        "clear",
+        flush=True,
+    )
+
+
 def revision(folder, name):
     package = folder / "package.json"
     run("pack", folder / "optical", "--source", package)
@@ -297,6 +340,7 @@ def replay(root):
             data[name, lang] = measure(root / name, name, lang, labels, words)
             save(root / "results.json", {f"{n} {l}": r for (n, l), r in data.items()})
     for name in FACES:
+        open_tight(root / name, name)
         revision(root / name, name)
     from browser import check
 

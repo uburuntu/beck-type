@@ -89,6 +89,16 @@ at two sizes. The largest discrepancy was under 0.016 CSS px.
 See `results.json`, the audit files and the two-size PNG proofs after
 replay. These observations do not establish preference or transcription.
 
+## A second pass for narrow gaps
+
+An additional copy of each optical version tested `--open-tight` with
+a 44-unit minimum. This kept the four treatments above frozen.
+Each pass moved only previously unset pairs, outward. Crema needed 57
+and Lintel 309. Both all-pair checks then reported zero concerns over
+15,337 combinations per face. Repeating the operation offered no changes.
+The complete scan includes unsampled letters and punctuation. The counts
+in the table above cover occurrences in the 200 words.
+
 ## What survived
 
 A clean handoff reproduced both optical versions byte for byte. Opening
