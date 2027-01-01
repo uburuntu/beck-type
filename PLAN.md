@@ -6,14 +6,18 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **North star.** A person describes a font to their own agent and gets a professional result they can use immediately. They can stop there or refine a single detail without losing earlier work. Success means the creator keeps the font in their project through a real revision.
 
-**Current bet.** How quickly can an agent see why a technically valid font is hard to read, improve it, and hand it back without losing the artist’s decisions? Start with a generated SVG sheet and a [fresh visual trial](qa/TYPE-DESIGN.md#first-useful-proof). Carry the same workflow into a [second, unrelated brief](INTENTS.md#an-original-face-in-two-editions).
+**Current bet.** Can two agents who have never seen this repository create and revise a distinctive font for a real project? Use the same project to test both the typography and [distribution](#distribution).
+
+- **Design.** Give fresh agents unrelated non-game briefs. Try a different construction from [Crema and Lintel](outlines/editions/), which share the starting paths for 104 of 118 letters. Compare optical, manual and nearest-gap spacing on unseen words. Resolve the [reading sheet bias](qa/TYPE-DESIGN.md#reading-sheets) before collecting preferences.
+- **Handoff.** Test a local install and portable skill outside the checkout. Time the first useful proof. Give another agent just the editable kit and a revision request. Show what changed and whether a hand-drawn exception and tabular widths survived.
+- **Regression check.** Use that revision to try a read-only GitHub Action. A maintainer should be able to see the intended change and catch a lost Cyrillic letter or a shifted digit before shipping.
 
 Product milestones use stable creator IDs. The older M IDs in [maintainer work](#maintainer-evidence-and-deferred-work) refer to Beck Type.
 
 | ID | State | Creator milestone | Evidence for the decision |
 |---|---|---|---|
 | C7 | Proven | **1 · Use Glyphry in a real project** | [An external agent made three faces](qa/OUTLINE-TRIAL.md) and revised shared artwork for a web game. The owner liked two and identified two reading issues. Release and continued use remain unverified. |
-| C46 | Active | **2 · Design and refine a coherent original typeface** | From an editable sheet, get a useful picture and actionable diagnostics in one pass. Refit unfamiliar words, compare decoration on and off, then have a fresh agent make a protected revision. [Test optical spacing](qa/TYPE-DESIGN.md#optical-spacing) across two contrasting mixed-case designs. |
+| C46 | Active | **2 · Design and refine a coherent original typeface** | Measure [time to first proof](qa/TYPE-DESIGN.md#first-useful-proof) on independent briefs. Compare [spacing](qa/TYPE-DESIGN.md#optical-spacing) at the intended reading size. Reopen a design with a fresh agent and verify a protected revision on unfamiliar text. |
 | C45 | Next | **3 · Keep unfamiliar names legible across languages** | Extend a design through reusable spacing and mark placement. Check 1,000 held-out samples in two rendering environments, including genuine mark stacks and confusing lookalikes. [Record native review separately](qa/TYPE-DESIGN.md#unfamiliar-names). |
 | C47 | Next | **4 · Deliver a professional Beck Type family** | Two designed outline masters yield four useful weights and a continuous weight axis. [Reopen the sources, check intermediate cuts and test publication](qa/TYPE-DESIGN.md#one-family). Seek professional review and a real second use. |
 
@@ -120,7 +124,7 @@ The [distribution plan](DISTRIBUTION.md) follows the creator milestones. Reuse t
 | D2 | Next | Bring a project to a different agent | [Install the same skill](DISTRIBUTION.md#one-workflow-across-agents) in two independent clients. The second agent revises the result with no prior chat, preserves a hand edit and reports an incompatible version clearly. |
 | D3 | Next | Try a real design before installing anything | [One public-ready specimen](DISTRIBUTION.md#the-first-visit) accepts unfamiliar text, shows a change and delivers an editable sample that passes D2. Verify locally without accounts or uploads. |
 | D4 | Parked | Review a design inside a conversation | Resume once D2 works and the proof can be shared safely. Compare two variants in two compatible hosts, exercise a fallback with no widget and reopen the same accepted project locally. |
-| D5 | Parked | Catch a font regression in an existing project | Resume when a project wants a repeat check. Demonstrate a lost Cyrillic character and shifted digit in a pull request, preserve a clean control and keep private comparisons local by default. |
+| D5 | Next | Catch a font regression in an existing project | Test a [read-only GitHub Action](DISTRIBUTION.md#one-workflow-across-agents) on a sample project in this repository. Pass a deliberate redraw, flag missing Cyrillic and digit drift independently, and verify that the report explains each failure. |
 
 Use [voluntary follow-up](DISTRIBUTION.md#what-to-measure) to learn which fonts survive a second edit. Keep reach, successful installs, design quality and continued use separate.
 

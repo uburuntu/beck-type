@@ -45,6 +45,8 @@ Compare identical outlines with initial spacing, proposed spacing and a manually
 glyphry audition initial.ttf optical.ttf manual.ttf distance.ttf --samples words.json --language ru --proof reading.html
 ```
 
+Before collecting preferences, fix the [ordering bias in the reading sheet](https://github.com/uburuntu/beck-type/blob/bb75419548add2fcea7740f9d002b4d4f7b452ff24772efcc3a85232a14180f1/crates/glyphry/src/compare/audition.js#L14-L38). When three fonts share a layout and a fourth differs, shuffling fonts before grouping puts the shared layout first in 18 of 24 orders. Shuffle the distinct layouts for each sample. Test that both have equal odds of appearing first and that resizing or revealing the key preserves the order.
+
 Use a private copy with trusted local fonts. The key uses input numbers
 and digest prefixes. Keep it hidden while collecting transcriptions or
 preferences. A single font is enough to test transcription. An equal
