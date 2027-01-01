@@ -101,17 +101,64 @@ compares positive shapes inside the same definition. A detail hidden in
 every use can escape the comparison. Loose pages and independent redraws
 still get the straight-edge check. These are prompts for judgment.
 
-To pause before creating a patch, run
+### Lint policy
+
+Run every visual check while drawing. Keep exploring with a normal sketch.
+Before handing off the work, run the same checks in strict mode.
 
 ```sh
-glyphry sketch lamps lamps.svg --guard-outlines --refresh desk.png --patch first.json
+glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 ```
 
-Findings or a truncated scan set `outline_review.blocked`, return status 1
-and leave the PNG and report available for review. A buildable candidate
-still reports `complete: true`. After inspecting deliberate exceptions,
-run without the guard to keep the patch. This opt-in check applies to
-`sketch` only. It never redraws letters or changes approval rules.
+| Result | How to handle it |
+|---|---|
+| Error | Correct the source. Invalid drawings, failed shaping and conflicts always prevent a patch. |
+| Warning | Inspect the image and measurements. A strict sketch withholds the patch and exits 1. |
+| Note | A recorded exception matches this finding. The JSON retains the evidence. The close-up no longer takes space in the PNG. |
+
+The first four rules above and `lower_bar_spread` use the same policy.
+In JSON, follow each `lint.diagnostics[].location` as a JSON Pointer in the
+same report. Check `lint.blocked` separately from `complete`, which records
+build validity. A truncated scan or unused exception also blocks strict
+review. An incomplete proposal still cannot produce an installable patch.
+
+To turn on strict review for this project, start with
+`{"version":1,"strict":true,"exceptions":[]}` in `lamps/lint.json`.
+The CLI can request strict checks even if the project omits them.
+The previous `--guard-outlines` spelling remains an alias.
+
+For a deliberate shape, copy the **rule, group and fingerprint** of one
+finding into an exception. Record the visual purpose. For example, replace
+the placeholder below with the reported 64-character fingerprint.
+
+```json
+{
+  "version": 1,
+  "strict": true,
+  "exceptions": [
+    {
+      "rule": "edge_projection",
+      "group": "IІ",
+      "fingerprint": "<copy from lint.diagnostics>",
+      "reason": "The index tab points right on both forms of I in the wayfinding set."
+    }
+  ]
+}
+```
+
+Changing the measured detail or redrawing its group reopens review.
+Changing a sample or kerning pair leaves the decision alone. The report
+gives the zero-based exception index for each note and lists stale entries
+in `lint.unused_exceptions`. Remove obsolete decisions and inspect the new
+proof. Keep rationale in version control and review changes like artwork.
+Avoid granting an exception just to make a check pass.
+
+The file is optional, local to the project root and limited to 256 KiB.
+Unknown fields, duplicate decisions, unsupported rules and blank reasons
+are errors. Reasons stay in the file. This first policy covers `sketch`
+only. Builds, `apply`, spacing and separate detail reports keep their own
+contracts. Send `lint.json` separately from a private `pack` handoff when
+the recipient needs your review decisions.
 
 The [Drowse trial](drowse/) shows what to do with a raised lower bar.
 When the font has at least two measurable bars in ШЩЦ or шщц, compare

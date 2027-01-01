@@ -45,7 +45,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut patch = None;
     let mut guard_outlines = false;
     while !args.is_empty() {
-        if let ["--guard-outlines", rest @ ..] = args
+        if let ["--strict" | "--guard-outlines", rest @ ..] = args
             && !guard_outlines
         {
             guard_outlines = true;

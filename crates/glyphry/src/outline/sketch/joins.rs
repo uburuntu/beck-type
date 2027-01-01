@@ -1,10 +1,15 @@
 //! Review visual joins after boolean composition and TrueType rounding.
 //! Preserve the evidence separately from fatal drawing errors.
+use super::related;
 use super::{Art, Drawing, TrialPanel, Value, json, svg};
-use crate::outline::Page;
+use crate::outline::{
+    Page,
+    lint::{self, Rule},
+};
 use kurbo::{Affine, BezPath, ParamCurve, ParamCurveNearest, Point, Rect, Shape, Vec2};
 use serde::Serialize;
 use std::collections::BTreeMap;
+use std::path::Path;
 
 mod edges;
 
@@ -12,14 +17,23 @@ mod edges;
 pub(super) struct Audit {
     pub findings: Vec<Finding>,
     pub truncated: bool,
+    // Keep the original wire field for clients of --guard-outlines.
     pub blocked: bool,
+    #[serde(skip)]
+    pub lint: lint::Report,
+    #[serde(skip)]
+    pub bars: Vec<related::Row>,
     pub shared_layers: usize,
 }
 
 #[derive(Serialize)]
 pub(super) struct Finding {
     pub group: String,
-    pub kind: &'static str,
+    pub kind: Rule,
+    #[serde(skip)]
+    pub accepted: bool,
+    #[serde(skip)]
+    peers: Vec<char>,
     pub svg_bounds: [f64; 4],
     pub measurement: Value,
     message: &'static str,
@@ -32,7 +46,7 @@ pub(super) struct Finding {
 impl Finding {
     fn new(
         group: &str,
-        kind: &'static str,
+        kind: Rule,
         bounds: Rect,
         measurement: Value,
         message: &'static str,
@@ -40,6 +54,8 @@ impl Finding {
         Self {
             group: group.into(),
             kind,
+            accepted: false,
+            peers: Vec::new(),
             bounds,
             measurement,
             message,
@@ -148,19 +164,33 @@ fn compare_feet(feet: &[Foot], out: &mut Vec<Finding>) {
                 }
             }
             if applied.len() >= 2 && !plain.is_empty() {
-                out.push(Finding::new(
+                let mut finding = Finding::new(
                     &f.group,
-                    "terminal_distribution",
+                    Rule::TerminalDistribution,
                     Rect::from_center_size(f.center, (f.width * 2., f.width * 1.5)),
                     json!({"part":part,"with":applied,"without":plain,"width":f.width}),
                     "Compare similar round-ended strokes. Decide which should share this finish",
-                ));
+                );
+                finding.peers = applied
+                    .iter()
+                    .chain(&plain)
+                    .filter_map(|g| g.chars().next())
+                    .collect();
+                out.push(finding);
             }
         }
     }
 }
 
-pub(super) fn inspect(art: &Art, panels: &[TrialPanel], page: Page, guard: bool) -> Audit {
+pub(super) fn inspect(
+    dir: &Path,
+    art: &Art,
+    panels: &[TrialPanel],
+    page: Page,
+    cap: u16,
+    strict: bool,
+) -> Result<Audit, String> {
+    let mut policy = lint::Policy::load(dir, strict)?;
     let mut audit = Audit::default();
     let mut seen = std::collections::BTreeSet::new();
     let mut layers: BTreeMap<usize, Vec<Instance>> = BTreeMap::new();
@@ -229,7 +259,7 @@ pub(super) fn inspect(art: &Art, panels: &[TrialPanel], page: Page, guard: bool)
                 if angle >= 35. {
                     audit.findings.push(Finding::new(
                         &group,
-                        "abrupt_terminal",
+                        Rule::AbruptTerminal,
                         bounds,
                         json!({"part":id,"turn_degrees":angle}),
                         "Inspect both sides of the join. Check that the finishing stroke follows the stem",
@@ -260,21 +290,61 @@ pub(super) fn inspect(art: &Art, panels: &[TrialPanel], page: Page, guard: bool)
             if item.group != best.group && best.ratio >= 0.5 && item.ratio < 0.1 {
                 let mut finding = Finding::new(
                     &item.group,
-                    "hidden_layer",
+                    Rule::HiddenLayer,
                     item.bounds,
                     json!({"part":item.part,"exposed_fraction":item.ratio,"peer":best.group,"peer_fraction":best.ratio}),
                     "Compare this shared outline with its peer. Check whether overlapping strokes cover the detail",
                 );
+                finding.peers.extend(best.group.chars().take(1));
                 finding.overlay = Some(item.path.clone());
                 audit.findings.push(finding);
             }
         }
     }
     compare_feet(&feet, &mut audit.findings);
-    for finding in &mut audit.findings {
+    // Include the actual contours, so redrawing the same group at the
+    // same bounds reopens a decision. Kerning and other glyphs are irrelevant.
+    let mut hashes = BTreeMap::new();
+    let mut drawing = |c: char| {
+        hashes
+            .entry(c)
+            .or_insert_with(|| crate::digest(&serde_json::to_vec(&art[&c].contours).unwrap()))
+            .clone()
+    };
+    for (i, finding) in audit.findings.iter_mut().enumerate() {
         let r = finding.bounds;
         finding.svg_bounds = [r.x0, baseline - r.y1, r.x1, baseline - r.y0];
+        let evidence = (
+            &finding.measurement,
+            finding.svg_bounds,
+            drawing(finding.group.chars().next().unwrap()),
+            finding
+                .peers
+                .iter()
+                .copied()
+                .map(&mut drawing)
+                .collect::<Vec<_>>(),
+            finding.overlay.as_ref().map(BezPath::to_svg),
+        );
+        finding.accepted = policy.record(
+            finding.kind,
+            &finding.group,
+            evidence,
+            format!("/outline_review/findings/{i}"),
+        );
     }
-    audit.blocked = guard && (audit.truncated || !audit.findings.is_empty());
-    audit
+    audit.bars = related::rows(art, cap.into());
+    for (i, row) in audit.bars.iter_mut().enumerate().filter(|(_, r)| r.review) {
+        let group: String = row.bars.iter().map(|b| b.character).collect();
+        let hashes: Vec<_> = group.chars().map(&mut drawing).collect();
+        row.accepted = policy.record(
+            Rule::LowerBarSpread,
+            &group,
+            (&row.bars, cap, hashes),
+            format!("/lower_bars/{i}"),
+        );
+    }
+    audit.lint = policy.finish(audit.truncated);
+    audit.blocked = audit.lint.blocked;
+    Ok(audit)
 }

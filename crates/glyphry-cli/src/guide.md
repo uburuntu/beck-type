@@ -175,14 +175,25 @@ the group, local SVG bounds, measurements and a suggested check. Compare
 the with and without rows before deciding where a shared finish belongs.
 A sharp join, a covered detail or a small projection may be deliberate.
 
-    glyphry sketch lamps lamps.svg --guard-outlines --refresh desk.png --patch first.json
+    glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 
-With --guard-outlines, any finding or truncated outline scan returns
-status 1, keeps the PNG and JSON and withholds the patch. Check
-outline_review.blocked separately from complete, which describes build
-validity. To keep an intentional shape, review it and repeat without the
-guard. This check only runs on sketch. It never changes existing files
-in the project.
+Sketch runs every visual check on each pass. Use --strict for sign-off.
+An unresolved warning, an incomplete scan or an unused exception returns
+status 1 with JSON and a proof but no patch. Check lint.blocked separately
+from complete, which describes build validity. The earlier --guard-outlines
+spelling still works.
+
+To make strict review the project default, put this in lamps/lint.json
+
+    {"version":1,"strict":true,"exceptions":[]}
+
+For a deliberate detail, copy rule, group and fingerprint from one entry
+in lint.diagnostics into a new exception. Add a nonblank reason explaining
+the visual intent. Each location points to measurements in the same report.
+A matching exception becomes a note. A changed drawing needs fresh review.
+Check lint.unused_exceptions for zero-based indices to remove. Keep this
+file with your project in version control. It only affects sketch, stays
+out of pack and cannot waive drawing errors.
 
 Add --patch NEW.json when you want to keep the proposal. As with
 propose --sheet, add --cutout white for erasers, --tabular 0123456789

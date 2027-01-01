@@ -284,7 +284,14 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
     } else {
         scratch(&source, &project, &panels, &options, &mut problems)?
     };
-    proof.audit = joins::inspect(&proof.art, &panels, design.page, options.guard_outlines);
+    proof.audit = joins::inspect(
+        dir,
+        &proof.art,
+        &panels,
+        design.page,
+        design.cap_height,
+        options.guard_outlines,
+    )?;
     let mut verified_pairs = proof.pairs.len();
     for issue in spacing::pair_failures(&proof.font, &proof.pairs)? {
         verified_pairs -= 1;
@@ -405,11 +412,13 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
     snapshot.confirm(dir)?;
     let proof = Proof {
         audit: joins::inspect(
+            dir,
             &snapshot.glyphs,
             &panels,
             design.page,
+            design.cap_height,
             options.guard_outlines,
-        ),
+        )?,
         font: snapshot.font,
         art: snapshot.glyphs,
         pairs: BTreeMap::new(),

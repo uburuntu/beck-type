@@ -8,6 +8,7 @@ mod contours;
 mod geometry;
 pub mod handoff;
 pub mod icons;
+mod lint;
 pub mod prepare;
 mod proof;
 pub mod repeat;

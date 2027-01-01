@@ -207,7 +207,15 @@ pub(super) fn render(
             .map(|&c| (c, true)),
     );
     let grid_height = TILE * (chars.len() as u32).div_ceil(COLUMNS);
-    let bars = super::related::rows(&proof.art, f64::from(face.capital_height().unwrap_or(700)));
+    let reviewing = !matches!(report["status"].as_str(), Some("unchanged" | "spacing"));
+    let spacing_bars;
+    let bars = if reviewing {
+        &proof.audit.bars
+    } else {
+        spacing_bars =
+            super::related::rows(&proof.art, f64::from(face.capital_height().unwrap_or(700)));
+        &spacing_bars
+    };
     let fixed = grid_height + 162 + bars.len() as u32 * 148;
     if fixed > MAX_HEIGHT || line_height > MAX_HEIGHT - fixed && !samples.is_empty() {
         return Err("use fewer characters or smaller sizes for this PNG".into());
@@ -226,7 +234,6 @@ pub(super) fn render(
     paper.block(0, 0, WIDTH, 6, accent);
     paper.legend(MARGIN, 29, report["family"].as_str().unwrap(), 2, INK);
     let status = report["status"].as_str().unwrap();
-    let reviewing = !matches!(status, "unchanged" | "spacing");
     paper.legend(
         WIDTH - MARGIN - 14 * status.len() as u32,
         29,
@@ -234,23 +241,31 @@ pub(super) fn render(
         2,
         accent,
     );
-    if proof.audit.truncated || proof.audit.blocked || !proof.audit.findings.is_empty() {
-        let action = if proof.audit.blocked {
-            "GUARD BLOCKED"
+    let lint = &proof.audit.lint;
+    if lint.truncated || lint.warnings + lint.accepted > 0 || !lint.unused_exceptions.is_empty() {
+        let action = if lint.blocked { "BLOCKED" } else { "LINT" };
+        let more = if lint.truncated { " / INCOMPLETE" } else { "" };
+        let summary = format!(
+            "{action} / {} WARNINGS / {} ACCEPTED / {} UNUSED{more}",
+            lint.warnings,
+            lint.accepted,
+            lint.unused_exceptions.len()
+        );
+        let color = if lint.blocked
+            || lint.truncated
+            || lint.warnings > 0
+            || !lint.unused_exceptions.is_empty()
+        {
+            RED
         } else {
-            "REVIEW"
-        };
-        let more = if proof.audit.truncated {
-            " / INCOMPLETE SCAN"
-        } else {
-            ""
+            NOTE
         };
         paper.legend(
-            WIDTH - MARGIN - 350,
+            WIDTH - MARGIN - 7 * summary.len() as u32,
             51,
-            &format!("{action} / {} FINDINGS{more}", proof.audit.findings.len()),
+            &summary,
             1,
-            RED,
+            color,
         );
     }
     let width = WIDTH - 2 * MARGIN;
@@ -366,9 +381,13 @@ pub(super) fn render(
         inspection::draw(&mut paper, proof, row, y);
         y += inspection::HEIGHT;
     }
-    for row in &bars {
+    for row in bars {
         paper.block(MARGIN, y, width, 1, RULE);
-        let col = if row.review { RED } else { NOTE };
+        let col = if row.review && !row.accepted {
+            RED
+        } else {
+            NOTE
+        };
         paper.legend(MARGIN, y + 35, "LOWER BAR", 1, NOTE);
         paper.legend(MARGIN, y + 51, "ABOVE BASE", 1, NOTE);
         let scale = (86. / depth).min(0.096);
@@ -404,12 +423,13 @@ pub(super) fn render(
             1,
             col,
         );
-        if row.review {
+        if row.review && !row.accepted {
             paper.legend(MARGIN + 640, y + 76, "CHECK INTENTIONAL OFFSET", 1, col);
         }
         y += 148;
     }
     if reviewing {
+        report["lint"] = json!(lint);
         report["outline_review"] = json!(proof.audit);
         report["outline_review"]["shown"] = json!(review.iter().flatten().collect::<Vec<_>>());
     }

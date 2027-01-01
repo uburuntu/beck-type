@@ -9,6 +9,8 @@ pub(super) struct Row {
     pub bars: Vec<Bar>,
     pub spread: f64,
     pub review: bool,
+    #[serde(skip)]
+    pub accepted: bool,
 }
 #[derive(Serialize)]
 pub(super) struct Bar {
@@ -76,6 +78,7 @@ pub(super) fn rows(art: &Art, cap: f64) -> Vec<Row> {
             Some(Row {
                 bars,
                 spread,
+                accepted: false,
                 review: spread > cap / 40.,
             })
         })

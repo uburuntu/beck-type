@@ -1,6 +1,7 @@
 //! Keep the words at their requested sizes. Use remaining space for
 //! close-ups with a small whole letter to orient each one.
 use super::{INK, MARGIN, NOTE, Paper, Pixmap, Proof, RED, RULE, Transform, WIDTH, color};
+use crate::outline::lint::Rule;
 use crate::outline::sketch::joins::Finding;
 use kurbo::Shape;
 
@@ -10,19 +11,19 @@ const PER_ROW: usize = 6;
 pub(super) fn rows(proof: &Proof, room: u32) -> Vec<Vec<usize>> {
     let mut rows = vec![];
     for kind in [
-        "terminal_distribution",
-        "hidden_layer",
-        "abrupt_terminal",
-        "edge_projection",
+        Rule::TerminalDistribution,
+        Rule::HiddenLayer,
+        Rule::AbruptTerminal,
+        Rule::EdgeProjection,
     ] {
         let indices: Vec<_> = proof
             .audit
             .findings
             .iter()
             .enumerate()
-            .filter_map(|(i, f)| (f.kind == kind).then_some(i))
+            .filter_map(|(i, f)| (f.kind == kind && !f.accepted).then_some(i))
             .collect();
-        let per = if kind == "terminal_distribution" {
+        let per = if kind == Rule::TerminalDistribution {
             1
         } else {
             PER_ROW
@@ -95,9 +96,9 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
     paper.block(MARGIN, y, WIDTH - 2 * MARGIN, 1, RULE);
     let first = &proof.audit.findings[row[0]];
     let title = match first.kind {
-        "terminal_distribution" => return distribution(paper, proof, first, y),
-        "abrupt_terminal" => "CHECK FINISH   /   TURN AT JOIN",
-        "hidden_layer" => "CHECK MISSING DETAIL   /   COVERED SHAPE IN RED",
+        Rule::TerminalDistribution => return distribution(paper, proof, first, y),
+        Rule::AbruptTerminal => "CHECK FINISH   /   TURN AT JOIN",
+        Rule::HiddenLayer => "CHECK MISSING DETAIL   /   COVERED SHAPE IN RED",
         _ => "CHECK STRAIGHT EDGE   /   PROJECTION IN FONT UNITS",
     };
     paper.legend(MARGIN, y + 12, title, 1, RED);
@@ -127,8 +128,8 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
         );
         let number = |k: &str| f.measurement[k].as_f64().unwrap();
         let label = match f.kind {
-            "abrupt_terminal" => format!("{:.0} DEG", number("turn_degrees")),
-            "hidden_layer" => format!("{:.0}/100 VISIBLE", number("exposed_fraction") * 100.),
+            Rule::AbruptTerminal => format!("{:.0} DEG", number("turn_degrees")),
+            Rule::HiddenLayer => format!("{:.0}/100 VISIBLE", number("exposed_fraction") * 100.),
             _ => format!("+{:.1}", number("excess")),
         };
         paper.legend(x + 76, top + 110, &label, 1, RED);

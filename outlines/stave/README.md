@@ -46,6 +46,28 @@ glyphry weights "$trial/Regular" "$trial/Bold" "$trial/Another" \
   an isolated font directory embedded all four static cuts. The Poppler
   raster now checks both margins. Inspect print.png and Stave.pdf locally.
 
+## Stroke balance
+
+An owner flagged the dark waist of S and the light lower-right corner
+of D. The [drawing program](draw.py) specifies a flat diagonal and a
+clipped corner. The earlier revision tried to lighten S. There is no
+record of an intended weight mismatch between D and O.
+
+| Static cut | S diagonal | D stem | D lower-right cut | O lower-right cut |
+|---|---:|---:|---:|---:|
+| Regular | 109.2 | 64 | 45.3 | 55.9 |
+| Medium | 128.3 | 86 | 72.8 | 76.7 |
+| Semibold | 149.3 | 108 | 101.1 | 98.6 |
+| Bold | 168.6 | 130 | 128.7 | 119.5 |
+
+Distances are in font units on the exported contours. Measure perpendicular
+to the outer straight edge from the midpoint of the opposing segment.
+The D keeps a 112-unit outer cut and a 56-unit inner cut in both masters.
+O varies its inner cut with weight. D is about 19% thinner there than O
+in Regular and about 8% thicker in Bold. Compare S, D, O and H together
+and in words before changing anything. These ratios describe this design.
+They are not universal targets for diagonal strokes.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and

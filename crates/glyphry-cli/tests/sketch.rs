@@ -1119,3 +1119,157 @@ fn guard_distinguishes_a_clean_scan_from_a_truncated_one() {
     );
     assert!(dir.join("draft.json").exists());
 }
+
+fn exception(diagnostic: &Value) -> Value {
+    json!({
+        "rule": diagnostic["rule"],
+        "group": diagnostic["group"],
+        "fingerprint": diagnostic["fingerprint"],
+        "reason":"Intentional direction marker on the index tab"
+    })
+}
+
+#[test]
+fn accept_one_measured_detail_and_reopen_it_after_a_redraw() {
+    let root = project();
+    let dir = root.path();
+    let config = dir.join("face/lint.json");
+    let drawing = |group: &str, left| {
+        format!(
+            r#"<g data-chars="{group}" data-width="400"><path d="M{left} 10H250V200L262 210L250 220V690H{left}Z"/></g>"#
+        )
+    };
+    let save = |body: String| fs::write(dir.join("art.svg"), sheet(&body)).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--refresh",
+        "desk.png",
+        "--patch",
+        "draft.json",
+    ];
+    save(drawing("IІ", 50));
+    let first = check(dir, &args[..5], 0);
+    let d = &first["lint"]["diagnostics"][0];
+    assert_eq!(d["level"], "warning");
+    assert_eq!(d["rule"], "edge_projection");
+    assert_eq!(
+        first.pointer(d["location"].as_str().unwrap()).unwrap()["group"],
+        "IІ"
+    );
+    let policy = json!({"version":1,"strict":true,"exceptions":[exception(d)]});
+    fs::write(&config, policy.to_string()).unwrap();
+    let accepted = check(dir, &args, 0);
+    assert_eq!(first["candidate_sha256"], accepted["candidate_sha256"]);
+    assert_eq!(accepted["lint"]["diagnostics"][0]["level"], "note");
+    assert_eq!(accepted["lint"]["diagnostics"][0]["exception"], 0);
+    assert_eq!(accepted["lint"]["warnings"], 0);
+    assert_eq!(accepted["outline_review"]["shown"], json!([]));
+    assert!(!accepted.to_string().contains("index tab"));
+    let review = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "--review",
+            "draft.json",
+            "--refresh",
+            "desk.png",
+        ],
+        0,
+    );
+    assert_eq!(review["lint"], accepted["lint"]);
+
+    // An identical outline in a different group needs an independent decision.
+    save(drawing("H", 50) + &drawing("IІ", 50));
+    let next = check(dir, &args[..5], 1);
+    assert_eq!(next["lint"]["accepted"], 1);
+    assert_eq!(next["lint"]["warnings"], 1);
+    assert_eq!(next["lint"]["unused_exceptions"], json!([]));
+    assert_eq!(next["outline_review"]["shown"], json!([0]));
+    // The projection itself is unchanged, but the weight of the stem changed.
+    save(drawing("IІ", 70));
+    let changed = check(dir, &args[..5], 1);
+    assert_eq!(changed["lint"]["unused_exceptions"], json!([0]));
+    assert_eq!(changed["lint"]["warnings"], 1);
+    assert_ne!(
+        changed["lint"]["diagnostics"][0]["fingerprint"],
+        d["fingerprint"]
+    );
+    // The finding disappeared. Remove the stale exception before sign-off.
+    save(ink("IІ", 50));
+    let clean = check(dir, &args[..5], 1);
+    assert_eq!(clean["lint"]["warnings"], 0);
+    assert_eq!(clean["lint"]["unused_exceptions"], json!([0]));
+    assert_eq!(clean["lint"]["blocked"], true);
+}
+
+#[test]
+fn strict_covers_lower_bars_and_never_waives_broken_drawings() {
+    let root = project();
+    let dir = root.path();
+    let base = ink("Ш", 40) + &ink("Щ", 40).replace("670", "620");
+    fs::write(dir.join("art.svg"), sheet(&base)).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--refresh",
+        "desk.png",
+        "--patch",
+        "draft.json",
+        "--strict",
+    ];
+    let config = dir.join("face/lint.json");
+    fs::write(&config, r#"{"version":1,"strict":false}"#).unwrap();
+    let report = check(dir, &args, 1);
+    assert!(!dir.join("draft.json").exists());
+    let d = &report["lint"]["diagnostics"][0];
+    assert_eq!(d["rule"], "lower_bar_spread");
+    assert_eq!(d["location"], "/lower_bars/0");
+    assert_eq!(d["group"], "ШЩ");
+    fs::write(
+        &config,
+        json!({"version":1,"exceptions":[exception(d)]}).to_string(),
+    )
+    .unwrap();
+    let clean = check(dir, &args[..5], 0);
+    assert_eq!(clean["lint"]["accepted"], 1);
+    fs::write(dir.join("art.svg"), sheet(&(base + &ink("A", 290)))).unwrap();
+    let broken = check(dir, &args, 1);
+    assert_eq!(broken["complete"], false);
+    assert_eq!(broken["lint"]["accepted"], 1);
+    assert_eq!(broken["omitted"], json!(["A"]));
+    assert!(!dir.join("draft.json").exists());
+}
+
+#[test]
+fn invalid_lint_policy_cannot_silently_relax_checks_or_replace_a_proof() {
+    let root = project();
+    let dir = root.path();
+    fs::write(dir.join("art.svg"), sheet(&ink("I", 50))).unwrap();
+    let args = ["sketch", "face", "art.svg", "--refresh", "desk.png"];
+    check(dir, &args, 0);
+    let image = fs::read(dir.join("desk.png")).unwrap();
+    fs::write(dir.join("art.svg"), sheet(&ink("H", 40))).unwrap();
+    let valid =
+        json!({"rule":"edge_projection","group":"I","fingerprint":"0".repeat(64),"reason":"tab"});
+    let mut missing = valid.clone();
+    missing["reason"] = json!("  ");
+    let mut typo = valid.clone();
+    typo["rule"] = json!("edge_projecion");
+    for config in [
+        json!({"version":2}),
+        json!({"version":1,"ignore":true}),
+        json!({"version":1,"exceptions":[typo]}),
+        json!({"version":1,"exceptions":[missing]}),
+        json!({"version":1,"exceptions":[valid,valid]}),
+    ] {
+        fs::write(dir.join("face/lint.json"), config.to_string()).unwrap();
+        let out = cli(dir, &args);
+        assert!(!out.status.success() && out.stdout.is_empty());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("lint.json"));
+        assert_eq!(image, fs::read(dir.join("desk.png")).unwrap());
+    }
+}

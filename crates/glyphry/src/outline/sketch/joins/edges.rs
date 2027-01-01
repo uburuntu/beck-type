@@ -1,6 +1,7 @@
 //! Find a short excursion between two lengths of the same straight edge.
 //! Work in coordinates along that edge so a sloped pen works too.
 use super::{Drawing, Finding, json};
+use crate::outline::lint::Rule;
 use kurbo::{Affine, BezPath, ParamCurve, PathSeg, Point, Shape, Vec2};
 
 fn inside(d: &Drawing, point: Point) -> bool {
@@ -47,7 +48,7 @@ pub(super) fn check(group: &str, d: &Drawing, out: &mut Vec<Finding>) {
                             {
                                 out.push(Finding::new(
                                     group,
-                                    "edge_projection",
+                                    Rule::EdgeProjection,
                                     detour.bounding_box(),
                                     json!({"excess":peak,"span":p.x,"svg_outward":[normal.x,-normal.y]}),
                                     "Check where another stroke crosses this straight edge",
