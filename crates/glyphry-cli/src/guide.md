@@ -1057,3 +1057,31 @@ Only independent, unhinted glyphs are eligible. The tool rejects shared
 mappings, composites and their components, substitution outputs and
 unsupported rendering or point references. It leaves existing kerning
 and shape substitutions in place. Check the result in context.
+
+# Interpolate a family
+
+    glyphry weights regular bold new-family --samples titles.json --tnum
+
+Start with two different outline projects for the same family. Match the
+rights record, vertical settings, characters, tabular group, pair keys and
+order of mark rules. Advances, adjustments and anchor coordinates can vary.
+Draw corresponding contours in the same order with the same start points
+and commands. Use filled lines and quadratics for control over point count.
+A changed stroke expansion can break correspondence. Named icons are
+unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
+Use up to 32 mapped sample strings. Open weights.html offline. Move the
+slider and switch the lower proofs between static cuts and the variable.
+
+The new directory carries the source notice. Keep private drafts private.
+Check Regular, Medium, Semibold and Bold against Variable.ttf at 400, 500,
+600 and 700. The exporter also samples 475, 550 and 625. It checks contours,
+advances, kerning, mark positions and requested tabular digits. Review
+counter size, uneven joins and poor spacing yourself. Unsampled locations
+can still have problems. Use the variable or the static set for installation
+to avoid family name conflicts.
+
+Keep both Glyphry projects for another revision. Sources/Family.designspace
+and two UFOs are an independent editable fork containing the compiled
+quadratic shapes, advances, native kerning, anchors and figure alternates.
+They lose SVG construction, sharing and proposal history. Edit that fork
+in a UFO editor and rebuild with fontmake. Changes there do not flow back.

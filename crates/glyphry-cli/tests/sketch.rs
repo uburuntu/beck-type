@@ -687,3 +687,54 @@ fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
     assert_eq!(shifted["glyphs"][2]["y_offset"], 341);
     assert!(!cli(dir, &update).status.success());
 }
+
+#[test]
+fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handoff() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    for dir in ["one", "two"] {
+        check(root, &["init", dir, "Column", "--outline"], 0);
+    }
+    let square = |dir: &str, path: &str| {
+        fs::write(root.join(dir).join("art/A.svg"),format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="{path}"/></svg>"#)).unwrap();
+    };
+    let fail = |needle: &str| {
+        let out = cli(root, &["weights", "one", "two", "out"]);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        let report: Value = serde_json::from_slice(&out.stderr).unwrap();
+        assert!(
+            report["error"].as_str().unwrap().contains(needle),
+            "{report}"
+        );
+        assert!(!root.join("out").exists());
+    };
+    fail("different Regular");
+    square("one", "M50 50H590V650H50Z");
+    fail("A U+0041");
+    square("two", "M590 650H50V50H590Z");
+    fail("wght 550");
+    square("two", "M10 50H630V650H10Z");
+    let result = check(root, &["weights", "one", "two", "out"], 0);
+    assert_eq!(
+        result["checked_weights"],
+        json!([400, 475, 500, 550, 600, 625, 700])
+    );
+    assert_eq!(
+        fs::read(root.join("one/RIGHTS.txt")).unwrap(),
+        fs::read(root.join("out/RIGHTS.txt")).unwrap()
+    );
+    let old = fs::read(root.join("out/Variable.ttf")).unwrap();
+    assert!(
+        !cli(root, &["weights", "one", "two", "out"])
+            .status
+            .success()
+    );
+    assert_eq!(fs::read(root.join("out/Variable.ttf")).unwrap(), old);
+    fs::write(root.join("two/RIGHTS.txt"), "changed").unwrap();
+    assert!(
+        !cli(root, &["weights", "one", "two", "other"])
+            .status
+            .success()
+    );
+    assert!(!root.join("other").exists());
+}

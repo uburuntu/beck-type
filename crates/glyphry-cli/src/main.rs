@@ -29,6 +29,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
+  weights REGULAR_DIR BOLD_DIR NEW_DIR [--samples FILE] [--tnum]  Export four cuts, variable font and editable UFOs
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--proof NEW.html]
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
@@ -393,7 +394,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","attach","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","attach","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -442,6 +443,31 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["bearings", dir, svg, flags @ ..] => optical::fit(Path::new(dir), svg, flags),
+        ["weights", regular, bold, dest, flags @ ..] => {
+            let mut rest = flags;
+            let mut samples = None;
+            let mut tnum = false;
+            while !rest.is_empty() {
+                match rest {
+                    ["--samples", file, tail @ ..] if samples.is_none() => {
+                        samples = Some(read(file)?);
+                        rest = tail;
+                    }
+                    ["--tnum", tail @ ..] if !tnum => {
+                        tnum = true;
+                        rest = tail;
+                    }
+                    _ => return Err("invalid_arguments".into()),
+                }
+            }
+            glyphry::outline::weights::export(
+                Path::new(regular),
+                Path::new(bold),
+                Path::new(dest),
+                samples.as_deref(),
+                tnum,
+            )
+        }
         ["attach", dir, recipe, flags @ ..] => {
             let patch = match flags {
                 [] => None,
@@ -763,6 +789,7 @@ fn command_help(name: &str) -> Option<String> {
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
         "bearings" => "# Set sidebearings",
+        "weights" => "# Interpolate a family",
         "attach" => "# Place combining marks",
         "audition" => "# Run a reading trial",
         "optical" => "# Optical spacing",

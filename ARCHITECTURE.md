@@ -88,6 +88,7 @@ the generated delivery directory.
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
 | Attach marks in original lettering | `outline::attachment::propose` | `attach` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
+| Interpolate two compatible outline masters | `outline::weights::export` checks seven locations and creates a one-way UFO and Designspace fork | `weights` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
 | [Name and revise a game inventory](arcade/seed/night/) | `outline::icons::propose`, `resolve`, `review` | `propose --icons`, `redraw @name`, `icons --proof` |

@@ -250,3 +250,12 @@ jobs:
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
       - name: Set 1000 synthetic name cards in Chromium and FreeType
         run: python3 -B outlines/editions/languages/study.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/cards"
+      - name: Interpolate Stave and reopen the Designspace in fontmake
+        run: |
+          trial="$RUNNER_TEMP/stave"
+          python3 -B outlines/stave/draw.py "$trial"
+          python3 -m venv "$RUNNER_TEMP/fontmake"
+          other="$RUNNER_TEMP/fontmake/bin/python"
+          "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
+          "$other" -B outlines/stave/reopen.py "$trial"
+          python3 -B outlines/stave/check.py "$trial"

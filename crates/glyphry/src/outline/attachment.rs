@@ -160,12 +160,22 @@ pub(super) fn verify(
         return Ok(());
     }
     let face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid attachment font")?;
-    for first in design.attachments.iter().filter(|a| !combining(a.on)) {
+    verify_positions(design, drawings, &face, &design.attachments, 0.)
+}
+
+pub(super) fn verify_positions(
+    design: &Design,
+    drawings: &BTreeMap<char, Drawing>,
+    face: &rustybuzz::Face<'_>,
+    rules: &[Position],
+    tolerance: f64,
+) -> Check<()> {
+    for first in rules.iter().filter(|a| !combining(a.on)) {
         let mut group = vec![(first.on, Vec2::ZERO), (first.mark, delta(first))];
-        check_group(&face, design, drawings, &group)?;
-        for next in design.attachments.iter().filter(|a| a.on == first.mark) {
+        check_group(face, design, drawings, &group, tolerance)?;
+        for next in rules.iter().filter(|a| a.on == first.mark) {
             group.push((next.mark, delta(first) + delta(next)));
-            check_group(&face, design, drawings, &group)?;
+            check_group(face, design, drawings, &group, tolerance)?;
             group.pop();
         }
     }
@@ -177,6 +187,7 @@ fn check_group(
     design: &Design,
     drawings: &BTreeMap<char, Drawing>,
     group: &[(char, Vec2)],
+    tolerance: f64,
 ) -> Check<()> {
     let text: String = group.iter().map(|(c, _)| c).collect();
     let codes = group
@@ -195,19 +206,25 @@ fn check_group(
     }
     let advance = i32::from(drawings[&group[0].0].width);
     let mut x = 0;
-    for (i, &(c, origin)) in group.iter().enumerate() {
+    let mut placed = Vec::new();
+    for (i, &(c, expected)) in group.iter().enumerate() {
         let glyph = shaped.glyph_infos()[i].glyph_id;
         let pos = shaped.glyph_positions()[i];
+        let origin = Vec2::new(f64::from(x + pos.x_offset), f64::from(pos.y_offset));
         if face
             .glyph_index(c)
             .is_none_or(|id| u32::from(id.0) != glyph)
-            || Vec2::new(f64::from(x + pos.x_offset), f64::from(pos.y_offset)) != origin
+            || (origin.x - expected.x)
+                .abs()
+                .max((origin.y - expected.y).abs())
+                > tolerance
             || pos.x_advance != if i == 0 { advance } else { 0 }
         {
             return Err(format!(
                 "attachment {codes} did not reach its declared position. Check mark order and precomposed forms"
             ));
         }
+        placed.push((c, origin));
         x += pos.x_advance;
         if i == 0 {
             continue;
@@ -226,7 +243,7 @@ fn check_group(
                 ));
             }
         }
-        for &(other, previous) in &group[..i] {
+        for &(other, previous) in &placed[..i] {
             if !spacing::detached(&drawings[&other], &drawings[&c], origin - previous) {
                 return Err(format!(
                     "attachment {codes} touches or overlaps U+{:04X}. Move the seat on its host",

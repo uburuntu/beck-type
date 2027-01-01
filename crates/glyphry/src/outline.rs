@@ -16,6 +16,7 @@ mod source;
 pub mod spacing;
 mod svg;
 mod verify;
+pub mod weights;
 pub(crate) use geometry::Drawing;
 use serde::Deserialize;
 pub(crate) use svg::parse as parse_svg;
