@@ -202,6 +202,9 @@ fn scratch(
         design.attachments.clear();
         problems.push(json!({"stage":"attachment","message":"attachment positioning is unavailable on this incomplete sheet"}));
     }
+    if design.repeats.take().is_some_and(|r| !r.0.is_empty()) {
+        problems.push(json!({"stage":"repeat","message":"contextual alternates are unavailable on this incomplete sheet"}));
+    }
     let mut disposable = project.clone();
     disposable.required = art.keys().collect();
     disposable.tabular.clear();

@@ -74,3 +74,29 @@ ten characters and protects the other 72 mappings, including space.
 All ten figures retain 630-unit advances. An intervening edit must
 reject the patch and preserve the previous export. This tests source
 continuity on one machine. Independent editing remains a separate trial.
+
+## A wink on the second letter
+
+After replay.py, use its accepted type folder and a fresh destination
+with the typography job's browser and HarfBuzz dependencies installed.
+
+```sh
+python3 -B repeats.py /path/to/replay/type /path/to/winks
+```
+
+Open repeats.png. The first O in GOOD keeps its sleeping eyes. The second
+folds one ear and opens an eye. The third O in ООО dozes again. The
+illustration code draws four alternate pages for eight characters.
+Glyphry stores those drawings separately from Unicode mappings. The
+normal spacing still applies to the second O before Y in HOOOY and the
+repeated Cyrillic О before Т. In Chromium six lines changed pixels with
+`calt` toggled. The seventh control stayed identical. All seven kept
+their text and width. HarfBuzz and Glyphry also checked five repetitions
+of every alternate and a mixed-script control.
+
+The packet reopened byte for byte. Removing the Cyrillic О alternate
+left Latin O, T, М and Н alternating. All 82 direct mappings retained
+their outlines and advances. A stale proposal and a wrong-width page
+failed. The [CLI test](../../crates/glyphry-cli/tests/sketch.rs) checks
+an alternate that collides only after the second A in a kerned triple.
+No reader preference was measured.

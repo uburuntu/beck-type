@@ -261,3 +261,7 @@ jobs:
           python3 -B outlines/stave/check.py "$trial"
       - name: Exercise local owner decisions separately from licensed inputs
         run: python3 -B outlines/owner/replay.py "$RUNNER_TEMP/owner"
+      - name: Alternate repeated Latin and Cyrillic letters without changing the text
+        run: |
+          python3 -B outlines/drowse/replay.py "$RUNNER_TEMP/repeat-source"
+          python3 -B outlines/drowse/repeats.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/repeated"

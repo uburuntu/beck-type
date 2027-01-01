@@ -158,7 +158,15 @@ pub(super) fn render(
         .map(|bytes| Face::parse(bytes, 0).map_err(|_| "invalid original proof"))
         .transpose()?;
     let mut shaper = rustybuzz::Face::from_slice(&proof.font, 0).ok_or("invalid sketch font")?;
-    let instance = label::Instance::new(&mut shaper, &proof.font, label::Options::default())?;
+    let contextual = label::settings::feature_tags(&face).contains("calt");
+    let mut options = label::Options::default();
+    // Hidden parts belong to the main sheet. A repeat SVG is a separate
+    // page. Show the same base glyphs on both sides of a part comparison.
+    if contextual && plain.is_some() {
+        options.features.push(("calt", 0));
+        report["disabled_features"] = json!(["calt"]);
+    }
+    let instance = label::Instance::new(&mut shaper, &proof.font, options)?;
     let mut alternate = BTreeMap::new();
     for (c, d) in plain.into_iter().flatten() {
         if let Some(id) = face.glyph_index(*c) {
@@ -174,7 +182,11 @@ pub(super) fn render(
     let ascent = f32::from(face.ascender());
     let depth = ascent - f32::from(face.descender());
     let rows = |px: u16| (depth * f32::from(px) / 1000.).ceil() as u32 + 12;
-    let styles = 1 + u32::from(plain.is_some() || before.is_some());
+    let repeat = before.is_none() && plain.is_none() && contextual;
+    if repeat {
+        report["comparison"] = json!("calt");
+    }
+    let styles = 1 + u32::from(plain.is_some() || before.is_some() || repeat);
     let line_height = sizes.iter().map(|px| rows(*px) * styles).sum::<u32>() + 20;
     let mut chars: Vec<_> = panels
         .iter()
@@ -226,6 +238,18 @@ pub(super) fn render(
         let prior = before
             .map(|bytes| label::inspect(bytes, text, Default::default()))
             .transpose()?;
+        let disabled = repeat
+            .then(|| {
+                label::inspect(
+                    &proof.font,
+                    text,
+                    label::Options {
+                        features: vec![("calt", 0)],
+                        ..Default::default()
+                    },
+                )
+            })
+            .transpose()?;
         let mut visible = Vec::new();
         for &px in sizes {
             let s = f32::from(px) / 1000.;
@@ -234,7 +258,7 @@ pub(super) fn render(
                 let shown = if off == 0 {
                     prior.as_ref().unwrap_or(&line)
                 } else {
-                    &line
+                    disabled.as_ref().unwrap_or(&line)
                 };
                 let suffix = match (styles, off) {
                     (2, 0) if prior.is_some() => " OLD",
@@ -289,6 +313,16 @@ pub(super) fn render(
             }
         }
         placements.push(json!({"label":i+1,"origins":line.glyphs.iter().take(visible.into_iter().max().unwrap_or(0)).map(|g|[g.x,i64::from(g.y_offset)]).collect::<Vec<_>>()}));
+        if let Some(disabled) = disabled {
+            let changed = line
+                .glyphs
+                .iter()
+                .zip(&disabled.glyphs)
+                .enumerate()
+                .filter_map(|(i, (a, b))| (a.id != b.id).then_some(i))
+                .collect::<Vec<_>>();
+            placements.last_mut().unwrap()["alternated"] = json!(changed);
+        }
         if let Some(prior) = prior {
             placements.last_mut().unwrap()["original_origins"] = json!(
                 prior

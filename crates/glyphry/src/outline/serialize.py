@@ -8,10 +8,11 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 
-family, copyright, ascent, descent, cap, drawings, pairs, positions = json.load(sys.stdin.buffer)
+family, copyright, ascent, descent, cap, drawings, pairs, positions, repeats = json.load(sys.stdin.buffer)
 builder = FontBuilder(1000, isTTF=True)
 cmap = {ord(c): f"u{ord(c):05X}" for c in drawings}
-builder.setupGlyphOrder([".notdef", *cmap.values()])
+alternates = {c: cmap[ord(c)] + ".repeat" for c in repeats}
+builder.setupGlyphOrder([".notdef", *cmap.values(), *alternates.values()])
 builder.setupCharacterMap(cmap)
 marks = {a["mark"]: a["anchor"] for a in positions}
 glyphs = {}
@@ -22,8 +23,9 @@ box = [
     [[90, 50], [490, 50], [490, cap - 50], [90, cap - 50]],
 ]
 drawings[None] = {"width": 580, "left": 40, "contours": [[[p] for p in path] for path in box]}
-for c, drawing in drawings.items():
-    name = cmap[ord(c)] if c else ".notdef"
+records = [(c, cmap[ord(c)] if c else ".notdef", d) for c, d in drawings.items()]
+records.extend((c, alternates[c], d) for c, d in repeats.items())
+for c, name, drawing in records:
     pen = TTGlyphPen(None)
     for start, *operations in drawing["contours"]:
         pen.moveTo(tuple(start[0]))
@@ -61,11 +63,18 @@ builder.setupOS2(
     sCapHeight=cap,
 )
 builder.setupPost()
-if pairs or positions:
+if pairs or positions or repeats:
     # Only generated glyph names and typed integers enter the feature compiler.
     code = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem cyrl dflt;"]
-    if positions:
+    if positions or repeats:
         code.append("languagesystem grek dflt;")
+    if repeats:
+        code.append("feature calt {")
+        for c, alternate in alternates.items():
+            glyph = cmap[ord(c)]
+            code.append(f"sub {glyph} {glyph}' by {alternate};")
+        code.append("} calt;")
+    if positions:
         for mark, (x, y) in sorted(marks.items()):
             glyph = cmap[ord(mark)]
             code.append(f"markClass {glyph} <anchor {x} {y}> @M{glyph};")
@@ -82,7 +91,9 @@ if pairs or positions:
     if pairs:
         code.append("feature kern {")
         for (a, b), delta in pairs.items():
-            code.append(f"pos {cmap[ord(a)]} {cmap[ord(b)]} {delta:d};")
+            for left in [cmap[ord(a)]] + ([alternates[a]] if a in alternates else []):
+                for right in [cmap[ord(b)]] + ([alternates[b]] if b in alternates else []):
+                    code.append(f"pos {left} {right} {delta:d};")
         code.append("} kern;")
     addOpenTypeFeaturesFromString(builder.font, "\n".join(code))
 # Optional web dependencies must not change the GPOS byte layout or

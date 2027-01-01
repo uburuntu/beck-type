@@ -1110,3 +1110,26 @@ needs a fresh review. Keep the source project private and unchanged.
 Keep approval.json and base.ttf private too. Review web/ locally. It
 includes the complete web font, CSS, test page and TERMS.txt. Observe
 the stated scope and obtain separate permission before publishing.
+
+# Give repeated letters alternatives
+
+    glyphry repeat type O wink.svg Т folded.svg > faces.json
+    glyphry sketch type --review faces.json --samples words.json --proof wink.png
+    glyphry apply type faces.json
+    glyphry redraw type --repeat O second.svg
+    glyphry repeat type --remove O > plain.json
+
+Use a finished SVG page of the same width and height as the base. Use
+prepare --unite on overlapping strokes first. Pass --review PATCH last
+to combine a repeat with a pending proposal. The calt feature alternates
+every second copy in an uninterrupted run of the same letter, leaving
+the ordinary Unicode drawing and advance intact. Inspect the shaped
+sample lines with calt on and off. The report lists changed glyph indices
+starting at zero. An explicit --hide compares only the base artwork.
+
+Supported for static outline projects with Latin, Greek or Cyrillic
+letters without attachment rules. Adjusted pairs inherit kerning and are
+checked for new contact. Optical and clearance advice still measures base
+drawings. Inspect the final word at reading size. Keep the editable SVG
+alternates with outline.json in a standard pack. Use --feature calt=0
+with inspect or proof for a control.

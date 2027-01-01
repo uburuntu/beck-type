@@ -10,6 +10,7 @@ pub mod handoff;
 pub mod icons;
 pub mod prepare;
 mod proof;
+pub mod repeat;
 pub mod sheet;
 pub mod sketch;
 pub(crate) mod source;
@@ -78,6 +79,7 @@ fn compile_drawings(
     d: &source::Design,
     art: &std::collections::BTreeMap<char, Drawing>,
 ) -> Result<Vec<u8>, String> {
+    let repeats = repeat::drawings(d, art)?;
     let payload = serde_json::to_vec(&(
         &p.family,
         &p.copyright,
@@ -87,10 +89,12 @@ fn compile_drawings(
         &art,
         d.kern.as_ref().map(|k| &k.0),
         &d.attachments,
+        &repeats,
     ))
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;
     verify::check(p, d, art, &bytes)?;
+    repeat::verify(d, art, &repeats, &bytes)?;
     Ok(bytes)
 }
 

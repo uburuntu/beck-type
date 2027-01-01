@@ -264,7 +264,7 @@ pub(super) fn checked<'a>(
             Item::Addition(a) => (a.add.clone(), Kind::Add, &a.svg),
             Item::Drawing(d) => (d.group.clone(), Kind::Redraw, &d.svg),
             Item::Detach(d) => (d.detach.to_string(), Kind::Detach, &d.svg),
-            Item::Spacing(_) | Item::Attachment(_) => continue,
+            Item::Spacing(_) | Item::Attachment(_) | Item::Repeat(_) => continue,
             _ => {
                 return Err(
                     "use one sheet with its own drawings and optional pair adjustments".into(),

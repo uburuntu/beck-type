@@ -21,6 +21,7 @@ pub(super) struct Design {
     pub kern: Option<Unique<String, i16>>,
     #[serde(default)]
     pub attachments: Vec<super::attachment::Position>,
+    pub repeats: Option<Unique<char, String>>,
     pub sheet: Option<sheet::Master>,
     pub icons: Option<Unique<String, icons::Definition>>,
     #[serde(skip)]

@@ -86,6 +86,7 @@ the generated delivery directory.
 | Preview a direct tile | `grid::terminal` | `show` |
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
+| Alternate repeated letters in static outlines | `outline::repeat::{propose, original}` | `repeat`, `redraw --repeat` |
 | Attach marks in original lettering | `outline::attachment::propose` | `attach` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Interpolate two compatible outline masters | `outline::weights::export` checks seven locations and creates a one-way UFO and Designspace fork | `weights` |

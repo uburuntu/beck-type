@@ -211,7 +211,13 @@ pub(super) fn pair_failures(
     let mut failures = Vec::new();
     let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid spacing candidate")?;
     let base = ttf_parser::Face::parse(bytes, 0).map_err(|_| "invalid spacing candidate")?;
-    let instance = label::Instance::new(&mut face, bytes, label::Options::default())?;
+    // This check requires direct glyph IDs. repeat::verify separately
+    // checks contextual glyphs and position parity with calt on and off.
+    let mut options = label::Options::default();
+    if label::settings::feature_tags(&base).contains("calt") {
+        options.features.push(("calt", 0));
+    }
+    let instance = label::Instance::new(&mut face, bytes, options)?;
     for (pair, change) in edits {
         let report = instance.shape(pair)?;
         let mut pen = 0;

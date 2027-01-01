@@ -738,3 +738,65 @@ fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handof
     );
     assert!(!root.join("other").exists());
 }
+
+#[test]
+fn repeat_checks_the_pair_after_an_alternate_and_can_travel_with_kerning() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    check(root, &["init", "letters", "Signal", "--outline"], 0);
+    let page = |right: i32| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="M150 0H{right}V700H150Z"/></svg>"#
+        )
+    };
+    fs::write(root.join("letters/art/A.svg"), page(490)).unwrap();
+    fs::write(root.join("wide.svg"), page(638)).unwrap();
+    fs::write(root.join("safe.svg"), page(520)).unwrap();
+    fs::write(root.join("pairs"), r#"{"AA":-180}"#).unwrap();
+    let kern = check(root, &["kern", "letters", "pairs"], 0);
+    fs::write(root.join("kern"), kern.to_string()).unwrap();
+    let bad = cli(
+        root,
+        &["repeat", "letters", "A", "wide.svg", "--review", "kern"],
+    );
+    assert!(
+        String::from_utf8_lossy(&bad.stderr).contains("introduces contact"),
+        "{bad:?}"
+    );
+    let change = check(
+        root,
+        &[
+            "repeat", "letters", "U+0041", "safe.svg", "--review", "kern",
+        ],
+        0,
+    );
+    fs::write(root.join("changes"), change.to_string()).unwrap();
+    check(root, &["apply", "letters", "changes"], 0);
+    let read = |flag| {
+        check(
+            root,
+            &["inspect", "letters/Signal.ttf", "AAAA", "--feature", flag],
+            0,
+        )["glyphs"]
+            .clone()
+    };
+    let (on, off) = (read("calt=1"), read("calt=0"));
+    for i in 0..4 {
+        assert_eq!(on[i]["id"] != off[i]["id"], i % 2 == 1);
+        assert_eq!(on[i]["x"], 460 * i);
+        assert_eq!(on[i]["advance"], off[i]["advance"]);
+    }
+    assert!(
+        !cli(root, &["repeat", "letters", "A", "letters/art/A.svg"])
+            .status
+            .success()
+    );
+    assert!(
+        !cli(
+            root,
+            &["repeat", "letters", "--remove", "A", "--remove", "A"]
+        )
+        .status
+        .success()
+    );
+}

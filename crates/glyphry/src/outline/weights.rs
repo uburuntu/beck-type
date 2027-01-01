@@ -77,6 +77,12 @@ fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool) -> Check<()> {
     {
         return Err("match page, baseline, cap height, ascent and descent on both masters".into());
     }
+    if [x, y]
+        .iter()
+        .any(|d| d.repeats.as_ref().is_some_and(|r| !r.0.is_empty()))
+    {
+        return Err("use a static export for contextual repeat drawings".into());
+    }
     if x.icons.is_some() || y.icons.is_some() {
         return Err("named icons cannot be preserved in this family export".into());
     }
