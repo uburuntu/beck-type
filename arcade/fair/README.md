@@ -85,6 +85,13 @@ also checks shaped glyph IDs and positions against both original spellings.
 The marks in decomposed **Nguyệt** lack direct mappings yet shape correctly.
 Both spellings of **Māra** produce a missing glyph.
 
+Type **K** (U+212A). The ticket preserves the Kelvin sign and Thistlewax
+renders it exactly like K. The replay checks glyph positions, selected
+font, widths and nonblank pixels. With e followed by U+0341 the raw
+spelling produces a missing glyph even though é exists. With e followed
+by U+200D the joiner is invisible. Neither sequence is a verified alias.
+Both warnings leave the input unchanged and withhold the ticket number.
+
 For an independent renderer check, use Python with Playwright and Chromium
 on PATH, or set `CHROMIUM` to the browser executable.
 

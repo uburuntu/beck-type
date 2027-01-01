@@ -27,13 +27,13 @@ Product milestones use stable creator IDs. The older M IDs in [maintainer work](
 
 | ID | State | Outcome | Next decision |
 |---|---|---|---|
-| C41 | Next | Restore confidence in typed names | [Mothlight failed on 5121ef34](https://github.com/uburuntu/beck-type/actions/runs/52994580321/job/164085383251). Resolve the [warning expectations](arcade/fair/verify.py#L188-L191) against actual shaping and display. Check the downstream replays that were skipped, including Nectar and C43. |
+| C41 | Next | Restore confidence in typed names | [The failed warning](https://github.com/uburuntu/beck-type/actions/runs/52994580321/job/164085383251) expected a supported K to be rejected. [Thistlewax replay](arcade/fair/verify.py) now checks the selected face, raw spelling and nonblank pixel equivalence to K at three sizes. Verify the rest of the previously skipped replays, including Nectar and C43. |
 | C48 | Next | Give repeated letters different expressions | Once a plain design reads well, test contextual alternates (`calt`) on double and triple letters with the feature enabled and disabled. Preserve text, metrics where promised and the default drawing. Compare actual browser output. |
 | C44 | Parked | Reconcile two illustrators’ icon handoffs | Resume if a real collaboration needs three-way reconciliation. In [Nightline](arcade/nightline/) the same code meant a skating rink and a kiosk. Keep both ticket redraws, flag the collision and preserve unrelated edits. |
 
 Prefer a small editable skeleton example over a universal drawing model. Revisit color layers (`COLR`) when an approved design needs them and can keep a usable monochrome fallback. Measure setup on a clean machine before prioritizing prebuilt binaries.
 
-Earlier C41 trials covered [Puffin Pocket](arcade/puffin/) through four passes with 17,785 pair checks, [18 guest and town pairs](arcade/fair/) at three sizes and [missing intermediate letters](outlines/check_composition.py). Address the regression early. Inspect each raw spelling separately, including `K`, the alternate acute and the joiner. Compare the [SDK’s accepted aliases](crates/glyphry/src/outline/handoff/tests.rs#L169-L185) with the actual font in Chromium. Keep a genuinely unsupported control and preserve input text. Split independent replays if one failure keeps hiding the rest.
+The [Mothlight checks](arcade/fair/#check-additional-spellings) distinguish accepted aliases, missing glyphs and invisible inputs. On Linux, Chromium 156 used Thistlewax for K at 24, 63 and 90 px. Glyphry shaped it as glyph 26, advance 652, like K. The alternate acute after e produced a missing glyph. The joiner was invisible. Both still trigger warnings and preserve raw input. Chromium and the handoff agreed with the SDK on 552 cases, including 35 unsupported controls. This only establishes coverage for that font and renderer.
 
 Before wider distribution, review public artifacts carrying [unconfirmed rights](arcade/shout/RIGHTS.txt) with the owner. Keep unresolved material out of new public kits. Preserve notices and distinguish private drafts, licensed adaptations and approved original work.
 

@@ -190,6 +190,13 @@ def check_spellings(project, art, log):
             save=log / f"unsupported-{form.lower()}.json",
         )
         assert report["shaped_missing"] and any(g["id"] == 0 for g in report["glyphs"])
+    positions = []
+    for raw in ("K", "K", "e\u0341", "e\u200d"):
+        report = glyphry("inspect", project / FONT, raw)
+        glyphs = report["glyphs"]
+        positions.append([(g["id"], g["x"], g["y_offset"], g["advance"]) for g in glyphs])
+        assert report["shaped_missing"] == (raw == "e\u0341"), raw
+    assert positions[0] == positions[1] and len(positions[0]) == 1
     print(f"{len(GUESTS)} guest and town pairs match in NFC and NFD. Māra needs a new drawing.")
 
 
@@ -209,7 +216,7 @@ def finish(project, art, log):
         log / "shaped.svg",
         save=log / "shaped.json",
     )
-    return glyphry(
+    specimen = glyphry(
         "sheet",
         project,
         "--samples",
@@ -218,6 +225,9 @@ def finish(project, art, log):
         log / "specimen.html",
         save=log / "specimen.json",
     )
+    forms = specimen["forms"]
+    assert forms["K"] == "K" and "e\u0341" not in forms and "e\u200d" not in forms
+    return specimen
 
 
 def replay(root, stage):
