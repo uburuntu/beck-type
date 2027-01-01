@@ -122,8 +122,11 @@ glyphry board shop letters.svg --cutout white --proof guides.html
 A flat capital begins at y=15 and ends at y=700. A descender can go
 170 units further down. The board resolves shared SVG parts and paints
 the layers without compiling a font. Filter by part or by page overflow
-and save that selection as an SVG for review. Bounds include ink that
-a cutout may erase. After applying a sheet, `glyphry board shop` checks
+and save that selection as an SVG for review. Arrows mark each crossed edge. Inspect the drawing or read the
+panel’s `excess` in font units, measured before cutouts. Move the
+artwork inside the group for a left overhang, or check the advance
+for a right overhang. Moving the panel on the sheet has no effect.
+Final checks measure the remaining silhouette after subtraction. After applying a sheet, `glyphry board shop` checks
 the accepted master. Use `glyphry sheet shop --proof names.html` to try
 the actual font, including independent redraws, kerning and accents.
 

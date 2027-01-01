@@ -307,7 +307,14 @@ function drawing(p, box, guides) {
   const rule = (x1, y1, x2, y2, stroke, attrs) => root.append(svg("line", {
     x1, y1, x2, y2, stroke, "vector-effect": "non-scaling-stroke", ...attrs
   }));
-  for (const x of [0, p.advance]) rule(x, pageTop, x, bottom, "#a9b3ac", {opacity: .6});
+  for (const [side, x] of [["left", 0], ["right", p.advance]]) {
+    const outside = p.outside.includes(side);
+    if (outside) {
+      const x1 = side === "left" ? left : x, x2 = side === "left" ? x : left + width;
+      root.append(svg("rect", {x:x1, y, width:x2 - x1, height, fill:"#ff5828", opacity:.35}));
+    }
+    rule(x, pageTop, x, bottom, outside ? red : "#a9b3ac", {opacity: outside ? 1 : .6});
+  }
   for (const [side, edge] of [["top", pageTop], ["bottom", bottom]]) {
     const outside = p.outside.includes(side);
     if (outside) {
@@ -321,11 +328,11 @@ function drawing(p, box, guides) {
   return root;
 }
 const label = p => [...p.group].join(" · ");
-const flags = p => p.outside.map(edge => edge === "top" ? "↑" : "↓").join("");
+const flags = p => p.outside.map(edge => ({top:"↑", bottom:"↓", left:"←", right:"→"})[edge]).join("");
 const describe = p => [...p.group].map(c => c + " " + code(c)).join(" · ") + " · Advance " + p.advance +
   (p.outside.length ? " · Check " + p.outside.join(" and ") : "");
 const outside = panels.filter(p => p.outside.length);
-$("suggestion").hidden = !outside.length || !data.suggested_page;
+$("suggestion").hidden = !outside.some(p => p.excess.top || p.excess.bottom) || !data.suggested_page;
 if (!$("suggestion").hidden) {
   $("suggestion").textContent = "Page for all ink before cutouts · " + data.suggested_page.join(" to ");
 }
@@ -408,9 +415,7 @@ function inspect() {
   $("metrics").textContent = "Advance " + p.advance + " · " + (p.bounds ?
     "Ink x " + number(p.bounds[0]) + " to " + number(p.bounds[2]) + " · y " + number(p.bounds[1]) + " to " + number(p.bounds[3]) : "No positive ink");
   $("risk").hidden = !p.outside.length;
-  $("risk").textContent = p.outside.map(edge => edge === "top" ?
-    "Above page top by " + number(pageTop - p.bounds[1]) :
-    "Below page bottom by " + number(p.bounds[3] - bottom)).join(" · ") + " units before cutouts.";
+  $("risk").textContent = p.outside.map(edge => edge + " by " + number(p.excess[edge])).join(" · ") + " units before cutouts.";
   $("parts").hidden = !p.parts.length;
   $("parts").replaceChildren("Filter by part");
   for (const part of p.parts) {

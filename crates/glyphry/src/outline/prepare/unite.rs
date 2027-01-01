@@ -6,9 +6,7 @@ use i_curve::{
     CurveBuilder, FillRule, FloatCurveOverlay, FloatCurveSegment as Part, FloatCurveShape,
     OverlayRule,
 };
-use kurbo::{
-    Affine, BezPath, Cap, Join, PathEl, PathSeg, Point, Rect, Shape as _, Stroke, StrokeOpts, Vec2,
-};
+use kurbo::{Affine, BezPath, Cap, Join, PathEl, PathSeg, Point, Rect, Stroke, StrokeOpts, Vec2};
 
 type Shape = FloatCurveShape<[f64; 2]>;
 const LIMIT: usize = 2048;
@@ -197,11 +195,26 @@ fn draw(ink: &[Shape], layer: &Layer) -> Check<Vec<Shape>> {
     };
     let op = FloatCurveOverlay::<[f64; 2], i32>::try_new(&ink, &shape)
         .map_err(|_| "cannot resolve the coordinates of this object")?;
-    if op.conversion_report().has_degeneracies() {
-        return Err(
-            "an outline collapsed during conversion. Check for tiny segments or duplicate points"
-                .into(),
-        );
+    let report = op.conversion_report();
+    if report.has_degeneracies() {
+        let mut faults = Vec::new();
+        for (name, part) in [
+            ("accumulated ink", Some(report.subject)),
+            ("new object", report.clip),
+        ] {
+            if let Some(part) = part
+                && part.has_degeneracies()
+            {
+                faults.push(format!(
+                    "{name} ({} contours, {} segments collapsed)",
+                    part.collapsed_contour_count, part.collapsed_segment_count
+                ));
+            }
+        }
+        return Err(format!(
+            "an outline collapsed during conversion in {}. Check for tiny segments or duplicate points",
+            faults.join(" and ")
+        ));
     }
     // The prior silhouette has disjoint faces with alternating winding,
     // so either fill rule gives the same region on the left.
@@ -299,20 +312,7 @@ fn compound(scene: &Scene, ink: &[Shape]) -> Check<BezPath> {
         if plan(&original)? != plan(&compact)? {
             return Err("contour nesting changed while joining repeated points".into());
         }
-        let top = base - f64::from(scene.page.top);
-        let bounds = Rect::new(
-            0.,
-            top - f64::from(scene.page.height),
-            f64::from(scene.width),
-            top,
-        )
-        .inflate(1e-6, 1e-6);
-        if original
-            .iter()
-            .any(|p| !bounds.contains_rect(p.bounding_box()))
-        {
-            return Err("ink extends outside the SVG page".into());
-        }
+        super::geometry::check_bounds(scene.page, scene.width, &original)?;
     }
     let mut result = BezPath::new();
     for p in compact {
@@ -324,9 +324,14 @@ fn compound(scene: &Scene, ink: &[Shape]) -> Check<BezPath> {
 pub(super) fn finish(scene: &Scene) -> Check<String> {
     let mut ink = Vec::new();
     for (i, layer) in scene.layers.iter().enumerate() {
-        ink = draw(&ink, layer).map_err(|err| format!("object {}: {err}", i + 1))?;
+        ink = draw(&ink, layer).map_err(|err| {
+            let step = if layer.cutter { "cutout" } else { "union" };
+            format!("object {} ({step} after {i} objects): {err}", i + 1)
+        })?;
     }
-    let d = compound(scene, &ink)?.to_svg();
+    let d = compound(scene, &ink)
+        .map_err(|err| format!("after combining {} objects: {err}", scene.layers.len()))?
+        .to_svg();
     let (w, h, y, color) = (scene.width, scene.page.height, scene.page.top, &scene.ink);
     let svg = format!(
         r#"<svg xmlns="{NS}" width="{w}" height="{h}" viewBox="0 {y} {w} {h}"><path fill="{color}" fill-rule="evenodd" d="{d}"/></svg>"#

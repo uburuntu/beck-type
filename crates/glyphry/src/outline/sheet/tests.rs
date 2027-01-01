@@ -470,3 +470,32 @@ fn loose_group_can_grow_without_a_new_file() {
     assert!(share("A", "B").is_err());
     assert_eq!(read(&dir, "art/A.svg"), include_str!("../A.svg"));
 }
+
+#[test]
+fn board_measures_each_horizontal_edge_before_subtracting_cutters() {
+    let (_root, dir) = project_dir();
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg">
+        <g data-chars="P" data-width="240"><rect x="60" y="40" width="320" height="620"/></g>
+        <g data-chars="Q" data-width="240" transform="translate(500 0)">
+          <rect x="-20" y="40" width="160" height="620"/>
+        </g></svg>"#;
+    let report = prepare::board(&dir, Some(svg), None).unwrap().report;
+    let panels = &report["panels"];
+    assert_eq!(panels[0]["outside"], json!(["right"]));
+    assert_eq!(panels[0]["excess"], json!({"right":140.0}));
+    assert_eq!(panels[1]["outside"], json!(["left"]));
+    assert_eq!(panels[1]["excess"], json!({"left":20.0}));
+    assert!(
+        propose(&dir, svg, None, None, None, None)
+            .err()
+            .unwrap()
+            .contains("right by 140")
+    );
+    let trimmed = svg.replace("</g>", r#"<rect x="230" width="200" height="700" fill="white"/><rect x="-30" width="40" height="700" fill="white"/></g>"#);
+    let proposal = propose(&dir, &trimmed, None, Some("white"), None, None).unwrap();
+    apply(&dir, &serde_json::to_vec(&proposal).unwrap()).unwrap();
+    assert_eq!(
+        prepare::board(&dir, None, None).unwrap().report["panels"],
+        *panels
+    );
+}

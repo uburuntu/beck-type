@@ -104,6 +104,11 @@ def check(page, path):
         assert tiles.count() == len(marked)
         tiles.first.click()
         assert page.locator("#risk").is_visible()
+        for side in marked[0]["outside"]:
+            assert side + " by " in page.locator("#risk").text_content()
+            assert marked[0]["excess"][side] > 0
+            arrow = {"left": "←", "right": "→", "top": "↑", "bottom": "↓"}[side]
+            assert arrow in tiles.first.locator("b").text_content()
         assert page.locator("#detail rect").count() == len(marked[0]["outside"])
         page.click("#close")
     selected = marked or panels
