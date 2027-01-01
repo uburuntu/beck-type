@@ -8,11 +8,12 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 
-family, copyright, ascent, descent, cap, drawings, pairs = json.load(sys.stdin.buffer)
+family, copyright, ascent, descent, cap, drawings, pairs, positions = json.load(sys.stdin.buffer)
 builder = FontBuilder(1000, isTTF=True)
 cmap = {ord(c): f"u{ord(c):05X}" for c in drawings}
 builder.setupGlyphOrder([".notdef", *cmap.values()])
 builder.setupCharacterMap(cmap)
+marks = {a["mark"]: a["anchor"] for a in positions}
 glyphs = {}
 metrics = {}
 # A missing character has a hollow box, distinct from a space.
@@ -31,7 +32,7 @@ for c, drawing in drawings.items():
             draw(*map(tuple, points))
         pen.closePath()
     glyphs[name] = pen.glyph()
-    metrics[name] = drawing["width"], drawing["left"]
+    metrics[name] = (0 if c in marks else drawing["width"]), drawing["left"]
 builder.setupGlyf(glyphs)
 builder.setupHorizontalMetrics(metrics)
 builder.setupHorizontalHeader(ascent=ascent, descent=descent)
@@ -60,13 +61,29 @@ builder.setupOS2(
     sCapHeight=cap,
 )
 builder.setupPost()
-if pairs:
+if pairs or positions:
     # Only generated glyph names and typed integers enter the feature compiler.
     code = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem cyrl dflt;"]
-    code.append("feature kern {")
-    for (a, b), delta in pairs.items():
-        code.append(f"pos {cmap[ord(a)]} {cmap[ord(b)]} {delta:d};")
-    code.append("} kern;")
+    if positions:
+        code.append("languagesystem grek dflt;")
+        for mark, (x, y) in sorted(marks.items()):
+            glyph = cmap[ord(mark)]
+            code.append(f"markClass {glyph} <anchor {x} {y}> @M{glyph};")
+        for tag, kind in [("mark", "base"), ("mkmk", "mark")]:
+            records = [a for a in positions if (a["on"] in marks) == (tag == "mkmk")]
+            if records:
+                code.append(f"feature {tag} {{")
+                for rule in records:
+                    host = cmap[ord(rule["on"])]
+                    glyph = cmap[ord(rule["mark"])]
+                    x, y = rule["at"]
+                    code.append(f"pos {kind} {host} <anchor {x} {y}> mark @M{glyph};")
+                code.append(f"}} {tag};")
+    if pairs:
+        code.append("feature kern {")
+        for (a, b), delta in pairs.items():
+            code.append(f"pos {cmap[ord(a)]} {cmap[ord(b)]} {delta:d};")
+        code.append("} kern;")
     addOpenTypeFeaturesFromString(builder.font, "\n".join(code))
 # Optional web dependencies must not change the GPOS byte layout or
 # invalidate a reviewed TTF digest. Use the same writer as repair.py.

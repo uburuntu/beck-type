@@ -56,3 +56,20 @@ The first two fonts yielded one reading in each, the other two yielded
 three. FreeType rasterizations at 16, 32 and 64 px confirmed the
 outline check. An equal outline can be intentional. No conclusion
 about native fluency, complete language coverage or preference follows.
+
+## Check genuine mark attachment
+
+[The stack trial](stack.py) reopens the same design and adds three
+ordinary SVG panels for a circumflex, an acute and a dot below. See
+[the six positions](positions.json) and [sample strings](stacks.json).
+All 281 earlier mappings and metrics stay unchanged. The three new
+marks have zero advance. No precomposed x or q shortcut exists for
+these stacks. For x̂́, the two origins are (110, 311) and (140, 521)
+in font units. The total advance stays 497.
+
+Inspect `stacks.png` at 22, 64 and 118 px. `mark=0` moves the circumflex
+and its dependent acute. `mkmk=0` moves only the acute. Glyphry and
+HarfBuzz agreed on every tested position, Chromium rendered three
+different lines and the source package reopened to identical bytes.
+These checks cover the specified Latin and Cyrillic sequences.
+They do not imply general mark support on other letters.

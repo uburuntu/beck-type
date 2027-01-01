@@ -625,3 +625,65 @@ fn inherit_each_edge_once_protect_local_work_and_check_blocked_pairs() {
         assert!(!cli(dir, &args).status.success());
     }
 }
+
+#[test]
+fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
+    let root = project();
+    let dir = root.path();
+    let master = sheet(
+        r#"<g data-chars="x" data-width="500"><rect x="60" y="350" width="380" height="350"/></g>
+    <g data-chars="&#x302;" data-width="200"><rect x="10" y="415" width="180" height="60"/></g>
+    <g data-chars="&#x301;" data-width="200"><rect x="75" y="415" width="50" height="60"/></g>"#,
+    );
+    fs::write(dir.join("marks.svg"), master).unwrap();
+    let art = check(dir, &["propose", "face", "--sheet", "marks.svg"], 0);
+    fs::write(dir.join("art"), art.to_string()).unwrap();
+    let recipe = json!([
+        {"on":"x","at":[250,420],"mark":"̂","anchor":[100,225]},
+        {"on":"̂","at":[100,355],"mark":"́","anchor":[100,225]}
+    ]);
+    let args = ["attach", "face", "seats", "--review", "art"];
+    fs::write(dir.join("seats"), recipe.to_string()).unwrap();
+    let patch = check(dir, &args, 0);
+    fs::write(dir.join("placement"), patch.to_string()).unwrap();
+    assert!(!dir.join("face/Morning.ttf").exists());
+    check(dir, &["apply", "face", "placement"], 0);
+    let line = check(dir, &["inspect", "face/Morning.ttf", "x̂́"], 0);
+    let glyphs = &line["glyphs"];
+    assert_eq!(glyphs[0]["advance"], 500);
+    assert_eq!(glyphs[1]["advance"], 0);
+    assert_eq!(glyphs[2]["advance"], 0);
+    assert_eq!(glyphs[2]["x"], 150);
+    assert_eq!(glyphs[2]["y_offset"], 325);
+    assert_eq!(line["available_features"], json!(["mark", "mkmk"]));
+    let bytes = fs::read(dir.join("face/Morning.ttf")).unwrap();
+    let update = ["attach", "face", "seats"];
+    for (at, msg) in [
+        (json!([250, 320]), "touches or overlaps"),
+        (json!([5, 420]), "leaves the advance"),
+        (json!([250, 673]), "leaves the advance"),
+        (json!([250, 4001]), "4000"),
+    ] {
+        let mut bad = recipe.clone();
+        bad[0]["at"] = at;
+        fs::write(dir.join("seats"), bad.to_string()).unwrap();
+        let output = cli(dir, &update);
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(msg),
+            "{output:?}"
+        );
+    }
+    assert!(!cli(dir, &["apply", "face", "placement"]).status.success());
+    let mut changed = recipe;
+    changed[0]["at"] = json!([231, 436]);
+    fs::write(dir.join("seats"), changed.to_string()).unwrap();
+    let edit = check(dir, &update, 0);
+    fs::write(dir.join("new"), edit.to_string()).unwrap();
+    assert_eq!(bytes, fs::read(dir.join("face/Morning.ttf")).unwrap());
+    check(dir, &["apply", "face", "new"], 0);
+    let shifted = check(dir, &["inspect", "face/Morning.ttf", "x̂́"], 0);
+    assert_eq!(shifted["glyphs"][2]["x"], 131);
+    assert_eq!(shifted["glyphs"][2]["y_offset"], 341);
+    assert!(!cli(dir, &update).status.success());
+}

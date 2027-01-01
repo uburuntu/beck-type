@@ -388,6 +388,41 @@ list cannot silently undo a later edit. For an older unnamed icon, first
 supply its exact accepted flat page or the original layers that reproduce
 that page byte for byte. The points and advance must match as well.
 
+# Place combining marks
+
+For an original outline, draw each nonspacing mark in its own positive
+width SVG panel. A numeric entity such as data-chars="&#x0302;" gives
+the circumflex a readable key. Use normal page coordinates for drawing.
+Give the attachment positions in font units, y up from the baseline.
+
+    glyphry propose type --sheet extended.svg --from old.svg > art.json
+    glyphry attach type positions.json --review art.json > fitted.json
+    glyphry sketch type --review fitted.json --samples stacks.json --proof check.png
+
+A minimal positions.json can put a circumflex on x and an acute on top.
+
+    [{"mark":"\u0302","anchor":[150,240],"on":"x","at":[260,551]},
+     {"mark":"\u0301","anchor":[120,240],"on":"\u0302","at":[150,450]}]
+
+The anchor is a point on the mark drawing. Move that point to at on
+the host. The host is either a Latin, Cyrillic or Greek base, or a mark
+already attached to one. See outlines/editions/languages/positions.json.
+A mark keeps one anchor across hosts. Keep it out of kerning and tabular
+groups. Only attached marks get zero advance in the exported font.
+
+Use --review for pending drawings. Omit it to revise an accepted set.
+Each list replaces all positions. An empty list removes them and restores
+the panel advances. The proposal must still pass preview and apply.
+
+Each declared chain must shape directly as one letter with up to two
+detached marks. A substituted precomposed form, contact, overhang or
+line overflow blocks that chain. Only the declared placements are
+checked. Inspect other spellings separately. To check a stack, compare
+
+    glyphry inspect type/Crema.ttf "x̂́"
+    glyphry inspect type/Crema.ttf "x̂́" --feature mark=0
+    glyphry inspect type/Crema.ttf "x̂́" --feature mkmk=0
+
 # Run a reading trial
 
 Give a reader unfamiliar names before showing the intended spelling.

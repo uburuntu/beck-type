@@ -53,7 +53,7 @@ These are directions for [the next creator milestones](PLAN.md#current-sequence)
 
 **Preview consequences before writing.** Given a candidate edit, show the affected glyphs, words, styles and exceptions. Explain how a change reached a protected glyph. Use the same inputs and conflict checks for review and application. A fresh agent should be able to discover supported edits, inspect the proposed difference, apply the accepted version and rebuild from the project alone. Keep bespoke drawing code possible.
 
-**Give ink room to move.** Today the [SVG page sets the advance](crates/glyphry/src/outline/svg.rs#L100-L124) and [contains the ink](crates/glyphry/src/outline/geometry.rs#L240-L249). Explore independent canvas bounds, origin and advance with an overhanging italic f and a zero-advance mark. Old art must reopen with its existing placement. Let layout features address named glyphs without forcing every alternate into a Unicode slot.
+**Give ink room to move.** Today the [SVG page sets the advance](crates/glyphry/src/outline/svg.rs#L100-L124) and [contains the ink](crates/glyphry/src/outline/geometry.rs#L240-L249). [Mark attachments](crates/glyphry/src/outline/attachment.rs) keep a positive drawing canvas and use a zero advance in the TTF. A typed list of seats becomes controlled FontTools `mark` and `mkmk` rules. Rust verifies every declared chain on the compiled font, including glyph identities, origins, containment and detached ink. Explore independent canvas bounds and origins for an overhanging italic f. Old art must reopen with its existing placement. Let layout features address named glyphs without forcing every alternate into a Unicode slot.
 
 **Keep optical advice reversible.** Model sidebearings, group relationships and pair exceptions separately. The SDK can measure and propose changes. The agent or artist sets the style, selects references and accepts exceptions. Keep clearance checks independent of optical preferences. Check actual shaped runs when marks, substitutions or interpolation invalidate a static pair shortcut.
 
@@ -86,6 +86,7 @@ the generated delivery directory.
 | Preview a direct tile | `grid::terminal` | `show` |
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
+| Attach marks in original lettering | `outline::attachment::propose` | `attach` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |

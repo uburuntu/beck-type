@@ -1,5 +1,6 @@
 //! Editable display lettering. One fixed SVG page per source drawing,
 //! including any Unicode characters that share it.
+pub mod attachment;
 mod canvas;
 pub use canvas::Canvas;
 mod composition;
@@ -84,6 +85,7 @@ fn compile_drawings(
         d.cap_height,
         &art,
         d.kern.as_ref().map(|k| &k.0),
+        &d.attachments,
     ))
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;

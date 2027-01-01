@@ -125,6 +125,14 @@ unchanged. Only run `apply` with the version you approve. An empty
 result has no patch. `--all-pairs` also tries unseen combinations.
 Inspect the JSON for skipped pairs and any truncated results.
 
+## Combine marks on the baseline
+
+Use `glyphry attach --help` for a conditional proposal with zero-advance
+marks. The [Crema extension](editions/languages/#check-genuine-mark-attachment)
+places a circumflex and acute on x without a precomposed glyph.
+The stack must fit the base advance and the line. Compare with the
+OpenType features off and on, then reopen the approved source.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)

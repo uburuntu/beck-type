@@ -29,6 +29,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
+  attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--proof NEW.html]
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
@@ -392,7 +393,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","attach","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -441,6 +442,18 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
         ["bearings", dir, svg, flags @ ..] => optical::fit(Path::new(dir), svg, flags),
+        ["attach", dir, recipe, flags @ ..] => {
+            let patch = match flags {
+                [] => None,
+                ["--review", file] => Some(read(file)?),
+                _ => return Err("invalid_arguments".into()),
+            };
+            Ok(json!(glyphry::outline::attachment::propose(
+                Path::new(dir),
+                &read(recipe)?,
+                patch.as_deref()
+            )?))
+        }
         ["audition", args @ ..] => audition(args),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
         ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
@@ -750,6 +763,7 @@ fn command_help(name: &str) -> Option<String> {
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
         "bearings" => "# Set sidebearings",
+        "attach" => "# Place combining marks",
         "audition" => "# Run a reading trial",
         "optical" => "# Optical spacing",
         "sketch" => "# Sketch a sheet",

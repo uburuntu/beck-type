@@ -246,3 +246,8 @@ pub(super) fn pair_failures(
 
 #[cfg(test)]
 mod tests;
+
+pub(super) fn detached(left: &super::Drawing, right: &super::Drawing, offset: kurbo::Vec2) -> bool {
+    distance::measure(&left.paths, &right.paths, offset)
+        .is_some_and(|(r, _)| r == Relation::Separate)
+}

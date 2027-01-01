@@ -130,6 +130,7 @@ pub enum Item {
     Icon(icons::Registration),
     Sheet(sheet::Change),
     Spacing(spacing::Proposal),
+    Attachment(super::attachment::Change),
 }
 
 /// Prepare a batch of whole drawings, independent members and optional
@@ -296,6 +297,7 @@ impl Plan {
         let mut edited = BTreeSet::new();
         let mut groups = BTreeMap::<String, Vec<(String, String)>>::new();
         let mut spacing = None;
+        let mut attachment = None;
         let master = sheet::checked(dir, &source, edits, cache)?;
         let registrations = icons::registrations(&source.design, edits)?;
         let mut additions = BTreeMap::new();
@@ -340,6 +342,11 @@ impl Plan {
                     coverage.insert(page.add.as_str(), page.tabular.as_str());
                     source.files.insert(page.file.clone(), page.svg.clone());
                     originals.insert(page.file.clone(), None);
+                }
+                Item::Attachment(change) => {
+                    if attachment.replace(change).is_some() {
+                        return Err("combine mark positions in one attachment proposal".into());
+                    }
                 }
                 Item::Spacing(patch) => {
                     if spacing.replace(patch).is_some() {
@@ -435,6 +442,18 @@ impl Plan {
                 .files
                 .insert(sheet::FILE.into(), master.sheet.clone());
             originals.insert(sheet::FILE.into(), old);
+        }
+        if let Some(change) = attachment {
+            manifest =
+                Some(change.revise(&source, manifest.as_deref().unwrap_or(&source.manifest))?);
+            edited.extend(
+                source
+                    .design
+                    .attachments
+                    .iter()
+                    .chain(&change.attachments)
+                    .map(|rule| rule.mark),
+            );
         }
         if let Some(patch) = spacing {
             manifest = Some(spacing::revise(

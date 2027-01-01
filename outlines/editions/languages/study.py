@@ -9,6 +9,7 @@ from PIL import ImageFont
 
 from extend import extend
 from readers import pixels, read
+from stack import test as test_attachment
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
@@ -114,6 +115,7 @@ def study(base, root):
     assert (root / "copy/Crema.ttf").read_bytes() == accepted.read_bytes()
     ambiguity(root)
     read(root, run)
+    test_attachment(root, run)
 
 
 if __name__ == "__main__":

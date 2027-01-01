@@ -52,33 +52,14 @@ struct Edits {
 
 impl Change {
     pub(super) fn manifest(&self, data: &[u8]) -> Check<Vec<u8>> {
-        let mut text =
-            String::from_utf8(data.to_vec()).map_err(|_| "expected UTF-8 outline.json")?;
-        let fields = manifest::object(&text)?;
-        let value = serde_json::to_string(&Master {
-            sha256: digest(self.sheet.as_bytes()),
-            cutout: self.cutout.clone(),
-        })
-        .unwrap();
-        if let Some(existing) = fields.get("sheet") {
-            let index = manifest::start(&text, existing);
-            text.replace_range(index..index + existing.get().len(), &value);
-        } else {
-            let newline = if text.contains("\r\n") {
-                "\r\n"
-            } else if text.contains('\n') {
-                "\n"
-            } else {
-                ""
-            };
-            let at = fields
-                .values()
-                .map(|v| manifest::start(&text, v) + v.get().len())
-                .max()
-                .ok_or("empty outline.json")?;
-            text.insert_str(at, &format!(",{newline}  \"sheet\": {value}"));
-        }
-        Ok(text.into_bytes())
+        manifest::put(
+            data,
+            "sheet",
+            &Master {
+                sha256: digest(self.sheet.as_bytes()),
+                cutout: self.cutout.clone(),
+            },
+        )
     }
 
     fn pages(&self, dir: &Path, source: &Source, cache: &mut prepare::PageCache) -> Check<Edits> {
@@ -283,7 +264,7 @@ pub(super) fn checked<'a>(
             Item::Addition(a) => (a.add.clone(), Kind::Add, &a.svg),
             Item::Drawing(d) => (d.group.clone(), Kind::Redraw, &d.svg),
             Item::Detach(d) => (d.detach.to_string(), Kind::Detach, &d.svg),
-            Item::Spacing(_) => continue,
+            Item::Spacing(_) | Item::Attachment(_) => continue,
             _ => {
                 return Err(
                     "use one sheet with its own drawings and optional pair adjustments".into(),

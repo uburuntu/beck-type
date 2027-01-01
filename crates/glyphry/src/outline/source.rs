@@ -19,6 +19,8 @@ pub(super) struct Design {
     pub space: u16,
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
+    #[serde(default)]
+    pub attachments: Vec<super::attachment::Position>,
     pub sheet: Option<sheet::Master>,
     pub icons: Option<Unique<String, icons::Definition>>,
     #[serde(skip)]
@@ -105,7 +107,7 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
             }
         }
     }
-    Ok(())
+    spec.check_attachments(&seen, p)
 }
 
 impl Design {

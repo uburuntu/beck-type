@@ -196,6 +196,12 @@ fn scratch(
         }
     }
     design.kern = Some(Unique(adjusted));
+    // A failed drawing can also be the host of a mark. Incomplete
+    // pictures remain useful without trying to attach to omitted ink.
+    if !design.attachments.is_empty() {
+        design.attachments.clear();
+        problems.push(json!({"stage":"attachment","message":"attachment positioning is unavailable on this incomplete sheet"}));
+    }
     let mut disposable = project.clone();
     disposable.required = art.keys().collect();
     disposable.tabular.clear();
