@@ -8,7 +8,7 @@ use svgtypes::{PathSegment as Raw, SimplePathSegment as Segment};
 type Coord = [i16; 2];
 // The first record is moveTo. Then one point means lineTo, more than one
 // means qCurveTo with one or more controls and a final on-curve point.
-type Pen = Vec<Vec<Coord>>;
+pub(super) type Pen = Vec<Vec<Coord>>;
 
 #[derive(Default, Clone, Serialize)]
 pub(crate) struct Drawing {
@@ -81,7 +81,7 @@ fn reverse(pen: &Pen) -> Pen {
 }
 
 // Reconstruct what a TrueType rasterizer will see, including the closing edge.
-fn outline(pen: &Pen) -> BezPath {
+pub(super) fn outline(pen: &Pen) -> BezPath {
     let mut path = BezPath::new();
     let start = point(pen[0][0]);
     let mut current = start;

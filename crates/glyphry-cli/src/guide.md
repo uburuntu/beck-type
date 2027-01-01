@@ -1227,7 +1227,15 @@ rights record, vertical settings, characters, tabular group, pair keys and
 order of mark rules. Advances, adjustments and anchor coordinates can vary.
 Draw corresponding contours in the same order with the same start points
 and commands. Use filled lines and quadratics for control over point count.
-A changed stroke expansion can break correspondence. Named icons are
+A changed stroke expansion can break correspondence. The exporter
+can reconcile a missing closing line, exactly collinear extra line points
+and a unique cyclic match of the command pattern. It changes only staged
+outlines when command lists disagree. Review alignment in report.json.
+Contour numbers start at one. second_start_offset counts edges after
+simplification. removed_collinear lists removals in both masters. There
+is no endpoint approximation or automatic contour reordering.
+
+Named icons are
 unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
 Use up to 32 mapped sample strings. Open weights.html offline. Move the
 slider and switch the lower proofs between static cuts and the variable.

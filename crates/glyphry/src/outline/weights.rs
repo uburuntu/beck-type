@@ -8,6 +8,7 @@ use std::{
     path::Path,
 };
 
+mod align;
 mod check;
 mod proof;
 
@@ -223,8 +224,9 @@ fn interpolate(
 ) -> Check<Value> {
     let (first, last) = (range.cuts[0].1, range.cuts[3].1);
     let axis = std::str::from_utf8(&range.tag).unwrap();
-    let a = Master::load(start).map_err(|e| format!("{first}: {e}"))?;
-    let b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
+    let mut a = Master::load(start).map_err(|e| format!("{first}: {e}"))?;
+    let mut b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
+    let alignment = align::drawings(&mut a.art, &mut b.art);
     compatible(&a, &b, tnum, range)?;
     let labels = proof::labels(&a, samples)?;
     let mut result = Value::Null;
@@ -276,6 +278,9 @@ fn interpolate(
             "mapping_count":a.art.len(),"pairs":a.pairs().len(),"anchors":a.design().attachments.len(),
             "tnum":tnum,(if optical {"checked_sizes"} else {"checked_weights"}):range.test,"static":range.cuts,"sha256":files,"proof":page,
             "editable_fork":"Sources/Family.designspace"});
+        if !alignment.is_empty() {
+            result["alignment"] = json!(alignment);
+        }
         write(
             root,
             "report.json",

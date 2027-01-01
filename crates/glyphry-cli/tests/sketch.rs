@@ -1612,3 +1612,32 @@ fn restrained_fit_tucks_open_pairs_without_crowding_nearby_strokes() {
         fit["candidate_sha256"]
     );
 }
+
+#[test]
+fn family_aligns_only_staged_straight_lines_and_unique_starts() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let paths = [
+        ("one", "M50 50H400Q590 50 590 310V650H50Z"),
+        ("two", "M610 310V650H300H30V50H420Q610 50 610 310Z"),
+    ];
+    for (dir, path) in paths {
+        check(root, &["init", dir, "Column", "--outline"], 0);
+        fs::write(root.join(dir).join("art/A.svg"),format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="{path}"/></svg>"#)).unwrap();
+    }
+    for command in ["weights", "sizes"] {
+        let result = check(root, &[command, "one", "two", command], 0);
+        assert_eq!(result["alignment"].as_array().unwrap().len(), 1);
+        let change = &result["alignment"][0];
+        assert_eq!(change["character"], "A");
+        assert_eq!(change["removed_collinear"], json!([0, 1]));
+        assert!(change["second_start_offset"].as_u64().unwrap() > 0);
+        for (dir, path) in paths {
+            assert!(
+                fs::read_to_string(root.join(dir).join("art/A.svg"))
+                    .unwrap()
+                    .contains(path)
+            );
+        }
+    }
+}
