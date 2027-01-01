@@ -90,6 +90,18 @@ For C45, carry one accepted design into new language contexts. Include Latin, Cy
 - Retest [VIỆT and MỘC](../arcade/fair/) in composed and decomposed forms. Also require a sequence that forces real mark attachment, using a test font without the precomposed shortcut. Inspect `mark` and `mkmk` positioning with features on and off. Preserve the raw spelling.
 - Extend spacing from each relevant side independently. Use [Karpaty](../arcade/karpaty/verify_font.py) to check that 158 existing mappings and 304 pairs survive. Have native readers review actual words and nearby lines for each language claimed. Record any outstanding language reviews.
 
+### Lookalikes at reading size
+
+Use the [Shoal comparison](../outlines/shoal/#see-the-strokes-that-differ) after freezing a drawing. Select short pairs from the actual brief. Keep the spelling, language and intended sizes. Put these pairs in a JSON array and compare both individual characters and unfamiliar words.
+
+```sh
+glyphry distinguish /tmp/shoal/recipient/Shoal.ttf --samples outlines/shoal/lookalikes.json --language ru --sizes 16,24,44 --proof study.html
+```
+
+Compare the shared pixels with the coloured differences. Click the size and origin table to try four horizontal starting positions. Turn alignment off to see what the reader gets at a fixed origin. Check the spelling and advance separately. Equal outlines may be entirely appropriate, for instance Latin p and Cyrillic р. Pair numbers in the JSON are one-based. Investigate skipped spellings and any blank readings before making a comparison. The optional HTML carries the copy and raster samples. Keep it private.
+
+The [SDK tests](../crates/glyphry/src/compare/distinguish.rs) use the Port and Pip case above to check exact equality and real differences. For a small change, have an independent rasterizer verify the direction of the change and ask a reader to transcribe new text. A high overlap score alone cannot tell whether the distinctive stroke is visible.
+
 ## One family
 
 For C47, design two compatible outline masters. Export Regular, Medium, Semibold and Bold plus a continuous weight axis. Check correspondence of contours and components, spacing, anchors and the behavior of selected OpenType features such as `tnum` for tabular figures and `locl` for localized forms where relevant. Compare static and variable output at matching locations. Inspect 25%, 50% and 75% between the masters for uneven weight, closed counters and broken joins.

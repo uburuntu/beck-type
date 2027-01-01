@@ -190,6 +190,9 @@ impl<'f, 'b> Instance<'f, 'b> {
             settings,
         })
     }
+    pub(crate) fn face(&self) -> &ttf_parser::Face<'b> {
+        self.face
+    }
     pub fn shape(&self, text: &str) -> Result<Report, String> {
         let face = self.face;
         let settings = &self.settings;

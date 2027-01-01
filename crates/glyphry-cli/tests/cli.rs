@@ -470,3 +470,62 @@ fn named_art_and_literal_groups_have_distinct_targets() {
         assert_eq!(patch["group"], group);
     }
 }
+
+#[test]
+fn compare_spelling_pairs_at_the_requested_weight_without_exposing_text() {
+    use std::fs;
+    let root = tempfile::tempdir().unwrap();
+    let input = root.path().join("pairs.json");
+    let page = root.path().join("proof.html");
+    let font = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendor/inter/roman.ttf");
+    fs::write(&input, r#"[["O","0"],["Private","<tag>"],["I","l"]]"#).unwrap();
+    let call = |weight: &str| {
+        run(&[
+            "distinguish",
+            font,
+            "--samples",
+            input.to_str().unwrap(),
+            "--sizes",
+            "16,31",
+            "--axis",
+            weight,
+            "--feature",
+            "kern=0",
+            "--proof",
+            page.to_str().unwrap(),
+        ])
+    };
+    let out = call("wght=400");
+    assert!(out.status.success(), "{out:?}");
+    assert!(out.stderr.is_empty());
+    let output = String::from_utf8(out.stdout).unwrap();
+    assert!(!output.contains("Private"));
+    let report: serde_json::Value = serde_json::from_str(&output).unwrap();
+    assert_eq!(report["checked"], 3);
+    assert_eq!(report["settings"]["features"][0][0], "kern");
+    let source = fs::read_to_string(&page).unwrap();
+    assert!(source.contains("Private"));
+    assert!(!source.contains("<tag>"));
+    assert!(!call("wght=750").status.success());
+    assert_eq!(fs::read_to_string(&page).unwrap(), source);
+    fs::rename(&page, root.path().join("previous.html")).unwrap();
+    let other = call("wght=750");
+    assert!(other.status.success(), "{other:?}");
+    let changed: serde_json::Value = serde_json::from_slice(&other.stdout).unwrap();
+    assert_ne!(
+        report["pairs"][0]["readings"],
+        changed["pairs"][0]["readings"]
+    );
+    assert!(
+        !run(&[
+            "distinguish",
+            font,
+            "--samples",
+            input.to_str().unwrap(),
+            "--sizes",
+            "2"
+        ])
+        .status
+        .success()
+    );
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Compare lookalikes · Glyphry</title>
+<style>
+:root{--paper:#f7f6ef;--ink:#152d32;--muted:#546767;--rule:#ced6cf;--left:#006d80;--right:#bd421c}
+*{box-sizing:border-box}
+body{margin:auto;padding:28px clamp(12px,4vw,52px);max-width:1170px;background:var(--paper);font:16px/1.5 system-ui,sans-serif;color:var(--ink)}
+h1,h2,p{margin:0}h1{font-size:clamp(28px,4vw,42px);font-weight:630;letter-spacing:-.045em;line-height:1.15;margin-bottom:8px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding-bottom:15px;border-bottom:2px solid var(--ink);margin-bottom:20px}
+.kicker,label,th,.key,small{font-size:12px;font-weight:650;letter-spacing:.07em}
+.kicker,.key{text-transform:uppercase}
+#file,small,p,caption{font-size:14px;color:var(--muted);letter-spacing:0}
+#file,td,output{font-variant-numeric:tabular-nums}
+.controls{display:flex;flex-wrap:wrap;align-items:end;gap:12px 18px;margin:24px 0 18px}
+label{display:grid;gap:4px;min-width:0;letter-spacing:.02em}
+select,button{font:inherit;cursor:pointer;color:inherit;border:1px solid #758b87;background:#fff;border-radius:4px;padding:6px 10px;min-height:38px}
+select{font-weight:500;min-width:0;font-size:15px;max-width:100%}
+button:hover{background:#edf4ed}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #db8c3a}
+.controls label:first-child{flex:1;min-width:min(240px,100%)}
+.tick{display:flex;align-items:center;gap:7px;min-height:38px;font-size:14px}
+input{accent-color:var(--ink);width:17px;height:17px}
+#contrast{border:1px solid var(--rule);background:white}
+#names{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+#names div{min-width:0;padding:16px 20px}#names div+div{border-left:1px solid var(--rule)}
+bdi{unicode-bidi:isolate;display:block;font-size:23px;overflow-wrap:anywhere}
+#names small{display:block;overflow-wrap:anywhere;font-weight:400}
+.a{color:var(--left)}.b{color:var(--right)}
+.stage{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;padding:24px}
+figure{display:grid;grid-template-rows:26px auto auto;gap:14px;justify-items:center;align-items:center;min-width:0;margin:0}
+canvas{display:block;image-rendering:pixelated}
+.zoom{max-width:100%;height:auto}
+.sample{max-width:100%;overflow:auto}
+.summary{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 20px;border-top:1px solid var(--rule);padding:16px 20px;background:#fbfcf9}
+output{font-size:27px;font-weight:650;letter-spacing:-.04em}
+#notes{flex:1;min-width:min(100%,235px)}
+#issue{background:#ffedda;padding:18px;margin:12px 0;color:#73310c}
+#methods{display:grid;gap:24px;grid-template-columns:1.3fr 1fr;margin:26px 0}
+table{width:100%;border-collapse:collapse;text-align:right}
+caption{text-align:left;margin-bottom:7px;font-weight:600}
+td,th{padding:4px}th{font-weight:600}th:first-child{text-align:left}
+td button{font-size:14px;border:0;border-radius:3px;width:100%;padding:4px;background:#e1ebe7}
+td button[aria-pressed=true]{background:var(--ink);color:white}
+#explain{font-size:14px;color:var(--muted)}#explain p+p{margin-top:10px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+  #methods{grid-template-columns:1fr}.stage{grid-template-columns:1fr 1fr;gap:22px 10px;padding:14px}
+  figure:last-child{grid-column:1/-1}#names div{padding:12px}.controls{gap:10px}
+  td,th{padding:3px 1px}td button{font-size:13px}figure{gap:6px}.summary{padding:12px}
+}
+</style>
+<header><div class="kicker">Glyphry &nbsp; / &nbsp; Private proof</div><span id="file"></span></header>
+<h1>Compare lookalikes</h1>
+<p>Inspect the strokes that distinguish two spellings. Read each at its original size below the enlargement.</p>
+<div class="controls">
+  <label>Spelling pair<select id="pair"></select></label>
+  <label>Size<select id="size"></select></label>
+  <label>Origin<select id="phase"></select></label>
+  <label class="tick"><input type="checkbox" id="align" checked> Align ink</label>
+</div>
+<div id="contrast">
+  <div id="names"><div class="a"><bdi></bdi><small></small></div><div class="b"><bdi></bdi><small></small></div></div>
+  <div id="issue" role="status" hidden></div>
+  <section id="art">
+    <div class="stage">
+      <figure><figcaption class="key a">First</figcaption><canvas class="zoom"></canvas><div class="sample"><canvas></canvas></div></figure>
+      <figure><figcaption class="key b">Second</figcaption><canvas class="zoom"></canvas><div class="sample"><canvas></canvas></div></figure>
+      <figure><figcaption class="key">Overlap</figcaption><canvas class="zoom"></canvas><div class="sample"><canvas></canvas></div></figure>
+    </div>
+    <div class="summary" aria-live="polite"><output id="score"></output><p id="notes"></p></div>
+  </section>
+</div>
+<div id="methods">
+  <table id="readings">
+    <caption>Coverage overlap by horizontal origin</caption>
+    <thead><tr><th>Size</th><th>0</th><th>¼ px</th><th>½ px</th><th>¾ px</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <div id="explain">
+    <p>The dark area is shared. <b class="a">Blue</b> and <b class="b">orange</b> show ink unique to each spelling. Overlap divides the sum of the smaller coverages by the sum of the larger ones.</p>
+    <p>Alignment shifts the second spelling horizontally in whole pixels. The baseline stays fixed. A dash indicates ink missing at this size. These unhinted pixels approximate reading conditions. Check your target renderer and ask readers before changing the design.</p>
+  </div>
+</div>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const {report,samples,pictures}=JSON.parse(document.getElementById('data').textContent);
+const $=id=>document.getElementById(id);
+const pair=$('pair'),size=$('size'),phase=$('phase'),align=$('align');
+const pct=n=>n===1?'100%':n>.999?'>99.9%':(n*100).toFixed(1)+'%';
+const code=s=>Array.from(s,c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0')).join(' ');
+$('file').textContent=report.font_sha256.slice(0,12)+' · '+report.checked+' checked · '+report.skipped+' skipped';
+samples.forEach(([a,b],i)=>pair.add(new Option('#'+(i+1)+'  ·  '+a+'   /   '+b,i)));
+report.sizes.forEach(px=>size.add(new Option(px+' px',px)));
+['0','¼','½','¾'].forEach((x,i)=>phase.add(new Option(x+' px',i)));
+function render(picture,position,shift){
+  const [a,b]=picture.pixels[position].map(v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0)));
+  const {width:w,height:h}=picture;
+  const pad=Math.abs(shift),width=w+2*pad;
+  const blue=[0,109,128],orange=[189,66,28],ink=[21,45,50];
+  document.querySelectorAll('figure').forEach((figure,k)=>{
+    const [zoom,sample]=figure.querySelectorAll('canvas');
+    sample.width=zoom.width=width;
+    sample.height=zoom.height=h;
+    const ctx=sample.getContext('2d'),out=ctx.createImageData(width,h);
+    const at=(data,x,y)=>x>=0&&x<w?data[y*w+x]/255:0;
+    for(let y=0;y<h;y++)for(let x=0;x<width;x++){
+      const left=k===1?0:at(a,x-pad,y);
+      const right=k===0?0:at(b,x-pad-(k===2?shift:0),y);
+      const both=Math.min(left,right),i=(y*width+x)*4;
+      for(let channel=0;channel<3;channel++){
+        out.data[i+channel]=(1-Math.max(left,right))*255+ink[channel]*both+
+          blue[channel]*(left-both)+orange[channel]*(right-both);
+      }
+      out.data[i+3]=255;
+    }
+    ctx.putImageData(out,0,0);
+    zoom.getContext('2d').putImageData(out,0,0);
+    zoom.style.width=Math.min(width*14,width*245/h)+'px';
+  });
+}
+function show(){
+  const i=Number(pair.value),px=Number(size.value),p=Number(phase.value);
+  const row=report.pairs[i];
+  document.querySelectorAll('#names div').forEach((node,j)=>{
+    node.querySelector('bdi').textContent=samples[i][j];
+    node.querySelector('small').textContent=code(samples[i][j])+
+      (row.advances?' · '+row.advances[j]+' units':'');
+  });
+  $('issue').hidden=!row.issues;
+  $('art').hidden=$('readings').hidden=!!row.issues;
+  if(row.issues){
+    $('issue').textContent=row.issues.map((v,j)=>v?(j===0?'First spelling — ':'Second spelling — ')+v:'').filter(Boolean).join('. ');
+    return;
+  }
+  const body=$('readings').tBodies[0];
+  body.replaceChildren();
+  const field=align.checked?'overlap':'at_origin';
+  for(const reading of row.readings){
+    const line=body.insertRow(),head=document.createElement('th');
+    head.textContent=reading.px+' px';
+    line.append(head);
+    reading.phases.forEach((score,q)=>{
+      const button=document.createElement('button');
+      button.setAttribute('aria-pressed',String(reading.px===px&&p===q));
+      button.textContent=score?pct(score[field]):'—';
+      button.onclick=()=>{size.value=reading.px;phase.value=q;show();$('readings').querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+      line.insertCell().append(button);
+    });
+  }
+  const score=row.readings.find(r=>r.px===px).phases[p];
+  const shift=align.checked&&score?score.shift:0;
+  render(pictures.find(a=>a.pair===i+1&&a.px===px),p,shift);
+  $('score').textContent=score?pct(score[field])+' overlap':'—';
+  $('notes').textContent=!score?'At least one spelling lost all its ink.':
+    score.identical?'Identical pixels at this origin. Compare the advances above.':
+    shift?'Second spelling shifted '+Math.abs(shift)+' px '+(shift<0?'left':'right')+'. Original overlap was '+pct(score.at_origin)+'.':
+    'Both spellings at their original positions.';
+}
+for(const input of [pair,size,phase,align]) input.onchange=show;
+show();
+</script>
+</html>

@@ -523,6 +523,35 @@ The file includes sizes and key exposure. Notes may contain
 private text. There is no upload or automatic scoring. The key hides
 names for a casual reading trial. Anyone with the page can inspect it.
 
+# Compare lookalikes
+
+Use audition to find exact matches in a list of words. To inspect
+similar shapes that differ in a few strokes, choose 1 to 64 pairs of
+different spellings, one to eight characters per spelling. Save this
+example to pairs.json and compare at intended reading sizes.
+
+    [["3","З"],["Ш","Щ"],["rn","m"],["3оя","Зоя"]]
+    glyphry distinguish shop/Shop.ttf --samples pairs.json --sizes 16,24,44 --language ru --proof check.html
+
+Use --samples - to keep the input off disk. Only the optional offline
+HTML includes the spellings. It contains sampled pixels and no font.
+Inspect the colour overlay, switch to the common origin and compare
+the actual sizes. A designer may want two scripts to share a shape.
+
+The JSON report lists one-based pairs. Check skipped and issues before
+using scores. For each size, phases are 0, 1/4, 1/2 and 3/4 px. Each
+score compares the unhinted coverage of two full lines. identical
+requires equal pixels at that origin. Compare advances separately.
+at_origin gives the overlap ratio there. overlap uses the best
+horizontal alignment within one eighth of an em or eight pixels,
+whichever is smaller. shift moves the second spelling right when
+positive. A null phase has at least one completely blank reading.
+
+Choose one to six distinct sizes from 8 to 96 px. --axis, --feature
+and --direction work as in inspect. Try both a short pair and a word.
+A common suffix can dominate the overlap score. Ask a reader to
+transcribe unfamiliar examples in the target layout.
+
 # Set sidebearings
 
 A sidebearing is the space between the outer edge of a drawing and

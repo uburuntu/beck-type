@@ -40,6 +40,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
+  distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   check OLD NEW PLAN.json --samples FILE  Verify a revision and protected labels together
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
@@ -155,6 +156,54 @@ fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
         .read_to_end(&mut data)
         .map_err(|_| "cannot read samples")?;
     Ok(data)
+}
+
+fn distinguish(file: &str, args: &[&str]) -> Result<Value, String> {
+    let (flags, extra) = args.as_chunks::<2>();
+    if !extra.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    let mut samples = None;
+    let mut proof = None;
+    let mut sizes = None;
+    let mut layout = vec![];
+    for &[key, value] in flags {
+        if value.starts_with("--") {
+            return Err("invalid_arguments".into());
+        }
+        match key {
+            "--samples" if samples.is_none() => samples = Some(value),
+            "--proof" if proof.is_none() => proof = Some(Path::new(value)),
+            "--sizes" if sizes.is_none() => {
+                sizes = Some(
+                    value
+                        .split(',')
+                        .map(|n| {
+                            n.parse::<u16>()
+                                .map_err(|_| "choose comma-separated sizes in pixels")
+                        })
+                        .collect::<Result<Vec<_>, _>>()?,
+                )
+            }
+            _ => layout.extend([key, value]),
+        }
+    }
+    let options = label_options(&layout)?;
+    if proof.is_some_and(|p| p.extension().is_none_or(|e| e != "html")) {
+        return Err("choose a new HTML file".into());
+    }
+    let samples = sample_bytes(samples.ok_or("choose a --samples file with spelling pairs")?)?;
+    let result = glyphry::compare::distinguish::inspect(
+        &read(file)?,
+        &samples,
+        sizes.as_deref().unwrap_or(&[16, 24, 44]),
+        options,
+        proof.is_some(),
+    )?;
+    if let (Some(dest), Some(html)) = (proof, result.html) {
+        sketch::save(dest, html.as_bytes(), false)?;
+    }
+    Ok(result.report)
 }
 
 fn audition(args: &[&str]) -> Result<Value, String> {
@@ -434,7 +483,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
             "skill":{"name":"glyphry","version":SKILL_VERSION},
             "handoffs":glyphry::outline::handoff::FORMATS,
-            "commands":["describe","doctor","guide","skill","show","audition","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","skill","show","audition","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
@@ -567,6 +616,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
             )?))
         }
         ["audition", args @ ..] => audition(args),
+        ["distinguish", file, flags @ ..] => distinguish(file, flags),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
         ["sweep", dir, dest, flags @ ..] => sketch::sweep(Path::new(dir), Path::new(dest), flags),
         ["detail", dir, flags @ ..] => sketch::detail(Path::new(dir), flags),
@@ -951,6 +1001,7 @@ fn command_help(name: &str) -> Option<String> {
         "repeat" => "# Give repeated letters alternatives",
         "attach" => "# Place combining marks",
         "audition" => "# Run a reading trial",
+        "distinguish" => "# Compare lookalikes",
         "optical" => "# Optical spacing",
         "sketch" => "# Sketch a sheet",
         "board" | "sheet" => "# Draw a sheet",

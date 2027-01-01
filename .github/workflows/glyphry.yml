@@ -265,6 +265,7 @@ jobs:
           python3 -B outlines/shoal/replay.py "$RUNNER_TEMP/shoal"
           python3 -B outlines/shoal/register.py "$RUNNER_TEMP/shoal"
           python3 -B outlines/shoal/check_register.py "$RUNNER_TEMP/shoal"
+          python3 -B outlines/shoal/lookalikes.py "$RUNNER_TEMP/shoal"
       - name: Check the shared edit and 200 unseen words in Shoal
         uses: ./.github/actions/glyphry-review
         with:

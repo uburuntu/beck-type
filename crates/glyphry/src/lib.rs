@@ -33,6 +33,7 @@ pub mod marks;
 pub mod outline;
 mod path;
 pub mod proof;
+mod raster;
 pub mod repair;
 pub mod revision;
 pub use revision::apply;

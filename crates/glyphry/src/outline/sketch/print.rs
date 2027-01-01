@@ -1,9 +1,9 @@
 //! Rasterize the checked outlines at the actual shaped origins, without
 //! relying on a system font, SVG viewer, or headless browser.
 use super::{Art, Check, Proof, TrialPanel, Value, json, label};
-use kurbo::{BezPath, PathEl};
+use kurbo::BezPath;
 use std::collections::BTreeMap;
-use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Rect, Transform};
+use tiny_skia::{Color, Paint, Pixmap, Rect, Transform};
 use ttf_parser::{Face, GlyphId};
 
 mod inspection;
@@ -97,33 +97,7 @@ impl Paper {
         }
     }
     pub(super) fn glyph(&mut self, paths: &[BezPath], x: f32, y: f32, scale: f32, rgb: u32) {
-        let mut builder = PathBuilder::new();
-        for path in paths {
-            for el in path.iter() {
-                match el {
-                    PathEl::MoveTo(p) => builder.move_to(p.x as f32, p.y as f32),
-                    PathEl::LineTo(p) => builder.line_to(p.x as f32, p.y as f32),
-                    PathEl::QuadTo(p, q) => {
-                        builder.quad_to(p.x as f32, p.y as f32, q.x as f32, q.y as f32)
-                    }
-                    PathEl::CurveTo(p, q, r) => builder.cubic_to(
-                        p.x as f32, p.y as f32, q.x as f32, q.y as f32, r.x as f32, r.y as f32,
-                    ),
-                    PathEl::ClosePath => builder.close(),
-                }
-            }
-        }
-        if let Some(path) = builder.finish() {
-            let mut paint = Paint::default();
-            paint.set_color(color(rgb));
-            self.0.fill_path(
-                &path,
-                &paint,
-                FillRule::Winding,
-                Transform::from_row(scale, 0., 0., -scale, x, y),
-                None,
-            );
-        }
+        crate::raster::glyph(&mut self.0, paths, x, y, scale, color(rgb));
     }
     pub(super) fn png(self) -> Check<Vec<u8>> {
         let mut bytes = vec![];

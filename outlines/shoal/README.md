@@ -61,3 +61,11 @@ python3 -B outlines/shoal/editor.py /tmp/shoal
 ```
 
 This [editor test](editor.py) opens an arranged master, exports Plain SVG and checks the unchanged font. It asks Inkscape to translate one path one pixel to the right inside the shared H and Н group. The left bearings should move from 54 to 62 with both advances still at 546. Check all 148 other mappings and the hand-drawn zero.
+
+## See the strokes that differ
+
+After the replay, use `python3 -B outlines/shoal/lookalikes.py /tmp/shoal` with Playwright and Chromium. It builds private overlays for the rounded 3, the initial redraw and the revised kit. Try pair 1 in rounded.html and recipient.html at 44 px. Turn off alignment to compare their original bearings. Pair 13 (Ш and Щ) shares the entire left side by design. Pair 14 (р and p) has identical pixels at all three sizes.
+
+The [19 chosen pairs](lookalikes.json) include individual characters, sequences and names. The rounded 3 and З share 95.5% of their coverage on average across four origins at 44 px. This falls to 72.0% immediately after the redraw and 71.3% in the final fitted version. At the common origin, allowing horizontal alignment, the Rust and FreeType measurements for that pair agree within three percentage points on each of three versions at 16, 24 and 44 px. Even the least favourable of the four sampled positions separates 3 and З more after the redraw than before it. The figure's original top contour is almost invisible in the overlap view. The new flat top and diagonal are visible in blue.
+
+The participant still needs to read unfamiliar examples in context. Compare `3оя` and `Зоя` as well as `3` and `З`. A one-unit difference in advance can reposition the rest of a word. Shared letters in the remainder can also overwhelm a local distinction.
