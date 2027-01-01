@@ -114,12 +114,15 @@ pub fn sheet(page: Page, source: &str, cutout: Option<&str>) -> Check<BTreeMap<S
 }
 
 fn prepare(scene: &Scene) -> Check<Prepared> {
+    measured(scene, unite::finish(scene)?)
+}
+
+fn measured(scene: &Scene, svg: String) -> Check<Prepared> {
     let page = scene.page;
     let expanded = scene
         .layers
         .iter()
         .any(|l| l.style.get("stroke", "none") != "none");
-    let svg = unite::finish(scene)?;
     let (advance, left, contours) = measure(page, &svg)?;
     let prepared = Prepared {
         svg,
@@ -149,23 +152,32 @@ impl PageCache {
         cutout: Option<&str>,
     ) -> Check<BTreeMap<String, Panel>> {
         convert(page, source, cutout, |group, scene| {
-            let entries = self.pages.entry(group.to_owned()).or_default();
-            if let Some((_, prepared)) = entries.iter().find(|(input, _)| *input == scene) {
-                return Ok(prepared.clone());
-            }
-            let prepared = prepare(&scene)?;
-            // Bound retained geometry even on sheets full of repeated instances.
-            let cost = scene
-                .layers
-                .iter()
-                .map(|l| l.path.elements().len() + 32)
-                .sum::<usize>();
-            if self.retained + cost <= 100_000 {
-                self.retained += cost;
-                entries.push((scene, prepared.clone()));
-            }
-            Ok(prepared)
+            self.cached(group, scene, prepare)
         })
+    }
+
+    fn cached(
+        &mut self,
+        group: &str,
+        scene: Scene,
+        make: impl FnOnce(&Scene) -> Check<Prepared>,
+    ) -> Check<Prepared> {
+        let entries = self.pages.entry(group.to_owned()).or_default();
+        if let Some((_, prepared)) = entries.iter().find(|(input, _)| *input == scene) {
+            return Ok(prepared.clone());
+        }
+        let prepared = make(&scene)?;
+        // Bound retained geometry even on sheets full of repeated instances.
+        let cost = scene
+            .layers
+            .iter()
+            .map(|l| l.path.elements().len() + 32)
+            .sum::<usize>();
+        if self.retained + cost <= 100_000 {
+            self.retained += cost;
+            entries.push((scene, prepared.clone()));
+        }
+        Ok(prepared)
     }
 }
 
@@ -197,6 +209,20 @@ pub(super) fn each(
     source: &str,
     cutout: Option<&str>,
     mut visit: impl FnMut(&str, Scene, Vec<String>) -> Check<()>,
+) -> Check<()> {
+    scan(page, source, cutout, |chars, _, resolved| {
+        let (scene, parts) = resolved?;
+        visit(chars, scene, parts)
+    })
+}
+
+// Structural errors make group ownership ambiguous. Once ownership is known,
+// a draft can recover from a local failure without weakening strict import.
+fn scan(
+    page: Page,
+    source: &str,
+    cutout: Option<&str>,
+    mut visit: impl FnMut(&str, u32, Check<(Scene, Vec<String>)>) -> Check<()>,
 ) -> Check<()> {
     if source.len() > 256 * 1024 {
         return Err("SVG sheet exceeds 256 KiB".into());
@@ -290,7 +316,7 @@ pub(super) fn each(
                 ink: String::new(),
             })
         };
-        let mut render = || -> Check<()> {
+        let mut render = || -> Check<(Scene, Vec<String>)> {
             let mut scene = page_art()?;
             let style = parent.read(group, true, true)?;
             painter.page(&mut scene, group, style, Affine::scale(scale))?;
@@ -298,9 +324,66 @@ pub(super) fn each(
                 return Err("empty drawing".into());
             }
             let parts = std::mem::take(&mut painter.used).into_iter().collect();
-            visit(chars, scene, parts)
+            Ok((scene, parts))
         };
-        render().map_err(|e| format!("glyph {chars:?}: {e}"))?;
+        visit(chars, doc.text_pos_at(group.range().start).row, render())
+            .map_err(|e| format!("glyph {chars:?}: {e}"))?;
     }
     Ok(())
+}
+
+/// Independent panels for a private proof. Never install this collection.
+pub(in crate::outline) struct TrialPanel {
+    pub group: String,
+    pub line: u32,
+    pub parts: Vec<String>,
+    pub stage: &'static str,
+    pub bounds: Option<kurbo::Rect>,
+    pub width: Option<u16>,
+    pub page: Check<Prepared>,
+}
+
+impl PageCache {
+    pub(in crate::outline) fn trial(
+        &mut self,
+        page: Page,
+        source: &str,
+        cutout: Option<&str>,
+    ) -> Check<Vec<TrialPanel>> {
+        use kurbo::Shape;
+        let mut panels = Vec::new();
+        scan(page, source, cutout, |group, line, resolved| {
+            let mut stage = "resolve";
+            let mut bounds = None;
+            let mut width = None;
+            let mut parts = Vec::new();
+            let page = resolved.and_then(|(scene, used)| {
+                width = Some(scene.width);
+                parts = used;
+                self.cached(group, scene, |scene| {
+                    stage = "paint";
+                    let path = unite::silhouette(scene)?;
+                    let b = path.bounding_box();
+                    bounds = Some(b);
+                    stage = if super::geometry::excess(scene.page, scene.width, b).is_empty() {
+                        "geometry"
+                    } else {
+                        "bounds"
+                    };
+                    measured(scene, unite::emit(scene, &path))
+                })
+            });
+            panels.push(TrialPanel {
+                group: group.to_owned(),
+                line,
+                parts,
+                stage,
+                bounds,
+                width,
+                page,
+            });
+            Ok(())
+        })?;
+        Ok(panels)
+    }
 }

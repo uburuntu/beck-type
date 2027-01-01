@@ -130,6 +130,8 @@ impl<'a, 'input, 'm> Painter<'a, 'input, 'm> {
         style: Style,
         matrix: Affine,
     ) -> Check<()> {
+        // A previous panel may have failed partway through a nested reference.
+        self.active.clear();
         self.steps = 0;
         self.used.clear();
         for node in root.children().filter(|n| !inert(*n)) {

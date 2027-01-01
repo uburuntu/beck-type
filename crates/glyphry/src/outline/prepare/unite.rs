@@ -321,7 +321,7 @@ fn compound(scene: &Scene, ink: &[Shape]) -> Check<BezPath> {
     Ok(result)
 }
 
-pub(super) fn finish(scene: &Scene) -> Check<String> {
+pub(super) fn silhouette(scene: &Scene) -> Check<BezPath> {
     let mut ink = Vec::new();
     for (i, layer) in scene.layers.iter().enumerate() {
         ink = draw(&ink, layer).map_err(|err| {
@@ -329,13 +329,20 @@ pub(super) fn finish(scene: &Scene) -> Check<String> {
             format!("object {} ({step} after {i} objects): {err}", i + 1)
         })?;
     }
-    let d = compound(scene, &ink)
-        .map_err(|err| format!("after combining {} objects: {err}", scene.layers.len()))?
-        .to_svg();
+    compound(scene, &ink)
+        .map_err(|err| format!("after combining {} objects: {err}", scene.layers.len()))
+}
+
+pub(super) fn finish(scene: &Scene) -> Check<String> {
+    Ok(emit(scene, &silhouette(scene)?))
+}
+
+pub(super) fn emit(scene: &Scene, path: &BezPath) -> String {
+    let d = path.to_svg();
     let (w, h, y, color) = (scene.width, scene.page.height, scene.page.top, &scene.ink);
     let svg = format!(
         r#"<svg xmlns="{NS}" width="{w}" height="{h}" viewBox="0 {y} {w} {h}"><path fill="{color}" fill-rule="evenodd" d="{d}"/></svg>"#
     );
     // Both callers pass this through svg::parse before returning a page.
-    Ok(svg)
+    svg
 }

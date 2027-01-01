@@ -4,6 +4,7 @@ Run glyphry doctor to check your setup. For a shorter walkthrough, use
 the help for your task.
 
     glyphry studio --help     # Draw a pixel font
+    glyphry sketch --help     # Turn a sheet into a PNG in one pass
     glyphry sheet --help      # Draw letters together in SVG
     glyphry icons --help      # Edit named icons
     glyphry redraw --help     # Change a licensed drawing
@@ -149,9 +150,52 @@ may join tabular via --tabular. These must all share the existing fixed
 width if any. Keep them out of kerning pairs. Inspect locked pairs in
 spacing and redraw the SVG to change the ink inside its advance.
 
+# Sketch a sheet
+
+Run glyphry sheet --help for the lamps.svg example. With your Python
+environment active, try this loop. Keep iterating on the same master.
+
+    glyphry init lamps Lamps --outline --empty
+    echo '["LIL","ILL"]' > words.json
+    glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --sizes 24,64
+
+Open desk.png. The PNG shows the shaped words at the requested sizes,
+then the alphabet with hex Unicode labels. Red cells mark failed groups.
+A + at the right marks a truncated sample. The report checks every line
+and names the first 12 or fewer that fit in the PNG by number. Pass
+--samples - to read the JSON list from stdin. Keep the image private.
+
+Use --proof to create a new image. Only --refresh can replace a previous
+sketch PNG. Add --hide PART to compare the words without uses of a local
+SVG definition. Repeat it for multiple parts. Both lines use the same
+glyph positions. Check image.blank_without_parts for lost punctuation.
+
+Add --patch NEW.json when you want to keep the proposal. As with
+propose --sheet, add --cutout white for erasers, --tabular 0123456789
+for new fixed digits, --kern FILE for pair edits, and --from BEFORE.svg
+on revisions. Combine those options with either output mode.
+
+    glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --patch first.json
+    glyphry apply lamps first.json
+    glyphry redraw lamps --sheet before.svg
+    glyphry sketch lamps --proof accepted.png --samples words.json
+
+For a later edit, copy before.svg to next.svg, edit next.svg and run
+
+    glyphry sketch lamps next.svg --from before.svg --refresh desk.png --samples words.json --patch next.json
+    glyphry sketch lamps --review next.json --proof check.png --samples words.json
+
+A local drawing, pair or proposal error returns status 1 with JSON on
+stdout and an incomplete PNG. Fix the listed issues together. There is
+no patch on failure. A malformed sheet or an ambiguous group can stop
+the whole pass with an error on stderr and no refreshed image. Missing
+sample coverage is reported separately from proposal validity. Check
+samples.supported before deciding to apply.
+
 # Draw a sheet
 
-To keep several glyphs on one editable master, save this as lamps.svg.
+For one PNG per edit, see glyphry sketch --help. To keep several
+glyphs on one editable master, save this as lamps.svg.
 
     <svg xmlns="http://www.w3.org/2000/svg">
       <defs>

@@ -1,4 +1,5 @@
 //! Glyphry process interface.
+mod sketch;
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
 
@@ -31,6 +32,9 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  sketch DIR [--review PATCH.json] --proof NEW.png [--samples FILE] [--sizes 24,64]
+  sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART]
+  sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
   board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
   sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
@@ -322,7 +326,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -370,6 +374,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
         ["board", dir, flags @ ..] => {
             let (args, dest) = match flags {
                 [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
@@ -675,6 +680,7 @@ fn command_help(name: &str) -> Option<String> {
         "paths" => "# Set a label in your own illustration",
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
+        "sketch" => "# Sketch a sheet",
         "board" | "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
@@ -730,7 +736,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         | ["help", name]
         | [
             name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet" | "board"
-            | "pack" | "unpack"),
+            | "sketch" | "pack" | "unpack"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,
@@ -745,7 +751,9 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
                 } else {
                     writeln!(out, "{v}")?;
                 }
-                if v.get("matches") == Some(&Value::Bool(false)) {
+                if v.get("matches") == Some(&Value::Bool(false))
+                    || (args.first() == Some(&"sketch") && v["complete"] == false)
+                {
                     return Ok(ExitCode::FAILURE);
                 }
             }

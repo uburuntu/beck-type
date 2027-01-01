@@ -159,7 +159,9 @@ environment active for builds and WOFF2. TTF inspection and SVG proofs
 work with just the executable. [Check a multilingual label](LABELS.md)
 with a clock, an accent or localized forms.
 
-For lettering on an SVG sheet, start with `glyphry sheet --help`.
+For lettering on an SVG sheet, start with `glyphry sketch --help`.
+[See the words and any broken drawings together](outlines/#sketch-a-sheet).
+Run `glyphry sheet --help` for an editable example.
 Use `glyphry board --help` for the sheet layout and `glyphry spacing --help`
 to fit words by eye. [The outline trial](qa/OUTLINE-TRIAL.md) shows why
 a clean gap check can still leave an awkward word.

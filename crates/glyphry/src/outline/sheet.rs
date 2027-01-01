@@ -9,7 +9,7 @@ use std::{
     path::Path,
 };
 mod proof;
-mod samples;
+pub(super) mod samples;
 pub(super) use proof::groups;
 pub use proof::{Specimen, review};
 
@@ -329,6 +329,27 @@ pub fn propose(
     tabular: Option<&str>,
     kerning: Option<&[u8]>,
 ) -> Check<Vec<Item>> {
+    propose_cached(
+        dir,
+        svg,
+        previous,
+        cutout,
+        tabular,
+        kerning,
+        &mut prepare::PageCache::default(),
+    )
+    .map(|(items, _)| items)
+}
+
+pub(super) fn propose_cached(
+    dir: &Path,
+    svg: &str,
+    previous: Option<&[u8]>,
+    cutout: Option<&str>,
+    tabular: Option<&str>,
+    kerning: Option<&[u8]>,
+    cache: &mut prepare::PageCache,
+) -> Check<(Vec<Item>, edit::Plan)> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
     let cutout = cutout
@@ -341,8 +362,7 @@ pub fn propose(
         before: previous.map(digest),
         cutout,
     };
-    let mut cache = prepare::PageCache::default();
-    let pages = change.pages(dir, &source, &mut cache)?;
+    let pages = change.pages(dir, &source, cache)?;
     let mut actions: Vec<_> = pages
         .drawings
         .iter()
@@ -361,14 +381,14 @@ pub fn propose(
     if let Some(chars) = tabular {
         actions.push(Request::Tabular(chars));
     }
-    edit::capture(
+    edit::capture_plan(
         dir,
         p,
         source,
         &actions,
         kerning,
         vec![Item::Sheet(change)],
-        &mut cache,
+        cache,
     )
 }
 

@@ -175,6 +175,12 @@ def check_sheet(prefix, tmp):
     samples.write_text('["ILL","LIL"]')
     report = json.loads(run(*prefix, "sheet", project, patch, "--samples", samples,
                             "--proof", proof, capture=True))
+    sketch = tmp / "lamps.png"
+    fresh = tmp / "from-sketch.patch"
+    draft = json.loads(run(*prefix, "sketch", project, master, "--from", before, "--samples", samples,
+                           "--proof", sketch, "--patch", fresh, capture=True))
+    assert draft["complete"] and draft["candidate_sha256"] == report["sha256"]
+    assert json.loads(fresh.read_bytes()) == json.loads(patch.read_bytes())
     assert report["original_sha256"] == result["sha256"]
     assert [r["group"] for r in report["groups"]] == ["IІ", "L"]
     assert all(r["parts"] == ["stem"] and r["change"] == "redrawn" for r in report["groups"])
@@ -185,7 +191,7 @@ def check_sheet(prefix, tmp):
                           "--proof", gaps, capture=True))
     assert scan["coverage"]["checked"] == 5
     return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
-            scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
+            draft, sketch.read_bytes(), scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
 
 
 def check_icons(prefix, tmp):

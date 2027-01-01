@@ -158,9 +158,21 @@ pub(super) fn capture(
     source: Source,
     requests: &[Request<'_>],
     kerning: Option<&[u8]>,
-    mut items: Vec<Item>,
+    items: Vec<Item>,
     cache: &mut super::prepare::PageCache,
 ) -> Result<Vec<Item>, String> {
+    capture_plan(dir, p, source, requests, kerning, items, cache).map(|(items, _)| items)
+}
+
+pub(super) fn capture_plan(
+    dir: &Path,
+    p: Project,
+    source: Source,
+    requests: &[Request<'_>],
+    kerning: Option<&[u8]>,
+    mut items: Vec<Item>,
+    cache: &mut super::prepare::PageCache,
+) -> Result<(Vec<Item>, Plan), String> {
     let mut tabular = BTreeSet::new();
     for request in requests {
         if let Request::Tabular(chars) = request
@@ -234,7 +246,7 @@ pub(super) fn capture(
         }
     }
     plan.source.confirm(dir, &p)?;
-    Ok(items)
+    Ok((items, plan))
 }
 
 pub(super) fn items(data: &[u8]) -> Result<Vec<Item>, String> {

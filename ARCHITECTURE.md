@@ -23,6 +23,8 @@ The [sheet importer](outlines/bobbin/) resolves local SVG parts in drawing order
 
 A [board](crates/glyphry/src/outline/prepare/board.rs) resolves the same local coordinates, shared parts, transforms and strokes without joining contours. Bounds before subtraction help choose a new page. During a single proposal or proof, identical resolved scenes can reuse their prepared curves. The cache includes the page, panel width, ink, transforms, paths and paint properties. Source validation and the comparison with each accepted page still run.
 
+A [sketch](crates/glyphry/src/outline/sketch.rs) collects local failures after group ownership is established. Its complete path reuses the sheet proposal, verifies the compiled font and checks actual shaping runs. The fallback builds only the successful panels in memory. It returns an explicitly incomplete PNG and no patch or font. [tiny-skia and png](crates/glyphry/THIRD_PARTY.md#png-proofs) draw reopened outlines at Rustybuzz origins without an installed font or browser. Hiding parts only changes the comparison ink.
+
 The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
 
 [Typed forms](crates/glyphry/src/outline/composition.rs) are specific to a compiled font. The SDK checks candidate spellings against glyph identity, positions and advances. The label editor retains the original input and uses the mapped drawing for pair keys. The [pair scan](crates/glyphry/src/outline/spacing/clearance/pairs.rs) tests the union of both kerning tables. Static outline exports place unadjusted neighbors at nominal advances, so separated ink bounds can rule out close contact cheaply. Only the supported one-script horizontal model uses that shortcut.
@@ -86,6 +88,7 @@ the generated delivery directory.
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
 | [Name and revise a game inventory](arcade/seed/night/) | `outline::icons::propose`, `resolve`, `review` | `propose --icons`, `redraw @name`, `icons --proof` |
+| [Sketch a generated sheet](outlines/#sketch-a-sheet) | `outline::sketch::{sketch, review}` | `sketch`, `sketch --review` |
 | [Edit several letters on a shared sheet](outlines/sunwheel/) | `outline::prepare::sheet`, `outline::sheet::{propose, original, review}` | `propose --sheet`, `redraw --sheet`, `sheet --proof` |
 | [Prepare strokes and layered SVG objects](outlines/splash/) | `outline::prepare::unite`, `outline::prepare::stage_united` | `prepare --unite`, `--cutout COLOR` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |

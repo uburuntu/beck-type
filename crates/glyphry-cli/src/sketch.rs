@@ -1,0 +1,107 @@
+use super::{Path, Value, fs, read, sample_bytes};
+use glyphry::outline::sketch::{Options, is_sketch, review, sketch};
+use std::io::Write;
+
+fn save(path: &Path, bytes: &[u8], refresh: bool) -> Result<(), String> {
+    let parent = path
+        .parent()
+        .filter(|p| !p.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    let mut temp =
+        tempfile::NamedTempFile::new_in(parent).map_err(|_| "cannot stage proof output")?;
+    temp.write_all(bytes)
+        .map_err(|_| "cannot write proof output")?;
+    if refresh && path.symlink_metadata().is_ok() {
+        if !path.symlink_metadata().is_ok_and(|m| m.is_file())
+            || !fs::read(path).is_ok_and(|data| is_sketch(&data))
+        {
+            return Err("refresh only a PNG previously written by glyphry sketch".into());
+        }
+        temp.persist(path).map_err(|_| "cannot refresh sketch")?;
+    } else {
+        temp.persist_noclobber(path)
+            .map_err(|_| "choose a new proof or patch path")?;
+    }
+    Ok(())
+}
+
+pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
+    let file = match args {
+        [file, rest @ ..] if !file.starts_with("--") => {
+            args = rest;
+            Some(*file)
+        }
+        _ => None,
+    };
+    let mut proposed = None;
+    let mut samples = None;
+    let mut previous = None;
+    let mut kerning = None;
+    let mut tabular = None;
+    let mut cutout = None;
+    let mut hide = vec![];
+    let mut sizes = vec![];
+    let mut dest = None;
+    let mut patch = None;
+    while let [flag, value, rest @ ..] = args {
+        if value.starts_with("--") {
+            return Err("invalid_arguments".into());
+        }
+        match *flag {
+            "--review" if proposed.is_none() && file.is_none() => proposed = Some(read(value)?),
+            "--samples" if samples.is_none() => samples = Some(sample_bytes(value)?),
+            "--from" if previous.is_none() => previous = Some(read(value)?),
+            "--kern" if kerning.is_none() => kerning = Some(read(value)?),
+            "--tabular" if tabular.is_none() => tabular = Some(*value),
+            "--cutout" if cutout.is_none() => cutout = Some(*value),
+            "--hide" => hide.push(*value),
+            "--sizes" if sizes.is_empty() => {
+                sizes = value
+                    .split(',')
+                    .map(|s| {
+                        s.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            "--proof" | "--refresh" if dest.is_none() => {
+                dest = Some((Path::new(value), *flag == "--refresh"))
+            }
+            "--patch" if patch.is_none() && file.is_some() => patch = Some(Path::new(value)),
+            _ => return Err("invalid_arguments".into()),
+        }
+        args = rest;
+    }
+    if !args.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    let (png, refresh) = dest.ok_or("choose --proof NEW.png or --refresh PROOF.png")?;
+    if png.extension().and_then(|s| s.to_str()) != Some("png") {
+        return Err("choose a .png proof".into());
+    }
+    if let Some(output) = patch
+        && (output == png || output.symlink_metadata().is_ok())
+    {
+        return Err("choose a new path for the conditional patch".into());
+    }
+    let options = Options {
+        previous: previous.as_deref(),
+        cutout,
+        tabular,
+        kerning: kerning.as_deref(),
+        samples: samples.as_deref(),
+        sizes: &sizes,
+        hide: &hide,
+    };
+    let result = if let Some(file) = file {
+        let svg = String::from_utf8(read(file)?).map_err(|_| "expected UTF-8 SVG")?;
+        sketch(dir, &svg, options)?
+    } else {
+        review(dir, proposed.as_deref(), options)?
+    };
+    save(png, &result.png, refresh)?;
+    if let (Some(path), Some(bytes)) = (patch, result.patch) {
+        save(path, &bytes, false)?;
+    }
+    Ok(result.report)
+}

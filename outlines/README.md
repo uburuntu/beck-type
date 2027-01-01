@@ -44,6 +44,44 @@ metrics and an overlay of the compiled versions.
 
 [![A shared detail changed in twelve drawings while the heart in О stayed in place](bobbin/review.png)](bobbin/)
 
+## Sketch a sheet
+
+For a PNG you can read immediately, try the two-letter example from
+`glyphry sheet --help`. Save its SVG as `lamps.svg` and run
+
+```sh
+glyphry init lamps Lamps --outline --empty
+echo '["LIL","ILL"]' > words.json
+glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --sizes 24,64
+```
+
+Edit the SVG and repeat the last command. Only `--refresh` can replace
+a previous sketch PNG. Use `--proof new.png` for a separate image.
+The report distinguishes failures during resolution, painting, geometry
+checks, fitting the page and shaping pairs. Inspect the local panel line,
+crossed sides, excess in font units and the actual shaping runs. Invalid
+drawings have red cells. A failed candidate returns status 1, leaves the
+project alone and writes no patch. A fatal sheet or file error returns
+a diagnostic on stderr and leaves any old image in place.
+
+Use `--hide spot` to compare against a second line with references to
+`#spot` removed. Repeat for other shared details. Both lines keep the same
+positions. Check `image.blank_without_parts` when a detail forms an entire
+glyph. Use `--cutout white` if white erases ink. Look at the JSON for
+sample coverage and clipping. A plus sign marks a line cut short at the
+right edge. The PNG contains up to twelve samples. All supplied lines
+are checked, including ones beyond the image. Keep private samples and
+proofs local. The TTF contours are drawn without platform hinting.
+
+When the drawing is ready, add `--patch first.json` to the sketch command.
+Review the candidate with `glyphry sheet lamps first.json --proof first.html`
+and use `glyphry apply lamps first.json` to accept. `candidate_sha256` is
+the expected font digest. For the next revision, include `--from before.svg`
+as in the [sheet workflow](#several-letters-on-one-sheet). Inspect an
+accepted project with `glyphry sketch lamps --proof current.png` or any
+existing outline proposal with `glyphry sketch lamps --review edit.json
+--proof pending.png`. Both accept the same samples and sizes.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)
