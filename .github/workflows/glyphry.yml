@@ -291,6 +291,12 @@ jobs:
           "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
           "$other" -B outlines/stave/reopen.py "$trial"
           python3 -B outlines/stave/check.py "$trial"
+      - name: Fit two mixed-case Selvedge masters and verify the interpolated pairs
+        run: |
+          trial="$RUNNER_TEMP/selvedge"
+          python3 -B outlines/selvedge/replay.py "$trial"
+          python3 -B outlines/endpoints.py "$trial" Selvedge Cuts
+          python3 -B outlines/selvedge/spacing.py "$trial"
       - name: Exercise local owner decisions separately from licensed inputs
         run: python3 -B outlines/owner/replay.py "$RUNNER_TEMP/owner"
       - name: Alternate repeated Latin and Cyrillic letters without changing the text

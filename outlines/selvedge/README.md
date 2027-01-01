@@ -1,0 +1,78 @@
+# Selvedge
+
+A private, mixed-case serif study for an archive of handmade textiles.
+The foot of an upright spreads into a short wedge. The sloping entry cut
+of the lowercase stem reappears in the rising crossbar of e. The oval
+counter leans slightly inside the bowl. Both designs cover English and
+Russian, including the two dotted letters and both forms of short I.
+
+Use the installed CLI on PATH and the typography dependencies from
+[CI](../../.github/workflows/glyphry.yml). From the repository root, use
+a new destination.
+
+```sh
+trial=$(mktemp -d)/selvedge
+python3 -B outlines/selvedge/replay.py "$trial"
+python3 -B outlines/endpoints.py "$trial" Selvedge Cuts
+python3 -B outlines/selvedge/spacing.py "$trial"
+```
+
+Open masters.html to inspect corresponding points, then Cuts/weights.html
+to compare the four static cuts and the variable font. Regular.html and
+Bold.html are separate editable handoffs. The [drawing program](draw.py)
+is the creator's source. The exported SVGs remain editable without it.
+The rights notices apply to private review only.
+
+## What the first proofs missed
+
+One creator using a private Linux installation outside the checkout
+reached four readable lines in 23 seconds. Nine letters hardly proved
+a family. A fifth line contained an undrawn н. The missing letter held
+up the weight proof until the sample was narrowed.
+
+A reflection reversed a bowl, a tight arch crossed itself in Bold and
+one generator error emptied both output sheets. Of the first 30 groups,
+eight failed the original master check. Aligning unique cyclic starts
+and removing redundant straight points recovered five. Redrawing b, d
+and k resolved the rest. Matching point counts alone would also have
+missed the detached foot of R and the hairline gap in 6. Enlarging the
+digits to 256 px revealed the break. The final sheet fits 129 drawings
+to 147 characters. The alternate inventory zero replaces the plain oval
+in each project independently. Both keep a 634-unit advance for all ten
+figures.
+
+The two restrained fits chose 632 and 665 pairs. Only 564 are shared.
+Family export stages 101 nominal pairs on the first master and 68 on the
+second. Compare the lists in the masters and weights reports. HarfBuzz
+shapes every ordered pair of visible characters, including the ones
+neither master adjusted. In 21,609 combinations at each of eleven settings
+the advances agree within half a unit. Unhinted FreeType comparisons
+include the space and the inventory stamp. Both endpoints matched their
+standalone masters at 16, 28, 44 and 96 px.
+
+## Which words need space?
+
+Both masters start at a target of 108 units and a floor of 44. Each
+complete 14,745-pair scan cleared the floor. The hand-tuned control
+uses [58 edits](manual.json) chosen after seeing the earlier proof and
+optical diagnostics. The [English](en.txt) and [Russian](ru.txt) lists
+contain 100 words each. None appears in the fitting labels. The two
+counts per cell are gaps under 55 and over 150 in 993 adjacent pairs.
+
+| Fit | Regular | Bold |
+|---|---:|---:|
+| Sidebearings only | 228 / 49 | 229 / 48 |
+| Manual | 228 / 17 | 229 / 10 |
+| Nearest gap | 887 / 0 | 892 / 0 |
+| Optical | 341 / 0 | 417 / 0 |
+| Restrained | 228 / 0 | 229 / 0 |
+
+I kept the restrained fit for both masters. It closed the wide pairs
+and stayed closer to the original rhythm. On shuffled 30 px sheets
+I also liked tighter settings in some words, especially in Regular.
+At indices 1, 5, 8, 13, 19, 28, 34, 39, 52, 62, 75 and 86 on each
+sheet, 23 of 48 choices included the restrained fit. Of those, 18 were
+indistinguishable from at least one other option. Ordinary optical won
+12 choices outright, including eight in Regular. This is a single
+creator's reading after seeing the measurements. Reader preference,
+native review and professional judgment remain open.
