@@ -16,7 +16,7 @@ SIGNS = ["MOTH HOTEL", "ТИХИЙ ЧАС", "ROOM 08:45"]
 CHEEKS = '<path d="M-106 -10 Q-106 -54 -63 -54 H63 Q106 -54 106 -10 V6 Q106 54 63 54 H-63 Q-106 54 -106 6Z"/>'
 
 
-def eyelids(w, h, r):
+def eyelids(w, h, r, dy=0):
     # Explicit quadratics keep corresponding points on both eyes. Expanding
     # a round stroke generated a different number of curves at each width.
     d = ""
@@ -27,7 +27,7 @@ def eyelids(w, h, r):
             f"Q{x + w} {h - 3} {x + w - r} {h - 3} Q{x} {h + 6} {x - w + r} {h - 3} "
             f"Q{x - w} {h - 3} {x - w} -3Z "
         )
-    return f'<path fill="white" d="{d}"/>'
+    return f'<path fill="white" transform="translate(0 {dy})" d="{d}"/>'
 
 
 def master(src, root, name, dimensions):
@@ -167,7 +167,7 @@ def run(src, root):
     samples = root / "signs.json"
     samples.write_text(json.dumps(SIGNS))
     text = master(src, root, "Text", (42, 38, 18))
-    display = master(src, root, "Display", (31, 10, 10))
+    display = master(src, root, "Display", (31, 11, 10, -1))
     cuts = root / "Cuts"
     report = call("sizes", root / "Text", root / "Display", cuts, "--samples", samples)
     assert report["axis"] == "opsz" and report["pairs"] == 28
@@ -194,6 +194,17 @@ def run(src, root):
         assert counts["Text"][16][engine] == 0
         assert counts["Display"][16][engine] == 40
         assert counts["Display"][48][engine] == 0
+        assert counts["Display"][32][engine] == 0
+    for name, drawing, coordinate in [("Text", text, 12), ("Display", display, 72)]:
+        standalone = root / name / "Drowse.ttf"
+        assert compare(standalone, drawing) == counts[name]
+        axis = compare(
+            standalone,
+            drawing,
+            variable=cuts / "Variable.ttf",
+            coordinate=coordinate,
+        )
+        assert axis == counts[name], (name, axis, counts[name])
     (root / "counts.json").write_text(json.dumps(counts, indent=2))
     browser(cuts, report)
 

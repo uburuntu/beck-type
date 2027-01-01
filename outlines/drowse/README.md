@@ -181,7 +181,18 @@ an explicit opsz value when the exact drawing matters.
 | Display | 40 / 40 | 40 / 40 |
 | Text | 0 / 40 | 0 / 40 |
 
-Both cuts passed at 48 px. The variable font interpolates from Text at
+Preserving the standalone rasterization revealed three weak positions
+at 48 px in the original Display cut. One belonged to O and two to T.
+FreeType measured 125–126 out of 255 against a threshold of 128 in
+the standalone font, static export and variable endpoint. The earlier
+static export set an overlap flag that changed the coverage. Of ten
+small adjustments, extending the cut two units upward worked well at
+32 and 48 px. Both cuts now pass in both engines at those sizes. At
+24 px Display still misses 15 positions in Glyphry and 21 in FreeType.
+The test checks counts at four sizes against the static cut and each
+variable endpoint using a separate control with one eye filled in.
+
+The variable font interpolates from Text at
 12 pt to Display at 72 pt, with static Subhead at 24 and Headline at 48.
 The SDK checks all 82 mappings and 28 pairs at seven settings. In
 Chromium at 72 pt the same three signs produced seven different images.

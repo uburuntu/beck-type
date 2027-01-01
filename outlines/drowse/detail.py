@@ -53,8 +53,12 @@ def without(path, c, number):
         return ft.Face.from_bytes(stream.getvalue())
 
 
-def compare(path, report):
-    full = ft.Face(str(path))
+def compare(path, report, *, variable=None, coordinate=None):
+    # Controls always come from the matching static master. Removing a
+    # contour from a variable glyph would invalidate its point deltas.
+    full = ft.Face(str(variable or path))
+    if variable:
+        full.set_var_design_coords([coordinate])
     results = {}
     for size in SIZES:
         results[size] = {"glyphry": 0, "freetype": 0, "different": 0, "total": 0}
