@@ -23,6 +23,10 @@ The [sheet importer](outlines/bobbin/) resolves local SVG parts in drawing order
 
 A [board](crates/glyphry/src/outline/prepare/board.rs) resolves the same local coordinates, shared parts, transforms and strokes without joining contours. Bounds before subtraction help choose a new page. During a single proposal or proof, identical resolved scenes can reuse their prepared curves. The cache includes the page, panel width, ink, transforms, paths and paint properties. Source validation and the comparison with each accepted page still run.
 
+A [sketch](crates/glyphry/src/outline/sketch.rs) collects local failures after group ownership is established. Its complete path reuses the sheet proposal, verifies the compiled font and checks actual shaping runs. The fallback builds only the successful panels in memory. It returns an explicitly incomplete PNG and no patch or font. [tiny-skia and png](crates/glyphry/THIRD_PARTY.md#png-proofs) draw reopened outlines at Rustybuzz origins without an installed font or browser. Hiding parts only changes the comparison ink.
+
+[Optical advice](crates/glyphry/src/outline/spacing/optical.rs) measures horizontal slices of the final quadratic outlines with Kurbo. A weighted gap supplies a preference. The curve distance engine separately checks each endpoint, and a conservative advance bound limits reductions around narrow neighbours. The first proof uses both compiled layouts. The same conditional pair patch flows through review and approval. No optical setting becomes a hidden build dependency.
+
 The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https://crates.io/crates/base64/0.22.1). Browser controls simulate direct horizontal positioning. They submit absolute before and after values. Rust checks the snapshot and pair changes, preserves the other manifest entries, recompiles and verifies the actual glyph origins in each changed pair.
 
 [Typed forms](crates/glyphry/src/outline/composition.rs) are specific to a compiled font. The SDK checks candidate spellings against glyph identity, positions and advances. The label editor retains the original input and uses the mapped drawing for pair keys. The [pair scan](crates/glyphry/src/outline/spacing/clearance/pairs.rs) tests the union of both kerning tables. Static outline exports place unadjusted neighbors at nominal advances, so separated ink bounds can rule out close contact cheaply. Only the supported one-script horizontal model uses that shortcut.
@@ -45,11 +49,11 @@ These are directions for [the next creator milestones](PLAN.md#current-sequence)
 
 **Make a failure actionable.** Collect independent drawing or pair errors in one pass where safe. Identify the stage, group or pair, relevant layer, measured bounds, side and excess in font units, or the shaping runs involved. Distinguish a fatal sheet error from a bad panel and a visual suggestion. Explore carrying settings such as cap height and cutout color on the sheet. Show the effective settings and their source so a repeat build can recover them. If two sources disagree, surface the conflict before replacing an accepted setting.
 
-**Let the author decide what follows what.** The [Puffin artist](arcade/puffin/src/adjust.py) expands groups into explicit pairs. The [Ukrainian extension](arcade/karpaty/extend.py#L56-L65) repeats selected left and right relationships for Ґ and Є. A useful SDK operation would retain those decisions across revisions. Let an artist inherit one edge, override one pair or detach a drawing. Equal outlines alone imply no obligation to keep them linked.
+**Let the author decide what follows what.** The [Puffin artist](arcade/puffin/src/adjust.py) expands groups into explicit pairs. [Edge inheritance](crates/glyphry/src/outline/spacing/optical/inherit.rs) reuses accepted adjustments on the selected side of each letter. The [Ukrainian extension](arcade/karpaty/sides.json) defines three right and two left relationships for Ґ and Є. An artist can exclude a pair, keep a local adjustment or detach a drawing. The rules are a separate editable recipe. Only explicit pairs enter the approved project. Equal outlines alone imply no obligation to keep them linked.
 
 **Preview consequences before writing.** Given a candidate edit, show the affected glyphs, words, styles and exceptions. Explain how a change reached a protected glyph. Use the same inputs and conflict checks for review and application. A fresh agent should be able to discover supported edits, inspect the proposed difference, apply the accepted version and rebuild from the project alone. Keep bespoke drawing code possible.
 
-**Give ink room to move.** Today the [SVG page sets the advance](crates/glyphry/src/outline/svg.rs#L100-L124) and [contains the ink](crates/glyphry/src/outline/geometry.rs#L240-L249). Explore independent canvas bounds, origin and advance with an overhanging italic f and a zero-advance mark. Old art must reopen with its existing placement. Let layout features address named glyphs without forcing every alternate into a Unicode slot.
+**Give ink room to move.** Today the [SVG page sets the advance](crates/glyphry/src/outline/svg.rs#L100-L124) and [contains the ink](crates/glyphry/src/outline/geometry.rs#L240-L249). [Mark attachments](crates/glyphry/src/outline/attachment.rs) keep a positive drawing canvas and use a zero advance in the TTF. A typed list of seats becomes controlled FontTools `mark` and `mkmk` rules. Rust verifies every declared chain on the compiled font, including glyph identities, origins, containment and detached ink. Explore independent canvas bounds and origins for an overhanging italic f. Old art must reopen with its existing placement. Let layout features address named glyphs without forcing every alternate into a Unicode slot.
 
 **Keep optical advice reversible.** Model sidebearings, group relationships and pair exceptions separately. The SDK can measure and propose changes. The agent or artist sets the style, selects references and accepts exceptions. Keep clearance checks independent of optical preferences. Check actual shaped runs when marks, substitutions or interpolation invalidate a static pair shortcut.
 
@@ -82,14 +86,23 @@ the generated delivery directory.
 | Preview a direct tile | `grid::terminal` | `show` |
 | Propose, review and apply one or more drawings | `propose`, `revision::propose`, `revision::preview`, `apply` | `propose`, `preview`, `apply` |
 | Plan and compose accented letters | `marks::plan`, `marks::compose` | `accents`, `compose` |
+| Alternate repeated letters in static outlines | `outline::repeat::{propose, original}` | `repeat`, `redraw --repeat` |
+| Attach marks in original lettering | `outline::attachment::propose` | `attach` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
+| Interpolate two compatible outline masters | `outline::weights::export` checks seven locations and creates a one-way UFO and Designspace fork | `weights` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
 | [Name and revise a game inventory](arcade/seed/night/) | `outline::icons::propose`, `resolve`, `review` | `propose --icons`, `redraw @name`, `icons --proof` |
+| Compare numeric edits to an accepted sheet | `outline::sketch::sweep::sweep` | `sweep` |
+| Check counters and isolated ink at small sizes | `outline::sketch::detail` | `detail` |
+| [Sketch a generated sheet](outlines/#sketch-a-sheet) | `outline::sketch::{sketch, review}` | `sketch`, `sketch --review` |
 | [Edit several letters on a shared sheet](outlines/sunwheel/) | `outline::prepare::sheet`, `outline::sheet::{propose, original, review}` | `propose --sheet`, `redraw --sheet`, `sheet --proof` |
 | [Prepare strokes and layered SVG objects](outlines/splash/) | `outline::prepare::unite`, `outline::prepare::stage_united` | `prepare --unite`, `--cutout COLOR` |
 | [Draw and revise SVG pages](outlines/) | `outline::init`, `outline::propose_many` | `init --outline`, `propose` |
 | Separate one member of a shared outline and refit adjacent letters | `outline::redraw`, `outline::propose_set`, `outline::Request` | `redraw`, `propose --detach`, `propose --kern` |
+| Fit the first sheet before locking advances | `outline::sketch::bearings::fit` | `bearings` |
+| Check identical readings and prepare a private trial | `compare::audition::audition` | `audition` |
+| Compare optical spacing | `outline::spacing::optical::advise` | `optical` |
 | Review spacing | `outline::spacing::page`, `outline::spacing::review`, `outline::spacing::propose` | `spacing`, `kern` |
 | Measure contacts in the current or proposed lettering | `outline::spacing::clearance`, `outline::spacing::clearance::proof` | `clearance`, `clearance --proof` |
 | [Try a pending font](arcade/snail/#try-a-change-before-accepting-it) | `revision::preview_fonts` | `preview --fonts` |
@@ -99,6 +112,7 @@ the generated delivery directory.
 | Compare actual glyph placement | `compare::placement` | `compare-text` |
 | Compare default mapped drawings and widths | `compare::fonts` | `compare` |
 | Measure, deliver and revise a web kit | `web::plan`, `web::export`, `web::update` | `web-plan`, `web`, `web-update` |
+| Review owner-supplied terms and prepare an original outline kit | `web::original::{review, export, verify}` | `web-review`, `web-original`, `web-check` |
 | Check the isolated Python environment | `doctor` | `doctor` |
 
 Use `cargo doc --locked -p glyphry --no-deps` for the API and a tested

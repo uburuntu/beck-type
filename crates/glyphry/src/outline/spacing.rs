@@ -6,6 +6,7 @@ use serde::{Deserialize, Deserializer, Serialize};
 use std::{collections::BTreeMap, path::Path};
 
 pub mod clearance;
+pub mod optical;
 pub use clearance::clearance;
 mod distance;
 pub use distance::Relation;
@@ -171,9 +172,52 @@ pub(super) fn revise(
 // an actual label into two runs. Verify both absolute glyph origins using
 // the same segmentation as inspect, including for a deleted pair.
 pub(super) fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(), String> {
+    let failures = pair_failures(bytes, edits)?;
+    if failures.is_empty() {
+        return Ok(());
+    }
+    Err(failures
+        .into_iter()
+        .map(|issue| issue.message())
+        .collect::<Vec<_>>()
+        .join(". "))
+}
+
+pub(super) struct PairFailure {
+    pub pair: String,
+    pub runs: Vec<label::Run>,
+    pub glyphs: Vec<label::Glyph>,
+}
+
+impl PairFailure {
+    pub fn message(&self) -> String {
+        let scripts = self
+            .runs
+            .iter()
+            .map(|run| run.script)
+            .collect::<Vec<_>>()
+            .join(" / ");
+        format!(
+            "pair {:?} does not produce the requested positions in a label ({scripts}). Check script boundaries and character order",
+            self.pair
+        )
+    }
+}
+
+pub(super) fn pair_failures(
+    bytes: &[u8],
+    edits: &BTreeMap<String, Change>,
+) -> Result<Vec<PairFailure>, String> {
+    let mut failures = Vec::new();
     let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid spacing candidate")?;
     let base = ttf_parser::Face::parse(bytes, 0).map_err(|_| "invalid spacing candidate")?;
-    let instance = label::Instance::new(&mut face, bytes, label::Options::default())?;
+    // This check requires direct glyph IDs. repeat::verify separately
+    // checks contextual glyphs and position parity with calt on and off.
+    let mut options = label::Options::default();
+    if label::settings::feature_tags(&base).contains("calt") {
+        options.features.push(("calt", 0));
+    }
+    let instance = label::Instance::new(&mut face, bytes, options)?;
     for (pair, change) in edits {
         let report = instance.shape(pair)?;
         let mut pen = 0;
@@ -196,13 +240,20 @@ pub(super) fn verify(bytes: &[u8], edits: &BTreeMap<String, Change>) -> Result<(
             pen += i64::from(advance);
         }
         if !matches {
-            return Err(format!(
-                "pair {pair:?} does not produce the requested positions in a label. Check script boundaries and character order"
-            ));
+            failures.push(PairFailure {
+                pair: pair.clone(),
+                runs: report.runs,
+                glyphs: report.glyphs,
+            });
         }
     }
-    Ok(())
+    Ok(failures)
 }
 
 #[cfg(test)]
 mod tests;
+
+pub(super) fn detached(left: &super::Drawing, right: &super::Drawing, offset: kurbo::Vec2) -> bool {
+    distance::measure(&left.paths, &right.paths, offset)
+        .is_some_and(|(r, _)| r == Relation::Separate)
+}

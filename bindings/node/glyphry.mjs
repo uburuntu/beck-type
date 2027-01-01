@@ -5,7 +5,7 @@ const run = promisify(execFile);
 
 export class GlyphryError extends Error {
   constructor(status, report) {
-    super(report.error ?? 'comparison did not match');
+    super(report.error ?? (report.complete === false ? 'incomplete sketch' : 'comparison did not match'));
     this.status = status;
     this.report = report;
   }

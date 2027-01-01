@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>Reading trial · Glyphry</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ed;color:#132d29;font:16px/1.45 system-ui,sans-serif;--faint:#c8d1c8;--green:#185849;--muted:#4d625e}
+main,header{max-width:71rem;margin:auto;padding:1.75rem 2rem}
+header,.wrap,.tools,.right,.group,.choice,.jump,.brand{display:flex;align-items:center;gap:.65rem}
+header,.wrap,.tools,.right,.group,.jump{flex-wrap:wrap}
+header,.wrap,.tools,.jump{justify-content:space-between}
+header{border-bottom:1px solid var(--faint)}
+.brand{font-weight:720;letter-spacing:-.03em;font-size:1.12rem}
+.logo{background:#da562e;width:1.2rem;height:1.2rem;border-radius:100% 100% 0 100%}
+.eyebrow,small,.num{font-weight:650;letter-spacing:.1em;text-transform:uppercase;font-size:.75rem;color:var(--muted)}
+button,input,textarea,select{font:inherit;background:transparent;color:inherit;border:1px solid #abbcb2;border-radius:.45rem;padding:.5rem .8rem}
+button{cursor:pointer;font-weight:560}
+button:hover{background:#e3e9df}
+button:disabled{opacity:.45;cursor:auto}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #df6434;outline-offset:3px}
+button[aria-pressed=true],.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#113d32}
+h1{font:normal clamp(2rem,4.8vw,3.1rem)/1.15 Georgia,serif;letter-spacing:-.032em;margin:.35rem 0 1rem}
+p{margin:.4rem 0;color:var(--muted)}
+.tools{margin:1.2rem 0 .8rem}#sizes{gap:.25rem}
+#sizes button{font-size:.89rem;padding:.35rem .6rem}
+#deck{border:1px solid var(--faint);border-radius:.75rem;background:#fffefa;overflow:hidden}
+.choice{display:flex;gap:1.2rem;width:100%;padding:1.24rem;text-align:left;border:0;border-radius:0;font-weight:400}
+.choice+.choice{border-top:1px solid #d4d9d0}
+.choice:hover{background:#f2f4ee}
+.choice[aria-pressed=true]{background:#e5f1e6;color:#132d29}
+.choice:focus-visible{outline-offset:-4px}
+.letter{display:inline-grid;place-items:center;flex:none;width:2.2rem;height:2.2rem;border-radius:50%;font-size:.95rem;font-weight:650;color:var(--green);border:1px solid var(--faint)}
+.choice[aria-pressed=true] .letter{color:white;background:var(--green)}
+.copy{display:block;min-width:0;overflow-x:auto;padding:.15rem 0}
+.frame{display:block;border-right:1px dashed #b7a98e;box-sizing:content-box}
+.specimen{font-optical-sizing:none;display:block;width:max-content;color:#14221f;white-space:pre;line-height:1.5;font-kerning:normal;font-synthesis:none;letter-spacing:normal;text-transform:none;text-rendering:geometricPrecision}
+.identity{font:600 .75rem system-ui;color:var(--green)}
+.jump{margin:1rem 0}#number{width:5.1rem;text-align:center;padding:.38rem .4rem}
+#answer{white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
+textarea{display:block;width:100%;resize:vertical;margin:.35rem 0 .6rem;background:#fffefa}
+#noteLabel{font-size:.93rem;font-weight:600}
+#privacy{font-size:.85rem;margin-top:1rem;border-top:1px solid var(--faint);padding-top:.95rem}
+#sheet section{break-inside:avoid;border-bottom:1px solid var(--faint);padding:1rem 0}
+#sheet .choice{padding:.5rem 1rem}
+[hidden]{display:none!important}
+@media(max-width:640px){header,main{padding:1rem}.choice{gap:.6rem;padding:.8rem}.group,.jump{gap:.4rem}button{font-size:.9rem}.eyebrow{font-size:.67rem}}
+@media print{body{background:white}header,.tools,.jump,#privacy,#noteLabel,#answer,#hint,#count{display:none}.copy{overflow:visible}main{padding:0}}
+</style></head>
+<body>
+<header><div class="brand"><span class="logo"></span>Glyphry <small>Reading trial</small></div>
+<div class="right"><span id="count" class="num"></span><button id="mode" disabled>All samples</button><button id="save" disabled>Save review</button></div></header>
+<main><div id="loading" role="status">Loading local fonts…</div>
+<div id="ready" hidden>
+<div class="eyebrow" id="progress" aria-live="polite"></div>
+<h1 id="question">Which line reads best?</h1>
+<p id="hint">Choose a line or mark a tie. Each sample shuffles the order. Use the notes to record words you find hard to read.</p>
+<div class="tools">
+<div id="sizes" class="group" aria-label="Type size"></div>
+<div class="right"><label id="collapse" hidden><input type="checkbox" id="group" checked> Group matching outlines</label><label id="filter" hidden><input type="checkbox" id="changed"> Differences only</label><button id="reveal" aria-pressed="false">Reveal key</button></div>
+</div>
+<p id="frame" hidden></p>
+<div id="single">
+<div id="deck"></div>
+<div class="jump">
+<div class="group"><button id="tie">Tie</button><button id="clear">Clear choice</button><span id="answer" hidden></span></div>
+<div class="group"><button id="prev">Back</button><input id="number" type="number" aria-label="Go to sample" min="1"><span id="total"></span><button class="primary" id="next">Next →</button></div>
+</div>
+<label id="noteLabel">Transcription or notes<textarea id="notes" rows="2" maxlength="2000" placeholder="Write what you read before revealing the key." spellcheck="false"></textarea></label>
+</div>
+<div id="sheet" hidden></div>
+<p id="privacy">Private proof · This file contains the fonts and text. Choices stay in memory until you close or reload it. Save a review to keep your choices and notes.</p>
+</div>
+</main>
+<script>/*PROGRAM*/</script></body></html>

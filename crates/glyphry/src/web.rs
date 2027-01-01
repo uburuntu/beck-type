@@ -1,5 +1,6 @@
-//! A single browser face from pinned OFL inputs.
+//! Browser faces from pinned OFL inputs or separately approved original outlines.
 mod assets;
+pub mod original;
 #[cfg(test)]
 mod tests;
 mod update;
@@ -261,10 +262,7 @@ impl Job {
         let delivery = variation::verify(&face, &reopened, preserve)?;
         let descriptors = delivery.css;
         let family = &self.r.family;
-        let css = format!(
-            "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n{descriptors}  font-display: swap;\n  unicode-range: {};\n}}\n",
-            ranges(selected)
-        );
+        let css = stylesheet(family, &descriptors, selected);
         let mut report = json!({"sha256":digest(&font),"css_sha256":digest(css.as_bytes()),"bytes":font.len(),"mappings":selected.len(),"source_sha256":digest(source),"recipe_sha256":digest(&self.data),"notice_sha256":digest(&self.notice)});
         if preserve {
             report["variations"] = json!("preserve");
@@ -300,6 +298,13 @@ impl Job {
         self.assets.report(&mut report);
         Ok(Product { font, css, report })
     }
+}
+
+fn stylesheet(family: &str, descriptors: &str, selected: &BTreeSet<u32>) -> String {
+    format!(
+        "@font-face {{\n  font-family: '{family}';\n  src: url('font.woff2') format('woff2');\n{descriptors}  font-display: swap;\n  unicode-range: {};\n}}\n",
+        ranges(selected)
+    )
 }
 
 /// Measure full, code and text layouts without writing files. Return the

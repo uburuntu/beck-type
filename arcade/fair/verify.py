@@ -186,9 +186,27 @@ def check_warnings(page):
             )
         page.fill(field, original)
     original = page.input_value("#who")
-    for alias, code in [("K", "U+212A"), ("e\u0341", "U+0341"), ("e\u200d", "U+200D")]:
-        page.fill("#who", alias)
-        assert code in page.text_content("#warning") and not page.text_content("#ticketName")
+    # Thistlewax shapes the Kelvin sign through K. Verify the actual
+    # ticket and raw canvas input independently of the proof's forms map.
+    page.fill("#who", "K")
+    assert page.input_value("#who") == page.text_content("#ticketName") == "K"
+    assert page.get_attribute("#who", "aria-invalid") == "false"
+    assert not page.text_content("#warning") and page.text_content("#ticketId") == "0702"
+    kelvin = {
+        "fonts": font_reader(page)("#ticketName"),
+        "pixels": page.evaluate(PIXELS, ["K", "K", page.get_attribute("#ticketName", "lang")]),
+    }
+    for sample in kelvin["pixels"]:
+        a, b = sample["widths"]
+        assert a == b > 0 and sample["ink"] and sample["changed"] == 0, sample
+
+    # A missing acute and an invisible joiner are different reasons to
+    # refuse a spelling. Neither is a supported alias in this font.
+    for raw, code in [("e\u0341", "U+0341"), ("e\u200d", "U+200D")]:
+        page.fill("#who", raw)
+        assert page.input_value("#who") == raw and page.get_attribute("#who", "aria-invalid") == "true"
+        assert code in page.text_content("#warning") and not page.text_content("#ticketName"), code
+        assert page.text_content("#ticketId") == "----"
     page.fill("#who", original)
     page.click("#back")
     assert page.text_content("#ticketId") == "0701"
@@ -196,6 +214,7 @@ def check_warnings(page):
     page.click("#nfd")
     assert "U+0323 U+0302" in page.text_content("#points")
     page.evaluate("document.fonts.ready")
+    return kelvin
 
 
 def check_printings(page, log):
@@ -232,7 +251,7 @@ def verify(browser, root):
     page = load_page(context, (root / "index.html").read_text(encoding="utf-8"), 1190, 990)
     page.screenshot(path=root / "interactive.png", full_page=True)
     samples = check_entries(page)
-    check_warnings(page)
+    kelvin = check_warnings(page)
     page.screenshot(path=root / "review" / "mobile.png", full_page=True)
     check_layout(page)
     page.screenshot(path=root / "review" / "open.png", full_page=True)
@@ -251,7 +270,8 @@ def verify(browser, root):
             "samples": samples,
             "checked_viewports": WIDTHS,
             "printings": printings,
-            "warnings": ["Māra", "Łódź", "overlong and blank fields"],
+            "kelvin": kelvin,
+            "warnings": ["Māra", "Łódź", "overlong and blank fields", "U+0341", "U+200D"],
             "network_requests": 0,
             "page_errors": errors,
         },

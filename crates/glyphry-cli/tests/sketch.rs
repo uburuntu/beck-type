@@ -1,0 +1,945 @@
+use serde_json::{Value, json};
+use std::{
+    fs,
+    path::Path,
+    process::{Command, Output},
+};
+
+fn cli(root: &Path, args: &[&str]) -> Output {
+    Command::new(env!("CARGO_BIN_EXE_glyphry"))
+        .current_dir(root)
+        .args(args)
+        .output()
+        .unwrap()
+}
+fn check(root: &Path, args: &[&str], code: i32) -> Value {
+    let out = cli(root, args);
+    assert_eq!(out.status.code(), Some(code), "{out:?}");
+    assert!(out.stderr.is_empty());
+    serde_json::from_slice(&out.stdout).unwrap()
+}
+fn project() -> tempfile::TempDir {
+    let root = tempfile::tempdir().unwrap();
+    check(
+        root.path(),
+        &["init", "face", "Morning", "--outline", "--empty"],
+        0,
+    );
+    root
+}
+fn ink(group: &str, x: i32) -> String {
+    format!(
+        r#"<g data-chars="{group}" data-width="420"><rect x="{x}" y="20" width="300" height="670"/></g>"#
+    )
+}
+fn sheet(body: &str) -> String {
+    format!(r#"<svg xmlns="http://www.w3.org/2000/svg">{body}</svg>"#)
+}
+
+#[test]
+fn one_bad_drawing_leaves_a_useful_but_uninstallable_png() {
+    let root = project();
+    let dir = root.path();
+    let before = fs::read(dir.join("face/outline.json")).unwrap();
+    let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!?Ж";
+    assert_eq!(alphabet.chars().count(), 65);
+    let make = |x| {
+        sheet(
+            &alphabet
+                .chars()
+                .map(|c| ink(&c.to_string(), if c == 'Q' { x } else { 50 }))
+                .collect::<String>(),
+        )
+    };
+    fs::write(dir.join("art.svg"), make(260)).unwrap();
+    fs::write(dir.join("words.json"), r#"["Quiet","keep this private"]"#).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--samples",
+        "words.json",
+        "--refresh",
+        "desk.png",
+        "--patch",
+        "edit.json",
+    ];
+    let report = check(dir, &args, 1);
+    assert_eq!(report["usable"], 64);
+    assert_eq!(report["omitted"], json!(["Q"]));
+    assert_eq!(report["issues"][0]["excess"], json!({"right":140.}));
+    assert_eq!(report["samples"]["supported"], 1);
+    assert!(!report.to_string().contains("keep this private"));
+    let image = fs::read(dir.join("desk.png")).unwrap();
+    assert!(glyphry::outline::sketch::is_sketch(&image));
+    assert!(!dir.join("edit.json").exists());
+    assert!(!dir.join("face/Morning.ttf").exists());
+    assert_eq!(before, fs::read(dir.join("face/outline.json")).unwrap());
+    assert_eq!(
+        cli(dir, &["apply", "face", "desk.png"]).status.code(),
+        Some(1)
+    );
+    fs::write(dir.join("art.svg"), make(50)).unwrap();
+    let good = check(dir, &args, 0);
+    assert!(good["issues"].as_array().unwrap().is_empty());
+    assert_ne!(image, fs::read(dir.join("desk.png")).unwrap());
+    let patch = fs::read_to_string(dir.join("edit.json")).unwrap();
+    assert!(!patch.contains("keep this private"));
+    let review = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "--review",
+            "edit.json",
+            "--samples",
+            "words.json",
+            "--proof",
+            "review.png",
+        ],
+        0,
+    );
+    assert_eq!(good["candidate_sha256"], review["sha256"]);
+    let applied = check(dir, &["apply", "face", "edit.json"], 0);
+    assert_eq!(applied["sha256"], review["sha256"]);
+    let accepted = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "--samples",
+            "words.json",
+            "--proof",
+            "accepted.png",
+        ],
+        0,
+    );
+    assert_eq!(accepted["sha256"], applied["sha256"]);
+    assert_eq!(accepted["image"], good["image"]);
+}
+
+#[test]
+fn mixed_script_pairs_report_both_runs_and_the_valid_control_survives() {
+    let root = project();
+    let dir = root.path();
+    let svg = sheet(&(ink("AА", 50) + &ink("IІ", 60) + &ink("TТ", 70)));
+    fs::write(dir.join("art.svg"), svg).unwrap();
+    fs::write(dir.join("kern.json"), r#"{"AІ":-15,"ТA":-12,"TA":-24}"#).unwrap();
+    fs::write(dir.join("words.json"), r#"["TA"]"#).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--samples",
+        "words.json",
+        "--kern",
+        "kern.json",
+        "--refresh",
+        "try.png",
+        "--patch",
+        "try.json",
+    ];
+    let report = check(dir, &args, 1);
+    let issues = report["issues"].as_array().unwrap();
+    assert_eq!(issues.len(), 2);
+    assert_eq!(issues[0]["codes"], json!(["U+0041", "U+0406"]));
+    assert_eq!(issues[1]["codes"], json!(["U+0422", "U+0041"]));
+    assert_eq!(issues[0]["runs"][0]["script"], "Latn");
+    assert_eq!(issues[1]["runs"][0]["script"], "Cyrl");
+    assert_eq!(issues[0]["runs"][1]["bytes"], json!([1, 3]));
+    assert_eq!(report["verified_pairs"], 1);
+    assert_eq!(report["image"]["placements"][0]["origins"][1][0], 396);
+    assert!(!dir.join("try.json").exists());
+    fs::write(dir.join("kern.json"), r#"{"TA":-24}"#).unwrap();
+    let result = check(dir, &args, 0);
+    assert_eq!(result["image"], report["image"]);
+    assert_eq!(
+        check(dir, &["apply", "face", "try.json"], 0)["sha256"],
+        result["candidate_sha256"]
+    );
+}
+
+#[test]
+fn a_bad_reference_cannot_poison_later_uses_and_refresh_respects_other_files() {
+    let root = project();
+    let dir = root.path();
+    let body = r##"<defs><g id="part"><use href="#absent"/></g></defs>
+      <g data-chars="A" data-width="300"><use href="#part"/></g>
+      <g data-chars="B" data-width="300"><use href="#part"/></g>
+      <g data-chars="C" data-width="300"><rect height="400" width="0"/></g>"##;
+    fs::write(
+        dir.join("study.svg"),
+        sheet(&(body.to_owned() + &ink("D", 50))),
+    )
+    .unwrap();
+    let args = ["sketch", "face", "study.svg", "--refresh", "draft.png"];
+    let result = check(dir, &args, 1);
+    assert_eq!(result["usable"], 1);
+    assert_eq!(result["omitted"], json!(["A", "B", "C"]));
+    for i in 0..2 {
+        assert!(
+            result["issues"][i]["message"]
+                .as_str()
+                .unwrap()
+                .contains("#absent")
+        );
+    }
+    assert_eq!(result["issues"][1]["line"], 3);
+    let previous = fs::read(dir.join("draft.png")).unwrap();
+    fs::write(dir.join("study.svg"), "<svg>").unwrap();
+    assert_eq!(cli(dir, &args).status.code(), Some(1));
+    assert_eq!(previous, fs::read(dir.join("draft.png")).unwrap());
+    fs::write(dir.join("study.svg"), sheet(&ink("D", 50))).unwrap();
+    fs::write(dir.join("draft.png"), "someone else's draft").unwrap();
+    assert_eq!(cli(dir, &args).status.code(), Some(1));
+    assert_eq!(
+        fs::read_to_string(dir.join("draft.png")).unwrap(),
+        "someone else's draft"
+    );
+}
+
+#[test]
+fn hiding_a_decoration_preserves_positions_and_never_alters_the_patch() {
+    let root = project();
+    let dir = root.path();
+    let body = r##"<defs><circle id="dot" cx="100" cy="150" r="40"/></defs>
+      <g data-chars="i" data-width="200"><rect x="50" y="300" width="100" height="400"/><use href="#dot"/></g>
+      <g data-chars="." data-width="200"><use href="#dot" y="500"/></g>"##;
+    fs::write(dir.join("art.svg"), sheet(body)).unwrap();
+    fs::write(dir.join("labels.json"), r#"["i.i"]"#).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--samples",
+        "labels.json",
+        "--refresh",
+        "see.png",
+    ];
+    let with = check(
+        dir,
+        &[&args[..], &["--hide", "dot", "--patch", "a.patch"]].concat(),
+        0,
+    );
+    let without = check(dir, &[&args[..], &["--patch", "b.patch"]].concat(), 0);
+    assert_eq!(with["image"]["without_parts"], 2);
+    assert_eq!(with["image"]["blank_without_parts"], ".");
+    assert_eq!(with["image"]["placements"], without["image"]["placements"]);
+    assert_eq!(
+        fs::read(dir.join("a.patch")).unwrap(),
+        fs::read(dir.join("b.patch")).unwrap()
+    );
+}
+
+fn optical_project() -> tempfile::TempDir {
+    let root = project();
+    let dir = root.path();
+    let body = r#"
+    <g data-chars="HН" data-width="600"><rect x="40" y="0" width="520" height="700"/></g>
+    <g data-chars="L" data-width="600"><path d="M40 0H140V600H560V700H40Z"/></g>
+    <g data-chars="TТ" data-width="600"><path d="M40 0H560V100H350V700H250V100H40Z"/></g>
+    <g data-chars="I" data-width="100"><rect x="25" y="0" width="50" height="700"/></g>
+    <g data-chars="0" data-width="430"><rect x="50" y="0" width="300" height="700"/></g>
+    "#;
+    fs::write(dir.join("sheet.svg"), sheet(body)).unwrap();
+    fs::write(dir.join("values.json"), r#"{"TL":-10}"#).unwrap();
+    check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "sheet.svg",
+            "--proof",
+            "first.png",
+            "--kern",
+            "values.json",
+            "--patch",
+            "first.json",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "first.json"], 0);
+    root
+}
+
+#[test]
+fn reversible_optical_spacing_respects_manual_values_joins_and_scores() {
+    let root = optical_project();
+    let dir = root.path();
+    let before = fs::read(dir.join("face/outline.json")).unwrap();
+    fs::write(dir.join("list"),r#"[{"text":"LTLT","min_gap":140},{"text":"LH","joins":["LH"]},{"text":"TH0","guard":true},"HH","НН"]"#).unwrap();
+    let args = [
+        "optical",
+        "face",
+        "--samples",
+        "list",
+        "--proof",
+        "advice.png",
+        "--patch",
+        "choices",
+    ];
+    let result = check(dir, &args, 0);
+    assert_eq!(result["proposed"], 1);
+    assert_eq!(result["profiles"]["H"]["left"], 40.);
+    assert_eq!(result["profiles"]["H"]["right"], 40.);
+    assert_eq!(result["profiles"]["H"]["interior"], 0.);
+    let best = &result["suggestions"][0];
+    assert_eq!(best["pair"], "LT");
+    assert_eq!(best["reference"], "HH");
+    assert_eq!(best["target"], 80.);
+    assert_eq!(best["occurrences"], 2);
+    assert_eq!(best["adjustment"], -150);
+    assert_eq!(best["limited"], true);
+    assert_eq!(best["gap_after"], 140.);
+    assert_eq!(
+        result["skipped"],
+        json!({"guarded_label":2,"existing":1,"intentional_join":1,"within_threshold":2})
+    );
+    let line = &result["image"]["placements"][0];
+    assert_eq!(line["origins"][1][0], 450);
+    assert_eq!(line["original_origins"][1][0], 600);
+    assert_eq!(before, fs::read(dir.join("face/outline.json")).unwrap());
+    let choices = fs::read_to_string(dir.join("choices")).unwrap();
+    assert!(!choices.contains("LTLT"));
+    assert_eq!(
+        serde_json::from_str::<Value>(&choices).unwrap()["edits"],
+        json!({"LT":{"before":null,"after":-150}})
+    );
+    assert!(!cli(dir, &args).status.success());
+    check(
+        dir,
+        &[
+            "spacing",
+            "face",
+            "choices",
+            "--samples",
+            "list",
+            "words.html",
+        ],
+        0,
+    );
+    let applied = check(dir, &["apply", "face", "choices"], 0);
+    assert_eq!(applied["sha256"], result["candidate_sha256"]);
+    let rerun = check(
+        dir,
+        &[
+            "optical",
+            "face",
+            "--samples",
+            "list",
+            "--patch",
+            "redundant",
+        ],
+        0,
+    );
+    assert_eq!(rerun["proposed"], 0);
+    assert!(!dir.join("redundant").exists());
+    assert!(!cli(dir, &["apply", "face", "choices"]).status.success());
+}
+
+#[test]
+fn optical_controls_and_scope() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(dir.join("list"), r#"["HH","НН","TH","LT","H0"]"#).unwrap();
+    let run = |flags: &[&str]| {
+        check(
+            dir,
+            &[&["optical", "face", "--samples", "list"], flags].concat(),
+            0,
+        )
+    };
+    let by_gap = run(&["--minimum-only", "--min-gap", "44"]);
+    assert_eq!(by_gap["skipped"]["figures"], 1);
+    for s in by_gap["suggestions"].as_array().unwrap() {
+        assert_eq!(s["gap_after"], 44.);
+    }
+    let chosen = run(&["--target", "120"]);
+    assert!(
+        chosen["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH" && s["adjustment"] == 40)
+    );
+    let single = run(&["--reference", "НН", "--limit", "1"]);
+    assert_eq!(single["proposed"], 1);
+    assert_eq!(single["suggestions"][0]["pair"], "LT");
+    let all = check(
+        dir,
+        &[
+            "optical",
+            "face",
+            "--all-pairs",
+            "--min-gap",
+            "61",
+            "--threshold",
+            "1",
+        ],
+        0,
+    );
+    assert_eq!(all["checked"], 20);
+    for s in all["suggestions"].as_array().unwrap() {
+        assert!(s["gap_after"].as_f64().unwrap() >= 61.);
+        assert_ne!(s["pair"], "TL");
+        let p = s["pair"].as_str().unwrap();
+        assert!(p.is_ascii() || p.chars().all(|c| "ТН".contains(c)));
+    }
+    for extra in [
+        &[][..],
+        &["--reference", "TT"],
+        &["--all-pairs", "--reference", "TТ"],
+        &["--all-pairs", "--threshold", "0"],
+        &["--all-pairs", "--target", "30", "--minimum-only"],
+        &["--all-pairs", "--all-pairs"],
+    ] {
+        assert!(
+            !cli(dir, &[&["optical", "face"][..], extra].concat())
+                .status
+                .success()
+        );
+    }
+}
+
+#[test]
+fn set_sides_before_pairs_and_reopen_the_fitted_master() {
+    let root = project();
+    let dir = root.path();
+    let original = r##"<svg xmlns="http://www.w3.org/2000/svg" data-em="2000">
+    <defs><rect id="bar" x="80" y="40" width="600" height="1340"/></defs>
+    <g data-chars='HН' data-advance='820' transform="translate(300 0)"><!-- stem --><use href="#bar"/></g>
+    <g data-chars='L' data-width='920'><use href="#bar"/></g>
+    <g data-chars='0' data-width='850'><use href="#bar"/></g>
+    <g data-chars='S' data-width='850'><use href="#bar"/></g>
+    </svg>"##;
+    fs::write(dir.join("art.svg"), original).unwrap();
+    fs::write(dir.join("exceptions"), r#"{"HН":[72,null]}"#).unwrap();
+    fs::write(dir.join("labels"), r#"["HLL","НН","S0"]"#).unwrap();
+    let args = [
+        "bearings",
+        "face",
+        "art.svg",
+        "--target",
+        "120",
+        "--set",
+        "exceptions",
+        "--sheet",
+        "fit.svg",
+        "--proof",
+        "comparison.png",
+        "--patch",
+        "draft",
+        "--tabular",
+        "0S",
+        "--samples",
+        "labels",
+    ];
+    let report = check(dir, &args, 0);
+    assert_eq!(report["adjusted"], 2);
+    assert_eq!(report["fixed"], json!(["0", "S"]));
+    assert_eq!(report["groups"][0]["after"], json!([72., 70.]));
+    assert_eq!(report["groups"][0]["advance"], 442);
+    assert_eq!(report["groups"][1]["after"], json!([60., 60.]));
+    assert_eq!(report["groups"][1]["advance"], 420);
+    let line = &report["image"]["placements"][0];
+    assert_eq!(line["original_origins"][2][0], 870);
+    assert_eq!(line["origins"][2][0], 862);
+    let master = fs::read_to_string(dir.join("fit.svg")).unwrap();
+    assert!(
+        master.contains("data-advance='884'")
+            && master.contains("<!-- stem -->")
+            && master.contains("translate(64 0)")
+    );
+    assert!(master.contains("data-width='850'"));
+    assert_eq!(original, fs::read_to_string(dir.join("art.svg")).unwrap());
+    assert!(!dir.join("face/Morning.ttf").exists());
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(
+        report["candidate_sha256"],
+        check(dir, &["apply", "face", "draft"], 0)["sha256"]
+    );
+    check(dir, &["redraw", "face", "--sheet", "again.svg"], 0);
+    assert_eq!(master, fs::read_to_string(dir.join("again.svg")).unwrap());
+    let deny = [
+        "bearings", "face", "art.svg", "--target", "100", "--sheet", "bad.svg", "--proof",
+        "bad.png",
+    ];
+    assert!(!cli(dir, &deny).status.success());
+    assert!(!dir.join("bad.svg").exists());
+}
+
+#[test]
+fn bearing_choices_name_whole_groups_and_leave_figures_alone() {
+    let root = project();
+    let dir = root.path();
+    fs::write(dir.join("s.svg"), sheet(&(ink("OО", 70) + &ink("7", 40)))).unwrap();
+    for bad in [
+        r#"{"O":[80,80]}"#,
+        r#"{"OО":[40,50],"OО":[20,60]}"#,
+        r#"{"7":[80,null]}"#,
+        r#"{"OО":[-5,10]}"#,
+        r#"{"OО":[4000,null]}"#,
+    ] {
+        fs::write(dir.join("set"), bad).unwrap();
+        let out = cli(
+            dir,
+            &[
+                "bearings", "face", "s.svg", "--set", "set", "--sheet", "fit.svg", "--proof",
+                "test.png",
+            ],
+        );
+        assert!(!out.status.success());
+        assert!(!dir.join("fit.svg").exists() && !dir.join("test.png").exists());
+    }
+}
+
+#[test]
+fn open_tight_even_by_one_unit_and_change_nothing_else() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(
+        dir.join("words"),
+        r#"["HH","TLT",{"text":"НН0","guard":true},{"text":"TH","joins":["TH"]}]"#,
+    )
+    .unwrap();
+    let args = [
+        "optical",
+        "face",
+        "--samples",
+        "words",
+        "--min-gap",
+        "81",
+        "--open-tight",
+    ];
+    let report = check(dir, &[&args[..], &["--patch", "wider"]].concat(), 0);
+    assert_eq!(report["method"], "open_tight");
+    assert_eq!(report["proposed"], 1);
+    assert_eq!(report["deferred"], 0);
+    assert_eq!(report["suggestions"][0]["pair"], "HH");
+    assert_eq!(report["suggestions"][0]["adjustment"], 1);
+    assert_eq!(report["skipped"]["existing"], 1);
+    assert_eq!(report["skipped"]["already_clear"], 1);
+    for extra in [
+        &["--minimum-only"][..],
+        &["--threshold", "1"],
+        &["--target", "80"],
+    ] {
+        assert!(!cli(dir, &[&args[..], extra].concat()).status.success());
+    }
+    check(dir, &["apply", "face", "wider"], 0);
+    assert_eq!(check(dir, &args, 0)["proposed"], 0);
+}
+
+#[test]
+fn inherit_each_edge_once_protect_local_work_and_check_blocked_pairs() {
+    let root = optical_project();
+    let dir = root.path();
+    let rule = r#"{"right":{"T":"H"},"left":{"L":"H"}}"#;
+    fs::write(dir.join("rule"), rule).unwrap();
+    let args = ["optical", "face", "--inherit", "rule"];
+    let result = check(dir, &args, 0);
+    let pairs = result["suggestions"].as_array().unwrap();
+    assert_eq!(
+        pairs
+            .iter()
+            .map(|s| s["pair"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["HH", "HL", "TH"]
+    );
+    assert!(
+        pairs
+            .iter()
+            .all(|s| s["donor"] == "TL" && s["adjustment"] == -10)
+    );
+    let relaxed = check(
+        dir,
+        &[&args[..], &["--min-gap", "75", "--adapt"]].concat(),
+        0,
+    );
+    let alts = relaxed["alternatives"].as_array().unwrap();
+    let hh = alts.iter().find(|item| item["pair"] == "HH").unwrap();
+    assert_eq!(hh["adjustment"], -10);
+    assert_eq!(hh["alternative"], -5);
+    assert_eq!(hh["gap"], 70.);
+    assert!(
+        relaxed["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH" && s["adjustment"] == -5)
+    );
+    let tight = check(dir, &[&args[..], &["--min-gap", "90"]].concat(), 0);
+    assert!(
+        tight["blocked"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH")
+    );
+    fs::write(
+        dir.join("rule"),
+        r#"{"right":{"T":"H"},"left":{"L":"H"},"exclude":["TH"]}"#,
+    )
+    .unwrap();
+    let except = check(dir, &args, 0);
+    assert_eq!(except["proposed"], 2);
+    fs::write(
+        dir.join("words"),
+        r#"[{"text":"HL0","guard":true},"HH","TH"]"#,
+    )
+    .unwrap();
+    fs::write(dir.join("rule"), rule).unwrap();
+    fs::write(dir.join("values"), r#"{"TH":-7}"#).unwrap();
+    let manual = check(dir, &["kern", "face", "values"], 0);
+    fs::write(dir.join("hand"), manual.to_string()).unwrap();
+    let result = check(
+        dir,
+        &[
+            &args[..],
+            &["--review", "hand", "--samples", "words", "--patch", "both"],
+        ]
+        .concat(),
+        0,
+    );
+    assert_eq!(result["proposed"], 1);
+    assert_eq!(result["suggestions"][0]["pair"], "HH");
+    assert_eq!(result["skipped"], json!({"existing":1,"guarded_label":1}));
+    let applied = check(dir, &["apply", "face", "both"], 0);
+    assert_eq!(applied["sha256"], result["candidate_sha256"]);
+    let saved: Value =
+        serde_json::from_slice(&fs::read(dir.join("face/outline.json")).unwrap()).unwrap();
+    assert_eq!(saved["kern"], json!({"TL":-10,"TH":-7,"HH":-10}));
+    assert!(
+        !cli(dir, &[&args[..], &["--review", "hand"]].concat())
+            .status
+            .success()
+    );
+    for bad in [
+        r#"{"left":{"L":"T","T":"H"}}"#,
+        r#"{"left":{"T":"H","L":"H"}}"#,
+        r#"{"right":{"L":"0"}}"#,
+        r#"{"right":{"L":"O"}}"#,
+        r#"{"right":{"L":"T","L":"H"}}"#,
+    ] {
+        fs::write(dir.join("rule"), bad).unwrap();
+        assert!(!cli(dir, &args).status.success());
+    }
+}
+
+#[test]
+fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
+    let root = project();
+    let dir = root.path();
+    let master = sheet(
+        r#"<g data-chars="x" data-width="500"><rect x="60" y="350" width="380" height="350"/></g>
+    <g data-chars="&#x302;" data-width="200"><rect x="10" y="415" width="180" height="60"/></g>
+    <g data-chars="&#x301;" data-width="200"><rect x="75" y="415" width="50" height="60"/></g>"#,
+    );
+    fs::write(dir.join("marks.svg"), master).unwrap();
+    let art = check(dir, &["propose", "face", "--sheet", "marks.svg"], 0);
+    fs::write(dir.join("art"), art.to_string()).unwrap();
+    let recipe = json!([
+        {"on":"x","at":[250,420],"mark":"̂","anchor":[100,225]},
+        {"on":"̂","at":[100,355],"mark":"́","anchor":[100,225]}
+    ]);
+    let args = ["attach", "face", "seats", "--review", "art"];
+    fs::write(dir.join("seats"), recipe.to_string()).unwrap();
+    let patch = check(dir, &args, 0);
+    fs::write(dir.join("placement"), patch.to_string()).unwrap();
+    assert!(!dir.join("face/Morning.ttf").exists());
+    check(dir, &["apply", "face", "placement"], 0);
+    let line = check(dir, &["inspect", "face/Morning.ttf", "x̂́"], 0);
+    let glyphs = &line["glyphs"];
+    assert_eq!(glyphs[0]["advance"], 500);
+    assert_eq!(glyphs[1]["advance"], 0);
+    assert_eq!(glyphs[2]["advance"], 0);
+    assert_eq!(glyphs[2]["x"], 150);
+    assert_eq!(glyphs[2]["y_offset"], 325);
+    assert_eq!(line["available_features"], json!(["mark", "mkmk"]));
+    let bytes = fs::read(dir.join("face/Morning.ttf")).unwrap();
+    let update = ["attach", "face", "seats"];
+    for (at, msg) in [
+        (json!([250, 320]), "touches or overlaps"),
+        (json!([5, 420]), "leaves the advance"),
+        (json!([250, 673]), "leaves the advance"),
+        (json!([250, 4001]), "4000"),
+    ] {
+        let mut bad = recipe.clone();
+        bad[0]["at"] = at;
+        fs::write(dir.join("seats"), bad.to_string()).unwrap();
+        let output = cli(dir, &update);
+        assert!(!output.status.success());
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains(msg),
+            "{output:?}"
+        );
+    }
+    assert!(!cli(dir, &["apply", "face", "placement"]).status.success());
+    let mut changed = recipe;
+    changed[0]["at"] = json!([231, 436]);
+    fs::write(dir.join("seats"), changed.to_string()).unwrap();
+    let edit = check(dir, &update, 0);
+    fs::write(dir.join("new"), edit.to_string()).unwrap();
+    assert_eq!(bytes, fs::read(dir.join("face/Morning.ttf")).unwrap());
+    check(dir, &["apply", "face", "new"], 0);
+    let shifted = check(dir, &["inspect", "face/Morning.ttf", "x̂́"], 0);
+    assert_eq!(shifted["glyphs"][2]["x"], 131);
+    assert_eq!(shifted["glyphs"][2]["y_offset"], 341);
+    assert!(!cli(dir, &update).status.success());
+}
+
+#[test]
+fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handoff() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    for dir in ["one", "two"] {
+        check(root, &["init", dir, "Column", "--outline"], 0);
+    }
+    let square = |dir: &str, path: &str| {
+        fs::write(root.join(dir).join("art/A.svg"),format!(r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="{path}"/></svg>"#)).unwrap();
+    };
+    let fail = |needle: &str| {
+        let out = cli(root, &["weights", "one", "two", "out"]);
+        assert_eq!(out.status.code(), Some(1), "{out:?}");
+        let report: Value = serde_json::from_slice(&out.stderr).unwrap();
+        assert!(
+            report["error"].as_str().unwrap().contains(needle),
+            "{report}"
+        );
+        assert!(!root.join("out").exists());
+    };
+    fail("different Regular");
+    square("one", "M50 50H590V650H50Z");
+    fail("A U+0041");
+    square("two", "M590 650H50V50H590Z");
+    fail("wght 550");
+    let bad_sizes = cli(root, &["sizes", "one", "two", "sizes"]);
+    assert!(!bad_sizes.status.success());
+    assert!(String::from_utf8_lossy(&bad_sizes.stderr).contains("opsz 42"));
+    assert!(!root.join("sizes").exists());
+    square("two", "M10 50H630V650H10Z");
+    let sizes = check(root, &["sizes", "one", "two", "sizes"], 0);
+    assert_eq!(sizes["axis"], "opsz");
+    assert_eq!(sizes["checked_sizes"], json!([12, 24, 27, 42, 48, 57, 72]));
+    assert!(root.join("sizes/sizes.html").is_file());
+    assert!(root.join("sizes/Sources/Text.ufo").is_dir());
+    assert!(root.join("sizes/Sources/Display.ufo").is_dir());
+    let result = check(root, &["weights", "one", "two", "out"], 0);
+    assert_eq!(
+        result["checked_weights"],
+        json!([400, 475, 500, 550, 600, 625, 700])
+    );
+    assert_eq!(
+        fs::read(root.join("one/RIGHTS.txt")).unwrap(),
+        fs::read(root.join("out/RIGHTS.txt")).unwrap()
+    );
+    let old = fs::read(root.join("out/Variable.ttf")).unwrap();
+    assert!(
+        !cli(root, &["weights", "one", "two", "out"])
+            .status
+            .success()
+    );
+    assert_eq!(fs::read(root.join("out/Variable.ttf")).unwrap(), old);
+    fs::write(root.join("two/RIGHTS.txt"), "changed").unwrap();
+    assert!(
+        !cli(root, &["weights", "one", "two", "other"])
+            .status
+            .success()
+    );
+    assert!(!root.join("other").exists());
+}
+
+#[test]
+fn repeat_checks_the_pair_after_an_alternate_and_can_travel_with_kerning() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    check(root, &["init", "letters", "Signal", "--outline"], 0);
+    let page = |right: i32| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path d="M150 0H{right}V700H150Z"/></svg>"#
+        )
+    };
+    fs::write(root.join("letters/art/A.svg"), page(490)).unwrap();
+    fs::write(root.join("wide.svg"), page(638)).unwrap();
+    fs::write(root.join("safe.svg"), page(520)).unwrap();
+    fs::write(root.join("pairs"), r#"{"AA":-180}"#).unwrap();
+    let kern = check(root, &["kern", "letters", "pairs"], 0);
+    fs::write(root.join("kern"), kern.to_string()).unwrap();
+    let bad = cli(
+        root,
+        &["repeat", "letters", "A", "wide.svg", "--review", "kern"],
+    );
+    assert!(
+        String::from_utf8_lossy(&bad.stderr).contains("introduces contact"),
+        "{bad:?}"
+    );
+    let change = check(
+        root,
+        &[
+            "repeat", "letters", "U+0041", "safe.svg", "--review", "kern",
+        ],
+        0,
+    );
+    fs::write(root.join("changes"), change.to_string()).unwrap();
+    check(root, &["apply", "letters", "changes"], 0);
+    let read = |flag| {
+        check(
+            root,
+            &["inspect", "letters/Signal.ttf", "AAAA", "--feature", flag],
+            0,
+        )["glyphs"]
+            .clone()
+    };
+    let (on, off) = (read("calt=1"), read("calt=0"));
+    for i in 0..4 {
+        assert_eq!(on[i]["id"] != off[i]["id"], i % 2 == 1);
+        assert_eq!(on[i]["x"], 460 * i);
+        assert_eq!(on[i]["advance"], off[i]["advance"]);
+    }
+    assert!(
+        !cli(root, &["repeat", "letters", "A", "letters/art/A.svg"])
+            .status
+            .success()
+    );
+    assert!(
+        !cli(
+            root,
+            &["repeat", "letters", "--remove", "A", "--remove", "A"]
+        )
+        .status
+        .success()
+    );
+}
+
+#[test]
+fn detail_reports_a_counter_below_pixel_threshold_and_its_svg_coordinates() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    check(root, &["init", "stamp", "Stamp", "--outline"], 0);
+    let svg = |w: i32| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path fill-rule="evenodd" d="M20 0H620V700H20Z M250 250h{w}v{w}h-{w}Z"/></svg>"#
+        )
+    };
+    fs::write(root.join("stamp/art/A.svg"), svg(16)).unwrap();
+    fs::write(root.join("large.svg"), svg(160)).unwrap();
+    let flags = [
+        "detail",
+        "stamp",
+        "--letters",
+        "A",
+        "--sizes",
+        "16,96",
+        "--proof",
+        "first.png",
+    ];
+    let old = check(root, &flags, 0);
+    assert_eq!(old["review"], 1);
+    let mark = &old["rows"][0]["details"][1];
+    assert_eq!(mark["kind"], "counter");
+    assert_eq!(mark["svg_bounds"], json!([250.0, 250.0, 266.0, 266.0]));
+    assert_eq!(mark["sizes"]["16"]["pixels"], json!([0, 0, 0, 0]));
+    assert!(
+        mark["sizes"]["96"]["pixels"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|v| v.as_u64().unwrap() > 0)
+    );
+    let edit = check(root, &["propose", "stamp", "A", "large.svg"], 0);
+    fs::write(root.join("edit"), edit.to_string()).unwrap();
+    let updated = check(
+        root,
+        &[
+            "detail",
+            "stamp",
+            "--review",
+            "edit",
+            "--letters",
+            "A",
+            "--refresh",
+            "first.png",
+        ],
+        0,
+    );
+    assert_eq!(updated["review"], 0);
+    assert_eq!(
+        fs::read_to_string(root.join("stamp/art/A.svg")).unwrap(),
+        svg(16)
+    );
+    assert!(
+        !cli(root, &["detail", "stamp", "--letters", "?"])
+            .status
+            .success()
+    );
+    assert!(
+        !cli(root, &["detail", "stamp", "--sizes", "8,8"])
+            .status
+            .success()
+    );
+}
+
+#[test]
+fn sweep_keeps_comments_and_other_groups_and_rejects_ambiguous_targets() {
+    let work = project();
+    let dir = work.path();
+    let original = sheet(&(ink("AH", 42) + "<!-- preserve this -->" + &ink("I", 33)));
+    fs::write(dir.join("a.svg"), &original).unwrap();
+    let initial = check(dir, &["propose", "face", "--sheet", "a.svg"], 0);
+    fs::write(dir.join("a.json"), initial.to_string()).unwrap();
+    check(dir, &["apply", "face", "a.json"], 0);
+    fs::write(dir.join("words"), r#"["HAHA"]"#).unwrap();
+    let flags = [
+        "sweep",
+        "face",
+        "out",
+        "--group",
+        "AH",
+        "--attribute",
+        "x",
+        "--values",
+        "42,65,280",
+        "--samples",
+        "words",
+    ];
+    let report = check(dir, &flags, 0);
+    assert_eq!(report["available"], 1);
+    assert_eq!(report["choices"][1]["status"], "unchanged");
+    assert_eq!(report["choices"][2]["changed"], "AH");
+    assert_eq!(report["choices"][3]["status"], "rejected");
+    assert_eq!(
+        fs::read_to_string(dir.join("out/02.svg")).unwrap(),
+        original.replacen("x=\"42\"", "x=\"65\"", 1)
+    );
+    assert!(!dir.join("out/03.json").exists());
+    assert!(!cli(dir, &flags).status.success());
+    let busy = original.replacen("</g>", r#"<rect x="4" y="4" width="6" height="6"/></g>"#, 1);
+    fs::write(dir.join("busy.svg"), busy).unwrap();
+    let bad = cli(
+        dir,
+        &[
+            &flags[..2],
+            &["ambiguous"],
+            &flags[3..],
+            &["--sheet", "busy.svg", "--from", "a.svg"],
+        ]
+        .concat(),
+    );
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("multiple x"));
+    let edit = check(dir, &["apply", "face", "out/02.json"], 0);
+    assert_eq!(edit["sha256"], report["choices"][2]["sha256"]);
+    assert!(
+        !cli(
+            dir,
+            &[
+                &flags[..2],
+                &["other"],
+                &flags[3..],
+                &["--sheet", "a.svg", "--from", "a.svg"]
+            ]
+            .concat()
+        )
+        .status
+        .success()
+    );
+}

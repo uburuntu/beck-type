@@ -1,5 +1,6 @@
 //! Compare direct default-instance artwork and metrics by Unicode scalar.
 //! Does not compare shaping, instructions, names or unencoded alternates.
+pub mod audition;
 mod text;
 use crate::{digest, label::LineMetrics, path::Path, sfnt, web::codes};
 use serde::{Deserialize, Serialize};

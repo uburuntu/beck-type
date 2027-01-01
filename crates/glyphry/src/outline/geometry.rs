@@ -19,6 +19,45 @@ pub(crate) struct Drawing {
     pub paths: Vec<BezPath>,
 }
 
+/// Measure in local SVG coordinates at both the raw and final ink stages.
+pub(super) fn excess(page: Page, width: u16, ink: kurbo::Rect) -> Vec<(&'static str, f64)> {
+    let top = f64::from(page.top);
+    [
+        ("top", top - ink.y0),
+        ("bottom", ink.y1 - top - f64::from(page.height)),
+        ("left", -ink.x0),
+        ("right", ink.x1 - f64::from(width)),
+    ]
+    .into_iter()
+    .filter(|(_, amount)| *amount > 1e-6)
+    .collect()
+}
+
+pub(super) fn check_bounds(page: Page, width: u16, paths: &[BezPath]) -> Result<(), String> {
+    let Some(b) = paths
+        .iter()
+        .map(Shape::bounding_box)
+        .reduce(|a, b| a.union(b))
+    else {
+        return Ok(());
+    };
+    let base = f64::from(page.baseline);
+    let ink = kurbo::Rect::new(b.x0, base - b.y1, b.x1, base - b.y0);
+    let outside = excess(page, width, ink);
+    if outside.is_empty() {
+        return Ok(());
+    }
+    let sides = outside
+        .iter()
+        .map(|(side, amount)| format!("{side} by {amount:.6}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    Err(format!(
+        "ink extends outside the SVG page ({sides} units). Check local x {:.2} to {:.2}, y {:.2} to {:.2} and advance {width}",
+        ink.x0, ink.x1, ink.y0, ink.y1
+    ))
+}
+
 pub(super) fn round(p: Point) -> Coord {
     [(p.x + 0.5).floor() as i16, (p.y + 0.5).floor() as i16]
 }
@@ -237,16 +276,8 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
     if before != after {
         return Err("contour nesting changed after rounding".into());
     }
+    check_bounds(*page, width, &exact)?;
     for (i, info) in before.into_iter().enumerate() {
-        let bounds = exact[i].bounding_box();
-        let top = f64::from(page.baseline) - f64::from(page.top);
-        if bounds.x0 < -1e-6
-            || bounds.x1 > f64::from(width) + 1e-6
-            || bounds.y0 < top - f64::from(page.height) - 1e-6
-            || bounds.y1 > top + 1e-6
-        {
-            return Err("ink extends outside the SVG page".into());
-        }
         if info.reverse {
             pens[i] = reverse(&pens[i]);
             paths[i] = outline(&pens[i]);

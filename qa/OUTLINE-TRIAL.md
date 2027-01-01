@@ -22,6 +22,8 @@ The artist could reopen a private TTF but could not deliver a web kit for origin
 
 Test a new, owner-authorized fixture separately from the [existing OFL route](../WEB.md). A draft should stay private until its owner supplies attribution, terms and an explicit approval for the intended use. Reopen an approved kit and compare the TTF, WOFF2, CSS and notices. Reject missing terms, stale approval after a source change and attempts to override a licensed input’s notices. Keep the last good kit intact.
 
+The [local fixture](../outlines/owner/replay.py) now exercises [owner review](../WEB.md#owner-approved-original-outlines) on static and variable designs. It simulates an owner for a generated test fixture. The original artist’s work remains private.
+
 ## Regression cases for the next pass
 
 The following synthetic tests isolate reported problems. They are proposed checks for the toolkit. The original sheets and project content stay private.

@@ -74,7 +74,7 @@ pub(super) fn check(
             .ok_or_else(|| format!("missing U+{:04X} after export", c as u32))?;
         let advance = check_glyph(&face, c, id)?;
         if paths(&face, id) != d.paths
-            || advance != d.width
+            || advance != if design.attached(c) { 0 } else { d.width }
             || face.glyph_hor_side_bearing(id) != Some(d.left)
         {
             return Err(format!(
@@ -102,5 +102,5 @@ pub(super) fn check(
             }
         }
     }
-    Ok(())
+    super::attachment::verify(design, drawings, bytes)
 }

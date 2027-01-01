@@ -11,7 +11,8 @@ class GlyphryError(RuntimeError):
     def __init__(self, status, report):
         self.status = status
         self.report = report
-        super().__init__(report.get("error", "comparison did not match"))
+        fallback = "incomplete sketch" if report.get("complete") is False else "comparison did not match"
+        super().__init__(report.get("error", fallback))
 
 
 def invoke(command: str, *args: str | PathLike[str], binary: str | PathLike[str] = "glyphry") -> dict | list[dict]:

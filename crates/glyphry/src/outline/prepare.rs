@@ -5,7 +5,7 @@ pub use board::{Board, board};
 mod parts;
 mod shapes;
 mod sheet;
-pub(super) use sheet::PageCache;
+pub(super) use sheet::{PageCache, TrialPanel};
 pub use sheet::{Panel, sheet};
 mod unite;
 use super::{

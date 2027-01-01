@@ -406,3 +406,37 @@ fn require_a_unique_local_target_and_bound_the_painted_page() {
     body += common;
     assert!(paint(&body, None).is_err());
 }
+
+#[test]
+fn two_strokes_sharing_an_edge_with_a_third_cutting_object() {
+    use kurbo::Shape;
+    let strokes = r#"<g fill="none" stroke="black" stroke-width="100">
+      <path d="M100 60V600"/><path d="M200 60V600"/></g>"#;
+    let cut =
+        |x| format!(r#"{strokes}<rect fill="white" x="{x}" y="200" width="60" height="80"/>"#);
+    let ink = |body: &str| {
+        let page = paint(body, Some("white")).unwrap();
+        super::svg::parse(&PAGE, &page.svg).unwrap().paths
+    };
+    let original = ink(strokes);
+    assert_eq!(original.len(), 1);
+    assert_eq!(ink(&cut(320)), original);
+    let punched = ink(&cut(120));
+    assert_eq!(punched.len(), 2);
+    assert_eq!(
+        punched
+            .iter()
+            .map(|p| p.winding((150., 460.).into()))
+            .sum::<i32>(),
+        0
+    );
+    let collapsed = format!(r#"{strokes}<path fill="white" d="M120 200H120.000000001V201H120Z"/>"#);
+    let error = paint(&collapsed, Some("white")).err().unwrap();
+    assert!(
+        error.contains("object 3")
+            && error.contains("cutout")
+            && error.contains("new object")
+            && error.contains("collapsed"),
+        "{error}"
+    );
+}

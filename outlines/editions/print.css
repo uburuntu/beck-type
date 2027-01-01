@@ -1,0 +1,38 @@
+@page { size: letter; margin: 0 }
+* { box-sizing: border-box }
+body { margin: 0; background: #dfded8; color: #222319; print-color-adjust: exact }
+section {
+    margin: 0 auto;
+    width: 816px;
+    height: 1056px;
+    padding: 45px 48px;
+    break-after: page;
+    text-rendering: geometricPrecision;
+    font-kerning: normal;
+    font-synthesis: none;
+}
+span { display: block; white-space: pre; width: max-content }
+header, footer, .line { display: flex; align-items: center; justify-content: space-between }
+.coffee { background: #f6f1e5; font-family: Crema }
+header { font-size: 22px; border-bottom: 1px solid; padding-bottom: 10px }
+footer { font-size: 18px; border-top: 1px solid; padding-top: 10px }
+main { display: grid; grid-template-columns: 1fr 1fr; margin: 27px 0; gap: 20px }
+.coffee article {
+    background: var(--stock); color: var(--ink);
+    text-align: center; height: 407px; padding: 19px 25px;
+}
+.coffee .line { font-size: 19px; letter-spacing: 1px }
+.coffee .line:last-child { border-top: 1px solid; padding-top: 10px; font-size: 22px }
+.coffee svg { display: block; margin: 5px 0; height: 213px; width: 300px }
+.coffee .name { width: 300px; margin-bottom: 24px }
+.coffee .name span { margin: auto }
+.name { font-size: var(--size); line-height: 1.16 }
+.journal { background: #f6f5ee; font-family: Lintel; color: #19282d }
+.journal header { font-size: 31px; border-bottom: 3px solid }
+.journal main { column-gap: 40px; row-gap: 24px }
+.journal article { height: 186px; width: 340px }
+.journal svg { display: block; width: 340px; height: 135px }
+.journal .line { margin-top: 6px }
+.journal .line > span { font-size: 25px; color: #b13519; padding-right: 9px }
+.journal .name { width: 280px }
+@media screen { section + section { margin-top: 20px } }

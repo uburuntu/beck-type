@@ -1,5 +1,7 @@
 # Deliver one web face
 
+For original Glyphry outlines, see [the owner review](#owner-approved-original-outlines).
+
 Build `cargo build --locked`, then `uv sync --locked`. Activate the
 environment in each shell so isolated python3 sees FontTools, uharfbuzz and Brotli.
 
@@ -254,3 +256,47 @@ that the selected font provides it.
 `python3 meridian/profiles.py`. It checks the decoded fonts at weights
 400, 500 and 600, including code operators, localized forms, individual
 marks and stacked accents.
+
+## Owner-approved original outlines
+
+Use this separate route only for original private Glyphry outline projects
+with the standard draft notice. It accepts neither an arbitrary TTF nor an
+adaptation of an OFL font. It never changes RIGHTS.txt, the project TTF or
+the existing OFL recipe. No command publishes a file.
+
+1. The owner supplies a JSON object with three strings. Use `attribution`
+   for the full credit or copyright line, `intended_use` for the specific
+   site or deployment and `terms` for the complete terms. They must cover
+   building and retaining the private TTF and embedding the full WOFF2
+   for that use. Use line feeds inside the terms only.
+2. Run `glyphry web-review regular terms.json > review.json`. To review a
+   variable family add `--bold bold` and optionally `--tnum` before
+   redirecting. This compiles from the SVG sources and writes no kit.
+3. Have the owner inspect the design, terms and use. The review records
+   the exact input fingerprints and five output digests. It starts with
+   `approved` set to false. When the owner approves that exact review,
+   have them or their authorized representative return a copy with only
+   `approved` changed to true. Keep it as a separate approval.json.
+4. Run `glyphry web-original regular approval.json new-kit`. Repeat
+   `--bold bold` for the variable face. The exporter rebuilds and checks
+   all five outputs before installing into a fresh directory.
+5. Run `glyphry web-check new-kit --approval approval.json` and inspect
+   `new-kit/web/index.html` locally. Keep approval.json and base.ttf
+   private. Keep font.css, font.woff2 and TERMS.txt together. Respect
+   the recorded terms. Deployment is a separate decision.
+
+A revised SVG, changed terms or a toolchain that changes any output
+requires another review. Without a separate approval, web-check checks
+only the kit's internal consistency. Neither check can establish identity,
+authority or legal sufficiency. Keep the owner's record independently.
+
+[The test fixture](outlines/owner/replay.py) simulates the decision on
+generated geometric shapes only. It compares static and variable output,
+including CSS, notices, names, advances and rendered browser selections.
+It also exercises a stale source, an edited scope, a licensed input,
+a swapped approval, a stray file and five changed outputs. Use the
+typography job's dependencies and a fresh directory to repeat it.
+
+```sh
+python3 -B outlines/owner/replay.py /tmp/local-owner-trial
+```

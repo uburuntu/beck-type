@@ -1,0 +1,28 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>@NAME@ | Weight study</title>
+<style>
+@STATIC@
+@font-face{font-family:Study;src:url(data:font/ttf;base64,@FONT@);font-weight:400 700}
+*{box-sizing:border-box}body{background:#f5f2e9;color:#172c28;margin:0;font:15px system-ui}
+header,section{padding:1.25rem 4vw}header{display:flex;flex-wrap:wrap;gap:1rem 2rem;align-items:center;background:#172c28;color:#fff;position:sticky;top:0}
+input{accent-color:#ff9966;vertical-align:middle}output{display:inline-block;min-width:3ch;font-variant-numeric:tabular-nums}
+section{border-bottom:1px solid #b6c1b7;overflow:auto}small{display:block;font-weight:600;letter-spacing:.12em;margin-bottom:.4rem}
+section div{font:var(--weight,550) clamp(32px,6vw,86px)/1.13 Study;white-space:pre;font-synthesis:none}
+body:has(#static:checked) #stack section div{font-family:Static}
+body:has(#digits:checked) section div{font-variant-numeric:tabular-nums}
+#stack section div{font-size:clamp(24px,4.25vw,64px)}#stack{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,34rem),1fr))}
+@media print{header{position:static}section{break-inside:avoid}}
+</style>
+<header><b>@NAME@ &nbsp; / &nbsp; Private proof</b>
+<label>Weight <input id=weight type=range min=400 max=700 value=550> <output id=value>550</output></label>
+@DIGITS@ <label><input id=static type=checkbox checked> Static cuts below</label> <a style="color:inherit" href="@NOTICE@">@NOTICE@</a></header>
+<section id=focus>@ROWS@</section><main id=stack></main>
+<script>
+const slider=document.querySelector('#weight'), sample=document.querySelector('#focus')
+slider.oninput=()=>{sample.style.setProperty('--weight',slider.value);document.querySelector('#value').value=slider.value}
+for(const [w,name] of [[400,'REGULAR'],[500,'MEDIUM'],[600,'SEMIBOLD'],[700,'BOLD']]){
+ const cut=sample.cloneNode(true), label=document.createElement('small')
+ cut.removeAttribute('id');cut.style.setProperty('--weight',w);label.textContent=w+' / '+name;cut.prepend(label)
+ document.querySelector('#stack').append(cut)
+}
+</script>

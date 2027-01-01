@@ -44,6 +44,104 @@ metrics and an overlay of the compiled versions.
 
 [![A shared detail changed in twelve drawings while the heart in О stayed in place](bobbin/review.png)](bobbin/)
 
+## Sketch a sheet
+
+For a PNG you can read immediately, try the two-letter example from
+`glyphry sheet --help`. Save its SVG as `lamps.svg` and run
+
+```sh
+glyphry init lamps Lamps --outline --empty
+echo '["LIL","ILL"]' > words.json
+glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --sizes 24,64
+```
+
+Edit the SVG and repeat the last command. Only `--refresh` can replace
+a previous sketch PNG. Use `--proof new.png` for a separate image.
+The report distinguishes failures during resolution, painting, geometry
+checks, fitting the page and shaping pairs. Inspect the local panel line,
+crossed sides, excess in font units and the actual shaping runs. Invalid
+drawings have red cells. A failed candidate returns status 1, leaves the
+project alone and writes no patch. A fatal sheet or file error returns
+a diagnostic on stderr and leaves any old image in place.
+
+Use `--hide spot` to compare against a second line with references to
+`#spot` removed. Repeat for other shared details. Both lines keep the same
+positions. Check `image.blank_without_parts` when a detail forms an entire
+glyph. Use `--cutout white` if white erases ink. Look at the JSON for
+sample coverage and clipping. A plus sign marks a line cut short at the
+right edge. The PNG contains up to twelve samples. All supplied lines
+are checked, including ones beyond the image. Keep private samples and
+proofs local. The TTF contours are drawn without platform hinting.
+
+The [Drowse trial](drowse/) shows what to do with a raised lower bar.
+When the font has at least two measurable bars in ШЩЦ or шщц, compare
+their signed heights in the proof. A spread greater than 2.5% of cap
+height prompts a review. The heuristic needs a straight underside near
+the baseline spanning at least 32% of the drawing’s ink width. A curved
+or angled bar may be absent. Intentional offsets remain valid.
+
+When the drawing is ready, add `--patch first.json` to the sketch command.
+Review the candidate with `glyphry sheet lamps first.json --proof first.html`
+and use `glyphry apply lamps first.json` to accept. `candidate_sha256` is
+the expected font digest. For the next revision, include `--from before.svg`
+as in the [sheet workflow](#several-letters-on-one-sheet). Inspect an
+accepted project with `glyphry sketch lamps --proof current.png` or any
+existing outline proposal with `glyphry sketch lamps --review edit.json
+--proof pending.png`. Both accept the same samples and sizes.
+
+## Set sidebearings
+
+Try the first sheet in an empty project. After a clean sketch, give
+the straight letters a target gap and inspect the apertures and round
+forms. Write exact exceptions in units or keep an entire drawing
+fixed using the full group name and `[null,null]`.
+
+```sh
+echo '{"L":[null,28],"ж":[null,null]}' > sides.json
+glyphry bearings type draft.svg --target 120 --set sides.json --tabular 0123456789 --sheet fitted.svg --proof fit.png --samples words.json --patch first.json
+```
+
+The fitted sheet has new advance values and local translations. It keeps
+shared definitions, comments and board positions. A fresh build checks
+every contour against the expected translation. Inspect the comparison
+before applying `first.json`. Use `fitted.svg` as the next master.
+See `glyphry bearings --help` for rounding and opt-outs.
+
+## Draw for a range of sizes
+
+When one detail works in a title but disappears at reading size, try
+[a pair of optical masters](drowse/#one-design-at-two-extremes).
+Use `glyphry sizes text display family --samples words.json` to check
+the interpolation and compare the cuts in `family/sizes.html`. Use
+`glyphry weights` for [a weight axis](stave/) instead. Both commands
+leave the input drawings alone and include a separate UFO fork.
+
+## Ask for optical spacing
+
+Once the advances look right in straight and round controls, try words.
+[The Drowse samples](drowse/spacing.json) include a protected price.
+See `glyphry optical --help` for the measurements, limits and controls.
+
+```sh
+glyphry optical type --samples spacing.json --proof fit.png --patch fit.json
+glyphry spacing type fit.json --samples spacing.json review.html
+glyphry clearance type fit.json --samples spacing.json --proof gaps.svg
+```
+
+Read each OLD line above NEW. Enlarge a pair in the offline editor.
+Try a different target, discard individual edits or keep the source
+unchanged. Only run `apply` with the version you approve. An empty
+result has no patch. `--all-pairs` also tries unseen combinations.
+Inspect the JSON for skipped pairs and any truncated results.
+
+## Combine marks on the baseline
+
+Use `glyphry attach --help` for a conditional proposal with zero-advance
+marks. The [Crema extension](editions/languages/#check-genuine-mark-attachment)
+places a circumflex and acute on x without a precomposed glyph.
+The stack must fit the base advance and the line. Compare with the
+OpenType features off and on, then reopen the approved source.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)
@@ -122,8 +220,11 @@ glyphry board shop letters.svg --cutout white --proof guides.html
 A flat capital begins at y=15 and ends at y=700. A descender can go
 170 units further down. The board resolves shared SVG parts and paints
 the layers without compiling a font. Filter by part or by page overflow
-and save that selection as an SVG for review. Bounds include ink that
-a cutout may erase. After applying a sheet, `glyphry board shop` checks
+and save that selection as an SVG for review. Arrows mark each crossed edge. Inspect the drawing or read the
+panel’s `excess` in font units, measured before cutouts. Move the
+artwork inside the group for a left overhang, or check the advance
+for a right overhang. Moving the panel on the sheet has no effect.
+Final checks measure the remaining silhouette after subtraction. After applying a sheet, `glyphry board shop` checks
 the accepted master. Use `glyphry sheet shop --proof names.html` to try
 the actual font, including independent redraws, kerning and accents.
 

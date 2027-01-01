@@ -1,0 +1,155 @@
+# Two editions
+
+**Crema** is a warm, sloped pen for monthly coffee labels. **Lintel**
+uses a narrower, higher-contrast nib for an architecture journal. Try
+them at 22 and 54 px. Both are original private studies. The drawing
+program reuses Drowse’s capital skeletons, aligns the Cyrillic bars and
+uses FontTools pens for the new proportions. Lintel has its own a, I,
+R, M, G, З and several lowercase forms. Both include the full English
+and Russian alphabets in both cases, figures and practical punctuation.
+
+## Try a direction
+
+Run these from this folder with a release build on PATH and the
+[workflow dependencies](../../.github/workflows/glyphry.yml) available.
+
+```sh
+glyphry init type Crema --outline --empty --page -245 990 --space 246
+python3 -B draw.py Crema > draft.svg
+glyphry sketch type draft.svg --samples words.json --cutout white --hide flick --tabular 0123456789 --proof draft.png
+glyphry bearings type draft.svg --target 120 --set Crema.json --cutout white --tabular 0123456789 --samples words.json --sheet fitted.svg --proof sides.png --patch fit.json
+```
+
+The first Lintel drawing had three broken panels at curved ends in
+Л, л and у. Its thin terminal dots were hard to see. I rounded those
+three caps, squared the other flat ends to reach the baseline and
+deepened i and j dots. The corrected sheet and Crema both have 132
+panels, 149 drawings counted by character and a separate space.
+The fitted version changes 100 groups in each design. Inspect the
+straight and round controls. Both sets keep the carved ж fixed.
+
+After approving the sides, compare spacing at the intended sizes.
+Use 96 units for Lintel and 120 for Crema. Inspect the report and
+words before accepting anything. The full sweep is for this study.
+Use a much smaller limit or specific words for a first review.
+
+```sh
+glyphry apply type fit.json
+glyphry optical type --samples words.json --target 120 --threshold 32 --min-gap 44 --all-pairs --limit 8192 --sizes 22,54 --proof fit.png --patch proposed.json
+glyphry spacing type proposed.json --samples words.json review.html
+```
+
+The fitted slanted H has physical sides of about 60 each. At equal
+heights the gap in HH is almost 147. Calibrating from those stems
+suggested thousands of extra changes. I kept the original targets
+and raised the threshold after seeing the training labels.
+
+## Replay from scratch
+
+```sh
+python3 -B replay.py /path/to/new-folder
+```
+
+Open each private `en.html` and `ru.html` locally. The file includes
+the fonts. Keep it with the project. The [review protocol](../../qa/TYPE-DESIGN.md#reading-sheets)
+distinguishes reader feedback from a scripted interface check.
+
+In order, the inputs are the fitted advances alone, the optical proposal,
+a manually adjusted control and the nearest-gap control. The manual values
+are choices by the implementing agent after looking at training proofs.
+The comparison uses the same outlines and advances throughout. Both
+automatic passes use a 32-unit threshold and a 44-unit minimum on edited
+pairs. The nearest-gap pass aims for 44 even on straight-sided letters.
+No eligible pair was truncated. Every edited pair was checked again
+after approval.
+
+| Face | Treatment | Edits | Changed EN / RU words | Median nearest gap EN / RU | Gaps over 150 | Gaps under 44 |
+|---|---|---:|---:|---:|---:|---:|
+| Crema | Initial | 0 | 0 / 0 | 96.93 / 95.03 | 48 | 7 |
+| Crema | Optical | 1,192 | 61 / 59 | 92.22 / 84.37 | 0 | 4 |
+| Crema | Manual | 58 | 39 / 22 | 95.85 / 93.80 | 28 | 7 |
+| Crema | Nearest | 5,802 | 100 / 100 | 44.73 / 44.65 | 0 | 7 |
+| Lintel | Initial | 0 | 0 / 0 | 77.32 / 76.26 | 33 | 21 |
+| Lintel | Optical | 1,399 | 62 / 49 | 72.42 / 70.24 | 0 | 21 |
+| Lintel | Manual | 58 | 40 / 22 | 76.00 / 76.00 | 10 | 21 |
+| Lintel | Nearest | 3,395 | 95 / 94 | 44.51 / 44.62 | 0 | 21 |
+
+The [100 English](en.txt) and [100 Russian](ru.txt) words were set
+aside from the fitting labels and read after freezing all eight exports.
+All remain regression copy. Counts describe occurrences of adjacent
+letters. 150 is a descriptive cutoff for large holes in this study.
+Neither cutoff establishes a universal ideal. There were no contacts.
+Crema kept more air in the rounded letters under the optical proposal
+than under the nearest-only treatment. Both proposals removed the large
+holes. The under-44 cases were already close at their original advances.
+
+On Linux, HarfBuzz via uharfbuzz matched every SDK advance. Chromium
+151.0.7922.34 selected the expected embedded family on 3,200 lines
+at two sizes. The largest discrepancy was under 0.016 CSS px.
+See `results.json`, the audit files and the two-size PNG proofs after
+replay. These observations do not establish preference or transcription.
+
+## A second pass for narrow gaps
+
+An additional copy of each optical version tested `--open-tight` with
+a 44-unit minimum. This kept the four treatments above frozen.
+Each pass moved only previously unset pairs, outward. Crema needed 57
+and Lintel 309. Both all-pair checks then reported zero concerns over
+15,337 combinations per face. Repeating the operation offered no changes.
+The complete scan includes unsampled letters and punctuation. The counts
+in the table above cover occurrences in the 200 words.
+
+## What survived
+
+A clean handoff reproduced both optical versions byte for byte. Opening
+the lowercase counters and softening a shared flick in Crema exposed
+a tiny contour near x=76, y=605 in л. One short straight lead-in fixed
+it. The proof kept the other 131 panels visible. All 58 requested
+lowercase mappings changed. The notched ж, figures, uppercase, advances
+and 1,192 pairs survived. Lintel got a broader foot on page number 1,
+preserving all advances and 1,399 pairs. A conflicting edit in ж
+blocked both stale patches. This was a single-agent technical trial.
+A new editor and independent readers are still needed.
+
+## Fit a label or a column
+
+After the replay, run the following on the **same** folder.
+
+```sh
+python3 -B frame.py /path/to/new-folder
+```
+
+This uses the reopened revisions. Sixteen new roastery names must fit a
+300 px label and sixteen journal captions have 280 px. The reference
+is the [vendored Inter](../../vendor/inter/) at its default weight.
+Each pair is shown at equal outline height of x. Open the private
+`frames/*-en.html` or `*-ru.html` files locally. Expose the key to see
+which rows cross the rule.
+
+| Revision | Starting size | Height of x | Overflows | Inter overflows | Largest setting EN / RU |
+|---|---:|---:|---:|---:|---:|
+| Crema | 48 px | 23.708 px | 6 | 3 | 43 / 44 px |
+| Lintel | 32 px | 15.136 px | 0 | 1 | 35 / 38 px |
+
+Chromium agreed on all 64 fit decisions with a maximum width difference
+below 0.08 px locally. We tested each language and font at the suggested
+size and one pixel higher. Every increase pushed a line over the rule.
+Use 43 px for both Crema editions and 35 px for both Lintel editions to
+keep the setting consistent. These limits depend on the copy. The trial
+measures fit, leaving perceived size and legibility to reviewers.
+
+## Typeset the editions
+
+Run `python3 -B print.py /path/to/new-folder` after frame.py. Inspect
+the HTML or PDFs in print/. Keep them local. Each uses the smaller
+of the two language limits for the whole series. The sixteen labels
+use four original illustrations. The two journal indexes use one
+architectural study per caption.
+
+Chromium selected the intended custom font for 96 label elements and
+40 journal elements. Each text box stayed inside its container. All
+sixteen prices occupied the same width. With Poppler, `pdffonts` showed
+one embedded TrueType subset per publication. I inspected the four
+Crema pages and two Lintel pages with `pdftoppm -png -scale-to 900`.
+These are synthetic print proofs. Physical printing, language review
+and the decision to keep either design remain open.

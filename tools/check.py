@@ -157,6 +157,10 @@ def check_sheet(prefix, tmp):
     first = guide.split("# Draw a sheet\n", 1)[1].split("<svg", 1)[1].split("</svg>", 1)[0]
     master = tmp / "master.svg"
     master.write_text("<svg" + first + "</svg>")
+    fitted = tmp / "fitted.svg"
+    sides = json.loads(run(*prefix, "bearings", project, master, "--target", "125",
+                           "--sheet", fitted, "--proof", tmp / "fit.png", capture=True))
+    assert sides["adjusted"] > 0
     board = tmp / "board.html"
     layout = json.loads(run(*prefix, "board", project, master, "--proof", board, capture=True))
     assert layout["suggested_page"] == [-120, 870] and layout["space"] == 247
@@ -175,6 +179,12 @@ def check_sheet(prefix, tmp):
     samples.write_text('["ILL","LIL"]')
     report = json.loads(run(*prefix, "sheet", project, patch, "--samples", samples,
                             "--proof", proof, capture=True))
+    sketch = tmp / "lamps.png"
+    fresh = tmp / "from-sketch.patch"
+    draft = json.loads(run(*prefix, "sketch", project, master, "--from", before, "--samples", samples,
+                           "--proof", sketch, "--patch", fresh, capture=True))
+    assert draft["complete"] and draft["candidate_sha256"] == report["sha256"]
+    assert json.loads(fresh.read_bytes()) == json.loads(patch.read_bytes())
     assert report["original_sha256"] == result["sha256"]
     assert [r["group"] for r in report["groups"]] == ["IІ", "L"]
     assert all(r["parts"] == ["stem"] and r["change"] == "redrawn" for r in report["groups"])
@@ -184,8 +194,12 @@ def check_sheet(prefix, tmp):
     scan = json.loads(run(*prefix, "clearance", project, "--all-pairs", "--min-gap", "25",
                           "--proof", gaps, capture=True))
     assert scan["coverage"]["checked"] == 5
-    return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
-            scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
+    changes = tmp / "advice.patch"
+    proposal = json.loads(run(*prefix, "optical", project, "--samples", samples,
+                              "--target", "180", "--patch", changes, capture=True))
+    assert proposal["proposed"] > 0
+    return (json.loads(patch.read_bytes()), layout, board.read_bytes(), sides, fitted.read_bytes(), report, proof.read_bytes(),
+            draft, sketch.read_bytes(), proposal, changes.read_bytes(), scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
 
 
 def check_icons(prefix, tmp):
@@ -239,6 +253,12 @@ def check_edits(binary):
             matches = json.loads(run(*prefix, "compare-text", curves / "Flare.ttf",
                                      candidate / "Flare.ttf", "--samples", labels, capture=True))
             assert matches["matches"] and matches["checked"] == 2
+            trial_page = Path(tmp) / "reading.html"
+            identical = json.loads(run(*prefix, "audition", curves / "Flare.ttf",
+                                       candidate / "Flare.ttf", "--samples", labels,
+                                       "--proof", trial_page, capture=True))
+            assert not identical["different"] and trial_page.is_file()
+            assert identical["groups"] == [[[1, 2]], [[1, 2]]]
             assert (candidate / trial["file"]).read_bytes() == outline[1]
             family = Path(tmp) / "family"
             run(*prefix, "init", family, "Harbor", "--styles", "Regular,Bold")

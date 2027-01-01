@@ -35,7 +35,7 @@ fn alternatives(cluster: &str, mapped: &BTreeSet<char>, gap: &mut Value) {
     }
 }
 
-pub(super) fn check(
+pub(in crate::outline) fn check(
     font: &[u8],
     mapped: impl Iterator<Item = char>,
     forms: &composition::Forms,

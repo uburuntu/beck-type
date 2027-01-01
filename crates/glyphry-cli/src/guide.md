@@ -4,6 +4,7 @@ Run glyphry doctor to check your setup. For a shorter walkthrough, use
 the help for your task.
 
     glyphry studio --help     # Draw a pixel font
+    glyphry sketch --help     # Turn a sheet into a PNG in one pass
     glyphry sheet --help      # Draw letters together in SVG
     glyphry icons --help      # Edit named icons
     glyphry redraw --help     # Change a licensed drawing
@@ -149,9 +150,52 @@ may join tabular via --tabular. These must all share the existing fixed
 width if any. Keep them out of kerning pairs. Inspect locked pairs in
 spacing and redraw the SVG to change the ink inside its advance.
 
+# Sketch a sheet
+
+Run glyphry sheet --help for the lamps.svg example. With your Python
+environment active, try this loop. Keep iterating on the same master.
+
+    glyphry init lamps Lamps --outline --empty
+    echo '["LIL","ILL"]' > words.json
+    glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --sizes 24,64
+
+Open desk.png. The PNG shows the shaped words at the requested sizes,
+then the alphabet with hex Unicode labels. Red cells mark failed groups.
+A + at the right marks a truncated sample. The report checks every line
+and names the first 12 or fewer that fit in the PNG by number. Pass
+--samples - to read the JSON list from stdin. Keep the image private.
+
+Use --proof to create a new image. Only --refresh can replace a previous
+sketch PNG. Add --hide PART to compare the words without uses of a local
+SVG definition. Repeat it for multiple parts. Both lines use the same
+glyph positions. Check image.blank_without_parts for lost punctuation.
+
+Add --patch NEW.json when you want to keep the proposal. As with
+propose --sheet, add --cutout white for erasers, --tabular 0123456789
+for new fixed digits, --kern FILE for pair edits, and --from BEFORE.svg
+on revisions. Combine those options with either output mode.
+
+    glyphry sketch lamps lamps.svg --refresh desk.png --samples words.json --patch first.json
+    glyphry apply lamps first.json
+    glyphry redraw lamps --sheet before.svg
+    glyphry sketch lamps --proof accepted.png --samples words.json
+
+For a later edit, copy before.svg to next.svg, edit next.svg and run
+
+    glyphry sketch lamps next.svg --from before.svg --refresh desk.png --samples words.json --patch next.json
+    glyphry sketch lamps --review next.json --proof check.png --samples words.json
+
+A local drawing, pair or proposal error returns status 1 with JSON on
+stdout and an incomplete PNG. Fix the listed issues together. There is
+no patch on failure. A malformed sheet or an ambiguous group can stop
+the whole pass with an error on stderr and no refreshed image. Missing
+sample coverage is reported separately from proposal validity. Check
+samples.supported before deciding to apply.
+
 # Draw a sheet
 
-To keep several glyphs on one editable master, save this as lamps.svg.
+For one PNG per edit, see glyphry sketch --help. To keep several
+glyphs on one editable master, save this as lamps.svg.
 
     <svg xmlns="http://www.w3.org/2000/svg">
       <defs>
@@ -343,6 +387,185 @@ source_sha256 in a "before" field beside "code" in its list entry. A stale
 list cannot silently undo a later edit. For an older unnamed icon, first
 supply its exact accepted flat page or the original layers that reproduce
 that page byte for byte. The points and advance must match as well.
+
+# Place combining marks
+
+For an original outline, draw each nonspacing mark in its own positive
+width SVG panel. A numeric entity such as data-chars="&#x0302;" gives
+the circumflex a readable key. Use normal page coordinates for drawing.
+Give the attachment positions in font units, y up from the baseline.
+
+    glyphry propose type --sheet extended.svg --from old.svg > art.json
+    glyphry attach type positions.json --review art.json > fitted.json
+    glyphry sketch type --review fitted.json --samples stacks.json --proof check.png
+
+A minimal positions.json can put a circumflex on x and an acute on top.
+
+    [{"mark":"\u0302","anchor":[150,240],"on":"x","at":[260,551]},
+     {"mark":"\u0301","anchor":[120,240],"on":"\u0302","at":[150,450]}]
+
+The anchor is a point on the mark drawing. Move that point to at on
+the host. The host is either a Latin, Cyrillic or Greek base, or a mark
+already attached to one. See outlines/editions/languages/positions.json.
+A mark keeps one anchor across hosts. Keep it out of kerning and tabular
+groups. Only attached marks get zero advance in the exported font.
+
+Use --review for pending drawings. Omit it to revise an accepted set.
+Each list replaces all positions. An empty list removes them and restores
+the panel advances. The proposal must still pass preview and apply.
+
+Each declared chain must shape directly as one letter with up to two
+detached marks. A substituted precomposed form, contact, overhang or
+line overflow blocks that chain. Only the declared placements are
+checked. Inspect other spellings separately. To check a stack, compare
+
+    glyphry inspect type/Crema.ttf "x̂́"
+    glyphry inspect type/Crema.ttf "x̂́" --feature mark=0
+    glyphry inspect type/Crema.ttf "x̂́" --feature mkmk=0
+
+# Run a reading trial
+
+Give a reader unfamiliar names before showing the intended spelling.
+Use one to six trusted local fonts and a JSON array of up to 2048
+nonblank strings. Each may contain up to 128 characters. For example
+
+    glyphry audition first.ttf second.ttf --samples names.json --language ru --sizes 16,32,64 --proof private.html
+
+For faces with different proportions add --match-height x or another
+visible character. Glyphry scales each comparison to match that letter's
+ink height in the first font. Add --measure 300 for a fixed 300 CSS pixel
+slot. Scrolling keeps long lines readable. The key reveals actual sizes
+and overflows. Each font's fit reports a whole CSS size for the entire
+set, allowing left padding for overhangs. This estimate uses the shaped
+outlines and advances. Test the result in the target layout.
+
+The private HTML embeds your font files and text. Keep it local.
+Omit --proof for a JSON check alone. It lists font digests in input
+order and sample numbers starting at one. Use missing_direct to review
+raw characters missing from the cmap even when shaping succeeded.
+Missing shaped glyphs or blank visible text stop a trial.
+
+Look at same_ink. It groups distinct spellings that yield identical
+outline commands at the same relative positions in one font. Identical
+shapes can be deliberate or an effect of normalization. This check
+misses near matches and equivalent drawings with different commands.
+Check actual pixels in the intended renderer too.
+
+The browser shuffles lines independently for each word. Matching
+outlines with the same leading origin, advance and units per em share
+a vote. Disable grouping to inspect rendering or hinting differences.
+Use Differences only to skip unchanged samples. Give a reading or a
+note, choose a line or a tie and save the review before closing the
+page. A choice is a list of one-based font numbers, tie or null.
+The file includes row order, sizes and key exposure. Notes may contain
+private text. There is no upload or automatic scoring. The key hides
+names for a casual reading trial. Anyone with the page can inspect it.
+
+# Set sidebearings
+
+A sidebearing is the space between the outer edge of a drawing and
+the edge of its advance. Fit the first sheet in an empty outline
+project, after fixing any sketch errors and before kerning.
+
+    glyphry bearings type draft.svg --target 120 --sheet fitted.svg --samples words.json --proof fit.png --patch first.json
+    glyphry apply type first.json
+
+Use the second command only after review. The first writes a fresh
+editable master, a private before and after proof and an optional
+conditional patch. It leaves the input and accepted project alone.
+Keep fitted.svg for the next drawing pass. The SVG contains the
+translations and widths. No side file is needed to build the font.
+
+A target of 120 font units asks for 60 per optical side. This discounts
+deep gaps like the open side of an L. The target can be 40 to 500.
+Automatic fitting leaves about 20 units at an outer edge, ignores shifts
+below four units and skips figures, symbols and tabular groups.
+Use --tabular 0123456789 for aligned prices and --cutout white for white
+paint used as an eraser.
+
+For more control try --set sides.json with or without a target. Give
+both physical sidebearings in font units for each named group, using
+the exact data-chars key. A null keeps that side as drawn. For example
+
+    {"HН":[62,62],"OО":[45,45],"L":[null,28],"ж":[null,null]}
+
+Adjustments round to whole-unit translations. Check after in the
+report for actual sides. A contour change blocks the fit. Once you
+accept a sheet, advances are protected. Try optical for pair changes.
+
+# Optical spacing
+
+Start with sidebearings you like on H O n o and Н О п о. Use an
+accepted outline project. Try up to 64 short labels in the spacing
+format below, with one script per line. Keep samples and proofs private.
+
+    glyphry optical type --samples labels.json --proof fit.png --patch fit.json
+    glyphry spacing type fit.json --samples labels.json review.html
+
+Compare OLD and NEW at 24 and 64 px or use --sizes 18,36,72. The first
+12 labels can appear in the PNG. A red + marks clipping. Inspect
+profiles in the JSON for left and right sidebearings, mean interior
+white space and filled area. A zero interior can mean a solid stroke.
+The optical gap averages horizontal edge separation on 96 sections
+between baseline and cap height. Deep recesses count less. The nearest
+curve distance is an independent clearance check in font units.
+
+By default each pair follows the case and script of its first letter.
+The controls are HH, nn, НН, пп, ΗΗ and ηη, falling back to 14 percent
+of cap height. Set --reference OO or --target 110 to change the goal.
+To compare against distance alone try --minimum-only --min-gap 44.
+
+The minimum applies to edited pairs. Close neighbours under the change
+threshold can remain as drawn. After accepting a fit, scan it separately.
+
+    glyphry clearance type --all-pairs --min-gap 44
+    glyphry optical type --all-pairs --open-tight --min-gap 44 --limit 512 --patch open.json
+    glyphry clearance type open.json --all-pairs --min-gap 44
+
+This second proposal only increases separation. It includes single-unit
+corrections. Inspect deferred for edits beyond the limit. Joins, previous
+choices and other skipped pairs stay protected. Resolve deliberate contact
+or an existing value in the editor. A scan with zero unresolved concerns
+is stronger evidence than an empty proposal.
+
+Try a fit before accepting drawings with --review drawings.patch. OLD
+shows the pending version. NEW adds spacing. A successful patch includes
+the original proposal with its previous values and fingerprint. Existing
+and pending hand adjustments stay protected, including pending deletions.
+
+To extend exact values independently on each side, use --inherit sides.json.
+A right edge is used on the first letter of a pair. A left edge is used
+on the second. Each key names the donor. List the recipients together.
+
+    {"right":{"Г":"Ґ","С":"Є"},"left":{"С":"Є","с":"є"},"exclude":["Ґє"]}
+
+    glyphry optical type --review drawings.patch --inherit sides.json --min-gap 26 --samples words.json --proof pairs.png --patch combined.json
+
+A ГС adjustment can reach ҐС, ГЄ and ҐЄ. A rule for С on the left alone
+cannot change СТ. Give a recipient at most one donor per side. Keep the
+recipe with your artwork. It expands to explicit pairs, with no automatic
+link on later edits. Inspect blocked for conflicts with the minimum and
+skipped for existing values, joins, insufficient rows or protected copy.
+Change --limit when more than 64 adjustments are eligible.
+
+A new accent can intrude into an inherited gap. Inspect the original
+adjustment, relation, measured gap, closest points and any alternative
+in blocked. Use --adapt with --inherit to allow smaller reductions where
+the direct copy fails. Check alternatives for the changed values and
+suggestions for the actual patch. This never reverses a reduction into
+an increase. Use clearance on the proposal and review the affected words.
+
+Suggestions must clear --min-gap 36 or a stricter label minimum.
+Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
+labels and digits stay fixed. Use --all-pairs to include unsampled
+same-script letters. The report ranks sampled pairs first. --limit 64
+caps the patch. Limits range from 1 to 8192. The heuristic covers
+direct horizontal Latin, Cyrillic and Greek. Check words at actual
+sizes, especially close neighbours and decorations. It cannot judge
+legibility. Zero proposed changes means no patch file.
+
+Try changes in the editor, preview and apply the version you choose.
+A patch is tied to the source revision. Refit after changing any drawing.
 
 # Adjust pairs
 
@@ -842,3 +1065,129 @@ Only independent, unhinted glyphs are eligible. The tool rejects shared
 mappings, composites and their components, substitution outputs and
 unsupported rendering or point references. It leaves existing kerning
 and shape substitutions in place. Check the result in context.
+
+# Interpolate a family
+
+    glyphry sizes text display new-sizes --samples titles.json
+
+Draw a small text master at 12 pt and a display master at 72 pt.
+Use the same family, page, contour structure, mappings and pair keys.
+Glyphry builds a continuous opsz axis and Text, Subhead, Headline and
+Display cuts at 12, 24, 48 and 72 points. The default is Text. All four
+keep regular weight. Open sizes.html to match each size explicitly, try
+the browser’s automatic optical sizing or enlarge the cuts together.
+Use --tnum for tabular alternates. The same master checks apply to
+weight interpolation. Each export supports one axis.
+
+    glyphry weights regular bold new-family --samples titles.json --tnum
+
+Start with two different outline projects for the same family. Match the
+rights record, vertical settings, characters, tabular group, pair keys and
+order of mark rules. Advances, adjustments and anchor coordinates can vary.
+Draw corresponding contours in the same order with the same start points
+and commands. Use filled lines and quadratics for control over point count.
+A changed stroke expansion can break correspondence. Named icons are
+unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
+Use up to 32 mapped sample strings. Open weights.html offline. Move the
+slider and switch the lower proofs between static cuts and the variable.
+
+The new directory carries the source notice. Keep private drafts private.
+Check Regular, Medium, Semibold and Bold against Variable.ttf at 400, 500,
+600 and 700. The exporter also samples 475, 550 and 625. It checks contours,
+advances, kerning, mark positions and requested tabular digits. Review
+counter size, uneven joins and poor spacing yourself. Unsampled locations
+can still have problems. Use the variable or the static set for installation
+to avoid family name conflicts.
+
+Keep both Glyphry projects for another revision. Sources/Family.designspace
+and two UFOs are an independent editable fork containing the compiled
+quadratic shapes, advances, native kerning, anchors and figure alternates.
+They lose SVG construction, sharing and proposal history. Edit that fork
+in a UFO editor and rebuild with fontmake. Changes there do not flow back.
+
+# Original web kit
+
+For your original private SVG outline projects only. Keep licensed inputs
+on the OFL route. Ask the owner to supply attribution, intended_use and
+terms as three nonblank strings in terms.json. Use the complete terms
+for local TTF production and the intended WOFF2 use.
+
+    glyphry web-review regular terms.json > review.json
+
+For a variable face append --bold bold and optionally --tnum before the
+redirection. Give the exact record to the owner for review. It starts
+with approved set to false. Only the owner or an authorized representative
+should change that value to true, keeping everything else intact. Store
+their approved copy separately. This records a decision. Glyphry cannot
+verify authority or interpret legal terms.
+
+    glyphry web-original regular approval.json new-kit
+    glyphry web-check new-kit --approval approval.json
+
+Repeat --bold bold on web-original for a variable face. A new revision
+needs a fresh review. Keep the source project private and unchanged.
+Keep approval.json and base.ttf private too. Review web/ locally. It
+includes the complete web font, CSS, test page and TERMS.txt. Observe
+the stated scope and obtain separate permission before publishing.
+
+# Give repeated letters alternatives
+
+    glyphry repeat type O wink.svg Т folded.svg > faces.json
+    glyphry sketch type --review faces.json --samples words.json --proof wink.png
+    glyphry apply type faces.json
+    glyphry redraw type --repeat O second.svg
+    glyphry repeat type --remove O > plain.json
+
+Use a finished SVG page of the same width and height as the base. Use
+prepare --unite on overlapping strokes first. Pass --review PATCH last
+to combine a repeat with a pending proposal. The calt feature alternates
+every second copy in an uninterrupted run of the same letter, leaving
+the ordinary Unicode drawing and advance intact. Inspect the shaped
+sample lines with calt on and off. The report lists changed glyph indices
+starting at zero. An explicit --hide compares only the base artwork.
+
+Supported for static outline projects with Latin, Greek or Cyrillic
+letters without attachment rules. Adjusted pairs inherit kerning and are
+checked for new contact. Optical and clearance advice still measures base
+drawings. Inspect the final word at reading size. Keep the editable SVG
+alternates with outline.json in a standard pack. Use --feature calt=0
+with inspect or proof for a control.
+
+# Check detail at use size
+
+    glyphry detail type --letters AHMOT --sizes 16,24,32,48 --proof close.png
+    glyphry detail type --review edit.json --letters AHMOT --refresh close.png
+
+Omit --letters to check every group. Choose one to four sizes from
+8 to 128 pixels. The report includes all closed contours and repeat
+drawings. Inspect up to 48 groups in the PNG. Each row marks its weakest
+contour on the left and enlarges the actual unhinted pixels on the right.
+
+At each size the SDK tries four horizontal positions a quarter pixel
+apart with the baseline fixed. For each ink boundary or white counter,
+it measures how strongly at least one pixel carries that tone within
+the contour. Red means no pixel reached half coverage at one or more
+positions. Check svg_bounds in the source page and inspect the result
+in the actual application. Engines, hinting and device scales differ.
+This does not measure recognition, open apertures or fine strokes that
+share a contour with heavier ink.
+
+# Compare several SVG edits
+
+    glyphry sweep type choices --part nap --attribute stroke-width --values 20,25,32,38,44,50 --samples words.json --sizes 24,64
+
+Start with an accepted sheet. Pick an SVG id with --part or one exact
+panel with --group. The selected element and its descendants must
+contain exactly one explicit value of the chosen attribute. Use a
+plain numeric stroke-width, r, rx, ry, cx, cy, x, y, x1, y1, x2, y2,
+width or height. Try up to 12 whole values, six short labels and four
+sizes. To try the values on an edited copy, supply both --sheet ART.svg
+and --from BEFORE.svg. Keep the repertoire and advances unchanged.
+
+Open choices.png beside report.json. The first line is the accepted
+design. Each option shows the samples and counts missed pixel positions
+in the changed groups before and after. Inspect contour count changes
+even if misses decline. A counter could have closed completely. Invalid
+options get diagnostics. Review a valid option with sketch --review
+choices/03.json or edit choices/03.svg. Apply only one numbered proposal
+to this revision. No choice is applied automatically.

@@ -151,3 +151,29 @@ pub(super) fn append<'a>(
 
 #[cfg(test)]
 mod tests;
+
+/// Change a single field without reserializing unrelated artwork or metrics.
+pub(super) fn put(data: &[u8], key: &str, item: &impl serde::Serialize) -> Result<Vec<u8>, String> {
+    let mut text = String::from_utf8(data.to_vec()).map_err(|_| "expected UTF-8 outline.json")?;
+    let fields = object(&text)?;
+    let value = serde_json::to_string(item).unwrap();
+    if let Some(existing) = fields.get(key) {
+        let index = start(&text, existing);
+        text.replace_range(index..index + existing.get().len(), &value);
+    } else {
+        let newline = if text.contains("\r\n") {
+            "\r\n"
+        } else if text.contains('\n') {
+            "\n"
+        } else {
+            ""
+        };
+        let at = fields
+            .values()
+            .map(|v| start(&text, v) + v.get().len())
+            .max()
+            .ok_or("empty outline.json")?;
+        text.insert_str(at, &format!(",{newline}  \"{key}\": {value}"));
+    }
+    Ok(text.into_bytes())
+}

@@ -36,7 +36,14 @@ Keep this folder, including its manifest, artwork and notice.
 
 ## Keep shared details on an editable sheet
 
-Try `glyphry sheet --help` for a complete SVG example. Check a
+Try `glyphry sheet --help` for a complete SVG example. For a PNG with
+the alphabet and real words, put a JSON list of strings in words.json.
+Run `glyphry sketch . letters.svg --samples words.json --refresh desk.png`
+after each edit. Check `complete`, `issues` and sample coverage. Add
+`--patch first.json` when you want a proposal. See `glyphry sketch --help`
+for cutouts, decoration comparisons and revisions.
+
+Check a
 work in progress with `glyphry board . letters.svg --proof board.html`
 before building. To reserve more room for accents and descenders in
 a new project, start with `--outline --empty --page -200 950`. Use

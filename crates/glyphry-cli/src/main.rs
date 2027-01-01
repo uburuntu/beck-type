@@ -1,4 +1,6 @@
 //! Glyphry process interface.
+mod optical;
+mod sketch;
 use serde_json::{Value, json};
 use std::{env, fs, path::Path, process::ExitCode};
 
@@ -12,6 +14,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
   init NEW_DIR FAMILY --outline --empty [--page TOP BOTTOM] [--ascent HEIGHT] [--cap-height HEIGHT] [--space WIDTH]
   init NEW_DIR FAMILY --from FONT.ttf OFL.txt  Start from a static Regular
+  redraw DIR --repeat CHAR NEW.svg  Copy an accepted repeat drawing
   redraw DIR --sheet NEW.svg        Copy the accepted master artwork
   redraw DIR CHAR NEW.svg [--inkscape]  Open an outline or licensed drawing for revision
   init NEW_DIR FAMILY --styles Regular,Bold  Start a linked family
@@ -24,18 +27,36 @@ const HELP: &str = "Usage: glyphry COMMAND
   pack DIR NEW.html                Keep editable outline sources with an offline type tester
   pack DIR --source NEW.json       Save just the editable outline handoff
   unpack HANDOFF NEW_DIR           Restore from pack HTML or JSON and verify the rebuilt TTF
+  web-review DIR TERMS.json [--bold DIR] [--tnum]  Prepare unapproved original web terms
+  web-original DIR APPROVAL.json NEW_DIR [--bold DIR]  Build an owner-approved local kit
+  web-check KIT [--approval FILE]  Reopen an original web kit and check its contents
   web-plan RECIPE.json             Measure coverage, features and byte budgets
   web RECIPE.json NEW_DIR          Export a self-contained WOFF2 kit
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
+  sizes TEXT_DIR DISPLAY_DIR NEW_DIR [--samples FILE] [--tnum]  Interpolate optical sizes from 12 to 72 pt
+  weights REGULAR_DIR BOLD_DIR NEW_DIR [--samples FILE] [--tnum]  Export four cuts, variable font and editable UFOs
+  repeat DIR CHAR ALT.svg [CHAR ALT.svg ...] [--remove CHAR] [--review PATCH]  Alternate repeated letters
+  sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
+  detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
+  attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
+  audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  sketch DIR [--review PATCH.json] --proof NEW.png [--samples FILE] [--sizes 24,64]
+  sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART]
+  sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
   board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
   sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
   prepare DIR NEW_DIR FILE.svg ... --unite [--cutout COLOR]  Merge overlapping ink and strokes
+  bearings DIR ART.svg [--target N] [--set FILE] --sheet NEW.svg --proof NEW.png [--patch NEW.json]
+  bearings DIR ART.svg ... [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--tabular CHARS]
+  optical DIR [--samples LABELS.json] [--all-pairs] [--reference HH | --target N | --minimum-only | --open-tight]
+  optical DIR --inherit SIDES.json [--adapt] [--samples FILE] [--patch NEW.json] [--proof NEW.png]
+  optical DIR ... [--review PATCH.json] [--min-gap N] [--threshold N] [--limit N] [--proof NEW.png] [--sizes 24,64] [--patch NEW.json]
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
   clearance DIR [PATCH.json] --samples LABELS.json [--proof NEW.svg]  Locate touching or tightly spaced ink
   clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
@@ -131,6 +152,81 @@ fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
         .read_to_end(&mut data)
         .map_err(|_| "cannot read samples")?;
     Ok(data)
+}
+
+fn audition(args: &[&str]) -> Result<Value, String> {
+    use glyphry::compare::audition::{Frame, Options, framed};
+    let mut frame = Frame::default();
+    let files = args.iter().take_while(|s| !s.starts_with("--")).count();
+    if !(1..=6).contains(&files) {
+        return Err("choose one to six fonts".into());
+    }
+    let (input, flags) = args.split_at(files);
+    let (flags, extra) = flags.as_chunks::<2>();
+    if !extra.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    let mut samples = None;
+    let mut language = None;
+    let mut proof = None;
+    let mut sizes = vec![];
+    for &[key, value] in flags {
+        if value.starts_with("--") {
+            return Err("invalid_arguments".into());
+        }
+        match key {
+            "--match-height" if frame.match_height.is_none() => {
+                frame.match_height = Some(
+                    group(value)?
+                        .parse::<char>()
+                        .map_err(|_| "choose one height reference character")?,
+                )
+            }
+            "--measure" if frame.measure.is_none() => {
+                frame.measure = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| "choose a width in CSS pixels")?,
+                )
+            }
+            "--samples" if samples.is_none() => samples = Some(sample_bytes(value)?),
+            "--language" if language.is_none() => language = Some(value),
+            "--proof" if proof.is_none() => proof = Some(Path::new(value)),
+            "--sizes" if sizes.is_empty() => {
+                sizes = value
+                    .split(',')
+                    .map(|n| {
+                        n.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+    }
+    let samples = samples.ok_or("choose a --samples file")?;
+    if proof.is_some_and(|p| p.extension().is_none_or(|e| e != "html")) {
+        return Err("choose a new HTML file".into());
+    }
+    let data = input
+        .iter()
+        .map(|path| read(path))
+        .collect::<Result<Vec<_>, _>>()?;
+    let fonts = data.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    let result = framed(
+        &fonts,
+        &samples,
+        Options {
+            language,
+            sizes: &sizes,
+            page: proof.is_some(),
+        },
+        frame,
+    )?;
+    if let (Some(path), Some(html)) = (proof, result.html) {
+        sketch::save(path, html.as_bytes(), false)?;
+    }
+    Ok(result.report)
 }
 
 fn save_html(dest: &str, html: &str) -> Result<Value, String> {
@@ -322,7 +418,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","board","prepare","propose","kern","spacing","clearance","derive","accents","anchors","compose","preview","apply","web-plan","web","web-update"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -334,6 +430,14 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--from", font, notice] => {
             glyphry::repair::init(Path::new(dir), family, &read(font)?, &read(notice)?)
+        }
+        ["redraw", dir, "--repeat", letter, dest] => {
+            let c = group(letter)?
+                .parse::<char>()
+                .map_err(|_| "expected a single repeat letter")?;
+            let svg = glyphry::outline::repeat::original(Path::new(dir), c)?;
+            save_svg(dest, &svg)?;
+            Ok(json!({"file":dest,"bytes":svg.len(),"repeat":c}))
         }
         ["redraw", dir, "--sheet", dest] => {
             let data = glyphry::outline::sheet::original(Path::new(dir))?;
@@ -370,6 +474,86 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["init", dir, family, "--outline"] => glyphry::outline::init(Path::new(dir), family),
         ["init", dir, family] => glyphry::init(Path::new(dir), family),
+        ["bearings", dir, svg, flags @ ..] => optical::fit(Path::new(dir), svg, flags),
+        [
+            command @ ("weights" | "sizes"),
+            regular,
+            bold,
+            dest,
+            flags @ ..,
+        ] => {
+            let mut rest = flags;
+            let mut samples = None;
+            let mut tnum = false;
+            while !rest.is_empty() {
+                match rest {
+                    ["--samples", file, tail @ ..] if samples.is_none() => {
+                        samples = Some(read(file)?);
+                        rest = tail;
+                    }
+                    ["--tnum", tail @ ..] if !tnum => {
+                        tnum = true;
+                        rest = tail;
+                    }
+                    _ => return Err("invalid_arguments".into()),
+                }
+            }
+            use glyphry::outline::weights;
+            let export = if *command == "sizes" {
+                weights::sizes
+            } else {
+                weights::export
+            };
+            export(
+                Path::new(regular),
+                Path::new(bold),
+                Path::new(dest),
+                samples.as_deref(),
+                tnum,
+            )
+        }
+        ["repeat", dir, flags @ ..] => {
+            use glyphry::outline::repeat::{Edit, propose};
+            let (flags, pending) = match flags {
+                [rest @ .., "--review", file] => (rest, Some(read(file)?)),
+                _ => (flags, None),
+            };
+            let mut edits = Vec::new();
+            for item in flags.chunks(2) {
+                edits.push(match item {
+                    ["--remove", letter] => Edit::Remove {
+                        remove: group(letter)?
+                            .parse::<char>()
+                            .map_err(|_| "expected a single repeat letter")?,
+                    },
+                    [letter, file] => Edit::Draw {
+                        letter: group(letter)?
+                            .parse::<char>()
+                            .map_err(|_| "expected a single repeat letter")?,
+                        svg: String::from_utf8(read(file)?).map_err(|_| "expected a UTF-8 SVG")?,
+                    },
+                    _ => return Err("invalid_arguments".into()),
+                });
+            }
+            Ok(json!(propose(Path::new(dir), edits, pending.as_deref())?))
+        }
+        ["attach", dir, recipe, flags @ ..] => {
+            let patch = match flags {
+                [] => None,
+                ["--review", file] => Some(read(file)?),
+                _ => return Err("invalid_arguments".into()),
+            };
+            Ok(json!(glyphry::outline::attachment::propose(
+                Path::new(dir),
+                &read(recipe)?,
+                patch.as_deref()
+            )?))
+        }
+        ["audition", args @ ..] => audition(args),
+        ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
+        ["sweep", dir, dest, flags @ ..] => sketch::sweep(Path::new(dir), Path::new(dest), flags),
+        ["detail", dir, flags @ ..] => sketch::detail(Path::new(dir), flags),
+        ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
         ["board", dir, flags @ ..] => {
             let (args, dest) = match flags {
                 [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
@@ -525,6 +709,27 @@ fn run(args: &[&str]) -> Result<Value, String> {
             glyphry::outline::handoff::unpack(&read(file)?, Path::new(dir))
         }
         ["build", dir] => glyphry::build(Path::new(dir)),
+        ["web-review", dir, terms, flags @ ..] => {
+            let (bold, tnum) = match flags {
+                [] => (None, false),
+                ["--bold", other] => (Some(Path::new(other)), false),
+                ["--bold", other, "--tnum"] => (Some(Path::new(other)), true),
+                _ => return Err("invalid_arguments".into()),
+            };
+            glyphry::web::original::review(Path::new(dir), bold, tnum, &read(terms)?)
+        }
+        ["web-original", dir, approval, dest, flags @ ..] => {
+            let bold = match flags {
+                [] => None,
+                ["--bold", other] => Some(Path::new(other)),
+                _ => return Err("invalid_arguments".into()),
+            };
+            glyphry::web::original::export(Path::new(dir), bold, &read(approval)?, Path::new(dest))
+        }
+        ["web-check", kit, "--approval", file] => {
+            glyphry::web::original::verify(Path::new(kit), Some(&read(file)?))
+        }
+        ["web-check", kit] => glyphry::web::original::check(Path::new(kit)),
         ["web-update", recipe, project, chars, dest] => glyphry::web::update(
             Path::new(recipe),
             Path::new(project),
@@ -668,6 +873,7 @@ fn command_help(name: &str) -> Option<String> {
         return None;
     }
     let topic = match name {
+        "web-review" | "web-original" | "web-check" => "# Original web kit",
         "web-plan" | "web" | "web-update" => "# Web kit",
         "inspect" | "proof" => "# Reports",
         "kern" | "spacing" => "# Adjust pairs",
@@ -675,6 +881,15 @@ fn command_help(name: &str) -> Option<String> {
         "paths" => "# Set a label in your own illustration",
         "icons" => "# Name an icon",
         "pack" | "unpack" => "# Hand off an outline",
+        "bearings" => "# Set sidebearings",
+        "sizes" | "weights" => "# Interpolate a family",
+        "sweep" => "# Compare several SVG edits",
+        "detail" => "# Check detail at use size",
+        "repeat" => "# Give repeated letters alternatives",
+        "attach" => "# Place combining marks",
+        "audition" => "# Run a reading trial",
+        "optical" => "# Optical spacing",
+        "sketch" => "# Sketch a sheet",
         "board" | "sheet" => "# Draw a sheet",
         "prepare" => "# Draw smooth letters",
         "compare" | "compare-text" => "# Check two exports",
@@ -730,7 +945,7 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
         | ["help", name]
         | [
             name @ ("propose" | "spacing" | "clearance" | "studio" | "icons" | "sheet" | "board"
-            | "pack" | "unpack"),
+            | "sketch" | "optical" | "bearings" | "pack" | "unpack"),
             _,
             "--help" | "-h",
         ] if let Some(message) = command_help(name) => writeln!(out, "{message}")?,
@@ -745,7 +960,9 @@ fn emit(args: &[&str], mut out: impl std::io::Write) -> std::io::Result<ExitCode
                 } else {
                     writeln!(out, "{v}")?;
                 }
-                if v.get("matches") == Some(&Value::Bool(false)) {
+                if v.get("matches") == Some(&Value::Bool(false))
+                    || (args.first() == Some(&"sketch") && v["complete"] == false)
+                {
                     return Ok(ExitCode::FAILURE);
                 }
             }

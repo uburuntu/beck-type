@@ -51,18 +51,16 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
             }
             layers.push(json!({"d":path.to_svg(),"ink":!layer.cutter,"evenOdd":even_odd}));
         }
-        let mut outside = Vec::new();
+        let excess = bounds
+            .map(|ink| super::geometry::excess(page, scene.width, ink))
+            .unwrap_or_default();
+        let outside: Vec<_> = excess.iter().map(|(side, _)| *side).collect();
+        let overflow: std::collections::BTreeMap<_, _> = excess.into_iter().collect();
         let rect = bounds.map(|b| {
             limits = Some(limits.map_or(b, |r| r.union(b)));
-            if b.y0 < f64::from(top) - 1e-6 {
-                outside.push("top");
-            }
-            if b.y1 > f64::from(bottom) + 1e-6 {
-                outside.push("bottom");
-            }
             [b.x0, b.y0, b.x1, b.y1]
         });
-        let mut panel = json!({"group":chars,"advance":scene.width,"parts":parts,"bounds":rect,"outside":outside});
+        let mut panel = json!({"group":chars,"advance":scene.width,"parts":parts,"bounds":rect,"outside":outside,"excess":overflow});
         report.push(panel.clone());
         panel["layers"] = Value::Array(layers);
         panels.push(panel);

@@ -35,6 +35,10 @@ jobs:
           python3 -m pip install fonttools==4.61.1
           python3 tools/check.py
           python3 arcade/snail/build.py "$RUNNER_TEMP/no-web.html" --binary ./target/debug/glyphry
+      - name: Diagnose an unfinished sheet and reopen a bilingual title
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B outlines/drowse/replay.py "$RUNNER_TEMP/drowse"
       - name: Rebuild both game fonts and exercise revision conflicts
         run: |
           python3 arcade/replay.py
@@ -224,3 +228,49 @@ jobs:
           python3 arcade/lamp/build.py "$RUNNER_TEMP/first.html" --binary ./target/debug/glyphry
           python3 arcade/lamp/build.py "$RUNNER_TEMP/revised.html" --binary ./target/debug/glyphry --revised
           python3 arcade/lamp/check.py "$RUNNER_TEMP/first.html" "$RUNNER_TEMP/revised.html"
+
+  typography:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the creator tools
+        run: |
+          rustup toolchain install
+          cargo build --release --locked
+          echo "$PWD/target/release" >> "$GITHUB_PATH"
+          python3 -m pip install fonttools==4.61.1 brotli==1.2.1 freetype-py==2.5.1 uharfbuzz==0.55.0 playwright==1.62.0 pillow==13.0.0
+          python3 -m playwright install --with-deps --only-shell chromium
+      - name: Compare two mixed-case designs on unseen words and reopen both
+        run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
+      - name: Test fixed label and column widths at matched x-height
+        run: |
+          python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"
+          python3 -B outlines/editions/print.py "$RUNNER_TEMP/editions"
+      - name: Set 1000 synthetic name cards in Chromium and FreeType
+        run: python3 -B outlines/editions/languages/study.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/cards"
+      - name: Interpolate Stave and reopen the Designspace in fontmake
+        run: |
+          trial="$RUNNER_TEMP/stave"
+          python3 -B outlines/stave/draw.py "$trial"
+          python3 -m venv "$RUNNER_TEMP/fontmake"
+          other="$RUNNER_TEMP/fontmake/bin/python"
+          "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
+          "$other" -B outlines/stave/reopen.py "$trial"
+          python3 -B outlines/stave/check.py "$trial"
+      - name: Exercise local owner decisions separately from licensed inputs
+        run: python3 -B outlines/owner/replay.py "$RUNNER_TEMP/owner"
+      - name: Alternate repeated Latin and Cyrillic letters without changing the text
+        run: |
+          python3 -B outlines/drowse/replay.py "$RUNNER_TEMP/repeat-source"
+          python3 -B outlines/drowse/repeats.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/repeated"
+      - name: Compare small counter coverage with independent FreeType renders
+        run: |
+          python3 -B outlines/drowse/detail.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/detail"
+      - name: Check optical sizes from Text to Display
+        run: python3 -B outlines/drowse/sizes.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/sizes"

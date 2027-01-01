@@ -1,5 +1,6 @@
 //! Editable display lettering. One fixed SVG page per source drawing,
 //! including any Unicode characters that share it.
+pub mod attachment;
 mod canvas;
 pub use canvas::Canvas;
 mod composition;
@@ -9,11 +10,14 @@ pub mod handoff;
 pub mod icons;
 pub mod prepare;
 mod proof;
+pub mod repeat;
 pub mod sheet;
-mod source;
+pub mod sketch;
+pub(crate) mod source;
 pub mod spacing;
 mod svg;
 mod verify;
+pub mod weights;
 pub(crate) use geometry::Drawing;
 use serde::Deserialize;
 pub(crate) use svg::parse as parse_svg;
@@ -66,7 +70,7 @@ use serde_json::{Value, json};
 use source::Source;
 use std::path::Path;
 
-fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
+pub(crate) fn compile(p: &Project, source: &Source) -> Result<Vec<u8>, String> {
     compile_drawings(p, &source.design, &source.drawings()?)
 }
 
@@ -75,6 +79,7 @@ fn compile_drawings(
     d: &source::Design,
     art: &std::collections::BTreeMap<char, Drawing>,
 ) -> Result<Vec<u8>, String> {
+    let repeats = repeat::drawings(d, art)?;
     let payload = serde_json::to_vec(&(
         &p.family,
         &p.copyright,
@@ -83,10 +88,13 @@ fn compile_drawings(
         d.cap_height,
         &art,
         d.kern.as_ref().map(|k| &k.0),
+        &d.attachments,
+        &repeats,
     ))
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;
     verify::check(p, d, art, &bytes)?;
+    repeat::verify(d, art, &repeats, &bytes)?;
     Ok(bytes)
 }
 
