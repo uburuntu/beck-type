@@ -1,7 +1,7 @@
 //! Reversible, sample-led spacing advice for standalone outline faces.
 //! An optical target is a design preference. Exact clearance is a
 //! separate constraint, checked on the actual TrueType contours.
-mod profile;
+pub(in crate::outline) mod profile;
 use super::{Change, Proposal, Relation, distance, labels::Layout};
 use crate::{
     digest,

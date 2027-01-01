@@ -89,6 +89,24 @@ accepted project with `glyphry sketch lamps --proof current.png` or any
 existing outline proposal with `glyphry sketch lamps --review edit.json
 --proof pending.png`. Both accept the same samples and sizes.
 
+## Set sidebearings
+
+Try the first sheet in an empty project. After a clean sketch, give
+the straight letters a target gap and inspect the apertures and round
+forms. Write exact exceptions in units or keep an entire drawing
+fixed using the full group name and `[null,null]`.
+
+```sh
+echo '{"L":[null,28],"ж":[null,null]}' > sides.json
+glyphry bearings type draft.svg --target 120 --set sides.json --tabular 0123456789 --sheet fitted.svg --proof fit.png --samples words.json --patch first.json
+```
+
+The fitted sheet has new advance values and local translations. It keeps
+shared definitions, comments and board positions. A fresh build checks
+every contour against the expected translation. Inspect the comparison
+before applying `first.json`. Use `fitted.svg` as the next master.
+See `glyphry bearings --help` for rounding and opt-outs.
+
 ## Ask for optical spacing
 
 Once the advances look right in straight and round controls, try words.

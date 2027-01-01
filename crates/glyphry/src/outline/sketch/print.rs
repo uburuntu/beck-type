@@ -154,6 +154,9 @@ pub(super) fn render(
         return Err("choose one to six proof sizes from 8 to 256 px".into());
     }
     let face = Face::parse(&proof.font, 0).map_err(|_| "invalid sketch font")?;
+    let original_face = before
+        .map(|bytes| Face::parse(bytes, 0).map_err(|_| "invalid original proof"))
+        .transpose()?;
     let mut shaper = rustybuzz::Face::from_slice(&proof.font, 0).ok_or("invalid sketch font")?;
     let instance = label::Instance::new(&mut shaper, &proof.font, label::Options::default())?;
     let mut alternate = BTreeMap::new();
@@ -262,7 +265,12 @@ pub(super) fn render(
                     {
                         paper.glyph(paths, x, bottom, s, INK);
                     } else {
-                        let paths = crate::outline::paths(&face, GlyphId(g.id));
+                        let renderer = if off == 0 {
+                            original_face.as_ref().unwrap_or(&face)
+                        } else {
+                            &face
+                        };
+                        let paths = crate::outline::paths(renderer, GlyphId(g.id));
                         paper.glyph(&paths, x, bottom, s, if g.id == 0 { RED } else { INK });
                     }
                     end = j + 1;

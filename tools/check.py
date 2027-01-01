@@ -157,6 +157,10 @@ def check_sheet(prefix, tmp):
     first = guide.split("# Draw a sheet\n", 1)[1].split("<svg", 1)[1].split("</svg>", 1)[0]
     master = tmp / "master.svg"
     master.write_text("<svg" + first + "</svg>")
+    fitted = tmp / "fitted.svg"
+    sides = json.loads(run(*prefix, "bearings", project, master, "--target", "125",
+                           "--sheet", fitted, "--proof", tmp / "fit.png", capture=True))
+    assert sides["adjusted"] > 0
     board = tmp / "board.html"
     layout = json.loads(run(*prefix, "board", project, master, "--proof", board, capture=True))
     assert layout["suggested_page"] == [-120, 870] and layout["space"] == 247
@@ -194,7 +198,7 @@ def check_sheet(prefix, tmp):
     proposal = json.loads(run(*prefix, "optical", project, "--samples", samples,
                               "--target", "180", "--patch", changes, capture=True))
     assert proposal["proposed"] > 0
-    return (json.loads(patch.read_bytes()), layout, board.read_bytes(), report, proof.read_bytes(),
+    return (json.loads(patch.read_bytes()), layout, board.read_bytes(), sides, fitted.read_bytes(), report, proof.read_bytes(),
             draft, sketch.read_bytes(), proposal, changes.read_bytes(), scan, gaps.read_bytes(), snapshot(project), check_handoff(prefix, project))
 
 

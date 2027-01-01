@@ -400,3 +400,95 @@ fn optical_controls_and_scope() {
         );
     }
 }
+
+#[test]
+fn set_sides_before_pairs_and_reopen_the_fitted_master() {
+    let root = project();
+    let dir = root.path();
+    let original = r##"<svg xmlns="http://www.w3.org/2000/svg" data-em="2000">
+    <defs><rect id="bar" x="80" y="40" width="600" height="1340"/></defs>
+    <g data-chars='HН' data-advance='820' transform="translate(300 0)"><!-- stem --><use href="#bar"/></g>
+    <g data-chars='L' data-width='920'><use href="#bar"/></g>
+    <g data-chars='0' data-width='850'><use href="#bar"/></g>
+    <g data-chars='S' data-width='850'><use href="#bar"/></g>
+    </svg>"##;
+    fs::write(dir.join("art.svg"), original).unwrap();
+    fs::write(dir.join("exceptions"), r#"{"HН":[72,null]}"#).unwrap();
+    fs::write(dir.join("labels"), r#"["HLL","НН","S0"]"#).unwrap();
+    let args = [
+        "bearings",
+        "face",
+        "art.svg",
+        "--target",
+        "120",
+        "--set",
+        "exceptions",
+        "--sheet",
+        "fit.svg",
+        "--proof",
+        "comparison.png",
+        "--patch",
+        "draft",
+        "--tabular",
+        "0S",
+        "--samples",
+        "labels",
+    ];
+    let report = check(dir, &args, 0);
+    assert_eq!(report["adjusted"], 2);
+    assert_eq!(report["fixed"], json!(["0", "S"]));
+    assert_eq!(report["groups"][0]["after"], json!([72., 70.]));
+    assert_eq!(report["groups"][0]["advance"], 442);
+    assert_eq!(report["groups"][1]["after"], json!([60., 60.]));
+    assert_eq!(report["groups"][1]["advance"], 420);
+    let line = &report["image"]["placements"][0];
+    assert_eq!(line["original_origins"][2][0], 870);
+    assert_eq!(line["origins"][2][0], 862);
+    let master = fs::read_to_string(dir.join("fit.svg")).unwrap();
+    assert!(
+        master.contains("data-advance='884'")
+            && master.contains("<!-- stem -->")
+            && master.contains("translate(64 0)")
+    );
+    assert!(master.contains("data-width='850'"));
+    assert_eq!(original, fs::read_to_string(dir.join("art.svg")).unwrap());
+    assert!(!dir.join("face/Morning.ttf").exists());
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(
+        report["candidate_sha256"],
+        check(dir, &["apply", "face", "draft"], 0)["sha256"]
+    );
+    check(dir, &["redraw", "face", "--sheet", "again.svg"], 0);
+    assert_eq!(master, fs::read_to_string(dir.join("again.svg")).unwrap());
+    let deny = [
+        "bearings", "face", "art.svg", "--target", "100", "--sheet", "bad.svg", "--proof",
+        "bad.png",
+    ];
+    assert!(!cli(dir, &deny).status.success());
+    assert!(!dir.join("bad.svg").exists());
+}
+
+#[test]
+fn bearing_choices_name_whole_groups_and_leave_figures_alone() {
+    let root = project();
+    let dir = root.path();
+    fs::write(dir.join("s.svg"), sheet(&(ink("OО", 70) + &ink("7", 40)))).unwrap();
+    for bad in [
+        r#"{"O":[80,80]}"#,
+        r#"{"OО":[40,50],"OО":[20,60]}"#,
+        r#"{"7":[80,null]}"#,
+        r#"{"OО":[-5,10]}"#,
+        r#"{"OО":[4000,null]}"#,
+    ] {
+        fs::write(dir.join("set"), bad).unwrap();
+        let out = cli(
+            dir,
+            &[
+                "bearings", "face", "s.svg", "--set", "set", "--sheet", "fit.svg", "--proof",
+                "test.png",
+            ],
+        );
+        assert!(!out.status.success());
+        assert!(!dir.join("fit.svg").exists() && !dir.join("test.png").exists());
+    }
+}

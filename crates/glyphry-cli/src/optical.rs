@@ -79,3 +79,77 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     }
     Ok(result.report)
 }
+
+pub(super) fn fit(dir: &Path, input: &str, args: &[&str]) -> Result<Value, String> {
+    use super::read;
+    use glyphry::outline::sketch::bearings;
+    let mut options = bearings::Options::default();
+    let mut seen = BTreeSet::new();
+    let mut proof = None;
+    let mut sheet = None;
+    let mut patch = None;
+    let mut samples = None;
+    let mut exceptions = None;
+    let mut sizes = vec![];
+    let (args, left) = args.as_chunks::<2>();
+    if !left.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    for &[flag, value] in args {
+        if value.starts_with("--") || !seen.insert(flag) {
+            return Err("invalid_arguments".into());
+        }
+        match flag {
+            "--samples" => samples = Some(sample_bytes(value)?),
+            "--target" => {
+                options.target = Some(
+                    value
+                        .parse::<u16>()
+                        .map_err(|_| "choose a whole number for --target")?,
+                )
+            }
+            "--set" => exceptions = Some(read(value)?),
+            "--tabular" => options.tabular = Some(value),
+            "--cutout" => options.cutout = Some(value),
+            "--proof" => proof = Some(Path::new(value)),
+            "--sheet" => sheet = Some(Path::new(value)),
+            "--patch" => patch = Some(Path::new(value)),
+            "--sizes" => {
+                sizes = value
+                    .split(',')
+                    .map(|s| {
+                        s.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+    }
+    let sheet = sheet
+        .filter(|s| s.extension().is_some_and(|ext| ext == "svg"))
+        .ok_or("choose --sheet NEW.svg")?;
+    let proof = proof
+        .filter(|s| s.extension().is_some_and(|ext| ext == "png"))
+        .ok_or("choose --proof NEW.png")?;
+    if patch == Some(proof)
+        || patch == Some(sheet)
+        || [Some(sheet), Some(proof), patch]
+            .into_iter()
+            .flatten()
+            .any(|p| p.symlink_metadata().is_ok())
+    {
+        return Err("choose new sheet, proof and patch paths".into());
+    }
+    options.samples = samples.as_deref();
+    options.sizes = &sizes;
+    options.exceptions = exceptions.as_deref();
+    let svg = String::from_utf8(read(input)?).map_err(|_| "expected UTF-8 SVG")?;
+    let result = bearings::fit(dir, &svg, options)?;
+    save(proof, &result.png, false)?;
+    save(sheet, result.sheet.as_bytes(), false)?;
+    if let Some(path) = patch {
+        save(path, &result.patch, false)?;
+    }
+    Ok(result.report)
+}

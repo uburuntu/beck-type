@@ -11,7 +11,7 @@ struct Slice {
 }
 
 #[derive(Serialize)]
-pub(super) struct Profile {
+pub(in crate::outline) struct Profile {
     pub advance: u16,
     pub left: f64,
     pub right: f64,

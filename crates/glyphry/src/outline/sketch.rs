@@ -12,6 +12,7 @@ use crate::{Project, digest, document::Unique, label, project};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
+pub mod bearings;
 mod print;
 mod related;
 

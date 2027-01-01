@@ -388,6 +388,38 @@ list cannot silently undo a later edit. For an older unnamed icon, first
 supply its exact accepted flat page or the original layers that reproduce
 that page byte for byte. The points and advance must match as well.
 
+# Set sidebearings
+
+A sidebearing is the space between the outer edge of a drawing and
+the edge of its advance. Fit the first sheet in an empty outline
+project, after fixing any sketch errors and before kerning.
+
+    glyphry bearings type draft.svg --target 120 --sheet fitted.svg --samples words.json --proof fit.png --patch first.json
+    glyphry apply type first.json
+
+Use the second command only after review. The first writes a fresh
+editable master, a private before and after proof and an optional
+conditional patch. It leaves the input and accepted project alone.
+Keep fitted.svg for the next drawing pass. The SVG contains the
+translations and widths. No side file is needed to build the font.
+
+A target of 120 font units asks for 60 per optical side. This discounts
+deep gaps like the open side of an L. The target can be 40 to 500.
+Automatic fitting leaves about 20 units at an outer edge, ignores shifts
+below four units and skips figures, symbols and tabular groups.
+Use --tabular 0123456789 for aligned prices and --cutout white for white
+paint used as an eraser.
+
+For more control try --set sides.json with or without a target. Give
+both physical sidebearings in font units for each named group, using
+the exact data-chars key. A null keeps that side as drawn. For example
+
+    {"HН":[62,62],"OО":[45,45],"L":[null,28],"ж":[null,null]}
+
+Adjustments round to whole-unit translations. Check after in the
+report for actual sides. A contour change blocks the fit. Once you
+accept a sheet, advances are protected. Try optical for pair changes.
+
 # Optical spacing
 
 Start with sidebearings you like on H O n o and Н О п о. Use an
