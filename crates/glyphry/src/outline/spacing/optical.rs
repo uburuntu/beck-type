@@ -37,6 +37,8 @@ pub struct Options<'a> {
     pub all_pairs: bool,
     /// Expand accepted pairs by left and right side classes instead of fitting.
     pub inherit: Option<&'a [u8]>,
+    /// Allow a smaller negative value when an accent needs room.
+    pub adapt: bool,
     pub target: Option<u16>,
     pub reference: Option<&'a str>,
     pub min_gap: u16,
@@ -53,6 +55,7 @@ impl Default for Options<'_> {
             review: None,
             all_pairs: false,
             inherit: None,
+            adapt: false,
             target: None,
             reference: None,
             min_gap: 36,
@@ -277,6 +280,7 @@ fn suggestions(
         report["method"] = json!("inherit");
     }
     let mut blocked = vec![];
+    let mut alternatives = vec![];
     let mut skipped = BTreeMap::new();
     let mut skip = |reason: &'static str| *skipped.entry(reason).or_insert(0usize) += 1;
     let mut candidates = vec![];
@@ -343,15 +347,10 @@ fn suggestions(
             skip("no_safe_fit");
             continue;
         }
-        if let Some(key) = donor
-            && (desired < floor || i32::from(desired) + i32::from(left.width) <= 0)
-        {
-            blocked.push(json!({"pair":pair,"donor":key,"adjustment":desired,"minimum":minimum}));
-            skip("clearance_conflict");
-            continue;
-        }
         let want = if donor.is_some() {
             desired
+                .max(floor)
+                .max(1_i16.saturating_sub(left.width as i16))
         } else {
             desired.clamp(floor.max(-bound), 260)
         };
@@ -362,9 +361,22 @@ fn suggestions(
         if let Some(key) = donor
             && delta != desired
         {
-            blocked.push(json!({"pair":pair,"donor":key,"adjustment":desired,"minimum":minimum}));
-            skip("clearance_conflict");
-            continue;
+            let (relation, gap) = distance::measure(
+                &left.paths,
+                &right.paths,
+                Vec2::new(f64::from(left.width) + f64::from(desired), 0.),
+            )
+            .ok_or("could not resolve inherited clearance")?;
+            let eligible = desired < delta && delta < 0;
+            let finding = json!({"pair":pair,"donor":key,"adjustment":desired,"minimum":minimum,
+                "relation":relation,"gap":round(gap.distance),"left":[round(gap.left.x),round(gap.left.y)],
+                "right":[round(gap.right.x),round(gap.right.y)],"alternative":eligible.then_some(delta)});
+            if !options.adapt || !eligible {
+                blocked.push(finding);
+                skip("clearance_conflict");
+                continue;
+            }
+            alternatives.push(finding);
         }
         if delta.unsigned_abs() < options.threshold {
             skip("within_threshold");
@@ -460,6 +472,7 @@ fn suggestions(
         })
         .collect();
     report["blocked"] = json!(blocked);
+    report["alternatives"] = json!(alternatives);
     report["checked"] = json!(uses.len());
     report["skipped"] = json!(skipped);
     report["eligible"] = json!(count);
@@ -473,6 +486,9 @@ fn suggestions(
 pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
     if options.method == Method::OpenTight {
         options.threshold = 1;
+    }
+    if options.adapt && options.inherit.is_none() {
+        return Err("use --adapt with --inherit".into());
     }
     if options.inherit.is_some() {
         if options.method != Method::Optical

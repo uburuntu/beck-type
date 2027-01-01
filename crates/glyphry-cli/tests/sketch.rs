@@ -551,6 +551,23 @@ fn inherit_each_edge_once_protect_local_work_and_check_blocked_pairs() {
             .iter()
             .all(|s| s["donor"] == "TL" && s["adjustment"] == -10)
     );
+    let relaxed = check(
+        dir,
+        &[&args[..], &["--min-gap", "75", "--adapt"]].concat(),
+        0,
+    );
+    let alts = relaxed["alternatives"].as_array().unwrap();
+    let hh = alts.iter().find(|item| item["pair"] == "HH").unwrap();
+    assert_eq!(hh["adjustment"], -10);
+    assert_eq!(hh["alternative"], -5);
+    assert_eq!(hh["gap"], 70.);
+    assert!(
+        relaxed["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH" && s["adjustment"] == -5)
+    );
     let tight = check(dir, &[&args[..], &["--min-gap", "90"]].concat(), 0);
     assert!(
         tight["blocked"]

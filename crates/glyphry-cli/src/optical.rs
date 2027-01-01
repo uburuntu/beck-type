@@ -18,6 +18,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         args = rest;
         match *flag {
             "--all-pairs" => options.all_pairs = true,
+            "--adapt" => options.adapt = true,
             "--minimum-only" if options.method == Method::Optical => {
                 options.method = Method::MinimumGap
             }

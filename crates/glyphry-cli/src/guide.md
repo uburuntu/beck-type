@@ -505,6 +505,13 @@ link on later edits. Inspect blocked for conflicts with the minimum and
 skipped for existing values, joins, insufficient rows or protected copy.
 Change --limit when more than 64 adjustments are eligible.
 
+A new accent can intrude into an inherited gap. Inspect the original
+adjustment, relation, measured gap, closest points and any alternative
+in blocked. Use --adapt with --inherit to allow smaller reductions where
+the direct copy fails. Check alternatives for the changed values and
+suggestions for the actual patch. This never reverses a reduction into
+an increase. Use clearance on the proposal and review the affected words.
+
 Suggestions must clear --min-gap 36 or a stricter label minimum.
 Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
 labels and digits stay fixed. Use --all-pairs to include unsampled
