@@ -42,7 +42,8 @@ Compare identical outlines with initial spacing, proposed spacing and a manually
 ## Reading sheets
 
 ```sh
-glyphry audition initial.ttf optical.ttf manual.ttf distance.ttf --samples words.json --language ru --proof reading.html
+glyphry audition initial.ttf optical.ttf manual.ttf distance.ttf --samples words.json --language ru --proof reading.html > report.json
+glyphry tally report.json reading-review.json
 ```
 
 Use newly generated sheets. The [old shuffle](https://github.com/uburuntu/beck-type/blob/bb75419548add2fcea7740f9d002b4d4f7b452ff24772efcc3a85232a14180f1/crates/glyphry/src/compare/audition.js#L14-L38)
@@ -68,6 +69,17 @@ layout can represent several treatments. Keep that group together when
 tallying votes. Check `revealed`, `afterReveal` and `notesAfterReveal`
 in the exported review. Loading a new page reshuffles each word.
 The file embeds the fonts and text. Confirm rights before sharing.
+
+[Tally](../crates/glyphry/src/compare/tally.rs) checks response settings
+against the saved report. At each size it preserves one count per chosen
+layout, including a list of all its matching font numbers. It keeps ties,
+single layouts, separate votes for otherwise matching versions and
+choices made after seeing the key out of preference totals. Compare
+single-font transcription notes with the original sample file using
+`--samples words.json`. Only the counts and indices of missed names
+appear in the results. Notes must contain the reading alone. Report
+literal matches and canonically equivalent text separately. The files
+cannot prove that a reader worked independently.
 
 The [editions replay](../outlines/editions/) uses scripted choices to
 verify the interface, then compares nominal widths, actual browser

@@ -56,7 +56,7 @@ def trial(root, style, words):
     assert stats["restrained"][2] == stats["plain"][2] < stats["optical"][2]
     print(style, stats, flush=True)
     for lang, labels in words.items():
-        run(
+        report = run(
             "audition",
             *fonts,
             "--language",
@@ -68,6 +68,7 @@ def trial(root, style, words):
             "--proof",
             root / f"{style}-{lang}.html",
         )
+        write(root / f"{style}-{lang}-report.json", report)
     return stats
 
 

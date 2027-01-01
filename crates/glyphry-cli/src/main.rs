@@ -43,6 +43,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
+  tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   check OLD NEW PLAN.json --samples FILE  Verify a revision and protected labels together
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
@@ -486,7 +487,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
             "skill":{"name":"glyphry","version":SKILL_VERSION},
             "handoffs":glyphry::outline::handoff::FORMATS,
-            "commands":["describe","doctor","guide","skill","show","audition","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","masters","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","skill","show","audition","tally","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","masters","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
@@ -653,6 +654,24 @@ fn run(args: &[&str]) -> Result<Value, String> {
             )?))
         }
         ["audition", args @ ..] => audition(args),
+        ["tally", report, args @ ..] => {
+            let (files, samples) = match args {
+                [files @ .., "--samples", file] => (files, Some(sample_bytes(file)?)),
+                _ => (args, None),
+            };
+            if !(1..=256).contains(&files.len()) || files.iter().any(|f| f.starts_with("--")) {
+                return Err("choose an audition report followed by 1 to 256 reviews".into());
+            }
+            let reviews = files
+                .iter()
+                .map(|f| read(f))
+                .collect::<Result<Vec<_>, _>>()?;
+            glyphry::compare::tally::tally(
+                &read(report)?,
+                &reviews.iter().map(Vec::as_slice).collect::<Vec<_>>(),
+                samples.as_deref(),
+            )
+        }
         ["distinguish", file, flags @ ..] => distinguish(file, flags),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
         ["sweep", dir, dest, flags @ ..] => sketch::sweep(Path::new(dir), Path::new(dest), flags),
@@ -1037,7 +1056,7 @@ fn command_help(name: &str) -> Option<String> {
         "detail" => "# Check detail at use size",
         "repeat" => "# Give repeated letters alternatives",
         "attach" => "# Place combining marks",
-        "audition" => "# Run a reading trial",
+        "audition" | "tally" => "# Run a reading trial",
         "distinguish" => "# Compare lookalikes",
         "optical" => "# Optical spacing",
         "sketch" => "# Sketch a sheet",

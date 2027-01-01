@@ -520,8 +520,36 @@ note, choose a line or a tie and save the review before closing the
 page. A choice is a list of one-based font numbers, tie or null.
 The fields rows and noteRows record the order at each choice and note edit.
 The file includes sizes and key exposure. Notes may contain
-private text. There is no upload or automatic scoring. The key hides
+private text. Everything stays local. The key hides
 names for a casual reading trial. Anyone with the page can inspect it.
+
+Save the JSON from audition along with the page. After collecting
+reviews, use the original JSON and each downloaded response file.
+
+    glyphry audition book.ttf bold.ttf --samples names.json --proof read.html > report.json
+    glyphry tally report.json first.json second.json
+
+Read by_size at the size used when the choice was made. choices lists
+each selected row once with a count, including all its font numbers in
+input order. The preferences total excludes ties, clicks on a single
+matching layout, ungrouped choices when equal layouts were separated
+and decisions after revealing the key. A later reveal leaves an earlier
+choice intact. The revealed total counts samples ever revealed across
+reviews. Unanswered samples have neither a choice nor a nonblank note.
+Tally checks the fonts, settings, row orders and sample numbers. It
+rejects duplicate files. Keep a record of who reviewed which sheet
+separately. The files cannot establish reviewer identity or independence.
+
+For one font, ask for only the transcription in the notes box. Include
+the original sample file to score the last note entered before a reveal.
+Editing the note after a reveal excludes it. A different file, even one
+with different whitespace, fails the input check.
+
+    glyphry tally report-one.json first.json --samples names.json
+
+Transcriptions distinguish exact text, equivalent Unicode spellings and
+other differences. Case and spaces count. misses maps each sample number
+to the number of differing readings. Free text stays out of the summary.
 
 # Compare lookalikes
 

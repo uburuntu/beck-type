@@ -1,6 +1,7 @@
 """Browser checks for the private reading sheets. No rating is a human vote."""
 
 import json
+import subprocess
 import sys
 from collections import Counter
 from itertools import product
@@ -112,6 +113,23 @@ def audit(browser, folder, family, lang):
         permutations(page)
     page.screenshot(path=folder / f"{lang}-review.png")
     controls(page, report, folder / f"{lang}-scripted.json")
+    summary = subprocess.run(
+        [
+            "glyphry",
+            "tally",
+            folder / f"{lang}-audit.json",
+            folder / f"{lang}-scripted.json",
+        ],
+        capture_output=True,
+        check=True,
+    )
+    assert b"Synthetic control" not in summary.stdout + summary.stderr
+    totals = json.loads(summary.stdout)
+    first = totals["by_size"]["22"]
+    assert first["preferences"] + first["matching"] == 1
+    assert first["ties"] + first["ungrouped"] == 1
+    assert first["blind_notes"] == 1 and not first["after_reveal"]
+    assert totals["revealed"] == 1 and totals["unanswered"] == 98
     page.locator("#mode").click()
     page.locator("#sheet .choice").first.click()
     page.locator("#reveal").click()
