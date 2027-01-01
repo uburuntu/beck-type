@@ -16,11 +16,23 @@ The [game brief](references/PIXEL_GAME.md) gives the agent a blank grid and a li
 
 Use the best existing implementation available under compatible terms. Take and develop a whole component when that speeds up creation. Record its origin and honor its license. No upstream update program is needed. Focus new work on translating a design choice into a reliable result the creator can inspect and change.
 
+## An original face in two editions
+
+> Give my coffee roastery a warm, slightly eccentric typeface for English and Russian labels. It should feel hand drawn, and I want people to recognize it on a crowded shelf. The name of each roast changes monthly.
+
+> The new names feel cramped. Open up the lowercase letters and soften the ends of the strokes. Keep the little notch I cut into ж and leave the prices aligned.
+
+These are design targets for the [current roadmap](PLAN.md#current-sequence). A useful first draft could be a handful of letters in two contrasting directions, set on the same plain label. Pick one idea that still reads at package size. Try it on a new roast and a small line of copy before drawing a whole alphabet. A licensed companion can carry ingredients or long text.
+
+On the second pass, the agent needs to discover which shapes share a terminal, which edges share spacing and where the artist opted out. Let it compare the smallest useful alternatives on the new names. Changing a counter, a sidebearing or a pair can produce very different results. Show the affected words and a protected price and letter alongside them. Keep the accepted change editable for next month.
+
+For a contrasting brief, try a restrained architecture journal. A tight headline, a column of captions and a page number should feel related. Let the intended reading size and the brief determine which differences matter. The [trial guide](qa/TYPE-DESIGN.md) describes how to compare the results.
+
 ## What an intent means
 
 An intent states a desired outcome and constraints. The external agent can propose a concrete interpretation. “Cheerful” needs a visual decision. “Keep digit widths unchanged” needs a test. The user should not need to understand the underlying switches.
 
-This illustrative example applies the second request to the Meridian web project. The field names are open for review. The CLI does not yet parse this data.
+This illustrative example applies the zero revision from the game brief to the Meridian web project. The field names are open for review. The CLI does not yet parse this data.
 
 ```json
 {

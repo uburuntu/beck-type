@@ -19,6 +19,8 @@ A term like “playful” gives a direction. Translate it into a few editable de
 
 For spacing try `nnonoo`, `HOHO`, `AVATAR` and the project’s longest label. Set sidebearings before kerning individual pairs. For a score try `000000`, `111111`, `888888` and a changing timer. A fixed advance guarantees a fixed pen step. The visible gaps can still look uneven. See [Spacing](https://glyphsapp.com/learn/spacing).
 
+Before writing an optical spacing algorithm, compare [FontForge Auto Width](https://fontforge.org/docs/ui/dialogs/autowidth.html), [CounterSpace](https://github.com/simoncozens/CounterSpace) and [HT Letterspacer](https://github.com/huertatipografica/HTLetterspacer). Pick a practical baseline for the [same drawings and unseen words](../qa/TYPE-DESIGN.md#optical-spacing). Compare where each approach puts too much or too little space, how much hand correction remains and which decisions survive a revision. Treat these as research leads. [Check terms and record provenance](REUSE.md) before bringing code into Glyphry.
+
 ## A passing alphabet can still overflow the scoreboard
 
 The [Pixelify Sans reference](https://github.com/googlefonts/Pixelify-Sans/tree/39df74aba80df8157546034b878e8be1eb565ced) draws `PLAY`, `ИГРАТЬ`, `СЧЁТ` and `O0` without a missing glyph in this probe. At the default weight of 400, a six-digit field with a **proposed** budget of 48 px at 16 px/em gives a different result.

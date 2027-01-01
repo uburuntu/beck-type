@@ -37,6 +37,24 @@ Diagnose where a character went missing. A source gap in Pixelify Sans may need 
 
 Keep enough information to reopen a decision. For example, a zero edit needs its source, the chosen alternate or drawing, protected forms and the build inputs. Check the actual outputs. A later hand edit to the exclamation mark should survive. An overlap on the zero deserves a visible conflict. The representation can evolve with the work.
 
+## Design relationships under consideration
+
+These are directions for [the next creator milestones](PLAN.md#current-sequence). The [current interfaces](#current-creator-interfaces) remain the reference for implemented behavior.
+
+**Separate exploration from acceptance.** During exploration, turn a generated sheet into a visual proof with minimal ceremony. Reuse [board inspection](crates/glyphry/src/outline/prepare/board.rs), [compiled sheet review](crates/glyphry/src/outline/sheet/proof.rs) and the existing patch machinery. A scratch rebuild can replace its own disposable outputs. Never infer that an accepted project is disposable from a private rights label. Preview omissions must be explicit. Keep incomplete results out of installable kits, accepted edits and handoffs.
+
+**Make a failure actionable.** Collect independent drawing or pair errors in one pass where safe. Identify the stage, group or pair, relevant layer, measured bounds, side and excess in font units, or the shaping runs involved. Distinguish a fatal sheet error from a bad panel and a visual suggestion. Explore carrying settings such as cap height and cutout color on the sheet. Show the effective settings and their source so a repeat build can recover them. If two sources disagree, surface the conflict before replacing an accepted setting.
+
+**Let the author decide what follows what.** The [Puffin artist](arcade/puffin/src/adjust.py) expands groups into explicit pairs. The [Ukrainian extension](arcade/karpaty/extend.py#L56-L65) repeats selected left and right relationships for Ґ and Є. A useful SDK operation would retain those decisions across revisions. Let an artist inherit one edge, override one pair or detach a drawing. Equal outlines alone imply no obligation to keep them linked.
+
+**Preview consequences before writing.** Given a candidate edit, show the affected glyphs, words, styles and exceptions. Explain how a change reached a protected glyph. Use the same inputs and conflict checks for review and application. A fresh agent should be able to discover supported edits, inspect the proposed difference, apply the accepted version and rebuild from the project alone. Keep bespoke drawing code possible.
+
+**Give ink room to move.** Today the [SVG page sets the advance](crates/glyphry/src/outline/svg.rs#L100-L124) and [contains the ink](crates/glyphry/src/outline/geometry.rs#L240-L249). Explore independent canvas bounds, origin and advance with an overhanging italic f and a zero-advance mark. Old art must reopen with its existing placement. Let layout features address named glyphs without forcing every alternate into a Unicode slot.
+
+**Keep optical advice reversible.** Model sidebearings, group relationships and pair exceptions separately. The SDK can measure and propose changes. The agent or artist sets the style, selects references and accepts exceptions. Keep clearance checks independent of optical preferences. Check actual shaped runs when marks, substitutions or interpolation invalidate a static pair shortcut.
+
+**Reuse the type toolchain.** Keep the Rust SDK responsible for semantics and edit safety. Try UFO and Designspace interchange on a real family. Identify the authoritative source for each edit, report unsupported data and test a round trip before promising lossless interchange. Use [existing tools and license records](references/SOURCES.md) to evaluate FontTools and fontmake for features and interpolation, HarfBuzz for independent shaping, and Fontspector and Diffenator3 for release checks. Compare fontc on the same sources if compilation becomes a bottleneck.
+
 ## Process contract today
 
 `glyphry describe` emits one JSON object on stdout. `protocol` versions the wire contract, `cli` and `sdk` identify the builds, and `commands` lists callable operations. Clients tolerate extra fields and reject unknown protocol versions. `--help` and `--version` are human-readable. Invalid invocations exit 2 with a JSON diagnostic on stderr and empty stdout. Keep private inputs out of diagnostics.

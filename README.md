@@ -4,7 +4,11 @@
 
 > Make a cheerful pixel font for my game. When someone names their character Алёна, keep the same style. Tomorrow I might want to redraw just the zero.
 
-Glyphry is a font toolkit for people and their agents. The goal is a usable font, editable artwork and evidence that the result works where people will see it. The [first game brief](references/PIXEL_GAME.md) asks for an original pixel face and a licensed adaptation. Both have to handle names the designer never saw. A [web trial](references/MERIDIAN.md) explores what happens when letters disappear during delivery.
+Glyphry gives you and your agent editable artwork, a reproducible font and proofs at the sizes you use. [Draw a display face in SVG](outlines/), [start on a pixel grid](arcade/) or [adapt a licensed font](arcade/port/). You can keep refining the drawings after your first export.
+
+[Get started](#develop-glyphry) · [See a bilingual seed packet](outlines/leaflet/) · [Test a web font](meridian/) · [Reopen an illustrator’s work](outlines/#hand-off-an-outline)
+
+We’re working on [original typefaces and optical spacing](PLAN.md#current-sequence). The next test is how a design reads in words its creator has never seen.
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 
@@ -154,6 +158,11 @@ binary includes its guide, studio and FontTools adapters. Keep the Python
 environment active for builds and WOFF2. TTF inspection and SVG proofs
 work with just the executable. [Check a multilingual label](LABELS.md)
 with a clock, an accent or localized forms.
+
+For lettering on an SVG sheet, start with `glyphry sheet --help`.
+Use `glyphry board --help` for the sheet layout and `glyphry spacing --help`
+to fit words by eye. [The outline trial](qa/OUTLINE-TRIAL.md) shows why
+a clean gap check can still leave an awkward word.
 
 Try `glyphry init my-clock "My Clock"` for a private draft, then
 `glyphry studio my-clock clock.html` for an offline brush. The
