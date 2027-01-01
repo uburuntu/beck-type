@@ -140,3 +140,60 @@ pub(super) fn detail(dir: &Path, mut flags: &[&str]) -> Result<Value, String> {
     }
     Ok(result.report)
 }
+
+pub(super) fn sweep(dir: &Path, dest: &Path, mut flags: &[&str]) -> Result<Value, String> {
+    use glyphry::outline::sketch::sweep::{Options, Target, sweep};
+    let mut samples = None;
+    let mut target = None;
+    let mut attribute = None;
+    let mut values = vec![];
+    let mut sizes = vec![];
+    let (mut sheet, mut from) = (None, None);
+    while let [flag, value, rest @ ..] = flags {
+        match *flag {
+            "--part" if target.is_none() => target = Some(Target::Part(value)),
+            "--group" if target.is_none() => target = Some(Target::Group(value)),
+            "--samples" if samples.is_none() => samples = Some(sample_bytes(value)?),
+            "--sheet" if sheet.is_none() => {
+                sheet = Some(String::from_utf8(read(value)?).map_err(|_| "expected UTF-8 SVG")?)
+            }
+            "--from" if from.is_none() => from = Some(read(value)?),
+            "--attribute" if attribute.is_none() => attribute = Some(*value),
+            "--values" if values.is_empty() => {
+                values = value
+                    .split(',')
+                    .map(|s| {
+                        s.parse::<i32>()
+                            .map_err(|_| "choose comma-separated whole values")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            "--sizes" if sizes.is_empty() => {
+                sizes = value
+                    .split(',')
+                    .map(|s| {
+                        s.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+        flags = rest;
+    }
+    if !flags.is_empty() || sheet.is_some() != from.is_some() {
+        return Err("use --sheet and --from together with paired options".into());
+    }
+    sweep(
+        dir,
+        dest,
+        Options {
+            target: target.ok_or("choose --part ID or --group CHARS")?,
+            attribute: attribute.ok_or("choose --attribute NAME")?,
+            values: &values,
+            samples: samples.as_deref().ok_or("choose --samples FILE")?,
+            sizes: &sizes,
+            template: sheet.as_deref().zip(from.as_deref()),
+        },
+    )
+}

@@ -35,6 +35,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   web-update KIT/recipe.json DIR CHARS NEW_DIR  Carry accepted redraws to the web
   weights REGULAR_DIR BOLD_DIR NEW_DIR [--samples FILE] [--tnum]  Export four cuts, variable font and editable UFOs
   repeat DIR CHAR ALT.svg [CHAR ALT.svg ...] [--remove CHAR] [--review PATCH]  Alternate repeated letters
+  sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--proof NEW.html]
@@ -400,7 +401,7 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","repeat","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
@@ -521,6 +522,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         }
         ["audition", args @ ..] => audition(args),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
+        ["sweep", dir, dest, flags @ ..] => sketch::sweep(Path::new(dir), Path::new(dest), flags),
         ["detail", dir, flags @ ..] => sketch::detail(Path::new(dir), flags),
         ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
         ["board", dir, flags @ ..] => {
@@ -852,6 +854,7 @@ fn command_help(name: &str) -> Option<String> {
         "pack" | "unpack" => "# Hand off an outline",
         "bearings" => "# Set sidebearings",
         "weights" => "# Interpolate a family",
+        "sweep" => "# Compare several SVG edits",
         "detail" => "# Check detail at use size",
         "repeat" => "# Give repeated letters alternatives",
         "attach" => "# Place combining marks",

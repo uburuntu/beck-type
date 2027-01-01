@@ -80,7 +80,7 @@ def compare(path, report):
     return results
 
 
-def replay(src, root, width):
+def replay(src, root):
     root.mkdir()
     work = root / "work"
     shutil.copytree(src, work)
@@ -93,15 +93,47 @@ def replay(src, root, width):
     print("before", counts, flush=True)
     svg = root / "deeper.svg"
     svg.write_text(
-        old.read_text()
-        .replace('stroke-width="20"', f'stroke-width="{width}"')
-        .replace(
+        old.read_text().replace(
             "M-58 -6Q-39 13 -20 -6 M20 -6Q39 13 58 -6",
             "M-62 -6Q-46 13 -30 -6 M30 -6Q46 13 62 -6",
         )
     )
-    patch = root / "deeper.json"
-    patch.write_text(json.dumps(call("propose", work, "--sheet", svg, "--from", old)))
+    short = root / "short.json"
+    short.write_text(json.dumps(TEXT[:2]))
+    sweep = root / "sweep"
+    result = call(
+        "sweep",
+        work,
+        sweep,
+        "--sheet",
+        svg,
+        "--from",
+        old,
+        "--part",
+        "nap",
+        "--attribute",
+        "stroke-width",
+        "--values",
+        "20,25,32,38,44,50",
+        "--samples",
+        short,
+        "--sizes",
+        "24,64",
+    )
+    assert result["available"] == 5
+    choices = result["choices"]
+    assert [
+        row["missed_after"]["24"] for row in choices if row["status"] == "candidate"
+    ] == [30, 16, 2, 0, 0]
+    assert (
+        choices[4]["status"] == "rejected" and choices[4]["issues"][0]["group"] == "MМ"
+    )
+    assert not (sweep / "04.json").exists()
+    assert not (sweep / "04.svg").exists()
+    patch = sweep / choices[5]["patch"]
+    assert (sweep / "05.svg").read_text() == svg.read_text().replace(
+        'stroke-width="20"', 'stroke-width="44"'
+    )
     result = call(
         "detail", work, "--review", patch, *args, "--proof", root / "after.png"
     )
@@ -122,7 +154,10 @@ def replay(src, root, width):
         root / "reading.png",
     )
     assert drawings(font) == before
-    assert call("apply", work, patch)["sha256"] == result["sha256"]
+    assert (
+        call("apply", work, patch)["sha256"] == result["sha256"] == choices[5]["sha256"]
+    )
+    assert "conflict" in call("apply", work, sweep / "06.json", status=1)["error"]
     after = drawings(font)
     assert set(before) == set(after)
     assert all(before[c][0] == after[c][0] for c in before)
@@ -142,5 +177,4 @@ if __name__ == "__main__":
     replay(
         Path(sys.argv[1]),
         Path(sys.argv[2]),
-        int(sys.argv[3]) if len(sys.argv) > 3 else 44,
     )

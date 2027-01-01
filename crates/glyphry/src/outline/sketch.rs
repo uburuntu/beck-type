@@ -17,6 +17,7 @@ mod detail;
 pub use detail::detail;
 mod print;
 mod related;
+pub mod sweep;
 
 /// Recognize a previous private sketch for explicit refresh. This tag
 /// identifies disposable images, not their authenticity or source.

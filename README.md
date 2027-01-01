@@ -8,7 +8,7 @@ Glyphry gives you and your agent editable artwork, a reproducible font and proof
 
 [Get started](#develop-glyphry) · [See a bilingual seed packet](outlines/leaflet/) · [Test a web font](meridian/) · [Reopen an illustrator’s work](outlines/#hand-off-an-outline)
 
-We’re working on [original typefaces and optical spacing](PLAN.md#current-sequence). The next test is how a design reads in words its creator has never seen.
+We’re working on [original typefaces and optical spacing](PLAN.md#current-sequence). Try a [sleepy alphabet](outlines/drowse/), [mixed-case reading trials](outlines/editions/) or [an editable variable family](outlines/stave/).
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 
@@ -70,6 +70,21 @@ Run `glyphry unpack Handoff.html NewProject` to reopen it.
 [one edit across four styles on the Kite Cup poster](arcade/pennant/).
 Keep games using the original draft faces private until the owners
 confirm attribution and distribution terms. Port Picnic is an OFL derivative.
+
+## From a sheet to a family
+
+Start with [Drowse](outlines/drowse/). A single `glyphry sketch` makes a
+PNG of real words even when some panels fail. Inspect raised Cyrillic
+bars and compare the lettering without its decorations. Use `detail`
+to find disappearing eyelids and `sweep` to compare six stroke widths.
+Keep one proposed change or leave the accepted design untouched.
+
+| When you need to | Try |
+|---|---|
+| Set sidebearings and fit unfamiliar words | [Crema and Lintel](outlines/editions/) with `bearings` and `optical` |
+| Test lookalikes, coverage and real mark placement | [Name cards in four languages](outlines/editions/languages/) with `audition` and `attach` |
+| Move a design into a UFO editor or print a four-weight poster | [Stave](outlines/stave/) with `weights` |
+| Review web use for your own original outlines | [Owner review](WEB.md#owner-approved-original-outlines) with `web-review` and `web-check` |
 
 ## From illustration to type
 

@@ -129,3 +129,25 @@ revision. Inspect in context. At 16 px a 50-unit cut performed better
 (5 and 11 misses) but looked more like an open eye at display size.
 Keep the original narrow version as a separate drawing direction. A
 reader may prefer the sleepy expression even when it is harder to see.
+
+## Six widths at once
+
+The [detail trial](detail.py) also produces a comparison in one
+invocation. From the unmodified type directory's parent, with
+`detail` containing the trial outputs
+
+```sh
+glyphry sweep type choices --part nap --attribute stroke-width \
+  --values 20,25,32,38,44,50 --sheet detail/deeper.svg \
+  --from type/art/sheet.svg --samples detail/short.json --sizes 24,64
+glyphry sketch type --review choices/05.json --samples detail/words.json --proof check.png
+```
+
+The starting sheet moves the eyes apart. The comparison changes only
+their stroke width after that. A local release run took 1.15 seconds for
+all six widths, two bilingual labels and a separate accepted control.
+At 24 px the successive miss counts were 30, 16, 2, a rejected shape,
+0 and 0. The 38-unit cut collapsed near x 365.76, y 458.82 on MМ. Its
+row has a diagnostic and no patch. The trial applies option 05 to a copy,
+checks the reopened font against the comparison's digest and rejects
+option 06 as stale. Timings are observations from one Linux workspace.

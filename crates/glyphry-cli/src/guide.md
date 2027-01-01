@@ -1152,3 +1152,23 @@ positions. Check svg_bounds in the source page and inspect the result
 in the actual application. Engines, hinting and device scales differ.
 This does not measure recognition, open apertures or fine strokes that
 share a contour with heavier ink.
+
+# Compare several SVG edits
+
+    glyphry sweep type choices --part nap --attribute stroke-width --values 20,25,32,38,44,50 --samples words.json --sizes 24,64
+
+Start with an accepted sheet. Pick an SVG id with --part or one exact
+panel with --group. The selected element and its descendants must
+contain exactly one explicit value of the chosen attribute. Use a
+plain numeric stroke-width, r, rx, ry, cx, cy, x, y, x1, y1, x2, y2,
+width or height. Try up to 12 whole values, six short labels and four
+sizes. To try the values on an edited copy, supply both --sheet ART.svg
+and --from BEFORE.svg. Keep the repertoire and advances unchanged.
+
+Open choices.png beside report.json. The first line is the accepted
+design. Each option shows the samples and counts missed pixel positions
+in the changed groups before and after. Inspect contour count changes
+even if misses decline. A counter could have closed completely. Invalid
+options get diagnostics. Review a valid option with sketch --review
+choices/03.json or edit choices/03.svg. Apply only one numbered proposal
+to this revision. No choice is applied automatically.

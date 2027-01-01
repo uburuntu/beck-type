@@ -868,3 +868,68 @@ fn detail_reports_a_counter_below_pixel_threshold_and_its_svg_coordinates() {
             .success()
     );
 }
+
+#[test]
+fn sweep_keeps_comments_and_other_groups_and_rejects_ambiguous_targets() {
+    let work = project();
+    let dir = work.path();
+    let original = sheet(&(ink("AH", 42) + "<!-- preserve this -->" + &ink("I", 33)));
+    fs::write(dir.join("a.svg"), &original).unwrap();
+    let initial = check(dir, &["propose", "face", "--sheet", "a.svg"], 0);
+    fs::write(dir.join("a.json"), initial.to_string()).unwrap();
+    check(dir, &["apply", "face", "a.json"], 0);
+    fs::write(dir.join("words"), r#"["HAHA"]"#).unwrap();
+    let flags = [
+        "sweep",
+        "face",
+        "out",
+        "--group",
+        "AH",
+        "--attribute",
+        "x",
+        "--values",
+        "42,65,280",
+        "--samples",
+        "words",
+    ];
+    let report = check(dir, &flags, 0);
+    assert_eq!(report["available"], 1);
+    assert_eq!(report["choices"][1]["status"], "unchanged");
+    assert_eq!(report["choices"][2]["changed"], "AH");
+    assert_eq!(report["choices"][3]["status"], "rejected");
+    assert_eq!(
+        fs::read_to_string(dir.join("out/02.svg")).unwrap(),
+        original.replacen("x=\"42\"", "x=\"65\"", 1)
+    );
+    assert!(!dir.join("out/03.json").exists());
+    assert!(!cli(dir, &flags).status.success());
+    let busy = original.replacen("</g>", r#"<rect x="4" y="4" width="6" height="6"/></g>"#, 1);
+    fs::write(dir.join("busy.svg"), busy).unwrap();
+    let bad = cli(
+        dir,
+        &[
+            &flags[..2],
+            &["ambiguous"],
+            &flags[3..],
+            &["--sheet", "busy.svg", "--from", "a.svg"],
+        ]
+        .concat(),
+    );
+    assert!(String::from_utf8_lossy(&bad.stderr).contains("multiple x"));
+    let edit = check(dir, &["apply", "face", "out/02.json"], 0);
+    assert_eq!(edit["sha256"], report["choices"][2]["sha256"]);
+    assert!(
+        !cli(
+            dir,
+            &[
+                &flags[..2],
+                &["other"],
+                &flags[3..],
+                &["--sheet", "a.svg", "--from", "a.svg"]
+            ]
+            .concat()
+        )
+        .status
+        .success()
+    );
+}

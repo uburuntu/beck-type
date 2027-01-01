@@ -344,3 +344,16 @@ pub fn detail(
         patch: None,
     })
 }
+
+pub(super) fn misses(
+    ink: &Drawing,
+    baseline: i16,
+    sizes: &[u16],
+    budget: &mut u64,
+) -> Check<BTreeMap<u16, usize>> {
+    let row = analyze("", false, ink, baseline, sizes, budget)?;
+    Ok(sizes
+        .iter()
+        .map(|&px| (px, row.details.iter().map(|d| d.sizes[&px].misses()).sum()))
+        .collect())
+}
