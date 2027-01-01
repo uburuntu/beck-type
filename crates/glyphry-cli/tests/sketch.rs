@@ -529,3 +529,82 @@ fn open_tight_even_by_one_unit_and_change_nothing_else() {
     check(dir, &["apply", "face", "wider"], 0);
     assert_eq!(check(dir, &args, 0)["proposed"], 0);
 }
+
+#[test]
+fn inherit_each_edge_once_protect_local_work_and_check_blocked_pairs() {
+    let root = optical_project();
+    let dir = root.path();
+    let rule = r#"{"right":{"T":"H"},"left":{"L":"H"}}"#;
+    fs::write(dir.join("rule"), rule).unwrap();
+    let args = ["optical", "face", "--inherit", "rule"];
+    let result = check(dir, &args, 0);
+    let pairs = result["suggestions"].as_array().unwrap();
+    assert_eq!(
+        pairs
+            .iter()
+            .map(|s| s["pair"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        ["HH", "HL", "TH"]
+    );
+    assert!(
+        pairs
+            .iter()
+            .all(|s| s["donor"] == "TL" && s["adjustment"] == -10)
+    );
+    let tight = check(dir, &[&args[..], &["--min-gap", "90"]].concat(), 0);
+    assert!(
+        tight["blocked"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|s| s["pair"] == "HH")
+    );
+    fs::write(
+        dir.join("rule"),
+        r#"{"right":{"T":"H"},"left":{"L":"H"},"exclude":["TH"]}"#,
+    )
+    .unwrap();
+    let except = check(dir, &args, 0);
+    assert_eq!(except["proposed"], 2);
+    fs::write(
+        dir.join("words"),
+        r#"[{"text":"HL0","guard":true},"HH","TH"]"#,
+    )
+    .unwrap();
+    fs::write(dir.join("rule"), rule).unwrap();
+    fs::write(dir.join("values"), r#"{"TH":-7}"#).unwrap();
+    let manual = check(dir, &["kern", "face", "values"], 0);
+    fs::write(dir.join("hand"), manual.to_string()).unwrap();
+    let result = check(
+        dir,
+        &[
+            &args[..],
+            &["--review", "hand", "--samples", "words", "--patch", "both"],
+        ]
+        .concat(),
+        0,
+    );
+    assert_eq!(result["proposed"], 1);
+    assert_eq!(result["suggestions"][0]["pair"], "HH");
+    assert_eq!(result["skipped"], json!({"existing":1,"guarded_label":1}));
+    let applied = check(dir, &["apply", "face", "both"], 0);
+    assert_eq!(applied["sha256"], result["candidate_sha256"]);
+    let saved: Value =
+        serde_json::from_slice(&fs::read(dir.join("face/outline.json")).unwrap()).unwrap();
+    assert_eq!(saved["kern"], json!({"TL":-10,"TH":-7,"HH":-10}));
+    assert!(
+        !cli(dir, &[&args[..], &["--review", "hand"]].concat())
+            .status
+            .success()
+    );
+    for bad in [
+        r#"{"left":{"L":"T","T":"H"}}"#,
+        r#"{"left":{"T":"H","L":"H"}}"#,
+        r#"{"right":{"L":"0"}}"#,
+        r#"{"right":{"L":"O"}}"#,
+        r#"{"right":{"L":"T","L":"H"}}"#,
+    ] {
+        fs::write(dir.join("rule"), bad).unwrap();
+        assert!(!cli(dir, &args).status.success());
+    }
+}

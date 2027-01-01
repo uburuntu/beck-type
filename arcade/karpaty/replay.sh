@@ -11,8 +11,10 @@ glyphry unpack "$kit" base >incoming.json
 cp -R base ua
 cp "$here/labels.json" .
 glyphry redraw ua --sheet before.svg
-python3 -B "$here/extend.py" before.svg base/outline.json uk.svg pairs.json
-glyphry propose ua --sheet uk.svg --from before.svg --kern pairs.json >edit.patch
+python3 -B "$here/extend.py" before.svg uk.svg
+glyphry propose ua --sheet uk.svg --from before.svg >drawings.patch
+glyphry optical ua --review drawings.patch --inherit "$here/sides.json" --min-gap 26 \
+  --samples labels.json --proof spacing.png --patch edit.patch >inheritance.json
 glyphry sheet ua edit.patch --samples labels.json --proof names.html >review.json
 glyphry preview ua edit.patch --fonts trial >trial.json
 glyphry apply ua edit.patch >accepted.json

@@ -1,11 +1,12 @@
 //! Reversible, sample-led spacing advice for standalone outline faces.
 //! An optical target is a design preference. Exact clearance is a
 //! separate constraint, checked on the actual TrueType contours.
+mod inherit;
 pub(in crate::outline) mod profile;
 use super::{Change, Proposal, Relation, distance, labels::Layout};
 use crate::{
     digest,
-    outline::{self, Drawing, Source, sketch},
+    outline::{self, Drawing, Item, Source, edit, sketch},
     project,
 };
 use kurbo::Vec2;
@@ -31,7 +32,11 @@ pub enum Method {
 /// or neither to use same-script control letters by case.
 pub struct Options<'a> {
     pub samples: Option<&'a [u8]>,
+    /// Optionally carry an unapproved outline proposal through the fit.
+    pub review: Option<&'a [u8]>,
     pub all_pairs: bool,
+    /// Expand accepted pairs by left and right side classes instead of fitting.
+    pub inherit: Option<&'a [u8]>,
     pub target: Option<u16>,
     pub reference: Option<&'a str>,
     pub min_gap: u16,
@@ -45,7 +50,9 @@ impl Default for Options<'_> {
     fn default() -> Self {
         Self {
             samples: None,
+            review: None,
             all_pairs: false,
+            inherit: None,
             target: None,
             reference: None,
             min_gap: 36,
@@ -61,7 +68,7 @@ impl Default for Options<'_> {
 /// No patch is emitted when no safe edits remain.
 pub struct Advice {
     pub report: Value,
-    pub patch: Option<Proposal>,
+    pub patch: Option<Vec<u8>>,
     pub png: Option<Vec<u8>>,
 }
 
@@ -160,6 +167,8 @@ impl Model<'_> {
 
 #[derive(Serialize)]
 struct Suggestion {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    donor: Option<String>,
     pair: String,
     occurrences: usize,
     reference: &'static str,
@@ -257,7 +266,17 @@ fn suggestions(
 ) -> Check<BTreeMap<String, Change>> {
     let chosen = controls(options, model)?;
     let layout = model.layout;
-    let uses = uses(layout, options.all_pairs)?;
+    let mut uses = uses(layout, options.all_pairs)?;
+    let mut inherited = BTreeMap::new();
+    if let Some(bytes) = options.inherit {
+        inherited = inherit::expand(layout, bytes)?;
+        uses = inherited
+            .keys()
+            .map(|key| (key.clone(), uses.remove(key).unwrap_or_default()))
+            .collect();
+        report["method"] = json!("inherit");
+    }
+    let mut blocked = vec![];
     let mut skipped = BTreeMap::new();
     let mut skip = |reason: &'static str| *skipped.entry(reason).or_insert(0usize) += 1;
     let mut candidates = vec![];
@@ -291,7 +310,11 @@ fn suggestions(
             skip("insufficient_rows");
             continue;
         };
-        let (target, reference) = model.target(a, chosen);
+        let donor = inherited.get(pair);
+        let (target, reference) = match donor {
+            Some(key) => (optical + f64::from(layout.pairs[key]), "inherited"),
+            None => model.target(a, chosen),
+        };
         let desired = (target - optical).round() as i16;
         let minimum = options.min_gap.max(item.min_gap);
         if options.method == Method::Optical && desired.unsigned_abs() < options.threshold {
@@ -320,11 +343,29 @@ fn suggestions(
             skip("no_safe_fit");
             continue;
         }
-        let want = desired.clamp(floor.max(-bound), 260);
+        if let Some(key) = donor
+            && (desired < floor || i32::from(desired) + i32::from(left.width) <= 0)
+        {
+            blocked.push(json!({"pair":pair,"donor":key,"adjustment":desired,"minimum":minimum}));
+            skip("clearance_conflict");
+            continue;
+        }
+        let want = if donor.is_some() {
+            desired
+        } else {
+            desired.clamp(floor.max(-bound), 260)
+        };
         let Some((delta, after)) = safe_delta(left, right, want, minimum)? else {
             skip("no_safe_fit");
             continue;
         };
+        if let Some(key) = donor
+            && delta != desired
+        {
+            blocked.push(json!({"pair":pair,"donor":key,"adjustment":desired,"minimum":minimum}));
+            skip("clearance_conflict");
+            continue;
+        }
         if delta.unsigned_abs() < options.threshold {
             skip("within_threshold");
             continue;
@@ -337,6 +378,7 @@ fn suggestions(
             continue;
         }
         candidates.push(Suggestion {
+            donor: donor.cloned(),
             pair: pair.clone(),
             occurrences: item.occurrences,
             reference: if options.method != Method::Optical {
@@ -417,6 +459,7 @@ fn suggestions(
             )
         })
         .collect();
+    report["blocked"] = json!(blocked);
     report["checked"] = json!(uses.len());
     report["skipped"] = json!(skipped);
     report["eligible"] = json!(count);
@@ -431,14 +474,45 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
     if options.method == Method::OpenTight {
         options.threshold = 1;
     }
-    if !options.all_pairs && options.samples.is_none() {
+    if options.inherit.is_some() {
+        if options.method != Method::Optical
+            || options.all_pairs
+            || options.target.is_some()
+            || options.reference.is_some()
+        {
+            return Err("use --inherit separately from optical or all-pair fitting".into());
+        }
+        options.threshold = 1;
+    } else if !options.all_pairs && options.samples.is_none() {
         return Err("give optical spacing a sample list or choose --all-pairs".into());
     }
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
+    let mut items = options
+        .review
+        .map(edit::items)
+        .transpose()?
+        .unwrap_or_default();
+    let (source, version, pending) = if options.review.is_some() {
+        if items.is_empty() {
+            return Err("review a nonempty outline proposal".into());
+        }
+        let plan = edit::Plan::new(dir, &p, source, &items)?;
+        (plan.source, plan.project, plan.pairs)
+    } else {
+        (source, p.clone(), BTreeMap::new())
+    };
     let art = source.drawings()?;
-    let font = outline::compile_drawings(&p, &source.design, &art)?;
-    let mut layout = Layout::load(&source, &p, &font, options.samples)?;
+    let font = outline::compile_drawings(&version, &source.design, &art)?;
+    if !pending.is_empty() {
+        super::verify(&font, &pending)?;
+    }
+    let mut layout = Layout::load(&source, &version, &font, options.samples)?;
+    // A pending deletion is just as intentional as a value. Keep it
+    // protected, but never propagate a zero to a recipient.
+    for key in pending.keys() {
+        layout.pairs.entry(key.clone()).or_insert(0);
+    }
     if options.samples.is_none() {
         layout.labels.clear();
         layout.origins.clear();
@@ -458,7 +532,7 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
     };
     let mut report = json!({
         "family":p.family,"source_sha256":source.fingerprint,"font_sha256":digest(&font),
-        "method":options.method,
+        "method":options.method,"pending":items.len(),
         "profiles":model.profiles,"threshold":options.threshold,"limit":options.limit,"min_gap":options.min_gap,
         "reference":options.reference,"target":options.target,"all_pairs":options.all_pairs
     });
@@ -471,7 +545,19 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
             source_sha256: source.fingerprint.clone(),
             edits,
         };
-        let candidate = outline::preview(dir, &p, &serde_json::to_vec(&proposal).unwrap())?;
+        let data = if items.is_empty() {
+            serde_json::to_vec_pretty(&proposal).unwrap()
+        } else {
+            match items.iter_mut().find_map(|item| match item {
+                Item::Spacing(old) => Some(old),
+                _ => None,
+            }) {
+                Some(old) => old.edits.extend(proposal.edits),
+                None => items.push(Item::Spacing(proposal)),
+            }
+            serde_json::to_vec(&items).unwrap()
+        };
+        let candidate = outline::preview(dir, &p, &data)?;
         let positions = layout.revised(&candidate)?;
         for (i, item) in layout.labels.iter().enumerate() {
             if item.guard && positions[i] != layout.origins[i] {
@@ -480,7 +566,7 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
         }
         report["candidate_sha256"] = json!(digest(&candidate.font));
         next = Some(candidate.font);
-        patch = Some(proposal);
+        patch = Some(data);
     }
     let png = if options.sizes.is_empty() {
         None

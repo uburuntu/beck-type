@@ -4,6 +4,8 @@ use std::collections::BTreeSet;
 
 pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut options = Options::default();
+    let mut inheritance = None;
+    let mut pending = None;
     let mut seen = BTreeSet::new();
     let mut proof = None;
     let mut patch = None;
@@ -38,6 +40,8 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
                 match *flag {
                     "--samples" => samples = Some(sample_bytes(value)?),
                     "--target" => options.target = Some(number()?),
+                    "--review" => pending = Some(super::read(value)?),
+                    "--inherit" => inheritance = Some(super::read(value)?),
                     "--min-gap" => options.min_gap = number()?,
                     "--threshold" => options.threshold = number()?,
                     "--limit" => options.limit = usize::from(number()?),
@@ -57,6 +61,11 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
                 }
             }
         }
+    }
+    options.review = pending.as_deref();
+    options.inherit = inheritance.as_deref();
+    if options.inherit.is_some() && seen.contains(&"--threshold") {
+        return Err("inheritance copies exact values. Omit --threshold".into());
     }
     if options.method == Method::OpenTight && seen.contains(&"--threshold") {
         return Err("opening tight pairs includes single units. Omit --threshold".into());
@@ -83,7 +92,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         save(path, &png, false)?;
     }
     if let (Some(path), Some(edits)) = (patch, result.patch) {
-        save(path, &serde_json::to_vec_pretty(&edits).unwrap(), false)?;
+        save(path, &edits, false)?;
     }
     Ok(result.report)
 }

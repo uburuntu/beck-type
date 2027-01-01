@@ -40,7 +40,11 @@ and 19,860 pairs with a 26-unit minimum gap. The reference font from the
 creator’s first attempt used three extra panels. The revised 141 groups
 compile to the same bytes. All 158 earlier characters, 304 original
 pairs and the independent star on j survive. The 61 new spacing pairs
-are explicit and editable in `mountain/pairs.json`.
+follow [three right and two left relationships](sides.json). The
+`optical --inherit` review takes the drawing proposal, checks a 26-unit
+minimum and emits one combined edit. Inspect `mountain/spacing.png`
+and `mountain/inheritance.json` for the donors and exact values.
+The original master and accepted pairs stay in place until approval.
 
 Keep `mountain/Karpaty.html` to reopen this edition. The lettering is a
 private design draft. Distribution rights remain unconfirmed.

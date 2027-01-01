@@ -2,7 +2,6 @@
 
 from pathlib import Path
 import argparse
-import json
 import xml.etree.ElementTree as ET
 
 # Add the Ґ flag as part of the shoulder rather than dropping a dot on Г.
@@ -53,31 +52,13 @@ def extend(master: str) -> str:
     return svg
 
 
-def pairs(original: dict) -> dict:
-    """Keep every original pair. Extend the round-letter and Г classes."""
-    additions = {}
-    for pair, value in original.items():
-        left, right = pair
-        for first in {"Г": "ГҐ", "г": "гґ", "С": "СЄ"}.get(left, left):
-            for last in {"С": "СЄ", "с": "сє"}.get(right, right):
-                if first + last not in original:
-                    additions[first + last] = value
-    return dict(sorted(additions.items()))
-
-
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("before", type=Path)
-    ap.add_argument("outline", type=Path)
     ap.add_argument("svg", type=Path)
-    ap.add_argument("kern", type=Path)
     args = ap.parse_args()
     source = args.before.read_text(encoding="utf-8")
-    original = json.loads(args.outline.read_text(encoding="utf-8"))
     args.svg.write_text(extend(source), encoding="utf-8")
-    args.kern.write_text(
-        json.dumps(pairs(original["kern"]), indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
 
 
 if __name__ == "__main__":

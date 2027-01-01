@@ -485,6 +485,26 @@ choices and other skipped pairs stay protected. Resolve deliberate contact
 or an existing value in the editor. A scan with zero unresolved concerns
 is stronger evidence than an empty proposal.
 
+Try a fit before accepting drawings with --review drawings.patch. OLD
+shows the pending version. NEW adds spacing. A successful patch includes
+the original proposal with its previous values and fingerprint. Existing
+and pending hand adjustments stay protected, including pending deletions.
+
+To extend exact values independently on each side, use --inherit sides.json.
+A right edge is used on the first letter of a pair. A left edge is used
+on the second. Each key names the donor. List the recipients together.
+
+    {"right":{"Г":"Ґ","С":"Є"},"left":{"С":"Є","с":"є"},"exclude":["Ґє"]}
+
+    glyphry optical type --review drawings.patch --inherit sides.json --min-gap 26 --samples words.json --proof pairs.png --patch combined.json
+
+A ГС adjustment can reach ҐС, ГЄ and ҐЄ. A rule for С on the left alone
+cannot change СТ. Give a recipient at most one donor per side. Keep the
+recipe with your artwork. It expands to explicit pairs, with no automatic
+link on later edits. Inspect blocked for conflicts with the minimum and
+skipped for existing values, joins, insufficient rows or protected copy.
+Change --limit when more than 64 adjustments are eligible.
+
 Suggestions must clear --min-gap 36 or a stricter label minimum.
 Changes below --threshold 22 are ignored. Existing pairs, joins, guarded
 labels and digits stay fixed. Use --all-pairs to include unsampled
