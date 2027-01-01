@@ -15,6 +15,8 @@ use std::path::Path;
 pub struct Board {
     pub report: Value,
     pub html: String,
+    source: String,
+    cell: Rect,
 }
 
 /// Inspect a new master, or the accepted master if `svg` is absent.
@@ -36,7 +38,9 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
     let mut report = Vec::new();
     let mut limits: Option<Rect> = None;
     let mut elements = 0;
+    let mut cell = Rect::new(0., f64::from(top), 0., f64::from(bottom));
     sheet::each(page, svg, cutout.or(inherited), |chars, scene, parts| {
+        cell.x1 = cell.x1.max(f64::from(scene.width));
         let mut layers = Vec::new();
         let mut bounds: Option<Rect> = None;
         for layer in scene.layers {
@@ -45,8 +49,9 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
             if elements > 250000 {
                 return Err("use fewer than 250,000 segments per contact sheet".into());
             }
+            let ink = path.bounding_box();
+            cell = cell.union(ink);
             if !layer.cutter {
-                let ink = path.bounding_box();
                 bounds = Some(bounds.map_or(ink, |b| b.union(ink)));
             }
             layers.push(json!({"d":path.to_svg(),"ink":!layer.cutter,"evenOdd":even_odd}));
@@ -83,7 +88,87 @@ pub fn board(dir: &Path, svg: Option<&str>, cutout: Option<&str>) -> Check<Board
     data["notice"] = json!(notice.trim());
     data["panels"] = Value::Array(panels);
     Ok(Board {
+        source: svg.to_owned(),
+        cell: cell.expand(),
         report,
         html: proof::html(include_str!("board.html"), &data),
     })
+}
+
+impl Board {
+    /// Lay out the original master for opening in a vector editor. Only the
+    /// viewport and glyph group translations change. Retain comments, defs,
+    /// source units, stroke attributes, shared mappings and local transforms.
+    /// Existing guide layers cannot safely be moved with their panels.
+    pub fn arrange(&self, columns: usize) -> Check<String> {
+        if !(1..=32).contains(&columns) {
+            return Err("choose between 1 and 32 columns".into());
+        }
+        let source = &self.source;
+        let doc = roxmltree::Document::parse(source).map_err(|_| "invalid master")?;
+        let root = doc.root_element();
+        if root.children().any(|n| {
+            n.has_tag_name((super::NS, "g"))
+                && n.attribute("id") == Some("board")
+                && !n.has_attribute("data-chars")
+                && !n.has_attribute("data-char")
+        }) {
+            return Err(
+                "remove the board guides in a copy first, or keep the existing layout".into(),
+            );
+        }
+        let unit = root
+            .attribute("data-em")
+            .unwrap_or("1000")
+            .parse::<f64>()
+            .map_err(|_| "invalid data-em")?
+            / 1000.;
+        let groups = sheet::layers(root)?;
+        let columns = columns.min(groups.len());
+        let cell = self.cell.inflate(60., 60.);
+        let width = cell.width() * columns as f64;
+        let height = cell.height() * groups.len().div_ceil(columns) as f64;
+        let mut edits = Vec::new();
+        let mut set = |node: roxmltree::Node, name: &str, value: String| -> Check<()> {
+            if let Some(attribute) = node.attribute_node(name) {
+                edits.push((attribute.range_value(), value));
+            } else {
+                // Insert before the closing angle bracket. Attributes may
+                // themselves contain '>', and tags may have an XML prefix.
+                let at = node.first_child().ok_or("empty group")?.range().start - 1;
+                if source.as_bytes().get(at) != Some(&b'>') {
+                    return Err("cannot locate the end of the opening tag".into());
+                }
+                edits.push((at..at, format!(r#" {name}="{value}""#)));
+            }
+            Ok(())
+        };
+        // A one-pixel move in the drawing program is exactly eight
+        // font units in either direction, even on fractional viewports.
+        set(root, "width", (width / 8.).to_string())?;
+        set(root, "height", (height / 8.).to_string())?;
+        set(
+            root,
+            "viewBox",
+            format!("0 0 {} {}", width * unit, height * unit),
+        )?;
+        for (index, (group, _)) in groups.iter().enumerate() {
+            let x = ((index % columns) as f64 * cell.width() - cell.x0) * unit;
+            let y = ((index / columns) as f64 * cell.height() - cell.y0) * unit;
+            set(*group, "transform", format!("translate({x} {y})"))?;
+        }
+        edits.sort_by_key(|(span, _)| span.start);
+        let mut output = String::with_capacity(source.len());
+        let mut cursor = 0;
+        for (span, value) in edits {
+            output.push_str(&source[cursor..span.start]);
+            output.push_str(&value);
+            cursor = span.end;
+        }
+        output.push_str(&source[cursor..]);
+        if output.len() > 256 * 1024 {
+            return Err("arranged sheet exceeds 256 KiB, simplify the master first".into());
+        }
+        Ok(output)
+    }
 }

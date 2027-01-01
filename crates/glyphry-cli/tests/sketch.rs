@@ -1451,3 +1451,103 @@ fn batch_clearance_checks_every_label_and_shows_distinct_priorities() {
     write(&labels);
     assert!(!cli(dir, &args[..6]).status.success());
 }
+
+#[test]
+fn arrange_preserves_local_artwork_and_the_proof_on_a_scaled_sheet() {
+    let root = project();
+    let dir = root.path();
+    let master = r##"<s:svg xmlns:s="http://www.w3.org/2000/svg" data-em="100" width='1cm' viewBox='0 0 1 1'>
+  <!-- Проект -->
+  <s:defs><s:path id="stem" d="M2 0H12V70H2Z"/></s:defs>
+  <s:g id="art" fill="#123">
+    <s:g data-chars="IІ" data-width="20" transform='translate(100 20)'><s:use href="#stem" transform="translate(2 0)"/></s:g>
+    <s:g data-char="!" data-advance="22"><s:rect x="6" y="0" width="10" height="48"/><s:circle cx="11" cy="64" r="5"/></s:g>
+  </s:g>
+</s:svg>"##;
+    fs::write(dir.join("input.svg"), master).unwrap();
+    let args = [
+        "board",
+        "face",
+        "input.svg",
+        "--sheet",
+        "grid.svg",
+        "--columns",
+        "2",
+    ];
+    let original = check(dir, &args, 0);
+    let grid = fs::read_to_string(dir.join("grid.svg")).unwrap();
+    assert!(grid.contains("viewBox='0 0 68 "));
+    assert!(grid.contains("transform='translate(6 "));
+    assert!(grid.contains("transform=\"translate(40 "));
+    for part in [
+        "<!-- Проект -->",
+        r##"<s:use href="#stem" transform="translate(2 0)"/>"##,
+        "data-chars=\"IІ\"",
+    ] {
+        assert!(grid.contains(part), "{grid}");
+    }
+    let arranged = check(
+        dir,
+        &["board", "face", "grid.svg", "--sheet", "copy.svg"],
+        0,
+    );
+    assert_eq!(original["panels"], arranged["panels"]);
+    assert_ne!(original["sheet_sha256"], arranged["sheet_sha256"]);
+    assert_eq!(fs::read_to_string(dir.join("copy.svg")).unwrap(), grid);
+    for source in ["input", "grid"] {
+        check(
+            dir,
+            &[
+                "sketch",
+                "face",
+                &format!("{source}.svg"),
+                "--proof",
+                &format!("{source}.png"),
+            ],
+            0,
+        );
+    }
+    assert_eq!(
+        fs::read(dir.join("input.png")).unwrap(),
+        fs::read(dir.join("grid.png")).unwrap()
+    );
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(fs::read_to_string(dir.join("grid.svg")).unwrap(), grid);
+    assert_eq!(fs::read_to_string(dir.join("input.svg")).unwrap(), master);
+}
+
+#[test]
+fn arranging_reserves_space_for_overhangs_and_respects_existing_guides() {
+    let root = project();
+    let dir = root.path();
+    let art = ink("A", -150) + &ink("B", 230);
+    fs::write(dir.join("art.svg"), sheet(&art)).unwrap();
+    let mut args = [
+        "board",
+        "face",
+        "art.svg",
+        "--sheet",
+        "grid.svg",
+        "--columns",
+        "0",
+    ];
+    for count in ["0", "33", "-1", "auto"] {
+        args[6] = count;
+        assert!(!cli(dir, &args).status.success());
+        assert!(!dir.join("grid.svg").exists());
+    }
+    args[6] = "1";
+    check(dir, &args, 0);
+    let grid = fs::read_to_string(dir.join("grid.svg")).unwrap();
+    assert_eq!(grid.matches("transform=\"translate(210 ").count(), 2);
+    assert!(grid.contains("viewBox=\"0 0 800 "));
+    fs::write(
+        dir.join("art.svg"),
+        sheet(&format!(r#"<g id="board"><line x2="400"/></g>{art}"#)),
+    )
+    .unwrap();
+    check(dir, &["board", "face", "art.svg"], 0);
+    args[4] = "stale.svg";
+    assert!(String::from_utf8_lossy(&cli(dir, &args).stderr).contains("guides"));
+    assert!(!dir.join("stale.svg").exists());
+}

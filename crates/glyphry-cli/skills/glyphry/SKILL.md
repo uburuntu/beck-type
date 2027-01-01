@@ -59,7 +59,7 @@ glyphry unpack Window.html next
 glyphry redraw next --sheet before.svg
 ```
 
-For a sheet project, edit a copy called `after.svg`. Leave independent pages intact. In this example lower the H and Н bar by changing `V295H465` to `V315H465` and `V390H185` to `V410H185`. For a single page use `glyphry redraw --help` and propose the full shared group, or detach one character deliberately.
+For a sheet project, edit a copy called `after.svg`. If the groups overlap in an editor, make the copy with `glyphry board next --sheet after.svg`. Move the artwork inside each group, save Plain SVG and keep before.svg untouched. Leave independent pages intact. In this example lower the H and Н bar by changing `V295H465` to `V315H465` and `V390H185` to `V410H185`. For a single page use `glyphry redraw --help` and propose the full shared group, or detach one character deliberately.
 
 ```sh
 glyphry sketch next after.svg --from before.svg --samples words.json --strict --proof revised.png --patch edit.json

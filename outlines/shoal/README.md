@@ -51,3 +51,13 @@ python3 -B outlines/shoal/check_register.py /tmp/shoal
 The second command uses Playwright and Chromium. It exercises all 28 events in each language at 320, 360, 621, 768 and 1,100 CSS pixels in both cuts. The times, signed levels and chart labels must agree. Text must stay in place and the enlarged openings must change visibly. Check the actual platform fonts at the narrowest width, including buttons. Chromium used only Shoal. Printing an English and a Russian day locally produced one A4 page each with Shoal embedded.
 
 Initially a negative reading at 16 px used 50 pixels and a positive reading used 51. The signs and digits all have the same 526-unit advance. The button style had reset text rendering. Explicitly inheriting geometric precision gave equal widths for all 28 values in each language. A font-only width check would have missed the problem.
+
+## Move a path in Inkscape
+
+The starting master opens with every drawing stacked at the origin. The replay now arranges the 130 groups in grid.svg and proves its unchanged TTF before editing the shared opening. To try another revision in a disposable project after the replay, install Inkscape 1.4 and run the following command once.
+
+```sh
+python3 -B outlines/shoal/editor.py /tmp/shoal
+```
+
+This [editor test](editor.py) opens an arranged master, exports Plain SVG and checks the unchanged font. It asks Inkscape to translate one path one pixel to the right inside the shared H and Н group. The left bearings should move from 54 to 62 with both advances still at 546. Check all 148 other mappings and the hand-drawn zero.

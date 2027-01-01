@@ -50,6 +50,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--strict]
   sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
   board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
+  board DIR [ART.svg] [--cutout COLOR] --sheet NEW.svg [--columns N]  Arrange drawings for editing
   sheet DIR [PATCH.json] [--samples LABELS.json] [--proof NEW.html]  Review lettering and shared parts
   icons DIR [PATCH.json] [--proof NEW.html]  Inspect named icons at several sizes
   prepare DIR NEW_DIR FILE.svg ... [--inkscape]  Flatten artwork for review
@@ -571,9 +572,20 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["detail", dir, flags @ ..] => sketch::detail(Path::new(dir), flags),
         ["sketch", dir, flags @ ..] => sketch::run(Path::new(dir), flags),
         ["board", dir, flags @ ..] => {
-            let (args, dest) = match flags {
-                [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path)),
-                _ => (flags, None),
+            let (args, proof, sheet) = match flags {
+                [rest @ .., "--proof", path] if !path.starts_with("--") => (rest, Some(path), None),
+                [rest @ .., "--sheet", path] if !path.starts_with("--") => {
+                    (rest, None, Some((path, 10)))
+                }
+                [rest @ .., "--sheet", path, "--columns", n] if !path.starts_with("--") => (
+                    rest,
+                    None,
+                    Some((
+                        path,
+                        n.parse().map_err(|_| "choose between 1 and 32 columns")?,
+                    )),
+                ),
+                _ => (flags, None, None),
             };
             let (args, cutout) = match args {
                 [rest @ .., "--cutout", color] => (rest, Some(*color)),
@@ -587,8 +599,11 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 _ => return Err("invalid_arguments".into()),
             };
             let board = glyphry::outline::prepare::board(Path::new(dir), data.as_deref(), cutout)?;
-            if let Some(path) = dest {
+            if let Some(path) = proof {
                 save_html(path, &board.html)?;
+            }
+            if let Some((path, columns)) = sheet {
+                save_svg(path, &board.arrange(columns)?)?;
             }
             Ok(board.report)
         }

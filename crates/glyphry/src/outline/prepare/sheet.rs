@@ -19,7 +19,7 @@ fn field<'a>(node: Node<'a, '_>, key: &str, other: &str) -> Check<&'a str> {
     }
 }
 
-fn layers<'a, 'i>(root: Node<'a, 'i>) -> Check<Vec<(Node<'a, 'i>, Style)>> {
+pub(super) fn layers<'a, 'i>(root: Node<'a, 'i>) -> Check<Vec<(Node<'a, 'i>, Style)>> {
     let mut groups = vec![];
     for node in root.children().filter(|n| !inert(*n)) {
         if node.has_tag_name((NS, "defs"))

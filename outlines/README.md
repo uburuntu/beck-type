@@ -339,6 +339,38 @@ still work. For each gap, the report gives the affected UTF-8 byte range
 and missing codes. Only the offline proof contains the supplied names.
 See [the Ukrainian train game](../arcade/karpaty/) for a complete replay.
 
+## Arrange a master for an editor
+
+A generator can put every glyph at its local origin. The font builds, but
+opening that SVG in an editor piles the letters on top of one another.
+Save a copy with each drawing in its own cell.
+
+```sh
+glyphry board shop letters.svg --sheet grid.svg --columns 8
+```
+
+The default is ten columns. Use 1 to 32. The layout reserves the full page,
+raw ink and any cutouts with a common baseline per row. One CSS pixel equals
+eight font units. Only the root viewport and the outer group translations
+change. Existing paths, shared references, comments and internal transforms
+stay intact. For custom board guides, remove the guide layer in a separate
+copy or keep the original arrangement.
+
+For an accepted design, save an exact reference as well.
+
+```sh
+glyphry redraw shop --sheet before.svg
+glyphry board shop --sheet next.svg
+# Edit artwork inside its group in next.svg, then save as Plain SVG.
+glyphry sketch shop next.svg --from before.svg --strict --proof check.png --patch edit.json
+```
+
+Review the changes before applying them. Translating the outer group
+repositions a drawing on the sheet. Translating the path changes the glyph.
+Independent revisions remain separate. A full editor save may rewrite
+unrelated paths or add unsupported attributes. Test an untouched save first.
+The [Shoal editor trial](shoal/#move-a-path-in-inkscape) does both passes.
+
 ## Fit player names
 
 To draw mixed-case names, choose the page edges when you start the

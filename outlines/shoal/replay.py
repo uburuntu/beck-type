@@ -299,8 +299,16 @@ def revise(root, labels):
     assert run("unpack", packet, recipient)["sha256"] == first["sha256"]
     before = root / "before.svg"
     run("redraw", recipient, "--sheet", before)
+    grid = root / "grid.svg"
+    panels = run("board", recipient, "--sheet", grid)["panels"]
+    assert run("board", recipient, grid)["panels"] == panels
+    assert len(panels) == 130
+    same = run(
+        "sketch", recipient, grid, "--from", before, "--strict", "--proof", root / "grid.png"
+    )
+    assert same["candidate_sha256"] == first["sha256"]
     after = root / "after.svg"
-    after.write_text(replace_path(before.read_text(), 'id="ebb"', "ebb.path"))
+    after.write_text(replace_path(grid.read_text(), 'id="ebb"', "ebb.path"))
     patch = root / "edit.json"
     run(
         "sketch",

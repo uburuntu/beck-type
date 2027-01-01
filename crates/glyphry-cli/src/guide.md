@@ -260,6 +260,15 @@ Filter by stem to see which other drawings depend on it. Keep the specimen
 private. It includes the font, notice and any samples you supply.
 
 Edit a copy of before.svg as next.svg. Try changing the stem's rx to 10.
+If the artwork overlaps in an editor, start with a new grid instead.
+
+    glyphry board lamps --sheet next.svg --columns 2
+
+Keep before.svg unchanged for --from. To arrange a first draft, supply
+lamps.svg after lamps. Only the group positions and viewport change.
+The default is 10 columns. Use 1 to 32. Remove any custom board guides
+from a working copy first. Move artwork within its group to change
+the letter. Save Plain SVG and review the proposed changes.
 
     glyphry propose lamps --sheet next.svg --from before.svg > next.patch
     glyphry sheet lamps next.patch --proof changes.html
