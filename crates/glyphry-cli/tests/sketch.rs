@@ -800,3 +800,71 @@ fn repeat_checks_the_pair_after_an_alternate_and_can_travel_with_kerning() {
         .success()
     );
 }
+
+#[test]
+fn detail_reports_a_counter_below_pixel_threshold_and_its_svg_coordinates() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    check(root, &["init", "stamp", "Stamp", "--outline"], 0);
+    let svg = |w: i32| {
+        format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg" width="640" height="800" viewBox="0 -50 640 800"><path fill-rule="evenodd" d="M20 0H620V700H20Z M250 250h{w}v{w}h-{w}Z"/></svg>"#
+        )
+    };
+    fs::write(root.join("stamp/art/A.svg"), svg(16)).unwrap();
+    fs::write(root.join("large.svg"), svg(160)).unwrap();
+    let flags = [
+        "detail",
+        "stamp",
+        "--letters",
+        "A",
+        "--sizes",
+        "16,96",
+        "--proof",
+        "first.png",
+    ];
+    let old = check(root, &flags, 0);
+    assert_eq!(old["review"], 1);
+    let mark = &old["rows"][0]["details"][1];
+    assert_eq!(mark["kind"], "counter");
+    assert_eq!(mark["svg_bounds"], json!([250.0, 250.0, 266.0, 266.0]));
+    assert_eq!(mark["sizes"]["16"]["pixels"], json!([0, 0, 0, 0]));
+    assert!(
+        mark["sizes"]["96"]["pixels"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|v| v.as_u64().unwrap() > 0)
+    );
+    let edit = check(root, &["propose", "stamp", "A", "large.svg"], 0);
+    fs::write(root.join("edit"), edit.to_string()).unwrap();
+    let updated = check(
+        root,
+        &[
+            "detail",
+            "stamp",
+            "--review",
+            "edit",
+            "--letters",
+            "A",
+            "--refresh",
+            "first.png",
+        ],
+        0,
+    );
+    assert_eq!(updated["review"], 0);
+    assert_eq!(
+        fs::read_to_string(root.join("stamp/art/A.svg")).unwrap(),
+        svg(16)
+    );
+    assert!(
+        !cli(root, &["detail", "stamp", "--letters", "?"])
+            .status
+            .success()
+    );
+    assert!(
+        !cli(root, &["detail", "stamp", "--sizes", "8,8"])
+            .status
+            .success()
+    );
+}

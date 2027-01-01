@@ -93,6 +93,7 @@ the generated delivery directory.
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |
 | [Name and revise a game inventory](arcade/seed/night/) | `outline::icons::propose`, `resolve`, `review` | `propose --icons`, `redraw @name`, `icons --proof` |
+| Check counters and isolated ink at small sizes | `outline::sketch::detail` | `detail` |
 | [Sketch a generated sheet](outlines/#sketch-a-sheet) | `outline::sketch::{sketch, review}` | `sketch`, `sketch --review` |
 | [Edit several letters on a shared sheet](outlines/sunwheel/) | `outline::prepare::sheet`, `outline::sheet::{propose, original, review}` | `propose --sheet`, `redraw --sheet`, `sheet --proof` |
 | [Prepare strokes and layered SVG objects](outlines/splash/) | `outline::prepare::unite`, `outline::prepare::stage_united` | `prepare --unite`, `--cutout COLOR` |

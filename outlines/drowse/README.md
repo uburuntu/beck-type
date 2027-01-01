@@ -100,3 +100,32 @@ their outlines and advances. A stale proposal and a wrong-width page
 failed. The [CLI test](../../crates/glyphry-cli/tests/sketch.rs) checks
 an alternate that collides only after the second A in a kerned triple.
 No reader preference was measured.
+
+## Inspect a small cut
+
+Run `python3 -B detail.py /path/to/replay/type /path/to/detail` with
+freetype-py 2.5.1 alongside the typography dependencies. The script
+revises a copy. Before and after PNGs show five shared groups. The
+reading sheet tests the revised detail in five more labels.
+
+At 24 px, the eyes faded while the letters stayed legible to this
+author. I moved each eye 7 units outward and opened the cut from 20
+to 44 units. The trial preserved all 82 advances and changed ten
+letters. Each column counts failing horizontal positions out of 40
+(two eyes on five drawings, four positions). FreeType 2.13.2
+independently rendered the TTF with and without each eye and measured
+the strongest changed pixel. A failure means a difference below
+128 on a 0–255 scale. Tiny-skia measures the corresponding mask.
+
+| Size | Glyphry before | FreeType before | Glyphry after | FreeType after |
+|---|---:|---:|---:|---:|
+| 16 | 40 | 40 | 16 | 21 |
+| 24 | 30 | 29 | 0 | 0 |
+| 32 | 0 | 0 | 0 | 0 |
+| 48 | 0 | 0 | 0 | 0 |
+
+The similar counts at 24 px hide nine individual disagreements before
+revision. Inspect in context. At 16 px a 50-unit cut performed better
+(5 and 11 misses) but looked more like an open eye at display size.
+Keep the original narrow version as a separate drawing direction. A
+reader may prefer the sleepy expression even when it is harder to see.

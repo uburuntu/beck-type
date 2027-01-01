@@ -1133,3 +1133,22 @@ checked for new contact. Optical and clearance advice still measures base
 drawings. Inspect the final word at reading size. Keep the editable SVG
 alternates with outline.json in a standard pack. Use --feature calt=0
 with inspect or proof for a control.
+
+# Check detail at use size
+
+    glyphry detail type --letters AHMOT --sizes 16,24,32,48 --proof close.png
+    glyphry detail type --review edit.json --letters AHMOT --refresh close.png
+
+Omit --letters to check every group. Choose one to four sizes from
+8 to 128 pixels. The report includes all closed contours and repeat
+drawings. Inspect up to 48 groups in the PNG. Each row marks its weakest
+contour on the left and enlarges the actual unhinted pixels on the right.
+
+At each size the SDK tries four horizontal positions a quarter pixel
+apart with the baseline fixed. For each ink boundary or white counter,
+it measures how strongly at least one pixel carries that tone within
+the contour. Red means no pixel reached half coverage at one or more
+positions. Check svg_bounds in the source page and inspect the result
+in the actual application. Engines, hinting and device scales differ.
+This does not measure recognition, open apertures or fine strokes that
+share a contour with heavier ink.

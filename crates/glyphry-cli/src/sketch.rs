@@ -105,3 +105,38 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     }
     Ok(result.report)
 }
+
+pub(super) fn detail(dir: &Path, mut flags: &[&str]) -> Result<Value, String> {
+    let mut sizes = Vec::new();
+    let mut review = None;
+    let mut letters = None;
+    let mut proof = None;
+    while let [flag, value, tail @ ..] = flags {
+        match *flag {
+            "--review" if review.is_none() => review = Some(read(value)?),
+            "--letters" if letters.is_none() => letters = Some(*value),
+            "--sizes" if sizes.is_empty() => {
+                sizes = value
+                    .split(',')
+                    .map(|s| {
+                        s.parse::<u16>()
+                            .map_err(|_| "choose comma-separated sizes in pixels")
+                    })
+                    .collect::<Result<_, _>>()?
+            }
+            "--proof" | "--refresh" if proof.is_none() && value.ends_with(".png") => {
+                proof = Some((Path::new(value), *flag == "--refresh"))
+            }
+            _ => return Err("invalid_arguments".into()),
+        }
+        flags = tail;
+    }
+    if !flags.is_empty() {
+        return Err("invalid_arguments".into());
+    }
+    let result = glyphry::outline::sketch::detail(dir, review.as_deref(), letters, &sizes)?;
+    if let Some((path, refresh)) = proof {
+        save(path, &result.png, refresh)?;
+    }
+    Ok(result.report)
+}

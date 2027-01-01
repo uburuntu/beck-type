@@ -6,16 +6,16 @@ use std::collections::BTreeMap;
 use tiny_skia::{Color, FillRule, Paint, PathBuilder, Pixmap, Rect, Transform};
 use ttf_parser::{Face, GlyphId};
 
-const INK: u32 = 0x172421;
-const NOTE: u32 = 0x546962;
-const PAPER: u32 = 0xfcfbf6;
-const RULE: u32 = 0xdfe5dd;
-const RED: u32 = 0xb82f16;
-const MARGIN: u32 = 32;
+pub(super) const INK: u32 = 0x172421;
+pub(super) const NOTE: u32 = 0x546962;
+pub(super) const PAPER: u32 = 0xfcfbf6;
+pub(super) const RULE: u32 = 0xdfe5dd;
+pub(super) const RED: u32 = 0xb82f16;
+pub(super) const MARGIN: u32 = 32;
 const TILE: u32 = 94;
 const COLUMNS: u32 = 12;
-const WIDTH: u32 = TILE * COLUMNS + 2 * MARGIN;
-const MAX_HEIGHT: u32 = 16000;
+pub(super) const WIDTH: u32 = TILE * COLUMNS + 2 * MARGIN;
+pub(super) const MAX_HEIGHT: u32 = 16000;
 
 // Tiny original five-column legends. The surrounding labels must remain
 // readable even if every drawing on the sheet fails.
@@ -64,21 +64,21 @@ fn letter(c: char) -> [u8; 7] {
     }
 }
 
-fn color(rgb: u32) -> Color {
+pub(super) fn color(rgb: u32) -> Color {
     Color::from_rgba8((rgb >> 16) as u8, (rgb >> 8) as u8, rgb as u8, 255)
 }
 
-struct Paper(Pixmap);
+pub(super) struct Paper(pub(super) Pixmap);
 
 impl Paper {
-    fn block(&mut self, x: u32, y: u32, w: u32, h: u32, rgb: u32) {
+    pub(super) fn block(&mut self, x: u32, y: u32, w: u32, h: u32, rgb: u32) {
         let mut paint = Paint::default();
         paint.set_color(color(rgb));
         if let Some(rect) = Rect::from_xywh(x as f32, y as f32, w as f32, h as f32) {
             self.0.fill_rect(rect, &paint, Transform::identity(), None);
         }
     }
-    fn legend(&mut self, x: u32, y: u32, text: &str, unit: u32, rgb: u32) {
+    pub(super) fn legend(&mut self, x: u32, y: u32, text: &str, unit: u32, rgb: u32) {
         for (i, c) in text.chars().enumerate() {
             let x = x + i as u32 * 7 * unit;
             for (row, bits) in letter(c).iter().enumerate() {
@@ -90,7 +90,7 @@ impl Paper {
             }
         }
     }
-    fn glyph(&mut self, paths: &[BezPath], x: f32, y: f32, scale: f32, rgb: u32) {
+    pub(super) fn glyph(&mut self, paths: &[BezPath], x: f32, y: f32, scale: f32, rgb: u32) {
         let mut builder = PathBuilder::new();
         for path in paths {
             for el in path.iter() {
@@ -119,7 +119,7 @@ impl Paper {
             );
         }
     }
-    fn png(self) -> Check<Vec<u8>> {
+    pub(super) fn png(self) -> Check<Vec<u8>> {
         let mut bytes = vec![];
         {
             let mut encoder = png::Encoder::new(&mut bytes, self.0.width(), self.0.height());

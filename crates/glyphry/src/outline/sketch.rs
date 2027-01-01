@@ -13,6 +13,8 @@ use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
 pub mod bearings;
+mod detail;
+pub use detail::detail;
 mod print;
 mod related;
 
