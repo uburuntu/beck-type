@@ -260,6 +260,15 @@ jobs:
           after: ${{ runner.temp }}/editions/Lintel/reopened/Lintel.ttf
           plan: outlines/editions/revision.json
           samples: outlines/editions/revision-samples.json
+      - name: Fit Shoal and revise three drawings from a private handoff
+        run: python3 -B outlines/shoal/replay.py "$RUNNER_TEMP/shoal"
+      - name: Check the shared edit and 200 unseen words in Shoal
+        uses: ./.github/actions/glyphry-review
+        with:
+          before: ${{ runner.temp }}/shoal/manual/Shoal.ttf
+          after: ${{ runner.temp }}/shoal/recipient/Shoal.ttf
+          plan: outlines/shoal/revision.json
+          samples: ${{ runner.temp }}/shoal/words.json
       - name: Test fixed label and column widths at matched x-height
         run: |
           python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"

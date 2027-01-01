@@ -1,0 +1,40 @@
+# Shoal
+
+An original bilingual display face for a pocket tide register. Keep the long straight sides of engraved harbour lettering, but put more ink across the horizontal curves. Use the sloping entry on ascending stems. Draw it into the contours. Differentiate the figures at 16 px. All copy and data are synthetic. This is a private working draft.
+
+## Replay from a clean directory
+
+Use a compatible Glyphry CLI on PATH with its pinned compiler. For the measurements, also install freetype-py 2.5.1, FontTools 4.61.1 and uharfbuzz 0.55.0 in the test environment. From the repository root, choose a new output directory.
+
+```sh
+python3 -B outlines/shoal/replay.py /tmp/shoal
+```
+
+The [master](art.svg) keeps the complete paths in each letter's local coordinates, including 17 named definitions. Use `glyphry board` for the contact sheet. The [zero](diamond.svg) is a separate hand edit. The replay leaves the four editable projects, comparison proofs, en.html and ru.html for fresh reading trials, measurements.json and two private kits in the output directory.
+
+## What the first proof missed
+
+One agent built this outside the checkout with the [local wheel](../../DISTRIBUTION.md#private-wheel-trial). The first 18 characters and four lines took about 43 seconds from a prepared brief with the tools installed. Four further proofs extended the capitals and both lowercase sets. The first whole sheet took roughly five minutes. All 130 panels and 12 figure samples rendered, with no lint warnings. Two ad hoc inspection commands assumed the wrong JSON fields. Neither cost a rerender. The drawing script assembled literal paths into the editable master. No build or screenshot helper was needed for that loop.
+
+At 16, 24 and 44 px, Cyrillic З and [the first 3](three.path) looked too similar together. The second drawing gives 3 a flat top and diagonal entry. FreeType coverage intersection divided by union at the best horizontal alignment within four pixels fell from 0.81 to 0.71, 0.82 to 0.70 and 0.95 to 0.72 respectively. This measures ink overlap. Testing transcription with readers is still necessary.
+
+## Space the register
+
+The first all-pair scan caught 401 gaps below 44 units. Fitting both sides to a 108-unit optical target left 248. Reserving at least 22 units at each automatic edge left 16. Every one involved the fixed slash. Expanding those margins to 24 cleared the scan across 15,337 pairs. This still left wide triangles between opposing diagonals.
+
+The next pass compared identical contours and advances over 100 new [English](en.txt) and 100 new [Russian](ru.txt) words, with 1,098 adjacent pairs. [The manual decisions](pairs.json) were frozen before running either automatic all-pair pass. Hand tuning removed three reductions that failed clearance and closed gaps in VA and ТА. Both automatic passes used a minimum of 44 and the default 22-unit change threshold. HarfBuzz independently checked each word advance.
+
+| Treatment | Adjustments | Median gap | Under 55 | Over 150 |
+|---|---:|---:|---:|---:|
+| Fitted bearings | 0 | 86.1 | 32 | 33 |
+| Hand tuned | 86 | 86.0 | 33 | 0 |
+| Optical | 1,791 | 80.0 | 113 | 0 |
+| Nearest distance | 6,471 | 44.0 | 1,073 | 0 |
+
+One creator inspected 12 shuffled examples in each language at 18 and 38 px in Chromium. The same creator had made the drawings and knew the four approaches. The browser arranged the sample groups in three columns for inspection. Of 24 examples, two had no choice recorded. Eleven choices went to a layout shared by several treatments. Among single-treatment choices seven were manual, three optical and one initial. Examples favouring the manual pass included Towpath, TANKER, Грот and ВЫСОТА. Use the hand-tuned cut for now. These observations are separate from independent reader or native review.
+
+## Change a shared opening
+
+The creator reopened Shoal.html and replaced the [ebb path](ebb.path) to open the lower aperture in e, е and ё. The [check plan](revision.json) permits only these redraws. All 147 other mappings, 86 adjustments, ten 526-unit advances, the exact independent zero and placement of 218 labels must survive. The new kit must rebuild the same revised TTF. Allow the master digest to change and verify it against the correct sheet on each side.
+
+Next hand the kit to another creator without the generator or prior discussion. Ask them to preserve the zero and prominent words and make a second change. The first replay tests the installed workflow and protected state only.
