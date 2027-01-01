@@ -9,6 +9,7 @@ const HELP: &str = "Usage: glyphry COMMAND
 
   describe                         Discover the SDK and commands
   doctor                           Check Python and compiler dependencies
+  skill SKILLS_DIR                 Write glyphry/SKILL.md inside an existing skills directory
   guide                            Read the drawing and web walkthroughs
   init NEW_DIR FAMILY              Start a private grid project
   init NEW_DIR FAMILY --outline    Start with editable SVG lettering
@@ -415,11 +416,25 @@ fn init_canvas(dir: &str, family: &str, mut flags: &[&str]) -> Result<Value, Str
     page.init(Path::new(dir), family)
 }
 
+const SKILL: &str = include_str!("../skills/glyphry/SKILL.md");
+const SKILL_VERSION: u8 = 1;
+
+fn export_skill(parent: &Path) -> Result<Value, String> {
+    let dir = parent.join("glyphry");
+    fs::create_dir(&dir)
+        .map_err(|_| "choose an existing skills directory without a glyphry entry")?;
+    sketch::save(&dir.join("SKILL.md"), SKILL.as_bytes(), false)?;
+    Ok(json!({"name":"glyphry","version":SKILL_VERSION,"bytes":SKILL.len(),"cli":VERSION}))
+}
+
 fn run(args: &[&str]) -> Result<Value, String> {
     match args {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
-            "commands":["describe","doctor","guide","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "skill":{"name":"glyphry","version":SKILL_VERSION},
+            "handoffs":glyphry::outline::handoff::FORMATS,
+            "commands":["describe","doctor","guide","skill","show","audition","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
+        ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
         ["init", dir, family, "--styles", list] => {
             let styles = list
@@ -890,6 +905,7 @@ fn command_help(name: &str) -> Option<String> {
         return None;
     }
     let topic = match name {
+        "skill" => "# Take the agent skill",
         "web-review" | "web-original" | "web-check" => "# Original web kit",
         "web-plan" | "web" | "web-update" => "# Web kit",
         "inspect" | "proof" => "# Reports",

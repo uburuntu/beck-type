@@ -77,6 +77,27 @@ fn installed_guide_and_capabilities_agree() {
 }
 
 #[test]
+fn installed_skill_is_versioned_and_never_overwrites_local_guidance() {
+    let parent = tempfile::tempdir().unwrap();
+    let dest = parent.path().join("glyphry/SKILL.md");
+    let args = ["skill", parent.path().to_str().unwrap()];
+    let info: serde_json::Value = serde_json::from_slice(&run(&["describe"]).stdout).unwrap();
+    let export: serde_json::Value = serde_json::from_slice(&run(&args).stdout).unwrap();
+    let skill = std::fs::read_to_string(&dest).unwrap();
+    assert!(skill.starts_with("---\nname: glyphry\ndescription: "));
+    assert!(skill.contains(&format!("  version: \"{}\"", info["skill"]["version"])));
+    assert_eq!(export["version"], info["skill"]["version"]);
+    assert_eq!(export["bytes"], skill.len());
+    assert_eq!(
+        info["handoffs"],
+        serde_json::json!(["glyphry-outline/1", "glyphry-outline/2"])
+    );
+    std::fs::write(&dest, "local guidance").unwrap();
+    assert!(!run(&args).status.success());
+    assert_eq!(std::fs::read_to_string(&dest).unwrap(), "local guidance");
+}
+
+#[test]
 fn a_managed_compiler_cannot_fall_back_to_another_python() {
     let out = Command::new(env!("CARGO_BIN_EXE_glyphry"))
         .env("GLYPHRY_PYTHON", "python3")

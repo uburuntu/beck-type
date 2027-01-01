@@ -2,6 +2,8 @@
 
 import json
 import os
+import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -16,6 +18,38 @@ ART = """<svg xmlns="http://www.w3.org/2000/svg">
 <g data-chars="OО" data-width="500"><path fill-rule="evenodd" d="M50 10H450V690H50Z M150 110V590H350V110Z"/></g>
 <g data-chars="0" data-width="500"><path fill-rule="evenodd" d="M50 10H450V690H50Z M150 110V590L350 510V110Z"/></g>
 </svg>"""
+
+
+def check_skill(run, work, info):
+    """Exercise the instructions actually shipped in this CLI, without a shell."""
+    project = work / "empty project"
+    skills = project / ".agents/skills"
+    skills.mkdir(parents=True)
+    export = run("glyphry", "skill", skills)
+    assert export["version"] == info["skill"]["version"] == 1
+    assert info["handoffs"] == ["glyphry-outline/1", "glyphry-outline/2"]
+    skill = (skills / "glyphry/SKILL.md").read_text(encoding="utf-8")
+    assert skill == (ROOT / "crates/glyphry-cli/skills/glyphry/SKILL.md").read_text(encoding="utf-8")
+    (project / "art.svg").write_text(re.search(r"```svg\n(.+?)```", skill, re.DOTALL)[1], encoding="utf-8")
+    (project / "words.json").write_text(re.search(r"Save `(\[.*?\])`", skill)[1], encoding="utf-8")
+    reports = {}
+    for block in re.findall(r"```sh\n(.*?)```", skill, re.DOTALL):
+        for command in block.strip().splitlines():
+            tool, name, *args = shlex.split(command)
+            assert tool == "glyphry"
+            reports[name] = run(tool, name, *args, cwd=project)
+            if name == "redraw":
+                art = (project / "before.svg").read_text(encoding="utf-8")
+                for old, new in re.findall(r"`(V[0-9]+H[0-9]+)` to `(V[0-9]+H[0-9]+)`", skill):
+                    art = art.replace(old, new)
+                (project / "after.svg").write_text(art, encoding="utf-8")
+    assert reports["compare"]["changes"] == {"added": [], "removed": [], "metrics": [], "redrawn": ["H", "Н"]}
+    assert reports["compare-text"]["matches"]
+    assert reports["sketch"]["lint"]["strict"] and not reports["sketch"]["lint"]["blocked"]
+    assert (
+        run("glyphry", "unpack", "Revised.html", "returned", cwd=project)["sha256"]
+        == reports["apply"]["sha256"]
+    )
 
 
 def check(wheel, work):
@@ -39,8 +73,8 @@ def check(wheel, work):
     trap.chmod(0o755)
     env = {"HOME": str(work), "PATH": str(scripts), "UV_OFFLINE": "1", "GLYPHRY_PYTHON": str(trap)}
 
-    def run(*args):
-        proc = subprocess.run(args, cwd=work, env=env, check=False, capture_output=True, text=True)
+    def run(*args, cwd=work):
+        proc = subprocess.run(args, cwd=cwd, env=env, check=False, capture_output=True, text=True)
         assert proc.returncode == 0, (args, proc.stderr, proc.stdout[:500])
         return json.loads(proc.stdout)
 
@@ -109,6 +143,7 @@ def check(wheel, work):
         p.name: p.read_bytes() for p in expected.iterdir()
     }
 
+    check_skill(run, work, info)
     interpreter = tools / "glyphry-local/bin/python"
     assert (
         run(interpreter, "-I", "-c", "import glyphry,json; print(json.dumps(glyphry.invoke('doctor')))")

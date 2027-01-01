@@ -67,6 +67,30 @@ fn exact_hand_edit_survives_without_copying_unrelated_files() {
 }
 
 #[test]
+fn foreign_versions_distinguish_incompatible_kits_from_corruption() {
+    let root = tempfile::tempdir().unwrap();
+    let dest = root.path().join("missing");
+    let new = br#"{"extra":[1],"format":"glyphry-outline/99-private"}"#;
+    let error = unpack(new, &dest).unwrap_err();
+    for supported in FORMATS {
+        assert!(error.contains(supported));
+    }
+    assert!(error.contains("sender"));
+    assert!(!error.contains("private"));
+    for damaged in [
+        r#"{"format":"glyphry-outline/1","extra":[1]}"#,
+        r#"{"format":"glyphry-outline/1","format":"glyphry-outline/3"}"#,
+    ] {
+        assert!(
+            unpack(damaged.as_bytes(), &dest)
+                .unwrap_err()
+                .contains("invalid editable handoff")
+        );
+    }
+    assert!(!dest.exists());
+}
+
+#[test]
 fn damaged_handoffs_leave_no_project() {
     let (root, dir) = source();
     let package = pack(&dir).unwrap();

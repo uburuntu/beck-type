@@ -1,4 +1,4 @@
-use super::{Archive, Check, FORMAT, LIMIT, WITH_LINT, capture, prepare, sheet};
+use super::{Archive, Check, FORMAT, FORMATS, LIMIT, WITH_LINT, capture, prepare, sheet};
 use crate::{
     Project, digest, document::Unique, outline::source::Design, parse, start_project, write,
 };
@@ -40,6 +40,19 @@ fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
     if body.len() > LIMIT {
         return Err("expected at most 16 MiB of editable sources".into());
     }
+    // Recognize a newer version even if it adds fields or changes the schema.
+    // Never echo the incoming value, which may contain private text.
+    #[derive(serde::Deserialize)]
+    struct Header {
+        format: String,
+    }
+    let header: Header = parse(body.as_bytes(), "editable handoff")?;
+    if !FORMATS.contains(&header.format.as_str()) {
+        return Err(format!(
+            "unsupported handoff format. This Glyphry reads {}. Check the sender's Glyphry version",
+            FORMATS.join(" and ")
+        ));
+    }
     let archive: Archive = parse(body.as_bytes(), "editable handoff")?;
     match (archive.format.as_str(), &archive.lint) {
         (FORMAT, None) => (),
@@ -48,8 +61,7 @@ fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
                 return Err("received lint.json differs from its recorded digest".into());
             }
         }
-        (FORMAT | WITH_LINT, _) => return Err("mismatched lint policy and handoff format".into()),
-        _ => return Err("unsupported handoff format. Check the sender's Glyphry version".into()),
+        _ => return Err("mismatched lint policy and handoff format".into()),
     }
     Ok((archive, data))
 }

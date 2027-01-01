@@ -11,6 +11,18 @@ the help for your task.
     glyphry spacing --help    # Fit pairs in words
     glyphry web --help        # Prepare an OFL web kit
 
+# Take the agent skill
+
+Export the instructions for this CLI to a new glyphry subdirectory.
+The parent must already exist. An existing skill is never replaced.
+
+    mkdir -p .agents/skills
+    glyphry skill .agents/skills
+
+Review .agents/skills/glyphry/SKILL.md before enabling it in a client.
+Compare the version with skill.version in glyphry describe. The skill
+requires a trusted installation on PATH.
+
 # From a blank grid
 
 Run glyphry doctor. The local wheel uses its managed interpreter.

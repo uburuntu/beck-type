@@ -18,6 +18,8 @@ pub use restore::{unpack, unpack_with_lint};
 type Check<T> = Result<T, String>;
 const FORMAT: &str = "glyphry-outline/1";
 const WITH_LINT: &str = "glyphry-outline/2";
+/// Supported editable handoffs, from artwork only to artwork plus lint.
+pub const FORMATS: [&str; 2] = [FORMAT, WITH_LINT];
 const LIMIT: usize = 16 * 1024 * 1024;
 
 // JSON fields contain the *original* text, including whitespace, ordering

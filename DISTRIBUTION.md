@@ -51,7 +51,18 @@ The [probe](bindings/python/test_wheel.py) runs from a new directory with an emp
 
 ## One workflow across agents
 
-Maintain one portable [Agent Skill](https://agentskills.io/specification) for Glyphry. Give it a short description tied to real requests, a version check, one editable example and references for deeper operations. Use `glyphry describe` and `glyphry doctor` to adapt to the installation. Keep creative judgment with the external agent. Resolve a missing dependency explicitly and keep unrelated font-selection requests out of the build flow.
+A [portable Agent Skill](crates/glyphry-cli/skills/glyphry/SKILL.md) ships inside the CLI. In a private trial project, run the following with your installed tool.
+
+```sh
+mkdir -p .agents/skills
+glyphry skill .agents/skills
+glyphry describe
+glyphry doctor
+```
+
+Review `.agents/skills/glyphry/SKILL.md` before enabling it. For clients with a different search path, supply their existing skills directory instead. The command refuses to overwrite an existing glyphry directory. It does not configure any client. Compare the file’s version with `skill.version` before use. The tool lists supported handoffs in `handoffs` and refuses unknown versions without extracting them.
+
+The [installed trial](bindings/python/test_wheel.py) reads the SVG, sample words, revision instructions and commands from the exported file. Editing the bar changes H and Н with all positions and the distinct zero intact. This checks the instructions mechanically. Test [discovery](https://agentskills.io/specification) in real clients and a new agent’s interpretation separately.
 
 The [root skill](SKILL.md) serves Beck Type. A shallow skill can [hide nested skills](https://github.com/vercel-labs/skills/blob/main/docs/creating-skills.md). Test the exact listing and installation path from an empty project. Offer a versioned archive or a generated skills-only repository if clients cannot discover Glyphry or clone the SHA-256 repo. Test a pinned skill against the current release and one older supported release. Keep version-specific command details in the installed guide. Preserve the current Beck URLs, pins and old downloads. Generate wrappers from the same reviewed source.
 
