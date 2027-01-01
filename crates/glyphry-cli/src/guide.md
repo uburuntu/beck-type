@@ -1,3 +1,15 @@
+# Choose a starting point
+
+Run glyphry doctor to check your setup. For a shorter walkthrough, use
+the help for your task.
+
+    glyphry studio --help     # Draw a pixel font
+    glyphry sheet --help      # Draw letters together in SVG
+    glyphry icons --help      # Edit named icons
+    glyphry redraw --help     # Change a licensed drawing
+    glyphry spacing --help    # Fit pairs in words
+    glyphry web --help        # Prepare an OFL web kit
+
 # From a blank grid
 
 Run glyphry doctor. For reproducible exports, install the reported packages
@@ -194,10 +206,13 @@ baseline at 140. The default is 1000 units, y=-50 to 750, baseline 700.
 
 Open layout.html before proposing. It shows the source layers with
 guides for the cap height, baseline and page. Pick a part to find all
-its uses. Select Outside page to isolate drawings that need more room.
-Save sheet SVG exports that view for inspection. The board shows raw
-advances, without kerning. It includes all positive ink before cutouts.
-Use the compiled sheet proof to check actual contours and hand edits.
+its uses. Outside page currently checks the top and bottom. For each
+panel also compare the first and third values of bounds with zero and
+advance. A negative first value or a third value above advance means
+raw ink crossed a side. Moving the panel on the board cannot fix that.
+Save sheet SVG exports the current view. The board includes positive
+ink before cutouts and shows raw advances without kerning.
+Check final contours and hand edits in the compiled sheet proof.
 
 To leave room above capitals and below the baseline, choose a page
 when starting an empty project. For a mixed-case toy shop try
@@ -235,6 +250,18 @@ original drawing on the remaining characters in their original order and
 give each departing character its own group. For an independent edit to
 a page, use the usual redraw and propose commands. An unchanged panel
 preserves a hand edit. If both changed, reconcile them before continuing.
+
+For a family of related drawings, try one skeleton with a few choices
+for stroke width and corner radius. Put decorations in named parts so
+you can compare the same words on a plain and a decorated sheet. Check
+Ш Щ Ц together at reading size. Look at their bars separately from
+their tails. Eyes above Е or И can make them read as Ё or Й.
+
+For a flat end on a diagonal, extend it past the desired line and trim
+with a rectangle painted later in the chosen cutout color. If a join
+fails, inspect the earlier strokes too. Try the touching edges alone,
+then add cuts back one at a time. The object number tells you which
+step failed.
 
 # Hand off an outline
 
@@ -400,7 +427,10 @@ horizontal separation in both versions. The rest get individual lines.
 Up to 1,024 characters and 65,536 detailed pairs fit in this scan.
 
 Both modes check for contact by default. --min-gap also flags narrow
-gaps. The optional SVG shows up to twelve details with problems first.
+gaps. A clean scan can still leave wide holes in LT or ТА. Inspect the
+words in glyphry spacing. A Latin A and Cyrillic І can end up in
+separate runs, so check the scripts before adjusting a lookalike pair.
+The optional SVG shows up to twelve details with problems first.
 Check intended joins, score positions and distant overhangs separately
 using --samples.
 

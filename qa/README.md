@@ -2,7 +2,7 @@
 
 Run from the root of a clean Glyphry checkout. These tools are optional for local development. A normal font build works offline after dependency setup.
 
-For an original face, use the [type design trials](TYPE-DESIGN.md) to compare unseen text, check spacing and multilingual forms, and test whether someone else can revise the result.
+The [external outline trial](OUTLINE-TRIAL.md) records an independent web-game workflow and provides synthetic regression cases. For an original face, use the [type design trials](TYPE-DESIGN.md) to compare unseen text, check spacing and multilingual forms, and test whether someone else can revise the result.
 
 ## Check the pixel game trial
 

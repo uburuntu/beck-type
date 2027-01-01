@@ -2,7 +2,7 @@
 
 Could someone recognize the design in a word the artist never drew? Would they choose it for the job? Can another agent improve it without undoing the artist’s work?
 
-These are proposed comparisons for the [creator milestones](../PLAN.md#current-sequence). Keep the owner’s web-game feedback and the [Tide log pilot](FIELD-TRIAL.md) separate. Use synthetic or approved copy in shared proofs.
+These are proposed comparisons for the [creator milestones](../PLAN.md#current-sequence). Keep the [external outline trial](OUTLINE-TRIAL.md) and the [Tide log pilot](FIELD-TRIAL.md) separate. Use synthetic or approved copy in shared proofs.
 
 ## Compare like with like
 
@@ -13,6 +13,23 @@ Pick a real use size and a consequential revision. Good contrasts include [bilin
 - **Test continuity.** Give another agent the accepted project and the revision request without the original conversation. Compare the intended differences, protected controls and reopened export. Include a conflicting hand edit. Check that rejecting the proposal leaves the accepted work recoverable.
 
 Keep build results, observed rendering, reviewer judgment and continued use separate. Record tool versions, font revisions, sizes, languages, misses and skipped checks. An unavailable reviewer leaves a question open. Keep developing with the evidence available.
+
+## First useful proof
+
+Give a fresh agent one sentence.
+
+> Make a sleepy cat alphabet for English and Russian titles. I want the letters to look half asleep and the words to be easy to read.
+
+Test lettering alone. The agent may write a generator or adapt an editable starter. Track time and runs to the first useful picture, time to a complete valid font, support scripts, corrections and faults first spotted by a person. The [first trial](OUTLINE-TRIAL.md) reported seven failed rounds on one design, four workflow helpers across the job and two owner observations. These measure different things. Repeat under comparable conditions before claiming an improvement.
+
+For the quick pass, aim for one invocation per sheet revision and zero custom build, spacing, screenshot or specimen scripts. A useful result includes all of the following.
+
+- A directly viewable image such as a PNG with the repertoire, real words at target sizes and clear markers for failed drawings. An incomplete proof can count toward time to first picture only.
+- Matched lines with and without selected decorations. Keep the positions fixed. Ask someone to transcribe unseen words before revealing the intended text. Check S/8, Е/Ё and И/Й.
+- Related forms side by side. Compare the bars of Ш, Щ and Ц independently of descenders or feet. Try one deliberate offset and one accidental offset. Both merit a look. Neither should block export by itself.
+- A proposed spacing change for conspicuous holes in LT and ТА, alongside a deliberate join and fixed-width digits. Confirm refusal or rejection leaves the accepted project intact.
+
+Repeat the workflow on less decorative mixed-case lettering. The title exercise alone cannot establish paragraph quality.
 
 ## Optical spacing
 

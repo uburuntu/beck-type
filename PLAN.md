@@ -6,27 +6,32 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **North star.** A person describes a font to their own agent and gets a professional result they can use immediately. They can stop there or refine a single detail without losing earlier work. Success means the creator keeps the font in their project through a real revision.
 
-**Current bet.** Can a fresh agent turn a few distinctive letters into a coherent typeface, then change its personality without losing a single hand edit? Judge it on unfamiliar words at the size people will read. Try the [two-edition packaging brief](INTENTS.md#an-original-face-in-two-editions) or choose a stronger test. A designer should be able to keep the result, reopen it and disagree with any automatic choice.
+**Current bet.** How quickly can an agent see why a technically valid font is hard to read, improve it, and hand it back without losing the artist’s decisions? Start with a generated SVG sheet and a [fresh visual trial](qa/TYPE-DESIGN.md#first-useful-proof). Carry the same workflow into a [second, unrelated brief](INTENTS.md#an-original-face-in-two-editions).
 
 Product milestones use stable creator IDs. The older M IDs in [maintainer work](#maintainer-evidence-and-deferred-work) refer to Beck Type.
 
 | ID | State | Creator milestone | Evidence for the decision |
 |---|---|---|---|
-| C7 | Parked | **1 · Use Glyphry in a real project** | A separate agent is using Glyphry in web games. Revisit the findings when the owner reports back. |
-| C46 | Active | **2 · Design a coherent original typeface** | Two contrasting mixed-case faces work on unseen English and Russian copy. A fresh agent changes a recurring detail and refits the text while protected artwork and metrics survive. [Compare spacing without labels](qa/TYPE-DESIGN.md#optical-spacing). |
+| C7 | Proven | **1 · Use Glyphry in a real project** | [An external agent made three faces](qa/OUTLINE-TRIAL.md) and revised shared artwork for a web game. The owner liked two and identified two reading issues. Release and continued use remain unverified. |
+| C46 | Active | **2 · Design and refine a coherent original typeface** | From an editable sheet, get a useful picture and actionable diagnostics in one pass. Refit unfamiliar words, compare decoration on and off, then have a fresh agent make a protected revision. [Test optical spacing](qa/TYPE-DESIGN.md#optical-spacing) across two contrasting mixed-case designs. |
 | C45 | Next | **3 · Keep unfamiliar names legible across languages** | Extend a design through reusable spacing and mark placement. Check 1,000 held-out samples in two rendering environments, including genuine mark stacks and confusing lookalikes. [Record native review separately](qa/TYPE-DESIGN.md#unfamiliar-names). |
 | C47 | Next | **4 · Deliver a professional Beck Type family** | Two designed outline masters yield four useful weights and a continuous weight axis. [Reopen the sources, check intermediate cuts and test publication](qa/TYPE-DESIGN.md#one-family). Seek professional review and a real second use. |
 
-**Milestone 1 is covered externally.** Continue with milestone 2 while the owner gathers feedback. Leave new game trials to the external project. When feedback arrives, capture the version, task, workarounds, failures and what the owner kept or changed. Link a shareable reproduction when possible. Reorder the work if the evidence warrants it. Human preference and repeat use remain open questions.
+**What changed after milestone 1.** One shared edit reached 70 characters without changing the measured advance. Keep that strength. The agent also wrote four workflow helpers and hit seven failed runs on one face. Prioritize a short path from a generated sheet to a readable proof. Expose all independent errors together, keep good drawings visible and offer spacing as a reversible proposal. The artist still owns the generator and the judgment.
 
-**Build in broad passes.** Take a design from the first control letters through the SDK, CLI, export and a second edit. Choose the route. Use the [type trials](qa/TYPE-DESIGN.md) to find the largest remaining weakness. If a review depends on people, leave that claim open and keep advancing the strongest unblocked work.
+**Finish the job.** The same creator should be able to take an approved original design to the web. [Test an explicit route](qa/OUTLINE-TRIAL.md#a-web-delivery-gap) for owner-supplied attribution and terms, matching TTF and WOFF2 metadata, notices and a reopened kit. Keep drafts private by default and preserve the existing OFL checks for licensed inputs. Test with authorized fixtures. Publishing stays a separate decision.
+
+**Build in broad passes.** Choose the implementation and follow the result through the SDK, CLI, exported font and second edit. Use the [sheet cases](qa/OUTLINE-TRIAL.md#regression-cases-for-the-next-pass) and [type trials](qa/TYPE-DESIGN.md) to measure progress. Leave game development to the external project. If a review depends on people, leave that claim open and continue useful engineering work.
 
 ### Reliability and deferred work
 
 | ID | State | Outcome | Next decision |
 |---|---|---|---|
 | C41 | Next | Restore confidence in typed names | [Mothlight failed on 5121ef34](https://github.com/uburuntu/beck-type/actions/runs/52994580321/job/164085383251). Resolve the [warning expectations](arcade/fair/verify.py#L188-L191) against actual shaping and display. Check the downstream replays that were skipped, including Nectar and C43. |
+| C48 | Next | Give repeated letters different expressions | Once a plain design reads well, test contextual alternates (`calt`) on double and triple letters with the feature enabled and disabled. Preserve text, metrics where promised and the default drawing. Compare actual browser output. |
 | C44 | Parked | Reconcile two illustrators’ icon handoffs | Resume if a real collaboration needs three-way reconciliation. In [Nightline](arcade/nightline/) the same code meant a skating rink and a kiosk. Keep both ticket redraws, flag the collision and preserve unrelated edits. |
+
+Prefer a small editable skeleton example over a universal drawing model. Revisit color layers (`COLR`) when an approved design needs them and can keep a usable monochrome fallback. Measure setup on a clean machine before prioritizing prebuilt binaries.
 
 Earlier C41 trials covered [Puffin Pocket](arcade/puffin/) through four passes with 17,785 pair checks, [18 guest and town pairs](arcade/fair/) at three sizes and [missing intermediate letters](outlines/check_composition.py). Address the regression early. Inspect each raw spelling separately, including `K`, the alternate acute and the joiner. Compare the [SDK’s accepted aliases](crates/glyphry/src/outline/handoff/tests.rs#L169-L185) with the actual font in Chromium. Keep a genuinely unsupported control and preserve input text. Split independent replays if one failure keeps hiding the rest.
 
