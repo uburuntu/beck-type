@@ -32,6 +32,22 @@ across all 265 groups. The independent zero still belongs to its own page
 edit. Keep the [page route](../outlines/#which-command-comes-next) for
 extensions that do not belong on the master.
 
+The [dense-draft replay](large_draft.py) combines the Selvedge, Crema and
+Lintel drawings and adds synthetic Kazakh and Kyrgyz controls. The
+151,218-byte sheet has 496 groups and 565 mappings, including shared
+drawings, scaled strokes and cutouts. Two sketches gave the same
+proposal and candidate digest. In the Linux replay the proofs took
+13.6 and 16.3 seconds. Apply took 11.6 seconds and pack and reopen took
+about eight seconds each. The reopened TTF, source sheet and manifest
+matched byte for byte. The class recipe expands to 8,944 accepted pairs.
+
+Two of seven labels exposed missing É, ô and combining acute. The second
+edit from the reopened kit adds just those three drawings, including the
+acute for decomposed É. The resulting sheet has 499 groups, 568 mappings
+and 151,995 bytes. All seven labels pass and all 8,944 pairs survive
+another pack and reopen. The added drawings are synthetic coverage
+controls. Their visual design still needs review.
+
 ## 2. Draw a base once and keep its accents editable
 
 [Mark attachment and canonical substitutions](../outlines/#combine-marks-on-the-baseline) handle shaped text. The [existing substitution](../crates/glyphry/src/outline/attachment/recompose.rs) requires the destination drawing. Test creating a directly mapped **á** from an existing **a**, an acute and a placement, with no copied paths or generator rerun.
@@ -152,8 +168,9 @@ The 512-group capacity proof showed all 512 drawings on 43 overview
 pages at a 390 px viewport, including the group with 65 mappings. The
 overview shows up to 12 drawings at 250 px per page. The drawing detail
 still opens a single group with all its mappings and metrics. The test
-used synthetic rectangles. Scanning hundreds of complex drawings remains
-open.
+used synthetic rectangles. The dense draft also browsed 499 groups in
+42 pages, and Chromium drew the seven test labels in the embedded face
+at 24 and 64 px.
 
 A private FontTools round trip compressed the complete Accent Relay
 control from 2,232 TTF bytes to 952 WOFF2 bytes. The decoded character
