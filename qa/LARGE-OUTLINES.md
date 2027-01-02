@@ -104,6 +104,57 @@ Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/out
 
 Keep the incomplete status, issue no applicable patch and leave the accepted files untouched. Fix the group, rebuild, then compare the complete preview with the accepted TTF. Exercise private WOFF2 output separately for a complete draft. Reopen it and check layout and notices. Keep [owner approval for distribution](../WEB.md#owner-approved-original-outlines) intact.
 
+## Inspect the exported contours
+
+A creator spotted a step and a bend after a clean strict sketch. Their
+own scan found many more candidates. Establish which ones matter on
+fresh artwork. A count of short edges or turns cannot tell us how many
+letters need redrawing.
+
+**Locate the first bad join.** Start with three independent drawings.
+Offset a bar by six units where it meets a bowl. End a single looping
+stroke against its own side to leave a notch in a 9. Split a smooth
+curve into short quadratics whose tangents disagree only after rounding.
+Compare the source, expanded stroke, union, fitted curves and reopened
+TTF where applicable. A source offset calls for a different fix from a
+bend introduced by the exporter.
+
+**Rounding control.** In font units, draw two quadratics from (100, 260)
+to (300, 260) with controls (197, 300) and (204, 301). They meet smoothly
+at (200, 300 + 3/7). Rounding that join to (200, 300) leaves tangent
+directions (3, 0) and (4, 1), a 14.04° turn. We passed the rounded
+points to the [writer](../crates/glyphry/src/outline/serialize.py) and
+measured the same turn after reopening the TTF with FontTools 4.61.1.
+With consecutive off-curve controls (196, 300) and (204, 301), the
+implied midpoint (200, 300.5) stayed smooth. This isolated test
+bypassed stroke expansion and Rust validation.
+Exercise [the full path](../crates/glyphry/src/outline/geometry.rs)
+through the CLI, including a join across the contour closure.
+
+**Make the problem visible.** Try the same outline on a sheet and a
+separate page. Check actual curve tangents on the final outline. For
+each of the three cases, verify the report names the right drawing and
+locates the fault with a length or angle and a magnified view in
+[sketch review](../outlines/#review-the-silhouette). Test a short serif,
+a deliberate corner in ß and a smooth curve as controls. Measure false
+alarms on a second design before choosing thresholds. Verify an accepted
+exception survives an unrelated edit and reopens when the join changes.
+
+**Read the whole face before apply.** Can the artist scan every drawing
+at 250 px or larger, including those with no findings, then see words at
+24 and 64 px? Compare a paged overview with stepping through the existing
+[sheet inspector](../crates/glyphry/src/outline/sheet/page.html) on a
+large draft. Account for shared mappings and hand edits. Verify the proof
+uses the same font bytes as the accepted build. Include a technically
+clean accent whose silhouette still needs an artist’s judgment.
+
+**Try a repair only where the conversion caused the fault.** Compare
+fitting a smooth span before rounding with choosing nearby grid points
+that preserve its tangent. Measure outline deviation, point count, font
+size and rebuild time on identical inputs. Preserve intended corners,
+counters and topology. Keep the original strokes editable and show any
+change to accepted ink for review. A quieter scan alone proves little.
+
 ## Change an accepted draft
 
 Try an intentional advance change on a shared Latin and Cyrillic group.
@@ -130,6 +181,11 @@ inspect intermediate cuts for twists, contacts and lost counters.
 Include a join that changes topology. A clear refusal with a useful
 static alternative is preferable to a distorted axis. Preserve the
 original strokes and report the supported subset before scaling up.
+
+Use the same characters and two pen widths for every comparison. Count
+which letters gain or lose compatibility after a change in fitting. Check
+the new joins at both weights and in between. Equal point counts can
+still pair the wrong features.
 
 ## Follow the next measured obstacle
 

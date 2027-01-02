@@ -52,6 +52,11 @@ the JSON. A valid font can still lack a letter your reader will type.
 
 Once you have a complete proposal, try the font in a browser with
 `glyphry sheet lamps first.json --samples words.json --proof first.html`.
+Open `first.html` locally. Read the words at 24 and 64 px. Choose
+**Enlarge** and use the left and right arrows to [inspect every drawing](#review-the-silhouette),
+even after a clean strict sketch. Leave the filters on **All** and
+**All parts** where available.
+
 If you like it, run `glyphry apply lamps first.json`. This writes
 `lamps/Lamps.ttf` and keeps the source editable. Keep private drafts local.
 
@@ -140,6 +145,12 @@ join even when the original command order changed during a union.
 
 ### Review the silhouette
 
+Look where curves meet bars and where a stroke ends against itself.
+A small notch or sudden bend can slip through strict review. In the
+[sheet proof](#start-a-typeface-from-scratch), type a single letter in
+**Title** and choose **256 px** to see the compiled shape up close.
+Compare it with the source before moving a point.
+
 Read the close-ups alongside the words. For a finish that should feel
 drawn in one motion, trace both borders from the stem to the tip. Check
 that the taper and direction make sense at the intended reading size.
@@ -196,7 +207,7 @@ glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 | Warning | Inspect the image and measurements. A strict sketch withholds the patch and exits 1. |
 | Note | A recorded exception matches this finding. The JSON retains the evidence. The close-up no longer takes space in the PNG. |
 
-The six rules above and `lower_bar_spread` use the same policy.
+The findings above and `lower_bar_spread` use the same policy.
 In JSON, follow each `lint.diagnostics[].location` as a JSON Pointer in the
 same report. Check `lint.blocked` separately from `complete`, which records
 build validity. A truncated scan or unused exception also blocks strict

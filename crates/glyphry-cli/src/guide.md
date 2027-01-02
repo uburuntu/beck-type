@@ -211,11 +211,14 @@ on the original glyph page. An intentional stencil can have both traits.
 
     glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 
-Sketch runs every visual check on each pass. Use --strict for sign-off.
-An unresolved warning, an incomplete scan or an unused exception returns
-status 1 with JSON and a proof but no patch. Check lint.blocked separately
-from complete, which describes build validity. The earlier --guard-outlines
-spelling still works.
+Sketch runs the same visual checks with or without --strict. Before
+applying a complete proposal, inspect the compiled letters in the sheet
+proof. A small notch or kink can pass every check.
+
+With --strict, an unresolved warning, an incomplete scan or an unused
+exception returns status 1 with JSON and a proof but no patch.
+Check lint.blocked separately from complete, which describes build
+validity. The earlier --guard-outlines spelling still works.
 
     glyphry sketch lamps lamps.svg --strict --proof review.html
 
@@ -301,13 +304,17 @@ glyphs on one editable master, save this as lamps.svg.
     glyphry board lamps lamps.svg --proof layout.html
     glyphry propose lamps --sheet lamps.svg > lamps.patch
     glyphry sheet lamps lamps.patch --proof first.html
-    glyphry apply lamps lamps.patch
-    glyphry redraw lamps --sheet before.svg
 
-Open first.html to try the actual letters. The first group shares a drawing
+Open first.html before applying. Select Enlarge and use the left and
+right arrows to inspect every drawing. The first group shares a drawing
 between Latin I and Ukrainian І. Each tile lists the local parts it uses.
 Filter by stem to see which other drawings depend on it. Keep the specimen
 private. It includes the font, notice and any samples you supply.
+
+To keep the proposed letters and start a revision, run
+
+    glyphry apply lamps lamps.patch
+    glyphry redraw lamps --sheet before.svg
 
 Edit a copy of before.svg as next.svg. Try changing the stem's rx to 10.
 If the artwork overlaps in an editor, start with a new grid instead.
