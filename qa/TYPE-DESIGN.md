@@ -142,6 +142,41 @@ For C45, carry one accepted design into new language contexts. Include Latin, Cy
 - Retest [VIỆT and MỘC](../arcade/fair/) in composed and decomposed forms. Also require a sequence that forces real mark attachment, using a test font without the precomposed shortcut. Inspect `mark` and `mkmk` positioning with features on and off. Preserve the raw spelling.
 - Extend spacing from each relevant side independently. Use [Karpaty](../arcade/karpaty/verify_font.py) to check that 158 existing mappings and 304 pairs survive. Have native readers review actual words and nearby lines for each language claimed. Record any outstanding language reviews.
 
+### Compare orthography lists
+
+Run this optional check with the installed CLI on PATH and an individual
+TTF. The [script](orthographies.py) uses the published
+[Shaperglot](https://github.com/googlefonts/shaperglot) 1.2.2 and
+[Hyperglot](https://github.com/rosettatype/hyperglot) 0.8.2 profiles.
+The first run needs the Python packages. Fonts and reports stay local.
+
+```sh
+uv run --script qa/orthographies.py type/Crema.ttf checks en_Latn ru_Cyrl el_Grek vi_Latn
+```
+
+Choose one or more of those four keys and a new output directory. Keep
+the HTML private. Each proof contains the font. Check summary.json for
+the package versions, font digest, Shaperglot check results including skips,
+and missing direct marks. Separately, Glyphry inspects each profile's base
+and auxiliary strings and their canonical spellings. Keep the denominators
+separate. Shaping a list can succeed without all the required direct
+mappings or satisfactory mark positions.
+
+| Export | Vietnamese base strings drawn, both profiles | Russian stress sequences drawn, Hyperglot | Greek bases drawn, Shaperglot / Hyperglot |
+|---|---:|---:|---:|
+| [Sorrel](../outlines/sorrel/#keep-quantities-together) | 84/186 | 0/18 | 0/36 · 0/69 |
+| Conventional cookbook control | 84/186 | 0/18 | 0/36 · 0/69 |
+| [Crema with breathings](../outlines/editions/languages/#read-a-second-thousand-labels) | 128/186 | 18/18 | 36/36 · 67/69 |
+
+None of these font and language combinations passed all required Shaperglot checks.
+For Greek, its required marks included an unmapped diaeresis. Hyperglot's
+larger base list exposed absent Ϊ and Ϋ. The [additional placement
+study](../outlines/editions/languages/#catch-a-misplaced-acute) removed
+geometric concerns on two of Shaperglot's Greek base letters and fifteen
+auxiliary ones without changing any of the coverage counts. Ten of the
+128 drawn Vietnamese entries in Crema still prompted a mark review.
+Use real words and keep native review separate.
+
 ### Lookalikes at reading size
 
 Use the [Shoal comparison](../outlines/shoal/#see-the-strokes-that-differ) after freezing a drawing. Select short pairs from the actual brief. Keep the spelling, language and intended sizes. Put these pairs in a JSON array and compare both individual characters and unfamiliar words.
