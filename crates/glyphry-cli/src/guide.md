@@ -1009,6 +1009,14 @@ the intended value in pairs. Explicit pairs follow the ordinary single
 pair rules, including null for removal. Keep the recipe alongside the
 artwork. The patch and the stored project contain explicit changes only.
 
+Use version 2 to keep editable rules in a private source kit. Reopen the
+recipe with `glyphry kern DIR --recipe > fit.json`, revise a rule in that
+file and pass it to `kern` or `propose --sheet ... --kern fit.json`. A
+pair in `pairs` is hand-set even if it matches the rule. A plain pair
+edit to a tracked pair also pins it. When migrating a concrete value,
+list it in `adopt` to let a matching rule own it, or in `keep` to retain
+it as a hand-set choice. Removing a rule member removes its rule value.
+
 Use a downloaded patch, a kern proposal, or a pending SVG proposal. You
 can include drawing and pair edits in one review. To continue adjusting
 an unapplied patch, use

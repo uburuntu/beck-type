@@ -365,6 +365,14 @@ wrap in the 108 px box and the zero label fits. The trial uses the
 embedded font. Repairing B and reopening the approved kit preserves
 the zero and reaches A, А and M in a single shared edit.
 
+The replay now starts with a tracked recipe. Changing VO from rule-owned
+to hand-set at −30 leaves the TTF identical and stops the earlier class
+proposal on a source conflict. Two pack and reopen cycles then carry the
+same class and exception. VC goes from −30 to −24 to −18. VO stays at
+−30. Older kits require an explicit choice before a rule can adopt an
+equal existing value. The script exercises these mechanics separately
+from a recipient's visual judgment.
+
 ## One skeleton with two pens
 
 For [family work](../PLAN.md#current-sequence), start with one open curve

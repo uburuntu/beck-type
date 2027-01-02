@@ -78,6 +78,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
   clearance DIR [PATCH.json] --all-pairs [--min-gap N] [--proof NEW.svg]  Include unadjusted neighbors
   kern DIR VALUES.json             Propose individual or grouped pair adjustments
+  kern DIR --recipe                Read the accepted tracked pair recipe
   propose DIR --sheet NEW.svg [--from BEFORE.svg] [--cutout COLOR] [--tabular CHARS] [--kern FILE]
   propose DIR --icons LIST.json    Add or revise named private-use drawings
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
@@ -1134,6 +1135,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 ),
             }
         }
+        ["kern", dir, "--recipe"] => Ok(json!(glyphry::outline::spacing::recipe(Path::new(dir))?)),
         ["kern", dir, file] => Ok(json!(glyphry::outline::spacing::propose(
             Path::new(dir),
             &read(file)?

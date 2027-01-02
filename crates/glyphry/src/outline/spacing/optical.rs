@@ -704,6 +704,7 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
         let proposal = Proposal {
             source_sha256: source.fingerprint.clone(),
             edits,
+            recipe: None,
         };
         let data = if items.is_empty() {
             serde_json::to_vec_pretty(&proposal).unwrap()
@@ -712,7 +713,17 @@ pub fn advise(dir: &Path, mut options: Options<'_>) -> Check<Advice> {
                 Item::Spacing(old) => Some(old),
                 _ => None,
             }) {
-                Some(old) => old.edits.extend(proposal.edits),
+                Some(old) => {
+                    if let Some(recipe) = &old.recipe {
+                        let values = proposal
+                            .edits
+                            .iter()
+                            .map(|(key, value)| (key.clone(), value.after))
+                            .collect();
+                        old.recipe = Some(super::groups::manual(recipe, &values)?);
+                    }
+                    old.edits.extend(proposal.edits);
+                }
                 None => items.push(Item::Spacing(proposal)),
             }
             serde_json::to_vec(&items).unwrap()

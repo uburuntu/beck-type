@@ -1,33 +1,56 @@
-//! Expand a designer's pair groups at proposal time. The editable font,
-//! revision check and handoff still use concrete pairs, with no live rules.
+//! Expand a designer's pair groups at proposal time. Concrete values
+//! still drive the font, and a tracked recipe can preserve their origin.
 use super::{BTreeMap, Unique};
-use serde::Deserialize;
+use serde::{Deserialize, Deserializer, Serialize};
 use std::collections::BTreeSet;
 
-type Values = BTreeMap<String, Option<i16>>;
+mod tracked;
+pub(super) use tracked::{capture, manual};
+pub(super) type Values = BTreeMap<String, Option<i16>>;
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(untagged)]
 enum Side {
     Letters(String),
     Named(Name),
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(deny_unknown_fields)]
 struct Name {
     class: String,
 }
 
-#[derive(Deserialize)]
+/// Editable source for pair adjustments. Version 2 remembers rule ownership.
+#[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Recipe {
+pub struct Recipe {
     version: u8,
-    classes: Option<Unique<String, String>>,
+    #[serde(
+        default,
+        deserialize_with = "unique",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    classes: BTreeMap<String, String>,
     rules: Vec<(Side, Side, i16)>,
-    pairs: Option<Unique<String, Option<i16>>>,
-    #[serde(default)]
+    #[serde(
+        default,
+        deserialize_with = "unique",
+        skip_serializing_if = "BTreeMap::is_empty"
+    )]
+    pairs: Values,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
     keep: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    adopt: Vec<String>,
+}
+
+fn unique<'de, D: Deserializer<'de>, V: Deserialize<'de>>(
+    d: D,
+) -> Result<BTreeMap<String, V>, D::Error> {
+    Ok(Option::<Unique<String, V>>::deserialize(d)?
+        .map(|m| m.0)
+        .unwrap_or_default())
 }
 
 fn letters(text: &str, context: &str) -> Result<Vec<char>, String> {
@@ -63,7 +86,12 @@ impl Side {
     }
 }
 
-pub(super) fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Values, String> {
+enum Input {
+    Recipe(Recipe),
+    Pairs(Values),
+}
+
+fn input(data: &[u8]) -> Result<Input, String> {
     // Preserve the original shape and diagnostics for ordinary pair files.
     let entries: Unique<String, &serde_json::value::RawValue> = serde_json::from_slice(data)
         .map_err(|e| {
@@ -75,25 +103,24 @@ pub(super) fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Va
         })?;
     if !entries.0.contains_key("rules") {
         let Unique(pairs): Unique<String, Option<i16>> = crate::parse(data, "pair adjustments")?;
-        return Ok(pairs);
+        return Ok(Input::Pairs(pairs));
     }
-    let recipe: Recipe = crate::parse(data, "pair rules")?;
-    if recipe.version != 1 || recipe.rules.is_empty() {
-        return Err("choose pair rules version 1 with at least one rule".into());
-    }
+    Ok(Input::Recipe(crate::parse(data, "pair rules")?))
+}
+
+fn expand(recipe: &Recipe) -> Result<BTreeMap<String, (usize, i16)>, String> {
     let mut classes = BTreeMap::new();
-    for (name, members) in recipe.classes.map(|v| v.0).unwrap_or_default() {
+    for (name, members) in &recipe.classes {
         if name.trim().is_empty() {
             return Err("give every pair class a name".into());
         }
-        classes.insert(name.clone(), letters(&members, &format!("class {name:?}"))?);
+        classes.insert(name.clone(), letters(members, &format!("class {name:?}"))?);
     }
-    let explicit = recipe.pairs.map(|v| v.0).unwrap_or_default();
     let mut keep = BTreeMap::new();
-    for key in recipe.keep {
+    for key in &recipe.keep {
         if key.chars().count() != 2
-            || explicit.contains_key(&key)
-            || keep.insert(key.clone(), false).is_some()
+            || recipe.pairs.contains_key(key)
+            || keep.insert(key, false).is_some()
         {
             return Err(format!(
                 "use each kept pair once and omit it from pairs, check {key:?}"
@@ -122,7 +149,7 @@ pub(super) fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Va
                     *matched = true;
                     continue;
                 }
-                if explicit.contains_key(&key) {
+                if recipe.pairs.contains_key(&key) {
                     continue;
                 }
                 if let Some((prior, old)) = expanded.insert(key.clone(), (rule, *value))
@@ -141,7 +168,15 @@ pub(super) fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Va
     if let Some((key, _)) = keep.iter().find(|(_, matched)| !**matched) {
         return Err(format!("kept pair {key:?} is outside the rules"));
     }
-    let mut result = explicit;
+    Ok(expanded)
+}
+
+fn untracked(recipe: &Recipe, previous: &BTreeMap<String, i16>) -> Result<Values, String> {
+    if recipe.version != 1 || recipe.rules.is_empty() || !recipe.adopt.is_empty() {
+        return Err("use pair rules version 1 or 2, with at least one rule in version 1".into());
+    }
+    let expanded = expand(recipe)?;
+    let mut result = recipe.pairs.clone();
     for (key, (rule, value)) in expanded {
         match previous.get(&key) {
             Some(&v) if v == value => continue,
@@ -161,6 +196,13 @@ pub(super) fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Va
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn values(data: &[u8], previous: &BTreeMap<String, i16>) -> Result<Values, String> {
+        match input(data)? {
+            Input::Recipe(recipe) => untracked(&recipe, previous),
+            Input::Pairs(pairs) => Ok(pairs),
+        }
+    }
 
     #[test]
     fn explicit_choices_precede_groups_in_any_order() {

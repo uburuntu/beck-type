@@ -20,6 +20,7 @@ pub(super) struct Design {
     spaces: Option<Unique<char, u16>>,
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
+    pub kern_recipe: Option<super::spacing::Recipe>,
     #[serde(default)]
     pub compositions: Vec<String>,
     #[serde(default)]
@@ -124,6 +125,9 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
                 ));
             }
         }
+    }
+    if let Some(recipe) = &spec.kern_recipe {
+        recipe.check(spec.kern.as_ref().map(|k| &k.0), &seen, &p.tabular)?;
     }
     spec.check_compositions(&seen, p)?;
     spec.check_attachments(&seen, p)

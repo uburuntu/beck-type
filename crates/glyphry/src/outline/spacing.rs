@@ -11,6 +11,7 @@ pub use clearance::clearance;
 mod distance;
 pub use distance::Relation;
 mod groups;
+pub use groups::Recipe;
 mod labels;
 mod manifest;
 mod page;
@@ -90,6 +91,9 @@ pub struct Proposal {
     pub source_sha256: String,
     #[serde(deserialize_with = "unique")]
     pub edits: BTreeMap<String, Change>,
+    /// A resolved change to the editable rule and hand-set decisions.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub recipe: Option<Recipe>,
 }
 
 fn unique<'de, D: Deserializer<'de>>(d: D) -> Result<BTreeMap<String, Change>, D::Error> {
@@ -117,9 +121,15 @@ pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
     Ok(proposal)
 }
 
+/// Read the accepted tracked recipe, ready for a revision.
+pub fn recipe(dir: &Path) -> Result<Recipe, String> {
+    Source::load(dir, &project(dir)?)?.design.kern_recipe
+        .ok_or("this kit has concrete adjustments only. Start a version 2 recipe and explicitly choose keep, pairs or adopt for existing values".into())
+}
+
 pub(super) fn capture(source: &Source, data: &[u8]) -> Result<Proposal, String> {
     let previous = current(source);
-    let input = groups::values(data, &previous)?;
+    let (input, recipe) = groups::capture(data, &previous, source.design.kern_recipe.as_ref())?;
     let edits = input
         .into_iter()
         .map(|(pair, after)| {
@@ -130,6 +140,7 @@ pub(super) fn capture(source: &Source, data: &[u8]) -> Result<Proposal, String> 
     Ok(Proposal {
         source_sha256: source.fingerprint.clone(),
         edits,
+        recipe,
     })
 }
 
@@ -142,8 +153,22 @@ pub(super) fn revise(
     if patch.source_sha256 != source.fingerprint {
         return Err("conflict: outline inputs changed. Reopen the spacing review or recreate the proposal and preview it again".into());
     }
-    if patch.edits.is_empty() {
-        return Err("expected at least one pair edit".into());
+    let old_recipe = source.design.kern_recipe.as_ref();
+    let next_recipe = match (&patch.recipe, old_recipe) {
+        (Some(recipe), _) => Some(recipe.clone()),
+        (None, Some(saved)) => Some(groups::manual(
+            saved,
+            &patch
+                .edits
+                .iter()
+                .map(|(key, change)| (key.clone(), change.after))
+                .collect(),
+        )?),
+        (None, None) => None,
+    };
+    let recipe_changed = next_recipe.as_ref() != old_recipe;
+    if patch.edits.is_empty() && !recipe_changed {
+        return Err("expected at least one pair edit or a changed tracked recipe".into());
     }
     let mut expected = current(source);
     for (pair, &Change { before, after }) in &patch.edits {
@@ -161,7 +186,15 @@ pub(super) fn revise(
             expected.remove(pair);
         }
     }
-    let data = manifest::replace(manifest.unwrap_or(&source.manifest), &patch.edits)?;
+    let input = manifest.unwrap_or(&source.manifest);
+    let mut data = if patch.edits.is_empty() {
+        input.to_vec()
+    } else {
+        manifest::replace(input, &patch.edits)?
+    };
+    if recipe_changed {
+        data = super::manifest::put(&data, "kern_recipe", &next_recipe)?;
+    }
     source.design = Design::load(&data, p)?;
     if current(source) != expected {
         return Err("pair update did not preserve earlier spacing".into());

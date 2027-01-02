@@ -105,6 +105,9 @@ fn instructions(p: &Project, d: &Design, files: &[String]) -> String {
     if d.icons.is_some() {
         s.push_str("Run `glyphry icons . --proof icons.html` to find each named drawing. Use `@name` for the group when redrawing an icon.\n\n");
     }
+    if d.kern_recipe.is_some() {
+        s.push_str("Run `glyphry kern . --recipe > fit.json` to see the accepted class rules and hand-set pairs. Edit the rules and run `glyphry kern . fit.json > fit.patch`. Use `--kern fit.json` at the end of a sheet proposal to review drawing and class changes together.\n\n");
+    }
     s.push_str("To edit one page, pass a single character or code to `glyphry redraw . CHAR work.svg`. Use the returned group in full. Edit the copy, then run `glyphry propose . GROUP work.svg > edit.patch`.\n\nReview with `glyphry sheet . edit.patch --proof review.html`. Accept with `glyphry apply . edit.patch`, then make the next handoff with `glyphry pack . next.html`. Keep notes and work in progress separately.\n");
     s
 }

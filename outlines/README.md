@@ -358,6 +358,20 @@ with `glyphry clearance` before approval. Keep the recipe with the drawing
 source. The handoff carries the accepted pairs. For examples see the
 [Puffin groups](../arcade/puffin/src/fit.json) and [Sorrel exceptions](sorrel/fit.json).
 
+Use `"version": 2` to carry the editable recipe in the handoff. Read it
+back with `glyphry kern type --recipe > fit.json`. Change a rule in the
+copy, then propose with `glyphry kern type fit.json`. A rule owns the
+pairs it set. A removed member releases its rule value. Choices in
+`pairs` stay hand-set even when their value equals the rule. A plain
+pair edit to a tracked pair pins it, including an explicit removal or a
+same-value decision. The same-value decision changes the project digest.
+
+If a kit has concrete values only, use `keep` or `pairs` to protect
+earlier decisions. Use `adopt` to give a rule ownership of an existing
+pair at the same value after reviewing it. For example, `"adopt":["VC"]`
+requires a rule that supplies the accepted VC adjustment. Reopening a
+tracked kit requires a Glyphry build that understands version 2.
+
 ### Open tight pairs
 
 One narrow pair can hide in an alphabet even when all your sample words
