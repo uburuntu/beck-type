@@ -1636,6 +1636,12 @@ input order (Regular then Bold, or Text then Display). This
 leaves both projects intact. The staged tables and exported UFOs use
 the union of the two lists. All pairs are checked at every sampled cut.
 
+When both masters have identical partners and adjustments for several
+letters, the exported family can share a kerning class. See kerning_classes
+in report.json for counts on each side. Edit individual pairs as usual.
+A single exception at either end splits the affected class on rebuild.
+The source projects and UFOs keep every adjustment separate.
+
 Draw corresponding contours in the same order with the same start points
 and commands. Use filled lines and quadratics for control over point count.
 A changed stroke expansion can break correspondence. The exporter

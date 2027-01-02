@@ -2745,3 +2745,69 @@ fn family_preserves_mixed_spellings_with_and_without_tabular_figures() {
     check(root, &["sizes", "light", "dark", "sizes"], 0);
     compare("sizes/Variable.ttf", &["--axis", "opsz=27"]);
 }
+
+#[test]
+fn shared_kerning_survives_family_handoff_but_excludes_a_one_master_exception() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    for (style, x, pairs) in [
+        ("one", 52, json!({"AV":-30,"ÀV":-30,"ÁV":-30})),
+        (
+            "two",
+            42,
+            json!({"AV":-10,"ÀV":-10,"ÁV":-25,"AW":-20,"ÀW":-20}),
+        ),
+    ] {
+        check(dir, &["init", style, "Accent", "--outline", "--empty"], 0);
+        fs::write(
+            dir.join("sheet.svg"),
+            sheet(&(ink("AÀÁ", x) + &ink("VW", 70))),
+        )
+        .unwrap();
+        fs::write(dir.join("pairs"), pairs.to_string()).unwrap();
+        let ink = check(
+            dir,
+            &["propose", style, "--sheet", "sheet.svg", "--kern", "pairs"],
+            0,
+        );
+        fs::write(dir.join("patch"), ink.to_string()).unwrap();
+        check(dir, &["apply", style, "patch"], 0);
+    }
+    let report = check(dir, &["weights", "one", "two", "cuts"], 0);
+    assert_eq!(
+        report["kerning_classes"]["left"],
+        json!({"classes":2,"characters":3})
+    );
+    assert_eq!(report["implicit_zero_pairs"]["first"], json!(["AW", "ÀW"]));
+    let kit = check(
+        dir,
+        &["pack", "one", "--weights", "two", "--source", "family.json"],
+        0,
+    );
+    let source = fs::read(dir.join("family.json")).unwrap();
+    let file: Value = serde_json::from_slice(&source).unwrap();
+    assert_eq!(file["shared_kerning"], true);
+    let restored = check(dir, &["unpack", "family.json", "copy"], 0);
+    assert_eq!(restored["sha256"], kit["sha256"]);
+    assert_eq!(report["sha256"], kit["sha256"]);
+    let position = |pair: &str| {
+        let sample = check(
+            dir,
+            &[
+                "inspect",
+                "copy/Cuts/Variable.ttf",
+                pair,
+                "--axis",
+                "wght=550",
+            ],
+            0,
+        );
+        sample["glyphs"][1]["x"].as_i64().unwrap()
+    };
+    assert_eq!(position("AV"), 400);
+    assert_eq!(position("ÀV"), 400);
+    assert_eq!(position("AW"), 410);
+    assert_eq!(position("ÀW"), 410);
+    assert_eq!(position("ÁW"), 420);
+    assert!(position("ÁV") < 400);
+}

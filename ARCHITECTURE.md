@@ -31,6 +31,8 @@ The [pair editor](outlines/spacing/) embeds the checked TTF using [base64](https
 
 [Typed forms](crates/glyphry/src/outline/composition.rs) are specific to a compiled font. The SDK checks candidate spellings against glyph identity, positions and advances. The label editor retains the original input and uses the mapped drawing for pair keys. The [pair scan](crates/glyphry/src/outline/spacing/clearance/pairs.rs) tests the union of both kerning tables. Static outline exports place unadjusted neighbors at nominal advances, so separated ink bounds can rule out close contact cheaply. Only the supported one-script horizontal model uses that shortcut.
 
+The [family compiler](crates/glyphry/src/outline/weights.rs) groups identical rows and columns of the two kerning tables together, including implicit zero adjustments. The [FontTools writer](crates/glyphry/src/outline/weights/build.py) compacts the resulting OpenType classes. Each source keeps explicit pairs. Family handoffs record the build choices needed to reproduce the original binaries. The [axis scan](crates/glyphry/src/outline/spacing/clearance/axis.rs) reopens the variable font and uses shaped origins and interpolated outlines at every sampled location.
+
 ## What the first projects should teach us
 
 The [game trial](references/PIXEL_GAME.md) starts with two independent sources. A blank grid needs a way to construct editable forms. A licensed font already has hundreds of drawings that must survive a small repair. Both creators need to set text at the target size, inspect the exported file and revise a decision safely.

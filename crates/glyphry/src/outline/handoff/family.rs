@@ -22,12 +22,19 @@ impl Axis {
             Self::OpticalSize => ["Text", "Display"],
         }
     }
-    fn build(self, a: &Path, b: &Path, target: &Path, tnum: bool, geometric: bool) -> Check<Value> {
+    fn build(
+        self,
+        a: &Path,
+        b: &Path,
+        target: &Path,
+        tnum: bool,
+        strategy: weights::Strategy,
+    ) -> Check<Value> {
         let range = match self {
             Self::Weight => weights::WEIGHT,
             Self::OpticalSize => weights::OPTICAL,
         };
-        weights::interpolate(a, b, target, None, tnum, range, geometric)
+        weights::interpolate(a, b, target, None, tnum, range, strategy)
     }
 }
 
@@ -43,6 +50,8 @@ pub(super) struct Pair {
     // poorly. Always reproduce their saved fonts and original JSON.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     match_positions: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    shared_kerning: bool,
     masters: [Archive; 2],
     #[serde(deserialize_with = "files")]
     sha256: BTreeMap<String, String>,
@@ -111,7 +120,7 @@ pub fn pack_family(
     let (b, y) = take(end, last)?;
     let tmp = tempfile::tempdir().map_err(|_| "cannot stage family preview")?;
     let cuts = tmp.path().join("Cuts");
-    let build = axis.build(start, end, &cuts, tnum, true)?;
+    let build = axis.build(start, end, &cuts, tnum, weights::CURRENT)?;
     for (name, item) in [(first, &a), (last, &b)] {
         let key = format!("{}_sha256", name.to_lowercase());
         if build[key] != item.source_sha256 {
@@ -130,6 +139,7 @@ pub fn pack_family(
                 )
             })
         }),
+        shared_kerning: build.get("kerning_classes").is_some(),
         masters: [a, b],
         sha256: serde_json::from_value(build["sha256"].clone()).unwrap(),
     };
@@ -170,7 +180,16 @@ pub(super) fn restore(
             restore::single(b, None, &end, activate).map_err(|e| format!("{last}: {e}"))?,
         ];
         let cuts = stage.join("Cuts");
-        let build = axis.build(&start, &end, &cuts, pair.tnum, pair.match_positions)?;
+        let build = axis.build(
+            &start,
+            &end,
+            &cuts,
+            pair.tnum,
+            weights::Strategy {
+                geometric: pair.match_positions,
+                shared_kerning: pair.shared_kerning,
+            },
+        )?;
         if build["sha256"] != json!(pair.sha256) {
             return Err(
                 "the rebuilt family differs from the handoff. Check the original compiler versions"

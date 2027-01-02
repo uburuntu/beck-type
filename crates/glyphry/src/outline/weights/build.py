@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from fontTools.designspaceLib import DesignSpaceDocument
 from fontTools.feaLib.builder import addOpenTypeFeaturesFromString
 from fontTools.otlLib.builder import buildPairPosClassesSubtable, buildStatTable
+from fontTools.otlLib.optimize.gpos import compact
 from fontTools.pens.pointPen import ReverseContourPointPen
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
@@ -40,12 +41,25 @@ def names(font, family, style, weight):
     font["head"].macStyle = int(weight == 700)
 
 
-def class_pairs(font):
+def class_pairs(font, classes):
     # ttf-parser 0.25.1 bounds Format 1's PairSet to its records. This
-    # loses the trailing VariationIndex devices. Keep each left glyph's
-    # sparse row as a Format 2 subtable. Only generated masters enter here.
+    # loses the trailing VariationIndex devices. Use Format 2. Only
+    # generated masters enter here. Preserve the original sparse row
+    # encoding for earlier handoffs and ungrouped designs.
     if "GPOS" not in font:
         return
+    def membership(side):
+        cmap = font.getBestCmap()
+        result = {}
+        for group in classes[side]:
+            members = tuple(sorted(cmap[ord(c)] for c in group))
+            for glyph in members:
+                result[glyph] = members
+        return result
+
+    if classes:
+        left = membership("left")
+        right = membership("right")
     for lookup in font["GPOS"].table.LookupList.Lookup:
         if lookup.LookupType != 2:
             continue
@@ -55,8 +69,15 @@ def class_pairs(font):
                 raise ValueError("expected explicit master pairs")
             for name, group in zip(sub.Coverage.glyphs, sub.PairSet, strict=True):
                 for record in group.PairValueRecord:
-                    key = ((name,), (record.SecondGlyph,))
-                    by_left.setdefault(name, {})[key] = (record.Value1, None)
+                    if classes:
+                        key = left[name], right[record.SecondGlyph]
+                        # varLib would flatten all these rows into a single
+                        # class matrix anyway. Build it just once.
+                        row = by_left.setdefault(None, {})
+                    else:
+                        key = ((name,), (record.SecondGlyph,))
+                        row = by_left.setdefault(name, {})
+                    row[key] = (record.Value1, None)
         glyph_map = font.getReverseGlyphMap()
         lookup.SubTable = [
             buildPairPosClassesSubtable(pairs, glyph_map) for pairs in by_left.values()
@@ -199,7 +220,7 @@ def main():
                 request["repeats"],
             )
         return
-    root, family, tag, cuts, masters, tnum, compositions = request
+    root, family, tag, cuts, masters, tnum, compositions, classes = request
     root = Path(root).resolve()
     src = root / "Sources"
     src.mkdir()
@@ -216,7 +237,7 @@ def main():
         tmp = root / ("input-" + style + ".ttf")
         with TTFont(tmp, recalcTimestamp=False, lazy=False) as font:
             names(font, family, style, weight if tag == "wght" else 400)
-            class_pairs(font)
+            class_pairs(font, classes)
             feature = canonical(font, compositions)
             if tnum:
                 # Compiling the GSUB table replaces prior substitutions.
@@ -251,6 +272,8 @@ def main():
     if tag == "wght":
         values[0]["linkedValue"] = 700
     buildStatTable(variable, [{"tag": tag, "name": axis, "values": values}])
+    if classes:
+        compact(variable, 5)
     variable.save(root / "Variable.ttf")
     # Reload the encoded table versions before instancing. A GDEF
     # promoted to 1.3 by varLib can still have 1.0 fields in memory.
@@ -266,6 +289,9 @@ def main():
             overlap=OverlapMode.KEEP_AND_DONT_SET_FLAGS,
         )
         names(font, family, style, weight if tag == "wght" else 400)
+        # Instancing expands the matrix again and zeroes some entries.
+        if classes:
+            compact(font, 5)
         font.save(root / (style + ".ttf"))
 
 

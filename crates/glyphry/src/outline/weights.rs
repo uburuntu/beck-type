@@ -10,6 +10,7 @@ use std::{
 
 mod align;
 mod check;
+mod classes;
 mod proof;
 pub mod review;
 
@@ -44,6 +45,17 @@ pub(super) const OPTICAL: Range = Range {
     tag: *b"opsz",
     cuts: SIZES,
     test: SIZE_TEST,
+};
+
+// Source packages pin stages which change the resulting font bytes.
+#[derive(Clone, Copy)]
+pub(super) struct Strategy {
+    pub geometric: bool,
+    pub shared_kerning: bool,
+}
+pub(super) const CURRENT: Strategy = Strategy {
+    geometric: true,
+    shared_kerning: true,
 };
 
 const DIGITS: &str = "0123456789";
@@ -279,7 +291,7 @@ pub fn export(
     samples: Option<&[u8]>,
     tnum: bool,
 ) -> Check<Value> {
-    interpolate(regular, bold, dest, samples, tnum, WEIGHT, true)
+    interpolate(regular, bold, dest, samples, tnum, WEIGHT, CURRENT)
 }
 
 /// Build a continuous optical size axis and four fixed optical sizes.
@@ -291,7 +303,7 @@ pub fn sizes(
     samples: Option<&[u8]>,
     tnum: bool,
 ) -> Check<Value> {
-    interpolate(text, display, dest, samples, tnum, OPTICAL, true)
+    interpolate(text, display, dest, samples, tnum, OPTICAL, CURRENT)
 }
 
 pub(super) fn interpolate(
@@ -301,15 +313,20 @@ pub(super) fn interpolate(
     samples: Option<&[u8]>,
     tnum: bool,
     range: Range,
-    geometric: bool,
+    strategy: Strategy,
 ) -> Check<Value> {
     let (first, last) = (range.cuts[0].1, range.cuts[3].1);
     let axis = std::str::from_utf8(&range.tag).unwrap();
     let mut a = Master::load(start).map_err(|e| format!("{first}: {e}"))?;
     let mut b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
-    let alignment = align::drawings(&mut a.art, &mut b.art, geometric);
+    let alignment = align::drawings(&mut a.art, &mut b.art, strategy.geometric);
     compatible(&a, &b, tnum, range)?;
     let zeros = stage_pairs(&mut a, &mut b);
+    let classes = if strategy.shared_kerning {
+        classes::Classes::shared(a.pairs(), b.pairs())
+    } else {
+        None
+    };
     let labels = proof::labels(&a, samples)?;
     let mut result = Value::Null;
     crate::start_project(dest, &a.p.family, |root| {
@@ -329,6 +346,7 @@ pub(super) fn interpolate(
             [a.data(), b.data()],
             tnum,
             a.design().substitutions(),
+            &classes,
         ))
         .unwrap();
         let error = python(include_str!("weights/build.py"), &input)?;
@@ -367,6 +385,9 @@ pub(super) fn interpolate(
             "compositions":a.design().compositions.len(),
             "tnum":tnum,(if optical {"checked_sizes"} else {"checked_weights"}):range.test,"static":range.cuts,"sha256":files,"proof":page,
             "editable_fork":"Sources/Family.designspace"});
+        if let Some(groups) = classes {
+            result["kerning_classes"] = groups.summary();
+        }
         if let Some(implicit) = zeros {
             result["implicit_zero_pairs"] = implicit;
         }
