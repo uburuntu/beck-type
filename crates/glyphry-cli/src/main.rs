@@ -45,7 +45,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
   tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
-  check OLD NEW PLAN.json --samples FILE  Verify a revision and protected labels together
+  check OLD NEW PLAN.json --samples FILE [--proof NEW.html]  Verify a revision and protected labels together
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -902,14 +902,20 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ),
         ["web-plan", recipe] => glyphry::web::plan(Path::new(recipe)),
         ["web", recipe, dest] => glyphry::web::export(Path::new(recipe), Path::new(dest)),
-        ["check", old, new, plan, "--samples", file] => {
+        ["check", old, new, plan, "--samples", file, rest @ ..] => {
+            use glyphry::compare::review;
             let samples = glyphry::label::sample_texts(&sample_bytes(file)?)?;
-            Ok(json!(glyphry::compare::review::check(
-                &read(old)?,
-                &read(new)?,
-                &read(plan)?,
-                &samples
-            )?))
+            let (a, b, expected) = (read(old)?, read(new)?, read(plan)?);
+            let result = match rest {
+                [] => review::check(&a, &b, &expected, &samples)?,
+                ["--proof", dest] if Path::new(dest).extension().is_some_and(|e| e == "html") => {
+                    let (result, html) = review::proof(&a, &b, &expected, &samples)?;
+                    sketch::save(Path::new(dest), html.as_bytes(), false)?;
+                    result
+                }
+                _ => return Err("choose a new HTML file with --proof after --samples".into()),
+            };
+            Ok(json!(result))
         }
         ["compare", old, new, rest @ ..] if rest.len() <= 1 => {
             let report = glyphry::compare::fonts(&read(old)?, &read(new)?)?;

@@ -44,6 +44,8 @@ def summary(report):
                 lines.append(f"- {title} {name} ({len(chars)}) · {limited(chars, code)}")
     if wrong := report["wrong_metrics"]:
         lines.append(f"- Wrong metric values · {limited(wrong, code)}")
+    if moved := report.get("changed_ink_bounds"):
+        lines.append(f"- Changed ink bounds ({len(moved)}) · {limited(list(moved), code)}")
     if "line_metrics" in actual:
         old, new = actual["line_metrics"]
         for key in ("ascent", "descent", "line_gap", "windows_ascent", "windows_descent"):

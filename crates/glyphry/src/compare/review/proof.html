@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Revision proof · Glyphry</title>
+<style>
+:root { --paper:#f6f4ed;--ink:#162f34;--slate:#53666a;--rule:#c7cbc3;--rust:#9b3518;--deep:#00685f;--card:#fffef9 }
+* { box-sizing:border-box; min-width:0 }
+body { background:var(--paper); margin:0 auto; max-width:1512px; padding:24px clamp(14px,4vw,60px); color:var(--ink); font:15px/1.45 system-ui,sans-serif }
+p,h1,h2,figure { margin:0 }
+h1 { font:500 clamp(40px,6vw,72px)/1.04 Georgia,serif; letter-spacing:-.05em }
+h2 { font:500 30px/1.18 Georgia,serif; letter-spacing:-.025em }
+.small,header,code,figcaption { font:600 12px/1.4 ui-monospace,monospace;letter-spacing:.025em }
+header { border-bottom:2px solid; padding:6px 0 13px; text-transform:uppercase;letter-spacing:.09em }
+.row { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center }
+.between { justify-content:space-between }
+#title { padding:24px 0 22px; gap:15px 24px }
+#summary { margin-top:9px; max-width:66ch }
+.stamp { padding:9px 14px; border:1px solid; color:var(--deep) }
+.warn, .bad { color:var(--rust) }
+.controls { border-block:1px solid var(--rule); padding:14px 0 }
+input,select,button { font:inherit; color:inherit; padding:8px 12px; border:1px solid var(--rule); background:var(--card); border-radius:3px; min-height:40px; max-width:100% }
+input[type=search] { width:190px }
+button,select { cursor:pointer }
+button:disabled { opacity:.45;cursor:default }
+button:hover:enabled { border-color:var(--ink) }
+:focus-visible { outline:3px solid #b15a00; outline-offset:2px }
+button[aria-pressed=true] { background:var(--ink); color:white; border-color:var(--ink) }
+.switch { display:inline-flex; flex-wrap:wrap; gap:3px }
+#proof { display:grid; grid-template-columns: minmax(220px,1fr) minmax(0,2.5fr); gap:clamp(15px,3vw,46px); padding:22px 0 }
+#list { overflow-y:auto; max-height:536px; display:grid; gap:4px; align-content:start; grid-template-columns:repeat(auto-fill,minmax(58px,1fr)); padding:4px }
+#list button { padding:6px 2px; display:flex; flex-direction:column; align-items:center; overflow-wrap:anywhere; font-size:22px; font-family:Georgia,serif }
+#list code { color:var(--slate);font-size:10px }
+#list button[aria-pressed=true] code { color:white }
+#list .bad { border-bottom:3px solid var(--rust) }
+#list.lines { display:flex; flex-direction:column }
+#list.lines button { flex-shrink:0; flex-direction:row; gap:12px; text-align:left; font:inherit; padding:10px }
+#list.lines code { flex-shrink:0; padding-top:2px }
+#item { overflow-wrap:anywhere }
+#caption { margin:7px 0 16px; color:var(--slate) }
+#draw { height:clamp(260px,44vh,480px); background:white; border:1px solid var(--rule); overflow:auto }
+#draw svg { display:block; height:clamp(260px,44vh,480px); width:100% }
+#draw .layer { mix-blend-mode:multiply }
+.guides line { stroke:#b1bcbd;stroke-width:1; vector-effect:non-scaling-stroke;stroke-dasharray:4 5 }
+#legend,.muted { color:var(--slate) }
+.dot::before { width:.88em;height:.88em;display:inline-block;content:"";margin-right:6px;background:var(--swatch) }
+#legend { padding:13px 0; font-size:13px }
+#metrics { margin-top:4px }
+table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums }
+td,th { text-align:right; padding:8px 3px; border-top:1px solid var(--rule); overflow-wrap:anywhere }
+th { font-size:13px }
+th:first-child { text-align:left }
+#count { padding:0 4px 7px }
+#read { border-top:2px solid; margin-top:10px; padding:20px 0 }
+#reading { padding:16px 0; overflow-x:auto }
+#reading figure { padding-block:9px }
+#reading figcaption { margin-bottom:8px; color:var(--slate) }
+#reading svg { display:block; background:var(--card) }
+#readsize { accent-color:var(--ink); width:148px; padding:0 }
+footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; overflow-wrap:anywhere }
+[hidden]{display:none!important}
+@media (max-width:750px) {
+  #proof { grid-template-columns:1fr }
+  #list { max-height:143px; grid-template-columns:repeat(auto-fill,minmax(52px,1fr)) }
+  #draw, #draw svg { height:305px }
+  #list button { font-size:18px }
+  #title { padding:15px 0 }
+  button,select,input { padding:8px }
+  .controls { gap:10px }
+  #find { flex:1 }
+}
+</style>
+<header class="row between"><span>Glyphry / Revision</span><span>Private outline proof</span></header>
+<main>
+<div class="row between" id="title">
+  <div><h1>What changed?</h1><p id="summary" class="muted"></p></div>
+  <strong id="status" class="stamp"></strong>
+</div>
+<p id="line-alert" class="warn" hidden>Vertical line metrics changed. Compare the ascent, descent and line gap in the report.</p>
+<div class="row between controls">
+  <div class="row">
+    <select id="scope" aria-label="Show drawings or text"></select>
+    <input type="search" id="find" aria-label="Find text or character" placeholder="Find…">
+  </div>
+  <div class="switch" id="modes" aria-label="Comparison mode">
+    <button value="0">Original</button><button value="2" aria-pressed="true">Overlay</button><button value="1">Revision</button>
+  </div>
+</div>
+<div id="proof">
+  <aside><div id="count" class="small"></div><div id="list"></div></aside>
+  <section id="detail">
+    <div class="row between">
+      <h2 id="item" dir="auto" aria-live="polite"></h2>
+      <div class="row"><select id="zoom" aria-label="Outline magnification">
+        <option value="1">Fit</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+      </select><div class="switch"><button id="prev" aria-label="Previous item">←</button><button id="next" aria-label="Next item">→</button></div></div>
+    </div>
+    <p id="caption"></p>
+    <div id="draw"></div>
+    <div class="row" id="legend">
+      <span class="dot" style="--swatch:#ed704a">Removed</span>
+      <span class="dot" style="--swatch:#18a9b0">Added</span>
+      <span class="dot" style="--swatch:#164a33">Shared ink</span>
+    </div>
+    <div id="metrics"></div>
+  </section>
+</div>
+<section id="read">
+  <div class="row between">
+    <h2>At reading size</h2>
+    <label class="row"><input id="readsize" type="range" min="8" max="128" value="36"><output id="px" for="readsize"></output></label>
+  </div>
+  <div id="reading"></div>
+  <p class="small muted" id="context"></p>
+</section>
+</main>
+<footer class="small muted"><p id="hash"></p>
+<p>Local SVG outlines at default settings. Compare the actual font in your target application for hinting and rasterization. Sample numbers start at zero.</p></footer>
+<script id="data" type="application/json">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const {report,sides,samples,ink,failed}=JSON.parse($('data').textContent);
+const actual=report.actual;
+const ns='http://www.w3.org/2000/svg';
+function node(name,attrs={}) {
+  const el=document.createElementNS(ns,name);
+  for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);
+  return el;
+}
+function text(tag,value){
+  const el=document.createElement(tag);
+  el.textContent=value;
+  return el;
+}
+const codes=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+const listOf=c=>Object.entries(c).flatMap(([k,chars])=>chars);
+const changed=new Set(listOf(actual.changes)), trouble=new Set([...listOf(report.missing),...listOf(report.unexpected),...report.wrong_metrics,...Object.keys(report.changed_ink_bounds||{})]);
+const chars=Array.from(new Set([...trouble,...changed,...sides.flatMap(s=>Object.keys(s.letters))]));
+const sampleIds=samples.map((_,i)=>i);
+const options=[
+  ['issues','Drawings to check',[...trouble]],['failed','Samples to check',failed],
+  ['changes','Changed characters',[...changed]],['ink','Changed samples',ink],
+  ['all','All characters',chars],['samples','All samples',sampleIds]
+];
+for (const [id,label,values] of options) {
+  const option=new Option(label+' · '+values.length,id);
+  option.disabled=!values.length;
+  $('scope').add(option);
+}
+$('scope').value=options.find(o=>o[2].length)[0];
+$('summary').textContent=changed.size+' changed characters · '+actual.unchanged+' unchanged · '+report.checked+' samples · '+report.shifted.length+' shifted';
+$('status').textContent=report.matches?'Matches plan':'Review needed';
+$('status').classList.toggle('warn',!report.matches);
+$('line-alert').hidden=!actual.line_metrics;
+$('hash').textContent='Original '+actual.before_sha256.slice(0,12)+'  /  Revision '+actual.after_sha256.slice(0,12)+'  /  '+sides[0].upem+' units per em';
+let index=0,mode=2,visible=[],reading=null;
+const isSample=v=>typeof v==='number';
+const nameOf=c=>isSample(c)?samples[c]:c===' '?'Space':c;
+function line(s,c){
+  if(isSample(c))return s.lines[c];
+  const meta=s.letters[c];
+  return meta?{marks:[{id:meta[0],x:0,y:0}],width:meta[1]}:null;
+}
+const issue=c=>isSample(c)?failed.includes(c):trouble.has(c);
+function list(){
+  const query=$('find').value.toLowerCase();
+  const all=options.find(([id])=>id===$('scope').value)[2];
+  visible=all.filter(c=>nameOf(c).toLowerCase().includes(query)||(!isSample(c)&&codes(c).toLowerCase().includes(query)));
+  $('list').classList.toggle('lines',isSample(all[0]));
+  $('list').replaceChildren(...visible.map((c,i)=>{
+    const button=document.createElement('button');
+    button.classList.toggle('bad',issue(c));
+    const label=text('span',nameOf(c));label.dir='auto';
+    const tag=text('code',isSample(c)?'#'+c:codes(c));
+    if(isSample(c))button.append(tag,label);else button.append(label,tag);
+    button.onclick=()=>show(i);
+    return button;
+  }));
+  $('list').scrollTop=0;
+  show(0);
+}
+function describe(c){
+  if(isSample(c)){
+    const state=[];
+    if(report.incomplete_before.includes(c))state.push('Original incomplete');
+    if(report.incomplete_after.includes(c))state.push('Revision incomplete');
+    if(report.shifted.some(r=>r.sample.index===c))state.push('Placement changed');
+    if(!state.length)state.push('Placement preserved');
+    state.push(ink.includes(c)?'Outline or position differs':'Same visible paths');
+    return 'Sample '+c+' · '+state.join(' · ');
+  }
+  const labels=[];
+  for (const [set,title] of [[report.unexpected,'Unexpected'],[report.missing,'Missing'],[actual.changes,'']]){
+    for(const [k,arr] of Object.entries(set)){
+      if(!arr.includes(c)||(!title&&report.unexpected[k].includes(c)))continue;
+      const name={added:'addition',removed:'removal',redrawn:'redraw',metrics:'metric change'}[k];
+      labels.push(title?title+' '+name:({added:'Added',removed:'Removed',redrawn:'Redrawn',metrics:'Metrics changed'})[k]);
+    }
+  }
+  if(report.changed_ink_bounds?.[c])labels.push('Ink bounds changed');
+  if(report.wrong_metrics.includes(c))labels.push('Unexpected metric values');
+  return codes(c)+' · '+(labels.join(' · ')||'Unchanged');
+}
+function illustration(parent,c,slots,size=0){
+  const svg=node('svg',{'aria-label':nameOf(c),role:'img'});
+  parent.replaceChildren(svg);
+  const layers=sides.map((side,i)=>{
+    const layer=node('g',{transform:'scale(1 -1)',fill:slots.length===2?['#ed704a','#18a9b0'][i]:'#162f34',class:'layer'});
+    for(const g of line(side,c)?.marks||[]){
+      if(side.paths[g.id])layer.append(node('path',{d:side.paths[g.id],transform:'translate('+g.x+' '+g.y+')'}));
+    }
+    svg.append(layer);
+    return layer;
+  });
+  // Fit both sides jointly even when one of them is currently hidden.
+  const box=svg.getBBox(), widths=sides.map(s=>line(s,c)?.width??0),em=sides[0].upem;
+  const pad=em*(size ? .05 : .075);
+  const x=Math.min(box.x,0,...widths)-pad,right=Math.max(box.x+box.width,...widths,0)+pad;
+  const y=Math.min(box.y,0,...sides.map(s=>-s.ascent))-pad, bottom=Math.max(box.y+box.height,0,...sides.map(s=>-s.descent))+pad;
+  const w=right-x,h=bottom-y;
+  svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+  layers.forEach((layer,i)=>{if(!slots.includes(i))layer.remove()});
+  if(size){
+    svg.setAttribute('width',w*size/em);
+    svg.setAttribute('height',h*size/em);
+  }else{
+    const guides=node('g',{class:'guides'});
+    for(const pos of new Set([0,...widths]))guides.append(node('line',{x1:pos,x2:pos,y1:y,y2:bottom}));
+    guides.append(node('line',{x1:x,x2:right,y1:0,y2:0}));
+    svg.prepend(guides);
+    svg.style.minWidth=Math.min(w/h*200,Math.max(1,w*48/em))+'px';
+  }
+}
+function magnify(x=.5,y=.5){
+  const board=$('draw'),image=board.querySelector('svg');
+  if(!image)return;
+  const scale=Number($('zoom').value);
+  image.style.height=board.clientHeight*scale+'px';
+  const view=image.viewBox.baseVal;
+  image.style.width=Math.max(board.clientWidth,board.clientHeight*scale*view.width/view.height)+'px';
+  image.style.cursor=scale===1?'zoom-in':'zoom-out';
+  board.scrollLeft=image.clientWidth*x-board.clientWidth/2;
+  board.scrollTop=image.clientHeight*y-board.clientHeight/2;
+}
+$('zoom').onchange=()=>magnify();
+$('draw').onclick=ev=>{
+  const svg=$('draw').querySelector('svg'),rect=svg.getBoundingClientRect();
+  const {width,height}=svg.viewBox.baseVal;
+  const ratio=Math.min(rect.width/width,rect.height/height);
+  $('zoom').value=$('zoom').value==='1'?'4':'1';
+  magnify(.5+(ev.clientX-rect.left-rect.width/2)/(width*ratio),.5+(ev.clientY-rect.top-rect.height/2)/(height*ratio));
+};
+function paint(keep=false){
+  for(const b of $('modes').children)b.setAttribute('aria-pressed',Number(b.value)===mode);
+  if(!visible.length)return;
+  const board=$('draw'),x=board.scrollLeft,y=board.scrollTop;
+  illustration(board,visible[index],mode===2?[0,1]:[mode]);
+  magnify();
+  if(keep){board.scrollLeft=x;board.scrollTop=y}
+  $('legend').style.visibility=mode===2?'visible':'hidden';
+}
+function read(){
+  const size=Number($('readsize').value);
+  $('px').textContent=size+' px';
+  $('reading').replaceChildren();
+  for(const [i,title] of ['Original','Revision'].entries()){
+    const fig=document.createElement('figure'),panel=document.createElement('div');
+    fig.append(text('figcaption',title),panel);
+    $('reading').append(fig);
+    if(line(sides[i],reading))illustration(panel,reading,[i],size);
+    else panel.textContent='Missing character';
+  }
+}
+function show(i,scroll=false){
+  index=i;
+  $('count').textContent=visible.length?(i+1)+' / '+visible.length:'No matches';
+  $('detail').hidden=$('read').hidden=!visible.length;
+  if(!visible.length)return;
+  const c=visible[i];
+  $('prev').disabled=i===0;
+  $('next').disabled=i===visible.length-1;
+  $('item').textContent=nameOf(c);
+  $('caption').textContent=describe(c);
+  for(const [n,b] of Array.from($('list').children).entries()){
+    b.setAttribute('aria-pressed',i===n);
+    if(scroll&&i===n)b.scrollIntoView({block:'nearest'});
+  }
+  const table=document.createElement('table');
+  for(const [k,measure] of ['Advance','Left bearing'].entries()){
+    if(k&&isSample(c))continue;
+    const tr=document.createElement('tr');
+    if(!k){
+      const head=document.createElement('tr');
+      head.append(...['Font units','Original','Revision','Change'].map(h=>text('th',h)));
+      table.append(head);
+    }
+    const [a,b]=sides.map(s=>k?s.letters[c]?.[2]:line(s,c)?.width);
+    const delta=a==null||b==null?'—':(b>a?'+':'')+(b-a);
+    tr.append(text('th',measure),...[(a??'—'),(b??'—'),delta].map(v=>text('td',v)));
+    table.append(tr);
+  }
+  if(!isSample(c)&&report.changed_ink_bounds?.[c]){
+    const [original,revision]=report.changed_ink_bounds[c];
+    for(const [k,title] of ['Ink left','Ink bottom','Ink right','Ink top'].entries()){
+      const a=original?.[k],b=revision?.[k];
+      if(Math.abs(a-b)<=1e-7)continue;
+      const row=document.createElement('tr');
+      row.className='bad';
+      row.append(text('th',title),...[a,b,a==null||b==null?null:b-a].map(x=>text('td',x==null?'—':Number(x.toFixed(7)))));
+      table.append(row);
+    }
+  }
+  $('metrics').replaceChildren(table);
+  const match=isSample(c)?c:samples.findIndex(label=>label.includes(c));
+  reading=match<0?c:match;
+  $('context').textContent=match<0?'Isolated character':'Sample '+match+' · '+samples[match];
+  paint();
+  read();
+}
+$('scope').onchange=()=>{$('find').value='';list()};
+$('find').oninput=list;
+for(const button of $('modes').children)button.onclick=()=>{mode=Number(button.value);paint(true)};
+$('prev').onclick=()=>show(index-1,true);
+$('next').onclick=()=>show(index+1,true);
+$('readsize').oninput=read;
+window.addEventListener('resize',()=>magnify());
+list();
+</script>
+</html>

@@ -2,8 +2,10 @@
 //! Exact metric pairs allow a bearing adjustment without authorizing an
 //! arbitrary change to the advance of the same character.
 
+mod proof;
 use super::{Changes, MetricChange, Report, Sample, fonts, text};
 use crate::{document::Unique, label, parse};
+pub use proof::proof;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -11,6 +13,8 @@ use std::collections::{BTreeMap, BTreeSet};
 #[serde(deny_unknown_fields)]
 struct Expected {
     version: u8,
+    #[serde(default)]
+    preserve_ink_bounds: bool,
     #[serde(default)]
     added: BTreeSet<char>,
     #[serde(default)]
@@ -48,6 +52,10 @@ pub struct Review {
     pub missing: Changes,
     /// Metric locations shared by the two change sets, with wrong values.
     pub wrong_metrics: BTreeSet<char>,
+    /// Present only on request. Bounds are in font units in left, bottom,
+    /// right, top order. A blank outline has no rectangle.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub changed_ink_bounds: Option<BTreeMap<char, BoundsChange>>,
     /// Count includes labels that were incomplete in one or both fonts.
     pub checked: usize,
     pub incomplete_before: Vec<usize>,
@@ -55,10 +63,51 @@ pub struct Review {
     pub shifted: Vec<Shift>,
 }
 
+type Extent = Option<[f64; 4]>;
+pub type BoundsChange = [Extent; 2];
+
+fn extents(face: &ttf_parser::Face<'_>, c: char) -> Extent {
+    use kurbo::Shape;
+    let id = face.glyph_index(c)?;
+    let bounds = crate::outline::paths(face, id)
+        .iter()
+        .filter(|p| p.segments().next().is_some())
+        .map(|p| p.bounding_box())
+        .reduce(|a, b| a.union(b))?;
+    Some([bounds.x0, bounds.y0, bounds.x1, bounds.y1])
+}
+
+fn bounds_changes(
+    before: &[u8],
+    after: &[u8],
+    redrawn: &BTreeSet<char>,
+) -> Result<BTreeMap<char, BoundsChange>, String> {
+    let a = crate::sfnt(before)?;
+    let b = crate::sfnt(after)?;
+    let old = ttf_parser::Face::parse(&a, 0).map_err(|_| "invalid baseline")?;
+    let new = ttf_parser::Face::parse(&b, 0).map_err(|_| "invalid candidate")?;
+    let mut changed = BTreeMap::new();
+    // Identical path commands imply identical extrema. Only common
+    // mappings whose commands actually changed need a second pass.
+    for &c in redrawn {
+        let pair = [extents(&old, c), extents(&new, c)];
+        let different = match pair {
+            [Some(a), Some(b)] => a.iter().zip(b).any(|(l, r)| (l - r).abs() > 1e-7),
+            [None, None] => false,
+            _ => true,
+        };
+        if different {
+            changed.insert(c, pair);
+        }
+    }
+    Ok(changed)
+}
+
 /// Compare exact expected drawings, coverage and horizontal metrics. Require
 /// unchanged line metrics and complete, positionally identical shaped samples.
 /// Supply a version 1 JSON object with optional added, removed, redrawn and
 /// metric_details fields as in [Report]. Only changed metrics belong here.
+/// Set preserve_ink_bounds to require unchanged curve extrema as well.
 /// Input text is never copied into the report. Sample indices start at zero.
 pub fn check(
     before: &[u8],
@@ -100,6 +149,10 @@ pub fn check(
                     .map(|_| *c)
             })
             .collect(),
+        changed_ink_bounds: plan
+            .preserve_ink_bounds
+            .then(|| bounds_changes(before, after, &actual.changes.redrawn))
+            .transpose()?,
         actual,
         checked: samples.len(),
         incomplete_before: Vec::new(),
@@ -137,6 +190,10 @@ pub fn check(
     )?;
     report.matches = report.actual.changes == wanted
         && report.wrong_metrics.is_empty()
+        && report
+            .changed_ink_bounds
+            .as_ref()
+            .is_none_or(BTreeMap::is_empty)
         && report.actual.line_metrics.is_none()
         && report.incomplete_before.is_empty()
         && report.incomplete_after.is_empty()
@@ -170,7 +227,12 @@ mod tests {
         let new = include_bytes!("../../../../arcade/pip/revised.ttf");
         let plan = br#"{"version":1,"redrawn":["!","0"]}"#;
         assert!(check(old, new, plan, &["0!"]).unwrap().matches);
+        let protected = br#"{"version":1,"redrawn":["!","0"],"preserve_ink_bounds":true}"#;
+        let result = check(old, new, protected, &["0!"]).unwrap();
+        assert!(result.matches);
+        assert!(result.changed_ink_bounds.unwrap().is_empty());
         let unedited = check(old, old, plan, &["0!"]).unwrap();
+        assert!(unedited.changed_ink_bounds.is_none());
         assert!(!unedited.matches);
         assert_eq!(unedited.missing.redrawn, BTreeSet::from(['!', '0']));
         for bad in [

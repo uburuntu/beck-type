@@ -11,6 +11,7 @@ pub mod icons;
 mod lint;
 pub mod prepare;
 mod proof;
+pub(crate) use proof::html as private_html;
 pub mod repeat;
 pub mod sheet;
 pub mod sketch;

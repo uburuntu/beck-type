@@ -843,7 +843,7 @@ Omitted groups (added, removed, redrawn, metrics) must be empty.
 
 # Check a revision
 
-    glyphry check old.ttf new.ttf plan.json --samples labels.json
+    glyphry check old.ttf new.ttf plan.json --samples labels.json --proof revision.html
 
 Require the exact drawing, coverage and horizontal metric changes in
 plan.json. Require unchanged line metrics and complete labels with the
@@ -859,12 +859,31 @@ both metric pairs in [before, after] order from glyphry compare. Review
 the measurements before approving them. A metric name alone is never
 enough. For unchanged drawings and metrics use {"version":1}.
 
+If a redraw must stay inside exactly the same footprint, include
+"preserve_ink_bounds":true. This compares extrema of the actual curves
+for each redrawn mapping. Stored boxes include off-curve handles and
+can hide a changed edge. Inspect changed_ink_bounds for the original
+and revised [left,bottom,right,top] in font units, or null for no ink.
+Differences up to 0.0000001 unit are treated as numerical noise. Omit
+this field when any of those four edges can move.
+
 A mismatch returns JSON on stdout and exits 1. Compare unexpected and
 missing change sets, wrong_metrics and actual.metric_details. The lists
 incomplete_before, incomplete_after and shifted use zero-based sample
 indices. One missing letter does not suppress other labels. A changed
 kern can move a label even if no direct mapping changed. For alternate
 features or variation settings, also use glyphry compare-text.
+
+The optional HTML proof shows original and revised drawings at the
+same origin. Click a join to magnify it. Compare the overlay and both
+versions at a reading size. A sample can show new shapes while its
+placement stays identical. The changed samples filter compares visible
+paths and positions, independent of glyph numbering. Samples to check
+lists incomplete or shifted lines. Inspect All characters for controls
+like the custom zero. Drawings are unhinted and use default settings.
+The proof contains private text and outlines. Keep it local. The JSON
+omits sample text with or without the proof. Above 4096 mappings per
+font or 2048 samples of up to 128 characters, omit --proof.
 
 # Check two exports
 

@@ -99,7 +99,7 @@ impl Snapshot {
     }
 }
 
-pub(super) fn html(template: &str, data: &Value) -> String {
+pub(crate) fn html(template: &str, data: &Value) -> String {
     let payload = data
         .to_string()
         .replace('<', "\\u003c")
