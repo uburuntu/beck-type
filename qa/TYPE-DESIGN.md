@@ -96,6 +96,38 @@ overflow and largest whole CSS pixel setting per font across all lines.
 This last estimate reserves a common left inset for overhanging ink.
 Verify it in the target renderer with the actual margins and tracking.
 
+### Image-only transcription
+
+In the [cookbook comparison](../outlines/sorrel/#read-the-frozen-fonts),
+reviewers transcribed 27 numbered samples without access to the fonts,
+answers or project. The [generator](../outlines/sorrel/reader.py) used
+Chromium. For a new brief, use the unhinted SDK rasterizer to collect
+readings directly. Check the intended application separately.
+
+```sh
+echo '["Зоя","Зара","3,5","3,8"]' > names.json
+glyphry audition a.ttf b.ttf --samples names.json --sizes 17 --proof one.png > one.json
+glyphry audition a.ttf b.ttf --samples names.json --sizes 17 --rotate 1 --proof two.png > two.json
+glyphry tally one.json reply.json --samples names.json
+```
+
+Give a different image to each reader. Use fresh synthetic copy and avoid
+giving context that reveals the spelling. Ask readers to inspect the PNG at
+original size, copy its printed ID and respond in cell order. For example
+`{"sheet":"0123456789","readings":["Зоя","3ара","3,5",null]}` records a
+possible substitution and one omission. Keep uncertainties separately.
+Each response needs its own rotation’s report. Inspect `by_font` and
+the misses by sample index. The report and tally omit the private text.
+Keep the PNG, answer file and raw responses private.
+
+Use one to six fonts and up to 96 distinct samples. For N fonts, supply
+groups of N comparable strings. One row uses every font once. Each block
+of N rows uses every font in every column once. Rotate from 0 through
+N − 1 to test every spelling with every font. All rotations share the
+same baseline and frame. The [tests](../crates/glyphry/src/compare/audition/image.rs)
+compare actual pixels after swapping fonts, check column balance and
+reject a mismatched response.
+
 ## Unfamiliar names
 
 For C45, carry one accepted design into new language contexts. Include Latin, Cyrillic and Greek samples, plus Vietnamese diacritics. Across at least 1,000 held-out names and strings, compare two target rendering environments. Check the actual selected fonts, glyph placement and line clipping. Require no unexplained fallback or missing required text. Include negative controls outside the declared coverage.

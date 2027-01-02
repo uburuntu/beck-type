@@ -1,5 +1,6 @@
 //! Aggregate private reading decisions without reproducing the words or
 //! free text. Match the original audition report before counting a vote.
+use super::audition::Key;
 use crate::{digest, label};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -25,6 +26,7 @@ struct Sheet {
     measure: Option<u16>,
     match_height: Option<char>,
     groups: Vec<Rows>,
+    transcription: Option<Key>,
 }
 
 #[derive(Deserialize)]
@@ -79,6 +81,95 @@ struct Readings {
     different: usize,
     // The same sample can be misread by several reviewers.
     misses: BTreeMap<usize, usize>,
+}
+
+impl Readings {
+    fn add(&mut self, index: usize, sample: &str, reading: &str) {
+        if reading == sample {
+            self.exact += 1
+        } else if reading.nfc().eq(sample.nfc()) {
+            self.canonical_only += 1
+        } else {
+            self.different += 1;
+            *self.misses.entry(index).or_default() += 1
+        }
+    }
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Answers {
+    sheet: String,
+    readings: Vec<Option<String>>,
+}
+
+fn transcriptions(sheet: &Sheet, key: &Key, reviews: &[&[u8]], samples: &[u8]) -> Check<Value> {
+    let hashes = sheet
+        .fonts
+        .iter()
+        .map(|f| f.sha256.as_str())
+        .collect::<Vec<_>>();
+    let [size] = sheet.sizes.as_slice() else {
+        return Err("choose the original PNG report".into());
+    };
+    let expected = Key::new(
+        &hashes,
+        &sheet.samples_sha256,
+        sheet.samples,
+        *size,
+        sheet.language.as_deref(),
+        sheet.match_height,
+        key.rotation,
+    )?;
+    if expected != *key || sheet.measure.is_some() {
+        return Err("check the original PNG assignment and settings".into());
+    }
+    if digest(samples) != sheet.samples_sha256 {
+        return Err("use the exact sample file from the audition".into());
+    }
+    let labels = label::sample_texts(samples).map_err(|_| "invalid transcription samples")?;
+    if labels.len() != sheet.samples {
+        return Err("sample count differs from the report".into());
+    }
+    let mut totals: Vec<_> = (0..hashes.len()).map(|_| Readings::default()).collect();
+    let mut skipped = vec![0usize; hashes.len()];
+    let mut seen = BTreeSet::new();
+    for (i, raw) in reviews.iter().enumerate() {
+        let number = i + 1;
+        let r: Answers = serde_json::from_slice(raw)
+            .map_err(|_| format!("review {number}: expected sheet and readings"))?;
+        if !r.sheet.eq_ignore_ascii_case(&key.sheet) || r.readings.len() != labels.len() {
+            return Err(format!(
+                "review {number}: check the sheet ID and reading count. Use null for an omitted cell"
+            ));
+        }
+        if !seen.insert(digest(&serde_json::to_vec(&r.readings).unwrap())) {
+            return Err(format!(
+                "review {number}: score identical responses separately"
+            ));
+        }
+        for (j, reading) in r.readings.iter().enumerate() {
+            let index = key.font_order[j] - 1;
+            if let Some(text) = reading {
+                if text.trim().is_empty()
+                    || text.chars().count() > 256
+                    || text.chars().any(char::is_control)
+                {
+                    return Err(format!(
+                        "review {number}, cell {}: expected a short reading or null",
+                        j + 1
+                    ));
+                }
+                totals[index].add(j + 1, &labels[j], text)
+            } else {
+                skipped[index] += 1;
+            }
+        }
+    }
+    let by_font:Vec<_>=totals.iter().enumerate().map(|(i,t)|json!({"font":i+1,"sha256":hashes[i],"unanswered":skipped[i],"transcriptions":t})).collect();
+    Ok(
+        json!({"reviews":reviews.len(),"samples":sheet.samples,"sheet":key.sheet,"size":size,"samples_sha256":sheet.samples_sha256,"by_font":by_font}),
+    )
 }
 
 impl Size {
@@ -223,14 +314,7 @@ impl Response {
                     size.blind_notes += 1;
                     if let Some(sample) = text {
                         let t = size.transcriptions.get_or_insert_default();
-                        if self.notes == sample {
-                            t.exact += 1
-                        } else if self.notes.nfc().eq(sample.nfc()) {
-                            t.canonical_only += 1
-                        } else {
-                            t.different += 1;
-                            *t.misses.entry(self.sample).or_default() += 1
-                        }
+                        t.add(self.sample, sample, &self.notes);
                     }
                 }
             }
@@ -241,6 +325,7 @@ impl Response {
 
 /// Count distinct grouped decisions at each size. For a one-font trial,
 /// optional original sample bytes score notes as literal transcriptions.
+/// For PNG sheets, the sample file is required. Each cell belongs to one font.
 /// The report and reviews are local evidence, not authenticated ballots.
 pub fn tally(report: &[u8], reviews: &[&[u8]], samples: Option<&[u8]>) -> Check<Value> {
     let sheet: Sheet =
@@ -250,6 +335,14 @@ pub fn tally(report: &[u8], reviews: &[&[u8]], samples: Option<&[u8]>) -> Check<
     }
     if !(1..=256).contains(&reviews.len()) {
         return Err("choose 1 to 256 reading reviews".into());
+    }
+    if let Some(key) = &sheet.transcription {
+        return transcriptions(
+            &sheet,
+            key,
+            reviews,
+            samples.ok_or("include --samples with the original PNG sample file")?,
+        );
     }
     let labels = if let Some(bytes) = samples {
         if sheet.fonts.len() != 1 {

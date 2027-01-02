@@ -6,6 +6,10 @@ use serde_json::{Value, json};
 use std::collections::{BTreeMap, BTreeSet};
 use ttf_parser::GlyphId;
 
+mod image;
+pub(super) use image::Key;
+pub use image::{Image, image};
+
 #[derive(Default)]
 pub struct Options<'a> {
     pub language: Option<&'a str>,
@@ -116,6 +120,16 @@ pub fn audition(fonts: &[&[u8]], samples: &[u8], options: Options<'_>) -> Check<
 /// Measure the actual ink extrema of a directly mapped reference glyph,
 /// independent of metadata, sidebearings and off-curve control points.
 pub fn framed(fonts: &[&[u8]], samples: &[u8], options: Options<'_>, frame: Frame) -> Check<Trial> {
+    prepare(fonts, samples, options, frame, None)
+}
+
+fn prepare(
+    fonts: &[&[u8]],
+    samples: &[u8],
+    options: Options<'_>,
+    frame: Frame,
+    mut page: Option<&mut image::Page>,
+) -> Check<Trial> {
     use kurbo::Shape;
     if frame.measure.is_some_and(|n| !(16..=8192).contains(&n)) {
         return Err("choose a measure of 16 to 8192 CSS pixels".into());
@@ -244,6 +258,9 @@ pub fn framed(fonts: &[&[u8]], samples: &[u8], options: Options<'_>, frame: Fram
                         }));
                     }
                 }
+            }
+            if let Some(page) = &mut page {
+                page.include(number, i, f64::from(sizes[0]) * factor / upem, line);
             }
             same.entry(item.ink.clone()).or_default().push(position);
             let group = variants[i].entry(item).or_default();

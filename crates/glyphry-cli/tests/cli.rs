@@ -533,3 +533,62 @@ fn compare_spelling_pairs_at_the_requested_weight_without_exposing_text() {
         .success()
     );
 }
+
+#[test]
+fn score_numbered_png_readings_without_copy_in_the_report() {
+    use serde_json::{Value, json};
+    use std::fs;
+    let a = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../arcade/port/PortPicnic.ttf"
+    );
+    let b = concat!(env!("CARGO_MANIFEST_DIR"), "/../../arcade/pip/revised.ttf");
+    let dir = tempfile::tempdir().unwrap();
+    let samples = dir.path().join("labels.json");
+    fs::write(&samples, r#"["Зоя","Эоя","3оя","Тася"]"#).unwrap();
+    let page = dir.path().join("trial.png");
+    let file = dir.path().join("report.json");
+    let review = dir.path().join("answer.json");
+    let args = [
+        "audition",
+        a,
+        b,
+        "--samples",
+        samples.to_str().unwrap(),
+        "--sizes",
+        "17",
+        "--rotate",
+        "1",
+        "--proof",
+        page.to_str().unwrap(),
+    ];
+    let out = run(&args);
+    assert!(out.status.success(), "{out:?}");
+    let before = fs::read(&page).unwrap();
+    assert!(before.starts_with(b"\x89PNG"));
+    assert!(!run(&args).status.success());
+    assert_eq!(fs::read(&page).unwrap(), before);
+    assert!(!run(&args[..9]).status.success());
+    let report: Value = serde_json::from_slice(&out.stdout).unwrap();
+    fs::write(&file, &out.stdout).unwrap();
+    let key = &report["transcription"];
+    let response = json!({"sheet":key["sheet"],"readings":["Зоя","PRIVATE","3оя",null]});
+    fs::write(&review, response.to_string()).unwrap();
+    let score = run(&[
+        "tally",
+        file.to_str().unwrap(),
+        review.to_str().unwrap(),
+        "--samples",
+        samples.to_str().unwrap(),
+    ]);
+    assert!(score.status.success());
+    let result: Value = serde_json::from_slice(&score.stdout).unwrap();
+    assert_eq!(
+        result["by_font"][key["font_order"][1].as_u64().unwrap() as usize - 1]["transcriptions"]["misses"],
+        json!({"2":1})
+    );
+    for v in [&report, &result] {
+        assert!(!v.to_string().contains("PRIVATE"));
+        assert!(!v.to_string().contains("Зоя"));
+    }
+}

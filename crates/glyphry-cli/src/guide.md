@@ -563,6 +563,34 @@ and overflows. Each font's fit reports a whole CSS size for the entire
 set, allowing left padding for overhangs. This estimate uses the shaped
 outlines and advances. Test the result in the target layout.
 
+For literal reading without supplying the font files or the hidden key,
+use a numbered PNG. Give each reader just one image at original size.
+
+    glyphry audition a.ttf b.ttf --samples codes.json --sizes 17 --proof first.png > first.json
+    glyphry audition a.ttf b.ttf --samples codes.json --sizes 17 --rotate 1 --proof second.png > second.json
+
+Try ["Зоя","Зара","3,5","3,8"]. Use up to 96 distinct samples in rows
+of one per font. Group comparable strings together. Each row gives every
+font one slot. Over as many rows as fonts, in complete blocks, each
+font appears in each column once. Repeat with --rotate from 0 to one
+less than the number of fonts for a different assignment per reader.
+Keep the reports and original samples private. Verify permission to
+share the visible content. Use one size in 8 to 96 px, default 17.
+Height matching works here too. Omit --measure. This is an unhinted
+rendering. Check the target browser or print layout separately.
+
+Ask for the printed sheet ID and a literal reading in cell order.
+For example, a reply could look like this with the actual ID.
+
+    {"sheet":"0123456789","readings":["Зоя","3ара","3,5",null]}
+    glyphry tally first.json reply.json --samples codes.json
+
+Use null for skipped cells. Check by_font for counts of exact readings,
+canonical equivalents, misses by one-based sample number and unanswered
+cells. Score each rotation against its own report. Score identical
+replies separately. A sheet ID can catch a mix-up but cannot verify
+identity or independent judgment.
+
 The private HTML embeds your font files and text. Keep it local.
 Omit --proof for a JSON check alone. It lists font digests in input
 order and sample numbers starting at one. Use missing_direct to review

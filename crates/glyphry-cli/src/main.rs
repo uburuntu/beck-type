@@ -48,6 +48,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
   tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
+  audition FONT [FONT ...] --samples FILE --proof NEW.png [--sizes 17] [--rotate N] [--match-height CHAR] [--language TAG]
   check OLD NEW PLAN.json --samples FILE [--proof NEW.html]  Verify a revision and protected labels together
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
@@ -227,6 +228,7 @@ fn audition(args: &[&str]) -> Result<Value, String> {
     }
     let mut samples = None;
     let mut language = None;
+    let mut rotation = None;
     let mut proof = None;
     let mut sizes = vec![];
     for &[key, value] in flags {
@@ -234,6 +236,13 @@ fn audition(args: &[&str]) -> Result<Value, String> {
             return Err("invalid_arguments".into());
         }
         match key {
+            "--rotate" if rotation.is_none() => {
+                rotation = Some(
+                    value
+                        .parse::<usize>()
+                        .map_err(|_| "choose a zero-based rotation")?,
+                )
+            }
             "--match-height" if frame.match_height.is_none() => {
                 frame.match_height = Some(
                     group(value)?
@@ -264,14 +273,35 @@ fn audition(args: &[&str]) -> Result<Value, String> {
         }
     }
     let samples = samples.ok_or("choose a --samples file")?;
-    if proof.is_some_and(|p| p.extension().is_none_or(|e| e != "html")) {
-        return Err("choose a new HTML file".into());
+    let image = match proof {
+        None => false,
+        Some(p) if p.extension().is_some_and(|e| e == "html") => false,
+        Some(p) if p.extension().is_some_and(|e| e == "png") => true,
+        _ => return Err("choose a new HTML or PNG file".into()),
+    };
+    if rotation.is_some() && !image {
+        return Err("use --rotate with a PNG transcription sheet".into());
     }
     let data = input
         .iter()
         .map(|path| read(path))
         .collect::<Result<Vec<_>, _>>()?;
     let fonts = data.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    if let Some(path) = proof.filter(|_| image) {
+        if sizes.len() > 1 || frame.measure.is_some() {
+            return Err("choose one PNG reading size and omit --measure".into());
+        }
+        let result = glyphry::compare::audition::image(
+            &fonts,
+            &samples,
+            sizes.first().copied().unwrap_or(17),
+            language,
+            frame.match_height,
+            rotation.unwrap_or(0),
+        )?;
+        sketch::save(path, &result.png, false)?;
+        return Ok(result.report);
+    }
     let result = framed(
         &fonts,
         &samples,
