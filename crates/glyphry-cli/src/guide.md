@@ -1665,9 +1665,14 @@ and 75% where commands match. Separate contours also get an adaptive
 contact check down to the normalized axis grid (16,384 intervals). It
 does not rule out every self-intersection within one contour. For an
 intermediate failure, percent selects the position and svg gives the
-local point when available. Inspect the magnified detail while moving
-the slider. New exports stop on a failure. An older kit can reopen
-with interpolation_warning so you can repair the original masters. For structure issues, at gives a one-based contour and command
+local point when available. Inspect the magnified detail. To jump to a
+specific location, choose Weight or Optical size under Read as and
+enter the value. Matched letters keep that position when switching
+drawings. Return to reported position restores the contact.
+New exports stop on a failure. An older kit can reopen with
+interpolation_warning so you can repair the original masters.
+
+For structure issues, at gives a one-based contour and command
 including the initial move. Each endpoint gives the command type and
 local SVG coordinates. End denotes a shorter contour. The proof shows
 both sets of points and either a slider or an overlay. A mismatch

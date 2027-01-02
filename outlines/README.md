@@ -616,6 +616,14 @@ found overlap at 57 integer weights from 410 through 466. The first
 new witness was at 12.5%, or weight 437.5. An [additional test](../crates/glyphry/src/outline/weights/motion.rs)
 fits a contact entirely between two whole percentages.
 
+In the proof choose **Weight** under **Read as** and enter 437.5.
+Switch to **Optical size** to see the equivalent position at 19.5 pt.
+These are two ways to read the same slider. Each exported family still
+uses a single axis. To compare letters at one position, enter the value
+and change drawings. An interpolation issue selects its own location.
+[Return to reported position](stave/check.py) restores the exact close-up
+after exploring either side of the crossing.
+
 The check follows corresponding quadratic edges on **different contours**
 of the staged masters. When the control boxes stay in the same order
 on x or y at both ends of a linear interval, the curves stay separated

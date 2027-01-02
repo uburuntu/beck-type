@@ -1,6 +1,7 @@
 """Independently shape exported cuts and revisit one conventionally edited detail."""
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -157,6 +158,12 @@ def correspondence(root, chrome):
               return paths.size;
             }""")
             assert changed > 41
+            page.select_option("#unit", "wght")
+            page.fill("#location", "622")
+            page.press("#location", "Enter")
+            page.select_option("#letter", index=0)
+            assert page.input_value("#location") == "622"
+            assert not page.locator("#closeup").is_visible()
         page.locator('figure:first-child .node[data-step="1"]').first.dispatch_event(
             "click"
         )
@@ -165,11 +172,78 @@ def correspondence(root, chrome):
         page.close()
 
 
+def contact(root, chrome):
+    """A moving dot crosses the diamond between two standard positions."""
+    with TemporaryDirectory() as folder:
+        dest = Path(folder) / "contact.html"
+        sheets = []
+        for y in (30, 510):
+            file = dest.with_name(f"{y}.svg")
+            file.write_text(f"""<svg xmlns="http://www.w3.org/2000/svg">
+              <g data-chars="i" data-width="600">
+                <rect x="255" y="300" width="90" height="400"/>
+                <path d="M125 66L148 90L125 116L102 90Z"/>
+                <circle cx="130" cy="{y}" r="21"/>
+              </g></svg>""")
+            sheets.append(file)
+        proc = subprocess.run(
+            [
+                "glyphry",
+                "masters",
+                root / "Regular",
+                "--sheets",
+                *sheets,
+                "--proof",
+                dest,
+            ],
+            capture_output=True,
+            check=False,
+        )
+        assert proc.returncode == 1, proc.stderr
+        (issue,) = json.loads(proc.stdout)["issues"]
+        assert issue["percent"] == 12.5
+        for width in (320, 1120):
+            page = chrome.new_page(
+                offline=True, viewport={"width": width, "height": 900}
+            )
+            page.goto(dest.as_uri())
+            detail = page.locator("#detail")
+            assert detail.is_visible() and detail.locator("path").count() == 3
+            marker = detail.locator("circle")
+            assert [float(marker.get_attribute(k)) for k in ("cx", "cy")] == issue[
+                "svg"
+            ]
+            initial = detail.inner_html()
+            jump = page.locator("#location")
+            for unit, value in [("wght", "437.5"), ("opsz", "19.5")]:
+                page.select_option("#unit", unit)
+                assert jump.input_value() == value
+                assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+                page.locator("#percent").press("End")
+                assert detail.inner_html() != initial
+                jump.fill(value)
+                jump.press("Enter")
+                assert detail.inner_html() == initial
+            page.select_option("#unit", "wght")
+            jump.fill("609")
+            jump.press("Tab")
+            assert abs(float(page.input_value("#percent")) - 209 / 3) < 1e-8
+            jump.fill("701")
+            jump.press("Enter")
+            assert not jump.evaluate("input => input.validity.valid")
+            jump.press("Escape")
+            assert jump.input_value() == "609"
+            page.locator("#return").click()
+            assert jump.input_value() == "437.5" and detail.inner_html() == initial
+            page.close()
+
+
 def browser(root):
     out = root / "Cuts"
     with sync_playwright() as playwright:
         chrome = playwright.chromium.launch()
         correspondence(root, chrome)
+        contact(root, chrome)
         page = chrome.new_page(viewport={"width": 1310, "height": 956})
         page.goto((out / "weights.html").as_uri())
         page.evaluate("document.fonts.ready")

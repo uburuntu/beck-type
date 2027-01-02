@@ -168,8 +168,19 @@ fn inspect(
     if let Some(message) = reason {
         report["summary"] = json!(message);
     }
-    let html=html.then(||proof::html(include_str!("review.html"),&json!({
-        "report":report,"entries":entries,"page":{"top":page.top,"height":page.height,"baseline":page.baseline}
-    })));
+    let html = html.then(|| {
+        proof::html(
+            include_str!("review.html"),
+            &json!({
+                "report":report,"entries":entries,
+                "page":{"top":page.top,"height":page.height,"baseline":page.baseline},
+                "ranges":{
+                    "percent":[0,100],
+                    "wght":[super::CUTS[0].0,super::CUTS[3].0],
+                    "opsz":[super::SIZES[0].0,super::SIZES[3].0]
+                }
+            }),
+        )
+    });
     Review { report, html }
 }
