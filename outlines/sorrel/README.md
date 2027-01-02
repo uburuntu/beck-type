@@ -1,0 +1,83 @@
+# Sorrel
+
+A fresh creator worked outside the checkout with the installed Linux
+tool and skill from 143d1c5. The entire creative brief was a sentence.
+
+> Design an original warm, low-contrast sans for a bilingual community cookbook, with English and Russian recipe paragraphs that stay easy to read at 17 px on a phone, clear fixed-width quantities and a distinctive hand-drawn zero.
+
+The agent could draw and measure with local tools. No earlier projects,
+conversation, network, installed designs or reference artwork were supplied.
+The accessible tools and supplied skill were already in place when timing
+began. The experiment allowed 27 minutes. The agent finished in 17 min 51 s.
+
+| Elapsed | Observed by the creator |
+|---|---|
+| 49 s | First PNG at 17 and 64 px with noon 200 and молоко 200 |
+| 4 min 55 s | Both alphabets and ten fixed figures |
+| 6 min 15 s | First complete recipe proof with all 12 labels |
+| 6 min 34 s | First font with 192 mappings |
+| 7 min 51 s | First phone layout in Chromium |
+| 9 min 19 s | Independent seeded zero |
+| 10 min 51 s | Reworked figures and 255 mappings |
+| 13 min 01 s | Spaced handoff reopened |
+| 13 min 21 s | First proof of revised e and relatives |
+| 13 min 57 s | Final handoff reopened |
+| 16 min 53 s | Full clean rebuild matched |
+
+## Reproduce the accepted edit
+
+Use a fresh destination, the Glyphry CLI, and the Python dependencies
+from the typography job in [CI](../../.github/workflows/glyphry.yml).
+
+```sh
+trial=$(mktemp -d)/sorrel
+python3 -B outlines/sorrel/replay.py "$trial"
+python3 -B outlines/sorrel/read.py "$trial"
+```
+
+Open Revision.html for the raised arm and wider opening. The replay
+starts from the [refined artwork](refined.svg), adds the [seed](seed.svg)
+and [pair fit](fit.json), reopens Control.html and changes [one definition](arm.svg).
+The resulting Handoff.html contains the original designer’s revised font.
+Both font digests match the trial. Nine mappings changed. All 157 earlier
+labels retained placement. These include labels already seen during design.
+
+The artist enlarged the interior of the zero after seeing just two strongly
+covered pixels in one 17 px render. The redraw reached three in all four
+horizontal phases. The creator reported that the best overlap between З and
+3 fell from 89.6% to 65.2% after redrawing the numeral. Reader recognition
+remains untested.
+
+The creator declined the proposed 24-unit opening of oo and 165-unit
+tightening of Гр. They kept oo, chose −122 for Гр after seeing Груша, and
+set TA and ТА to −75. They wrote a helper to expand edge groups and relax
+pairs near accents. The resulting 2,055 adjustments cleared a 30-unit floor
+on all 49,600 pairs assessed. The scan excludes mixed-script letter pairs.
+
+The artist also wrote drawing and revision scripts, report summaries, a
+proof cropper, browser layout and verification helpers. The first f and j
+extended past their pages. An unchanged zero was rejected. A missing ø
+was caught by checking sample coverage separately. Assuming that every
+mode had the same JSON fields caused two helper errors. The first quantity
+column aligned the ends of units, leaving the actual numbers staggered.
+
+## Keep quantities together
+
+The creator’s blank U+00A0 drawing failed. After the trial, a second
+reopening added [three spaces](../#set-space-widths) through the manifest.
+Inspect Added.html and reopen Reader.html. The same 157 labels and all
+earlier drawings survived. The ten digits still advance 560 units each.
+
+[Recipe.html source](recipe.html) adapts the designer’s soup reader. The
+returned font supplies figure spaces for quantity padding, narrow no-break
+spaces before short units and ordinary no-break spaces before minutes.
+At 320 px the first implementation left 12– at the end of a line and 15
+minutes on the next. The recipe now protects the whole range. A separate
+72 px control lets Chromium split 200 ml with an ordinary space and checks
+both no-break spaces keep it together.
+
+[The browser trial](read.py) checks four serving counts in both languages at
+320, 360, 390 and 740 CSS px. It verifies 160 aligned amounts, 64 unbroken
+durations, selected fonts and page width. These are Linux Chromium
+emulations. No physical phone, native reading, print or adoption result
+is implied. Keep fonts and proofs private with the accompanying notice.

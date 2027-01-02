@@ -329,3 +329,7 @@ jobs:
         run: python3 -B outlines/check_family_kit.py "$RUNNER_TEMP/stave" "$RUNNER_TEMP/sizes" "$RUNNER_TEMP/selvedge"
       - name: Revise four letters from the phone download and protect 208 labels across the axis
         run: python3 -B outlines/selvedge/revise.py "$RUNNER_TEMP/selvedge" "$RUNNER_TEMP/revised"
+      - name: Reopen a cookbook face and keep quantities aligned across two languages
+        run: |
+          python3 -B outlines/sorrel/replay.py "$RUNNER_TEMP/sorrel"
+          python3 -B outlines/sorrel/read.py "$RUNNER_TEMP/sorrel"
