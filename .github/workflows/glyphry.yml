@@ -338,6 +338,8 @@ jobs:
         run: |
           python3 -B outlines/sorrel/replay.py "$RUNNER_TEMP/sorrel"
           python3 -B outlines/sorrel/read.py "$RUNNER_TEMP/sorrel"
+      - name: Isolate one numeral and balance 63 literal readings across three drawings
+        run: python3 -B outlines/sorrel/context.py "$RUNNER_TEMP/sorrel" "$RUNNER_TEMP/recognition"
       - name: Transfer reviewed spacing to unseen pairs within and across scripts
         run: python3 -B outlines/calibrate.py "$RUNNER_TEMP/cotyl" "$RUNNER_TEMP/sorrel" "$RUNNER_TEMP/calibrated"
       - name: Rebuild three static UFOs and edit a fraction with an independent compiler

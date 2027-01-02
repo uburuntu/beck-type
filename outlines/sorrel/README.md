@@ -360,3 +360,36 @@ The Russian ones gave it 52 percent. Keep both options available and
 review each script before accepting the result. The designs and their
 spacing had already informed this experiment. Agreement with these two
 artists cannot establish preference or predict how a new face will read.
+
+## Read a letter or a numeral in context
+
+[Rebuild Sorrel](#reproduce-the-accepted-edit) first. Keep the reports,
+sample list and fonts with the organizer. The numbered PNGs are the only
+files the readers need. Give each new reader one rotation at the original
+size. Request a literal transcription in order, preserving case, script,
+punctuation and any mistakes. Accept `null` for unreadable cells. Do not
+reveal the target characters, alternatives or earlier answers.
+
+```sh
+out=$(mktemp -d)/recognition
+python3 -B outlines/sorrel/context.py "$trial" "$out"
+# Each reply has a sheet ID and a readings array, as in glyphry tally.
+python3 -B outlines/sorrel/context.py "$out" reply0.json reply1.json reply2.json
+```
+
+The [trial](context.py) restores the [first rounded numeral](round.svg)
+from the creator's initial sheet in one copy of the final project. The
+second keeps the approved flat top. The third drops the approved 3 by
+175 units to start at x-height. The other numerals still sit on the
+baseline. This conspicuous mismatch tests the effect of vertical position.
+It would need a separate design review as part of a full figure set.
+
+Each of 63 strings appears in each version once across three rotations.
+All advances and sample positions match. Only the 27 cells containing a
+numeral 3 have different outlines. Read results by context. An accurate
+reading of a name or quantity can come from familiarity with its spelling.
+The deliberate substitutions test whether the same reader notices a
+digit inside a name or a letter inside a quantity. The seven groups have
+nine examples each. They include invented names and controls without
+either character. A correct transcription is evidence about one spelling,
+size and reader. It cannot establish native fluency or general readability.
