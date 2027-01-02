@@ -18,6 +18,8 @@ from playwright.sync_api import sync_playwright
 
 
 JOIN_X, JOIN_Y = 291, 422
+MODERATE_OPENING = 18
+WIDE_OPENING = 34
 KERN_WORDS = ["ORDER", "ROAD", "CORRIDOR", "RIVER DOOR", "ROOFTOP", "ARCADE"]
 
 
@@ -158,11 +160,11 @@ def poster(folder, projects):
 
 def trial(base, folder, python):
     variants = {"A": base}
-    for label, delta in [("B", 18), ("C", 34)]:
+    for label, delta in [("B", MODERATE_OPENING), ("C", WIDE_OPENING)]:
         target = folder / label
         revise(base, target, delta)
         variants[label] = target
-    conventional(base, folder, python, 18)
+    conventional(base, folder, python, MODERATE_OPENING)
     readings = {}
     for label, version in variants.items():
         path = version / "Cuts/Variable.ttf"

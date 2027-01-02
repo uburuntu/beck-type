@@ -211,6 +211,28 @@ The publication replay establishes that the family can survive this
 revision. Independent type design review and adoption in another
 person’s publication remain open.
 
+### Rebuild the blind publication review
+
+Run the [blind review replay](review.py) from the original Stave
+projects made by `draw.py`.
+
+```sh
+python3 -B outlines/stave/review.py "$trial" "$trial/Blind"
+```
+
+The private `Stave-Design-Review.zip` contains the revised poster and
+A5 programme in three coded sets with editable HTML family kits. Each
+kit reopens to its five font digests. The replay holds TO and tabular
+figures fixed, verifies the R change across the family, and checks that
+the word positions on both proofs agree outside the coded page number.
+Keep `review-key.json` with the coordinator. Pass it as `--key` to
+repeat the letter assignment for an existing reviewer.
+
+For C47, record the independent type designer's preference or tie and
+the detail that drove the decision. For adoption, record which kit the
+recipient kept, what changed in a later edition of their own
+publication, and a proof or editable source that shows the change.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and

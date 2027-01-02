@@ -10,11 +10,20 @@ from check import DIGITS, WORDS, compare, ink, opened, shape, verify
 from clearance import protect
 from corner import WEIGHTS, rebuild_ufo
 from draw import run
-from leg import revise
+from leg import MODERATE_OPENING, revise
 
 
 def pack(project, kit):
     return run("pack", project / "Regular", "--weights", project / "Bold", "--tnum", kit)
+
+
+def adjust_spacing(project, directory):
+    adjustment = directory / "adjustment.json"
+    adjustment.write_text(json.dumps({"TO": -20}))
+    patch = directory / "spacing.json"
+    patch.write_text(json.dumps(run("kern", project / "Bold", adjustment)))
+    report = run("apply", project / "Bold", patch)
+    assert report["targets"] == [] and report["pairs"] == {"TO": {"before": -24, "after": -20}}
 
 
 def verify_kerning(before, after, directory):
@@ -63,19 +72,14 @@ def trial(base, directory, python, kit=None):
     directory.mkdir()
     if kit is None:
         moderate = directory / "Moderate"
-        revise(base, moderate, 18)
+        revise(base, moderate, MODERATE_OPENING)
         kit = directory / "Moderate.html"
         pack(moderate, kit)
     before, work = directory / "Before", directory / "Work"
     expected = run("unpack", kit, before)["sha256"]
     assert run("unpack", kit, work)["sha256"] == expected
 
-    adjustment = directory / "adjustment.json"
-    adjustment.write_text(json.dumps({"TO": -20}))
-    patch = directory / "spacing.json"
-    patch.write_text(json.dumps(run("kern", work / "Bold", adjustment)))
-    report = run("apply", work / "Bold", patch)
-    assert report["targets"] == [] and report["pairs"] == {"TO": {"before": -24, "after": -20}}
+    adjust_spacing(work, directory)
 
     next_kit = directory / "Stave-Review.html"
     after = directory / "Revision"
