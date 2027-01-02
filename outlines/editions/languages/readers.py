@@ -77,10 +77,11 @@ CANVAS = """([box,border,px]) => {
 }"""
 
 
-def browser_read(browser, html, box, expected, family, px, control):
+def browser_read(browser, html, box, expected, family, px, control, *, postscript=None):
     page = browser.new_page()
     page.goto(html.resolve().as_uri())
     page.locator("#mode").click()
+    page.locator("#sheet .specimen").first.wait_for(state="visible")
     cdp = page.context.new_cdp_session(page)
     cdp.send("DOM.enable")
     cdp.send("CSS.enable")
@@ -94,6 +95,7 @@ def browser_read(browser, html, box, expected, family, px, control):
             len(fonts) == 1
             and fonts[0]["isCustomFont"]
             and fonts[0]["familyName"] == family
+            and (postscript is None or fonts[0]["postScriptName"] == postscript)
         ), fonts
     actual = page.evaluate(CANVAS, [box, BORDER, px])
     assert len(actual) == len(expected)
@@ -103,8 +105,14 @@ def browser_read(browser, html, box, expected, family, px, control):
     assert error < 0.1, error
     # Force an unsupported scalar on a duplicate line after the positive check.
     # Require actual fallback. Generic font availability varies across Linux images.
-    page.locator("#sheet .specimen").first.evaluate(
-        "(el,text)=>el.textContent=text", control
+    # Replacing the text invalidates its layout. Force a fresh measurement
+    # before querying the actual glyph runs, even on a busy CI runner.
+    assert (
+        page.locator("#sheet .specimen").first.evaluate(
+            "(el,text)=>{el.textContent=text;return el.getBoundingClientRect().width}",
+            control,
+        )
+        > 0
     )
     controls = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": nodes[0]})["fonts"]
     assert any(f["isCustomFont"] for f in controls) and any(
@@ -120,7 +128,11 @@ def read(root, run, *, collections=None, path=None, px=PX, control="AΩЖ@"):
     font = hb.Font(hb.Face(path.read_bytes()))
     freetype = ImageFont.truetype(path, px, layout_engine=ImageFont.Layout.RAQM)
     with TTFont(path) as tt:
-        family = tt["name"].getBestFamilyName()
+        # Chromium on Linux reports the legacy family (name ID 1), which
+        # can include Medium or Semibold. Require the specific face too.
+        family = tt["name"].getDebugName(1)
+        postscript = tt["name"].getDebugName(6)
+        assert family and postscript
         em = tt["head"].unitsPerEm
         top = math.ceil(tt["hhea"].ascent * px / em)
         box = (top, top + math.ceil(-tt["hhea"].descent * px / em))
@@ -187,7 +199,16 @@ def read(root, run, *, collections=None, path=None, px=PX, control="AΩЖ@"):
                 errors.append(abs(length - width * px / em))
                 expected.extend([width * px / em] * 2)
             assert max(errors) < 0.35
-            error = browser_read(browser, proof, box, expected, family, px, control)
+            error = browser_read(
+                browser,
+                proof,
+                box,
+                expected,
+                family,
+                px,
+                control,
+                postscript=postscript,
+            )
             stats[lang] = {
                 "words": len(words),
                 "different_forms": len(changed),

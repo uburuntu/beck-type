@@ -288,3 +288,24 @@ All seven direct comparisons agree with the independently saved instances
 on the changed set. A non-integer point in a variable font can round to a
 whole unit in a saved static cut. Use the direct proof for the exact
 position at the chosen location.
+
+## Read four cuts at 17 px
+
+Use the [Sorrel labels](../sorrel/vietnamese.py) unchanged. They were
+held out of the Selvedge fitting and the catalogue. Each one combines
+a synthetic name with a dish, in mixed case or capitals.
+
+```sh
+for cut in Regular Medium Semibold Bold; do
+  python3 -B outlines/sorrel/vietnamese.py "$book/Reopened/Cuts/$cut.ttf" "$book/Reading-$cut"
+done
+```
+
+Chromium reported Selvedge Medium and Selvedge Semibold under the legacy
+family names. The [reader](../editions/languages/readers.py) checks the
+embedded family and PostScript names on each line and forces a separate
+fallback control. All four cuts rendered the 1,000 labels in both engines
+with identical NFC and NFD pixels within each engine. Two labels were
+already identical as strings. At 17 px, advance errors against HarfBuzz
+were under 0.069 px in FreeType and 0.016 px in Chromium. These measurements
+do not predict clipping at other sizes or recognition by a reader.
