@@ -88,3 +88,30 @@ indistinguishable from at least one other option. Ordinary optical won
 12 choices outright, including eight in Regular. This is a single
 creator's reading after seeing the measurements. Reader preference,
 native review and professional judgment remain open.
+
+## Pass on a change across the family
+
+After the original replay, open the two masters as a single handoff.
+Save the source download as Phone.json in the trial directory.
+The [phone test](../check_family_kit.py) does this in CI.
+
+```sh
+glyphry pack "$trial/Regular" --weights "$trial/Bold" "$trial/Family.html"
+glyphry unpack "$trial/Family.html" "$trial/Restored"
+python3 -B outlines/selvedge/revise.py "$trial" "$trial-revised"
+```
+
+In [this revision](revise.py) the tip of the middle arm becomes a small
+shuttle point. Check FLEECE and Ёлочка at 20 and 56 px in Regular.png and
+Bold.png. Open the two revision overlays for the earlier flared terminals.
+Each sheet has three matching path fragments. One group maps to two letters.
+Revised.html reopens both projects without the editing script.
+
+The [approval](revision.json) specifies E, F, Е and Ё and protects exact
+ink bounds. The revision keeps all other 144 mappings, the inventory zero,
+every pair and placement in 208 labels. The checks include all four static
+exports and independent instances of the variable at 400, 475, 500, 550,
+600, 625 and 700. Each comparison uses its own earlier cut as the control.
+The two reopened masters also clear the original pair floor. Equal positions
+in a shaped line leave browser layout and the appearance of the new detail
+at reading size to review.

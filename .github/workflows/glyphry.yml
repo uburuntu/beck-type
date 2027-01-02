@@ -327,3 +327,5 @@ jobs:
         run: python3 -B outlines/drowse/sizes.py "$RUNNER_TEMP/repeat-source/type" "$RUNNER_TEMP/sizes"
       - name: Reopen weight and optical-size masters together from HTML and phone downloads
         run: python3 -B outlines/check_family_kit.py "$RUNNER_TEMP/stave" "$RUNNER_TEMP/sizes" "$RUNNER_TEMP/selvedge"
+      - name: Revise four letters from the phone download and protect 208 labels across the axis
+        run: python3 -B outlines/selvedge/revise.py "$RUNNER_TEMP/selvedge" "$RUNNER_TEMP/revised"
