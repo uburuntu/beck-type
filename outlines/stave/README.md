@@ -135,8 +135,23 @@ steadier leg. The other chose the more open version for the space under
 the bowl. Neither could rank the smaller word samples. The moderate edit
 also rebuilt from the UFOs and printed with the same word boxes as the
 original. Both private kits reopen to identical static and variable
-fonts. Keep the alternatives for a type designer to compare at the
-actual headline size. Look at the small Bold A counter in the same proof.
+fonts.
+
+The same replay prints `River-Arcade.pdf` from the four embedded static
+cuts in Chromium. The pages show the open join, original and moderate
+join in that order, with the same headline and small Bold caption. All
+three have identical word positions apart from the page number. Inkscape
+printed the tabular times, but Poppler extracted replacement characters
+for their digits. The Chromium PDF preserved all four strings with
+tabular figures enabled. Geometric text rendering kept both columns
+aligned in the exported PDF.
+
+The Bold A counter in the exported cut retained at least one pixel of
+50% relief against a filled control in FreeType 2.13.2. This held at four
+horizontal positions from 10 to 32 px at the eight tested sizes. At
+24 px, it retained eight or nine such pixels. This supports keeping the
+current shape in the print comparison while a type designer judges the
+three headline options and tries a revision in a publication.
 
 ## What survived
 

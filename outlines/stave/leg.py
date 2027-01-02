@@ -1,6 +1,7 @@
 """Open the inner join of Stave Bold R and test the change at reading size."""
 
 import argparse
+from base64 import b64encode
 import json
 from pathlib import Path
 import shutil
@@ -9,10 +10,11 @@ import sys
 import xml.etree.ElementTree as ET
 
 from check import ink, opened
-from corner import publication_layout, proof, rebuild_ufo, verify
+from corner import STYLES, publication_layout, proof, rebuild_ufo, verify
 from draw import HERE, run
 from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
+from playwright.sync_api import sync_playwright
 
 
 JOIN_X, JOIN_Y = 291, 422
@@ -89,6 +91,71 @@ def conventional(base, folder, python, delta):
             assert paths[0] == paths[1], weight
 
 
+def poster(folder, projects):
+    template = (HERE / "poster.svg").read_text()
+    template = template.replace(
+        'font-size="147.5" font-weight="700">OPEN HOUSE',
+        'font-size="127.5" font-weight="700">RIVER ARCADE',
+    ).replace(
+        'y="1144">STAVE / PRIVATE PRINT STUDY',
+        'y="1144" font-weight="700">RIVER ARCADE / PRIVATE PRINT STUDY',
+    )
+    styles, pages = [], []
+    for i, project in enumerate(projects, 1):
+        family = f"StaveTrial{i}"
+        for weight, style in zip(range(400, 701, 100), STYLES, strict=True):
+            font = b64encode((project / "Cuts" / f"{style}.ttf").read_bytes()).decode("ascii")
+            styles.append(
+                f"@font-face{{font-family:{family};font-weight:{weight};src:url(data:font/ttf;base64,{font})}}"
+            )
+        svg = template.replace('font-family="Stave"', f'font-family="{family}"')
+        pages.append(svg.replace("01 / 01", f"{i:02} / {len(projects):02}"))
+    source = folder / "River-Arcade.html"
+    source.write_text(
+        '<!doctype html><html lang="en"><meta charset="utf-8"><title>River Arcade</title>'
+        '<style>@page{size:840px 1188px;margin:0}body{margin:0}'
+        'svg{display:block}svg:not(:last-child){break-after:page}'
+        'g[style*="tnum"]{text-rendering:geometricPrecision}' + "".join(styles) +
+        '</style><body>' + "".join(pages) + '</body></html>'
+    )
+    pdf = folder / "River-Arcade.pdf"
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        page = browser.new_page(offline=True)
+        page.goto(source.as_uri())
+        assert page.evaluate('''async () => {
+            await document.fonts.ready;
+            return [...document.fonts].every(font => font.status === "loaded");
+        }''')
+        page.pdf(path=pdf, prefer_css_page_size=True, print_background=True, tagged=True)
+
+    report = subprocess.check_output(["pdftotext", "-bbox", pdf, "-"])
+    printed = ET.fromstring(report).findall(".//{*}page")
+    assert len(printed) == len(projects)
+    time_labels = {"10:30", "11:15", "16:00", "18:45"}
+    layout = []
+    for page in printed:
+        words = [(node.text, node.attrib) for node in page.findall("{*}word")]
+        times = {word: (box["xMin"], box["xMax"]) for word, box in words if word in time_labels}
+        assert times.keys() == time_labels, times
+        assert times["10:30"] == times["16:00"], times
+        assert times["11:15"] == times["18:45"], times
+        assert [word for word, _ in words if word in ("RIVER", "ARCADE")] == ["RIVER", "ARCADE"] * 2
+        assert all(float(box["xMin"]) > 25 and float(box["xMax"]) < 605 for _, box in words)
+        # Only the page number moves in the lower right.
+        layout.append([
+            (word, box) for word, box in words
+            if float(box["xMin"]) <= 500 or float(box["yMin"]) <= 840
+        ])
+    assert all(words == layout[0] for words in layout[1:])
+    embedded = subprocess.check_output(["pdffonts", pdf], text=True)
+    for style in STYLES:
+        assert any(
+            f"+Stave-{style} " in line and line.split()[-5:-2] == ["yes", "yes", "yes"]
+            for line in embedded.splitlines()
+        ), embedded
+
+
 def trial(base, folder, python):
     variants = {"A": base}
     for label, delta in [("B", 18), ("C", 34)]:
@@ -107,6 +174,7 @@ def trial(base, folder, python):
     for project in (base, folder / "B"):
         subprocess.run([sys.executable, HERE / "print_test.py", project], check=True)
     assert publication_layout(base / "Stave.pdf") == publication_layout(folder / "B/Stave.pdf")
+    poster(folder, [variants[label] for label in ("C", "A", "B")])
     for label, name in (("B", "Moderate"), ("C", "Open")):
         project = variants[label]
         kit = folder / (name + ".html")
