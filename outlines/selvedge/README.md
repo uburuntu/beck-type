@@ -358,3 +358,30 @@ For the second command use a Python environment with the dependencies
 in [axis.py](../../qa/axis.py). Sampling every integer from 400 to 700
 gave 903 HarfBuzz outlines. The closest gap was 47.04 units in Shapely.
 Check the marks separately at the intended size and on the actual device.
+
+## Check the same labels across the weight axis
+
+Use the [reading script](reading.py) after verifying the Vietnamese
+edition. It needs Pillow with Raqm, Playwright Chromium, HarfBuzz,
+FontTools and a local Glyphry CLI.
+
+```sh
+python3 -B outlines/selvedge/reading.py "$book" "$book/VariableReading"
+```
+
+The test measures all 1,000 strings at each of seven variable weights
+from 400 to 700. At 17 px the original and decomposed forms gave the
+same pixels within each renderer. Maximum advance differences against
+fractional HarfBuzz widths were under 0.077 px in FreeType and 0.016 px
+in Chromium. The browser check inspects the selected font for each line
+and requires fallback on a separate unsupported control.
+
+Tight bitmap cells gave a different answer at other sizes. At 625,
+544 labels crossed the top at 14 px, 262 at 16 px, none at 17 px and
+185 at 18 px. Shortening upper marks reduced some counts but increased
+the peak loss on Ổ at 16 px from 15 to 56 of 255. Keep the original
+heights. With FreeType 2.14.3 a single extra pixel above the line covered
+all measured losses at 12, 14, 16, 17, 18, 20, 22, 24, 26, 28, 32 and
+34 px across all seven locations. No label crossed below. See 625.png
+for magnified pixels. These are local crop measurements. Recheck the
+settings of any production renderer.

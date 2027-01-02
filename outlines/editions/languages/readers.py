@@ -45,7 +45,7 @@ def pixels(font, text, lang, box):
     return image.tobytes(), font.getlength(text, language=lang)
 
 
-CANVAS = """([box,border,px]) => {
+CANVAS = """([box,border,px,weight]) => {
   const canvas=document.createElement('canvas');
   canvas.width=800;
   canvas.height=box[1]+2*border;
@@ -56,7 +56,7 @@ CANVAS = """([box,border,px]) => {
   let previous=null;
   for (const line of document.querySelectorAll('#sheet .specimen')) {
     canvas.lang=line.lang;
-    ctx.font=px+'px Reading0';
+    ctx.font=weight+' '+px+'px Reading0';
     const text=line.textContent;
     ctx.clearRect(0,0,canvas.width,canvas.height);
     ctx.fillText(text,border,border+box[0]);
@@ -81,6 +81,14 @@ def browser_read(browser, html, box, expected, family, px, control, *, postscrip
     page = browser.new_page()
     page.goto(html.resolve().as_uri())
     page.locator("#mode").click()
+    error = check_page(page, box, expected, family, px, control, postscript=postscript)
+    page.close()
+    return error
+
+
+def check_page(
+    page, box, expected, family, px, control, *, postscript=None, weight=400
+):
     page.locator("#sheet .specimen").first.wait_for(state="visible")
     cdp = page.context.new_cdp_session(page)
     cdp.send("DOM.enable")
@@ -97,7 +105,7 @@ def browser_read(browser, html, box, expected, family, px, control, *, postscrip
             and fonts[0]["familyName"] == family
             and (postscript is None or fonts[0]["postScriptName"] == postscript)
         ), fonts
-    actual = page.evaluate(CANVAS, [box, BORDER, px])
+    actual = page.evaluate(CANVAS, [box, BORDER, px, weight])
     assert len(actual) == len(expected)
     error = max(
         abs(px - w) for row, w in zip(actual, expected, strict=True) for px in row
@@ -118,7 +126,6 @@ def browser_read(browser, html, box, expected, family, px, control, *, postscrip
     assert any(f["isCustomFont"] for f in controls) and any(
         not f["isCustomFont"] for f in controls
     ), controls
-    page.close()
     return error
 
 

@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow==13.0.0"]
+# dependencies = ["pillow==13.0.0", "fonttools==4.61.1"]
 # ///
 """Check hinted FreeType ink against a tightly cropped line. Keep proofs private."""
 
@@ -11,6 +11,7 @@ import subprocess
 from pathlib import Path
 from unicodedata import normalize
 
+from fontTools.ttLib import TTFont
 from PIL import Image, ImageChops, ImageDraw, ImageFont, features
 
 
@@ -48,13 +49,21 @@ def outside(image, y, top, bottom):
     }
 
 
-def scan(path, words, report, px, language):
+def face(path, px, coordinates):
     font = ImageFont.truetype(path, px, layout_engine=ImageFont.Layout.RAQM)
+    if coordinates:
+        font.set_variation_by_axes(list(coordinates.values()))
+    return font
+
+
+def scan(path, words, report, px, language, coordinates=None):
+    font = face(path, px, coordinates)
     metrics = report["line_metrics"]
     top = math.ceil(metrics["ascent"] * px / report["upem"])
     bottom = math.ceil(-metrics["descent"] * px / report["upem"])
     skip = set(report["incomplete"])
     issues, blank = [], []
+    padding = {"above": 0, "below": 0}
     for i, text in enumerate(words, 1):
         if i in skip:
             continue
@@ -75,10 +84,20 @@ def scan(path, words, report, px, language):
                 continue
             if risk := outside(*result, top, bottom):
                 estimates.append({"sample": i, "form": name, **risk})
+                # A label's worst spelling may only cross one edge.
+                # Keep the maximum for each edge over *all* spellings.
+                for edge, current in padding.items():
+                    padding[edge] = max(current, risk[edge])
         if estimates:
             issues.append(max(estimates, key=severity))
     issues.sort(key=severity, reverse=True)
-    return {"top": top, "bottom": bottom, "blank": blank, "outside": issues}
+    return {
+        "top": top,
+        "bottom": bottom,
+        "padding": padding,
+        "blank": blank,
+        "outside": issues,
+    }
 
 
 def severity(item):
@@ -95,6 +114,9 @@ def proof(path, words, report, destination):
         draw.text((x, y), text, font=ImageFont.load_default(size=size), fill=color)
 
     caption(38, 20, "FreeType    /    Line fit", 34)
+    if coordinates := report["coordinates"]:
+        location = "    ".join(f"{k} {v:g}" for k, v in coordinates.items())
+        caption(530, 30, location if len(location) <= 43 else location[:40] + "…", 19)
     caption(
         38,
         72,
@@ -114,6 +136,8 @@ def proof(path, words, report, destination):
         caption(38, y + 78, f"{len(issues)} outside", 22, red if issues else green)
         omitted = len(report["incomplete"])
         caption(38, y + 111, f"{report['checked'] - omitted} checked")
+        pad = result["padding"]
+        caption(38, y + 147, f"Pad +{pad['above']} top, +{pad['below']} bottom", 18)
         if not issues:
             caption(265, y + 59, "No measured pixels beyond the line", 25, green)
             caption(
@@ -126,7 +150,7 @@ def proof(path, words, report, destination):
         text = words[first["sample"] - 1]
         if first["form"] != "input":
             text = normalize(first["form"].upper(), text)
-        font = ImageFont.truetype(path, px, layout_engine=ImageFont.Layout.RAQM)
+        font = face(path, px, coordinates)
         image, offset = mask(font, text, report["language"])
         upper, lower = result["top"], result["bottom"]
         # Keep the strongest lost pixel inside the detail, even on long lines.
@@ -165,12 +189,22 @@ def proof(path, words, report, destination):
         paper.save(stream, format="PNG")
 
 
-def check(path, samples, language, sizes, destination=None):
+def check(path, samples, language, sizes, destination=None, *, axes=()):
     if not features.check("raqm"):
         raise ValueError("choose Pillow with Raqm for shaped text")
     raw = samples.read_bytes()
     command = ["glyphry", "inspect", path, "--samples", "-", "--language", language]
+    for axis in axes:
+        command.extend(["--axis", axis])
     report = json.loads(subprocess.check_output(command, input=raw))
+    # Pillow takes coordinates in fvar order. A serialized map is sorted
+    # by tag and may silently select a completely different instance.
+    coordinates = {}
+    if report["axes"]:
+        with TTFont(path) as source:
+            for axis in source["fvar"].axes:
+                tag = str(axis.axisTag)
+                coordinates[tag] = report["axes"][tag]["value"]
     words = [r["text"] if isinstance(r, dict) else r for r in json.loads(raw)]
     result = {
         k: report[k]
@@ -184,7 +218,14 @@ def check(path, samples, language, sizes, destination=None):
         )
     }
     result.update(freetype=features.version("freetype2"), raqm=features.version("raqm"))
-    result["sizes"] = {px: scan(path, words, report, px, language) for px in sizes}
+    result["coordinates"] = coordinates
+    result["sizes"] = {
+        px: scan(path, words, report, px, language, coordinates) for px in sizes
+    }
+    result["padding"] = {
+        edge: max(row["padding"][edge] for row in result["sizes"].values())
+        for edge in ("above", "below")
+    }
     if destination:
         proof(path, words, result, destination)
     return result
@@ -197,12 +238,20 @@ if __name__ == "__main__":
     parser.add_argument("language")
     parser.add_argument("sizes", type=int, nargs="+")
     parser.add_argument("--proof", type=Path)
+    parser.add_argument("--axis", action="append", default=[], metavar="TAG=VALUE")
     args = parser.parse_args()
     if len(args.sizes) > 12 or not all(8 <= n <= 128 for n in args.sizes):
         parser.error("choose up to twelve reading sizes from 8 to 128 px")
     print(
         json.dumps(
-            check(args.font, args.samples, args.language, args.sizes, args.proof),
+            check(
+                args.font,
+                args.samples,
+                args.language,
+                args.sizes,
+                args.proof,
+                axes=args.axis,
+            ),
             indent=2,
         )
     )

@@ -187,6 +187,14 @@ intended size. A font can fit at 17 and still lose ink at 16 and 18.
 uv run --script qa/linebox.py Sorrel.ttf labels.json vi 16 17 18 24 32 --proof fit.png > fit.json
 ```
 
+For a variable file, repeat `--axis TAG=VALUE` as needed. For example,
+`--axis wght=625` selects an intermediate weight. Check `coordinates`
+in the result. The script applies all resolved axes in fvar order.
+Each size reports the extra `padding` above and below in pixels to
+retain every measured spelling of complete labels. The outer padding
+takes the maximum per edge over the requested sizes. See the
+[Selvedge trial](../outlines/selvedge/#check-the-same-labels-across-the-weight-axis).
+
 FreeType through Pillow and Raqm draws each sample with an integer
 baseline. Round the ascent and depth from the inspected font up to
 whole pixels separately. For each complete label compare that cell with
