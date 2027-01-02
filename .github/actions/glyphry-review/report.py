@@ -20,7 +20,7 @@ def limited(items, render):
     return excerpt + (f" and {len(items) - 16} more" if len(items) > 16 else "")
 
 
-def summary(report):
+def single(report):
     actual = report["actual"]
     result = "matched" if report["matches"] else "needs review"
     lines = [
@@ -64,6 +64,36 @@ def summary(report):
             lines.append(f"| {code(char)} | {pair(m['advance'])} | {pair(m['left_side_bearing'])} |")
         if len(metrics) > 16:
             lines.append(f"\n{len(metrics) - 16} more changed metrics in the local report.")
+    return lines
+
+
+def summary(report):
+    if "locations" not in report:
+        lines = single(report)
+    else:
+        locations = report["locations"]
+        failed = sum(row["matches"] is False for row in locations)
+        if not 1 <= len(locations) <= 32 or bool(failed) == report["matches"]:
+            raise ValueError("inconsistent locations")
+        # Do not interpolate arbitrary OpenType tags into Markdown.
+        tag = report["axis"]
+        axis = tag if tag in ("wght", "opsz", "wdth", "slnt", "ital") else "Axis"
+        lines = [
+            f"## Family revision · {len(locations) - failed} of {len(locations)} matched",
+            "",
+            "| Location | Drawings changed | Samples checked | Decision |",
+            "|---|---:|---:|---|",
+        ]
+        details = []
+        for row in locations:
+            at = float(row["settings"]["axes"][0][tag]["value"])
+            changed = len(row["actual"]["changes"]["redrawn"])
+            checked = int(row["checked"])
+            status = "Matched" if row["matches"] else "Review"
+            lines.append(f"| {axis} {at} | {changed} | {checked} | {status} |")
+            if not row["matches"]:
+                details.extend(["", f"### {axis} {at}", *single(row)[1:]])
+        lines.extend(details)
     lines += ["", "Run `glyphry check` locally for the complete report. Inspect drawings at use size.", ""]
     return "\n".join(lines)
 

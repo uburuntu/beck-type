@@ -3,10 +3,12 @@
 //! arbitrary change to the advance of the same character.
 
 mod proof;
+mod series;
 use super::{Changes, MetricChange, Report, Sample, faces, text};
 use crate::{document::Unique, label, parse};
 pub use proof::{proof, proof_at};
 use serde::{Deserialize, Serialize};
+pub use series::{ResultSet, Series, run};
 use std::collections::{BTreeMap, BTreeSet};
 
 #[derive(Deserialize)]

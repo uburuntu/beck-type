@@ -1145,7 +1145,30 @@ select the outlines, metrics and labels. Features, language and direction
 apply only to labels. Both files must accept every requested setting.
 Read settings.axes for the resolved coordinates in each variable font.
 Omitting --axis checks each default. A pass covers one location. Use
-separate plans where the expected changes differ.
+separate expectations where the expected changes differ.
+
+For several locations, put the checks in one version 2 plan.
+
+    {
+      "version": 2,
+      "axis": "wght",
+      "cases": [
+        {"at":[400], "expect":{"version":1}},
+        {"at":[550,625,700], "expect":{"version":1,"redrawn":["E","F"]}}
+      ]
+    }
+
+    glyphry check old.ttf new.ttf weights.json --samples words.json --proof weights.html
+
+Each expect value is an exact version 1 plan. Include up to 32 distinct
+locations on one axis. Add optional "language":"vi" and "features":{"tnum":1}
+in the outer object. Omit command-line label options with this plan. Other
+axes remain at each font's default. Identical normalized locations in both
+fonts count as duplicates. The report lists locations in plan order. A
+mismatch anywhere exits 1 after checking all locations. The local proof
+opens on the first failure. Select a weight to follow the same drawing
+or line. For more than 48 MiB of combined proof data omit --proof. A pass
+covers only the chosen settings and labels.
 
 The optional HTML proof shows original and revised drawings at the
 same origin. Click a join to magnify it. Compare the overlay and both

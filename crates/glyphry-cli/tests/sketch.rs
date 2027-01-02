@@ -2879,6 +2879,57 @@ fn review_detects_a_bold_only_redraw_and_shift_at_the_requested_location() {
     fs::write(dir.join("plan"), r#"{"version":1,"redrawn":["A"]}"#).unwrap();
     let accepted = check(dir, &[&base[..], &at, &["--feature", "kern=0"]].concat(), 0);
     assert_eq!(accepted["settings"]["features"]["kern"], 0);
+    let mut plan = json!({"version":2,"axis":"wght","language":"en","features":{"kern":0},"cases":[
+        {"at":[400],"expect":{"version":1}},
+        {"at":[550,700],"expect":{"version":1,"redrawn":["A"]}}
+    ]});
+    let save = |data: &Value| fs::write(dir.join("plan"), data.to_string()).unwrap();
+    save(&plan);
+    let family = check(dir, &base, 0);
+    assert_eq!(family["locations"][1], accepted);
+    assert_eq!(family["locations"][0]["actual"], same["actual"]);
+    assert!(!family.to_string().contains("AVAVA"));
+    // Mark the interior location as unchanged. Still inspect the end.
+    plan["cases"][0]["at"] = json!([400, 550]);
+    plan["cases"][1]["at"] = json!([700]);
+    save(&plan);
+    let failed = check(dir, &[&base[..], &["--proof", "series.html"]].concat(), 1);
+    assert_eq!(failed["matches"], false);
+    assert_eq!(failed["locations"][0]["matches"], true);
+    assert_eq!(
+        failed["locations"][1]["unexpected"]["redrawn"],
+        json!(["A"])
+    );
+    assert_eq!(failed["locations"][2]["matches"], true);
+    let html = fs::read_to_string(dir.join("series.html")).unwrap();
+    assert!(html.contains("AVAVA") && html.contains("Review locations"));
+    let reject = |bad: &Value, flags: &[&str]| {
+        save(bad);
+        let output = cli(
+            dir,
+            &[&base[..], flags, &["--proof", "broken.html"]].concat(),
+        );
+        assert!(!output.status.success());
+        assert!(
+            output.stdout.is_empty() && !dir.join("broken.html").exists(),
+            "{bad} {flags:?}"
+        );
+    };
+    reject(&plan, &["--axis", "wght=500"]);
+    for invalid in [
+        json!([]),
+        json!([400, 700]),
+        json!([550, 550.001]),
+        json!([400, 710]),
+        json!((400..=432).collect::<Vec<_>>()),
+    ] {
+        let mut bad = plan.clone();
+        bad["cases"][0]["at"] = invalid;
+        reject(&bad, &[]);
+    }
+    plan["cases"][0]["expect"]["redrow"] = json!(["A"]);
+    reject(&plan, &[]);
+    fs::write(dir.join("plan"), r#"{"version":1}"#).unwrap();
     for flags in [
         &["--axis", "wght=800"][..],
         &["--axis", "wght=500", "--axis", "wght=700"],

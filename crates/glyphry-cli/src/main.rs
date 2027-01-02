@@ -51,7 +51,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   audition FONT [FONT ...] --samples FILE --proof NEW.png [--sizes 17] [--rotate N] [--match-height CHAR] [--language TAG]
-  check OLD NEW PLAN.json --samples FILE [label options] [--proof NEW.html]  Verify one location and protected labels
+  check OLD NEW PLAN.json --samples FILE [label options] [--proof NEW.html]  Verify planned edits and protected labels
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -1014,20 +1014,27 @@ fn run(args: &[&str]) -> Result<Value, String> {
             use glyphry::compare::review;
             let samples = glyphry::label::sample_texts(&sample_bytes(file)?)?;
             let (a, b, expected) = (read(old)?, read(new)?, read(plan)?);
-            let result = match rest {
+            let (settings, path) = match rest {
                 [settings @ .., "--proof", dest] => {
-                    if !Path::new(dest).extension().is_some_and(|e| e == "html") {
+                    let path = Path::new(dest);
+                    if path.extension().is_none_or(|e| e != "html") {
                         return Err("choose a new HTML file with --proof after --samples".into());
                     }
-                    let (result, html) =
-                        review::proof_at(&a, &b, &expected, &samples, label_options(settings)?)?;
-                    sketch::save(Path::new(dest), html.as_bytes(), false)?;
-                    result
+                    (settings, Some(path))
                 }
-                settings => {
-                    review::check_at(&a, &b, &expected, &samples, label_options(settings)?)?
-                }
+                settings => (settings, None),
             };
+            let (result, page) = review::run(
+                &a,
+                &b,
+                &expected,
+                &samples,
+                label_options(settings)?,
+                path.is_some(),
+            )?;
+            if let (Some(dest), Some(html)) = (path, page) {
+                sketch::save(dest, html.as_bytes(), false)?;
+            }
             Ok(json!(result))
         }
         ["compare", old, new, rest @ ..] if rest.len() <= 1 => {

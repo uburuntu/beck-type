@@ -289,6 +289,18 @@ on the changed set. A non-integer point in a variable font can round to a
 whole unit in a saved static cut. Use the direct proof for the exact
 position at the chosen location.
 
+For one repeatable check, use All.json from the verification run. It
+groups the seven locations into two expected outcomes and includes the
+language and tabular setting. Open All.html and follow Ễ from Bold back
+to Regular. The [action regression](axis_review.py) uses the earlier
+four-letter edit and incorrectly protects the 475 drawing. It checks
+that the review opens at 475, the six other checks still run and the
+summary keeps the supplied words private.
+
+```sh
+glyphry check "$old" "$new" "$book/All.json" --samples "$book/Labels.json" --proof "$book/Review.html"
+```
+
 ## Read four cuts at 17 px
 
 Use the [Sorrel labels](../sorrel/vietnamese.py) unchanged. They were

@@ -1,5 +1,6 @@
 """Check the second publication against the earlier sheet and a conventional rebuild."""
 
+import json
 import sys
 from itertools import permutations, product
 from pathlib import Path
@@ -113,6 +114,27 @@ def verify(base, root):
         root / "Original.ttf",
         root / "Short.ttf",
     ]
+    # Review the actual variable fonts in one operation, retaining a
+    # control at the unchanged default. Compare to static instances below.
+    plan = {
+        "version": 2,
+        "axis": "wght",
+        "language": "vi",
+        "features": {"tnum": 1},
+        "cases": [
+            {"at": [400], "expect": json.loads(same.read_bytes())},
+            {"at": WEIGHTS[1:], "expect": json.loads(edit.read_bytes())},
+        ],
+    }
+    schedule = write(root / "All.json", plan)
+    multi = run(
+        "check", *paths[2:], schedule, "--samples", lines, "--proof", root / "All.html"
+    )
+    assert multi["matches"]
+    for w, result in zip(WEIGHTS, multi["locations"], strict=True):
+        assert result["matches"] and result["checked"] == len(LABELS) + len(mixed)
+        assert all(a["wght"]["value"] == w for a in result["settings"]["axes"])
+        assert result["actual"]["unchanged"] == (284 if w == 400 else 269)
     fonts = [hb.Font(hb.Face(p.read_bytes())) for p in paths]
     for w in WEIGHTS:
         for font in fonts:

@@ -70,6 +70,11 @@ footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; ov
   .controls { gap:10px }
   #find { flex:1 }
 }
+#stops { display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px }
+#stops:empty { display:none }
+#stops button { font:inherit;font-variant-numeric:tabular-nums }
+#stops button.bad { border-bottom:3px solid #b64123;color:#972e12 }
+#stops button[aria-pressed=true] { color:white;background:#162f34 }
 </style>
 <header class="row between"><span>Glyphry / Revision</span><span>Private outline proof</span></header>
 <main>
@@ -77,6 +82,7 @@ footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; ov
   <div><h1>What changed?</h1><p id="summary" class="muted"></p></div>
   <strong id="status" class="stamp"></strong>
 </div>
+<nav id="stops" aria-label="Review locations"></nav>
 <p id="instance" class="small muted" hidden></p>
 <p id="line-alert" class="warn" hidden>Vertical line metrics changed. Compare the ascent, descent and line gap in the report.</p>
 <div class="row between controls">
@@ -122,14 +128,33 @@ footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; ov
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const {report,sides,samples,ink,failed}=JSON.parse($('data').textContent);
+const data=JSON.parse($('data').textContent);
+const locations=data.locations||[data];
+let selected,mode=2;
+const issues=locations.filter(v=>!v.report.matches).length;
+if(data.locations){
+  for(const [i,{report}] of locations.entries()){
+    const button=document.createElement('button');
+    button.textContent=data.axis+' '+report.settings.axes[0][data.axis].value+' · '+(report.matches?'Pass':'Review');
+    button.classList.toggle('bad',!report.matches);
+    button.onclick=()=>render(i);
+    $('stops').append(button);
+  }
+}
+function render(n){
+const {report,sides,samples,ink,failed}=locations[n];
+for(const [i,b] of Array.from($('stops').children).entries())b.setAttribute('aria-pressed',i===n);
+const previous=$('scope').value;
+$('scope').replaceChildren();
+$('find').value='';
+
 const actual=report.actual;
 if(report.settings){
   const {axes,features,language,direction}=report.settings;
   const [before,after]=axes.map(side=>Object.entries(side).map(([tag,a])=>tag+' '+a.value).join(', ')||'Static');
   const parts=[];
   if(axes.some(a=>Object.keys(a).length)){
-    parts.push('One location only',before===after?before:before+' → '+after);
+    parts.push(data.locations?(report.matches?'Matches here':'Review here'):'One location only',before===after?before:before+' → '+after);
   }
   parts.push(language,direction,...Object.entries(features).map(([tag,n])=>tag+'='+n));
   $('instance').textContent=parts.filter(Boolean).join(' · ');
@@ -163,11 +188,11 @@ for (const [id,label,values] of options) {
 }
 $('scope').value=options.find(o=>o[2].length)[0];
 $('summary').textContent=changed.size+' changed characters · '+actual.unchanged+' unchanged · '+report.checked+' samples · '+report.shifted.length+' shifted';
-$('status').textContent=report.matches?'Matches plan':'Review needed';
-$('status').classList.toggle('warn',!report.matches);
+$('status').textContent=data.locations?(issues?issues+' of '+locations.length+' to review':locations.length+' locations match'):(report.matches?'Matches plan':'Review needed');
+$('status').classList.toggle('warn',!!issues);
 $('line-alert').hidden=!actual.line_metrics;
 $('hash').textContent='Original '+actual.before_sha256.slice(0,12)+'  /  Revision '+actual.after_sha256.slice(0,12)+'  /  '+sides[0].upem+' units per em';
-let index=0,mode=2,visible=[],reading=null;
+let index=0,visible=[],reading=null;
 const isSample=v=>typeof v==='number';
 const nameOf=c=>isSample(c)?samples[c]:c===' '?'Space':c;
 function line(s,c){
@@ -291,6 +316,7 @@ function show(i,scroll=false){
   $('detail').hidden=$('read').hidden=!visible.length;
   if(!visible.length)return;
   const c=visible[i];
+  selected=c;
   $('prev').disabled=i===0;
   $('next').disabled=i===visible.length-1;
   $('item').textContent=nameOf(c);
@@ -337,7 +363,17 @@ for(const button of $('modes').children)button.onclick=()=>{mode=Number(button.v
 $('prev').onclick=()=>show(index-1,true);
 $('next').onclick=()=>show(index+1,true);
 $('readsize').oninput=read;
-window.addEventListener('resize',()=>magnify());
+window.onresize=()=>magnify();
+// Keep the current letter or word in view even when it becomes an
+// unchanged control at another location.
+const wanted=selected;
+if(wanted!==undefined){
+  const same=options.find(([id,,items])=>id===previous&&items.includes(wanted));
+  $('scope').value=same?same[0]:isSample(wanted)?'samples':'all';
+}
 list();
+if(wanted!==undefined&&visible.includes(wanted))show(visible.indexOf(wanted));
+}
+render(Math.max(0,locations.findIndex(v=>!v.report.matches)));
 </script>
 </html>

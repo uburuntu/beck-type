@@ -8,7 +8,7 @@ inputs:
     description: Proposed font path
     required: true
   plan:
-    description: Version 1 expected changes JSON path
+    description: Path to a version 1 single review or version 2 axis plan
     required: true
   samples:
     description: Path to a local JSON list of protected samples

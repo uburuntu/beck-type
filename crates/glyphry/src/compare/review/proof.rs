@@ -119,10 +119,25 @@ pub fn proof_at(
     samples: &[impl AsRef<str>],
     options: label::Options<'_>,
 ) -> Check<(Review, String)> {
+    let report = check_at(before, after, expected, samples, options.clone())?;
+    let data = payload(before, after, samples, options, &report)?;
+    Ok((report, page(data)))
+}
+
+pub(super) fn page(data: serde_json::Value) -> String {
+    crate::outline::private_html(include_str!("proof.html"), &data)
+}
+
+pub(super) fn payload(
+    before: &[u8],
+    after: &[u8],
+    samples: &[impl AsRef<str>],
+    options: label::Options<'_>,
+    report: &Review,
+) -> Check<serde_json::Value> {
     if samples.len() > 2048 || samples.iter().any(|s| s.as_ref().chars().count() > 128) {
         return Err("choose up to 2048 samples of at most 128 characters for the proof".into());
     }
-    let report = check_at(before, after, expected, samples, options.clone())?;
     let old = side(before, samples, options.clone())?;
     let new = side(after, samples, options)?;
     let ink: Vec<_> = old
@@ -151,8 +166,7 @@ pub fn proof_at(
     let words = samples.iter().map(AsRef::as_ref).collect::<Vec<&str>>();
     let payload =
         json!({"report":report,"sides":[old,new],"samples":words,"ink":ink,"failed":failed});
-    let html = crate::outline::private_html(include_str!("proof.html"), &payload);
-    Ok((report, html))
+    Ok(payload)
 }
 
 #[cfg(test)]
