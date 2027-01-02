@@ -96,6 +96,29 @@ the far side. The linked comparison leaves these three cells blank
 because the opposite segment has changed. A shared segment number alone
 cannot establish a visual correspondence.
 
+### Compare two inner cuts on D
+
+Run `python3 -B outlines/stave/corner.py BASE NEW_DIRECTORY FONTMAKE_PYTHON`
+after the family build above, with Inkscape and Poppler available. The
+[trial](corner.py) compares the original with a halfway change and a cut
+matched to O at both ends. The matched version increases Regular's
+inner cut by 15 units and decreases Bold's by 13. This brings the four
+measured D sections from 45.25, 72.83, 101.12 and 128.69 to 55.86,
+76.72, 98.65 and 119.50 units. The outer contour stays in place.
+
+Both versions kept the outlines for the other 41 mappings and the
+advances, mark placements and approved pairs through seven sampled
+weights. The matched edit also reopened and compiled from the UFOs
+with fontmake. Chromium used the intended static cut in all three
+columns. The original and matched Inkscape PDFs embedded the four cuts
+and had identical word boxes.
+
+Two independent agent readers saw the actual glyphs in different
+column orders. Both read the small words across all four weights and
+found no clear preference for D. Both pointed instead to the darker
+join of the Bold R in ORDER. Keep the D adjustments as alternatives
+while reviewing that join in print and at reading size.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and
