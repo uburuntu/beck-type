@@ -523,6 +523,27 @@ Check for `glyphry-masters/1` in `glyphry describe`. Keep both tools on compatib
 
 [Browser checks](check_family_kit.py) exercise both file types on Selvedge, Stave with tabular alternates and Drowse with an optical size axis. The corresponding [failure tests](../crates/glyphry/src/outline/handoff/tests.rs) cover an altered second master, incorrect intermediate digest, altered specimen data and opt-in decisions.
 
+### Look between the cuts
+
+A narrow spot can hide between two good masters. Start with the variable
+file and a minimum in font units. Omit the minimum to look for contact.
+
+```sh
+glyphry clearance Cuts/Variable.ttf --all-pairs --min-gap 36 --proof Axis.html
+printf '%s\n' '["TO","OT","ST"]' > Watch.json
+glyphry clearance Cuts/Variable.ttf --samples Watch.json --min-gap 36 --proof Watch.html
+```
+
+Review the listed pairs, drag the slider or click the gap chart. The
+detail shows the closest points on the shaped outlines. The broad scan
+checks endpoints, default, quartiles and standard cuts. Pass a JSON
+array of strings to track up to 16 distinct adjacent pairs at every
+integer location, including ones that pass. Both modes isolate pairs,
+skip spaces and use default features on single-axis quadratic fonts.
+Check marks and longer contexts separately. Repeat with the same list
+after editing either master. The [Stave replay](stave/#check-the-gap-between-named-weights)
+shows a revision that just passed the broad scan and still missed twice.
+
 ### Edit a static master elsewhere
 
 Use the source directory or a project reopened from a pack. With a new

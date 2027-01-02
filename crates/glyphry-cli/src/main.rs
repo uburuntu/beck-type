@@ -73,6 +73,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   optical DIR --inherit SIDES.json [--adapt] [--samples FILE] [--patch NEW.json] [--proof NEW.png]
   optical DIR ... [--review PATCH.json] [--min-gap N] [--threshold N] [--limit N] [--proof NEW.png] [--sizes 24,64] [--patch NEW.json]
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes
+  clearance VARIABLE.ttf --all-pairs|--samples WORDS.json [--min-gap N] [--proof NEW.html]  Inspect gaps across the axis
   clearance DIR [PATCH.json] --samples LABELS.json [--min-gap N] [--proof NEW.svg]  Locate touching or tightly spaced ink
   clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
   clearance DIR [PATCH.json] --all-pairs [--min-gap N] [--proof NEW.svg]  Include unadjusted neighbors
@@ -845,6 +846,23 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 ),
                 rest => (rest, 0),
             };
+            if dir.is_file() && patch.is_none() {
+                let samples = match args {
+                    ["--samples", file] => Some(sample_bytes(file)?),
+                    ["--all-pairs"] => None,
+                    _ => return Err("choose --samples or --all-pairs for a variable font".into()),
+                };
+                let bytes = fs::read(dir).map_err(|_| "cannot read variable font")?;
+                let report = if let Some(path) = dest {
+                    let (report, html) =
+                        clearance::axis::proof(&bytes, min_gap, samples.as_deref())?;
+                    save_html(path, &html)?;
+                    report
+                } else {
+                    clearance::axis::scan(&bytes, min_gap, samples.as_deref())?
+                };
+                return Ok(json!(report));
+            }
             let result = match args {
                 ["--samples", file] => {
                     let data = sample_bytes(file)?;

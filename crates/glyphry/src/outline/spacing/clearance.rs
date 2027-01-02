@@ -1,5 +1,6 @@
 //! Measure the ink in the current or proposed TTF at actual shaped origins.
 //! Only pairs appear in the report. Labels and decisions never enter a patch.
+pub mod axis;
 mod pairs;
 pub use pairs::Coverage;
 mod sheet;

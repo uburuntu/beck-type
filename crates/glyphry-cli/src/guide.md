@@ -1059,6 +1059,26 @@ Check uncertain results by eye. The spacing page estimates editable
 pairs only. Check your final patch here, then look at the text at actual
 size. Keep reports and proofs private. They include your lettering.
 
+To review an exported single-axis TrueType family
+
+    glyphry clearance Cuts/Variable.ttf --all-pairs --min-gap 36 --proof family.html
+    glyphry clearance Cuts/Variable.ttf --samples focus.json --min-gap 36 --proof detail.html
+
+Scan the endpoints, default and quartiles, plus the standard weight or
+optical size cuts in range. The report lists concerns with both endpoints
+clear first. Click a pair for enlarged contours and a gap chart. The
+dashed line marks your target. Use the slider to inspect each location.
+
+Then focus on a few strings like ["TO","AA","ST"]. This also measures
+each integer coordinate on axes spanning up to 1,024 units. The report
+keeps passing pairs in controls. Use up to 16 distinct adjacent pairs
+per study. Both commands shape each pair in isolation from directly
+mapped spacing characters. The broad scan uses up to 512 such characters,
+with the same script exclusions as --all-pairs on a project. No contextual
+lines, marks, optional features or join exceptions. Check those separately.
+Sub-unit differences can come from rounding. Unsampled locations may
+be tighter. Rebuild from edited masters and compare the same focus strings.
+
 # Conditional revision
 
 Draw another version of A in tile.json, matching the original width.

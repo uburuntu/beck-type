@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'"
+    />
+    <title>Axis clearance</title>
+    <style>
+      :root {
+        --ink: #202e37;
+        --rule: #d6d9d4;
+        --cool: #0e6b61;
+        --hot: #ad3918;
+        --pale: #ecf4ef;
+        --paper: #f6f5f0;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          15px/1.45 system-ui,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1340px;
+        margin: auto;
+        padding: 22px 4%;
+      }
+      header,
+      nav,
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      header {
+        border-bottom: 1px solid var(--rule);
+      }
+      small,
+      label,
+      dt {
+        font-size: 12px;
+        letter-spacing: 0.05em;
+        font-weight: 650;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font:
+          normal 34px Georgia,
+          serif;
+        overflow-wrap: anywhere;
+      }
+      header strong {
+        font:
+          bold 20px Georgia,
+          serif;
+      }
+      #summary {
+        color: #4a5b5d;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(200px, 24%) minmax(0, 1fr);
+        gap: 32px;
+      }
+      #title {
+        grid-column: 1/-1;
+      }
+      label {
+        display: block;
+      }
+      button,
+      input,
+      select {
+        background: white;
+        color: inherit;
+        border: 1px solid var(--rule);
+        font: inherit;
+        padding: 8px 12px;
+        min-height: 42px;
+        border-radius: 5px;
+      }
+      input,
+      select {
+        width: 100%;
+        min-width: 0;
+      }
+      input {
+        margin: 8px 0;
+      }
+      button,
+      select {
+        cursor: pointer;
+      }
+      button:hover {
+        border-color: var(--cool);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      button[aria-pressed="true"] {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: white;
+      }
+      button[aria-pressed="true"] span {
+        color: white;
+      }
+      :focus-visible {
+        outline: 3px solid #0e9987;
+        outline-offset: -3px;
+      }
+      #pairs {
+        max-height: 62vh;
+        overflow: auto;
+      }
+      #pairs button {
+        display: flex;
+        width: 100%;
+        justify-content: space-between;
+        align-items: center;
+        border-width: 0 0 1px;
+        border-radius: 0;
+      }
+      #pairs b {
+        font:
+          21px Georgia,
+          serif;
+      }
+      .hot {
+        color: var(--hot);
+      }
+      .cool {
+        color: var(--cool);
+      }
+      #pair {
+        white-space: pre;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: 1.18fr 1fr;
+        background: white;
+        border: 1px solid var(--rule);
+        margin: 14px 0;
+      }
+      figure {
+        margin: 0;
+        min-width: 0;
+      }
+      figure + figure {
+        border-left: 1px solid var(--rule);
+      }
+      svg {
+        display: block;
+        width: 100%;
+        height: clamp(190px, 23vw, 330px);
+      }
+      #plot {
+        height: 100px;
+        cursor: crosshair;
+      }
+      #location {
+        accent-color: var(--cool);
+        margin: 0;
+        min-height: 26px;
+      }
+      #detail {
+        background: var(--pale);
+      }
+      figcaption {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+      #locations {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+        gap: 5px;
+        margin: 8px 0 18px;
+      }
+      #locations button {
+        padding: 10px 2px;
+      }
+      #locations span {
+        display: block;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      #where {
+        font:
+          normal 24px Georgia,
+          serif;
+      }
+      #advice {
+        margin: 8px 0;
+      }
+      footer {
+        font-size: 13px;
+        border-top: 1px solid var(--rule);
+      }
+      @media (max-width: 760px) {
+        main {
+          display: block;
+        }
+        #pairs {
+          max-height: 126px;
+        }
+        aside {
+          margin: 15px 0;
+        }
+        #grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        svg {
+          height: 175px;
+        }
+        nav {
+          justify-content: flex-start;
+        }
+        h1 {
+          font-size: 29px;
+        }
+        figcaption {
+          font-size: 12px;
+          padding: 7px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>Glyphry &nbsp; / &nbsp; Axis clearance</strong><small id="scale"></small>
+    </header>
+    <main>
+      <section id="title">
+        <h1 id="family"></h1>
+        <p id="summary"></p>
+      </section>
+      <aside>
+        <label for="filter">Show pairs</label>
+        <select id="filter"></select>
+        <input
+          type="search"
+          id="query"
+          aria-label="Find a character or pair"
+          placeholder="Find a character or pair"
+        />
+        <div id="pairs"></div>
+      </aside>
+      <p id="empty" hidden>No pairs in this selection.</p>
+      <section id="inspect">
+        <nav>
+          <h2 id="pair"></h2>
+          <span id="position"></span>
+          <div><button id="prev">Previous</button> <button id="next">Next</button></div>
+        </nav>
+        <div id="grid">
+          <figure>
+            <svg id="full" role="img" aria-label="Shaped pair and highlighted area"></svg>
+            <figcaption>Shaped pair</figcaption>
+          </figure>
+          <figure>
+            <svg id="detail" role="img" aria-label="Enlarged view of closest points"></svg>
+            <figcaption id="reading"></figcaption>
+          </figure>
+        </div>
+        <div class="row"><b id="where"></b><small>Gap in font units</small></div>
+        <svg
+          id="plot"
+          viewBox="0 0 800 110"
+          preserveAspectRatio="none"
+          role="img"
+          aria-label="Measured gap by axis location. Dashed line marks the target"
+        ></svg>
+        <input type="range" aria-label="Axis location" id="location" min="0" step="1" />
+        <div id="locations"></div>
+        <p id="advice" aria-live="polite"></p>
+      </section>
+    </main>
+    <footer>
+      These are sampled locations. Check other settings and read the pair in context. A fraction of
+      a unit can come from rounding. Touching contours can be intentional.
+    </footer>
+    <script type="application/json" id="data">
+      {{DATA}}
+    </script>
+    <script>
+      /* GLYPHRY_SCRIPT */
+    </script>
+  </body>
+</html>

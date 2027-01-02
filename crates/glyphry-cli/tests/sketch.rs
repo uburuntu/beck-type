@@ -2573,3 +2573,76 @@ fn a_reviewed_zero_teaches_the_fit_without_becoming_an_edit() {
     assert_eq!(accepted["kern"]["НН"], 40);
     assert!(accepted["kern"].get("HL").is_none());
 }
+
+#[test]
+fn axis_clearance_finds_interior_gaps_and_keeps_passing_controls() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    for (style, y) in [("one", 90), ("two", 520)] {
+        check(dir, &["init", style, "Moving", "--outline", "--empty"], 0);
+        let body = format!(
+            r#"<g data-chars="T" data-width="500"><rect x="150" y="300" width="320" height="110"/></g>
+        <g data-chars="A" data-width="500"><rect x="25" y="{y}" width="325" height="100"/></g>"#
+        );
+        fs::write(dir.join("ink.svg"), sheet(&body)).unwrap();
+        let patch = check(dir, &["propose", style, "--sheet", "ink.svg"], 0);
+        fs::write(dir.join("apply.json"), patch.to_string()).unwrap();
+        check(dir, &["apply", style, "apply.json"], 0);
+    }
+    check(dir, &["weights", "one", "two", "cuts"], 0);
+    let font = "cuts/Variable.ttf";
+    let all = check(
+        dir,
+        &["clearance", font, "--all-pairs", "--min-gap", "60"],
+        0,
+    );
+    assert_eq!(all["checked"], 4);
+    assert_eq!(all["clear_by_bounds"], 3);
+    assert_eq!(all["interior_only"], 1);
+    assert_eq!(all["concerns"][0]["pair"], "TA");
+    assert_eq!(all["locations"].as_array().unwrap().len(), 7);
+    let samples = dir.join("pairs");
+    fs::write(&samples, r#"["TA TT","TA"]"#).unwrap();
+    let args = [
+        "clearance",
+        font,
+        "--samples",
+        "pairs",
+        "--min-gap",
+        "60",
+        "--proof",
+        "gaps.html",
+    ];
+    let focused = check(dir, &args, 0);
+    assert_eq!(focused["checked"], 2);
+    assert_eq!(focused["locations"].as_array().unwrap().len(), 301);
+    let row = &focused["concerns"][0];
+    assert_eq!(row["pair"], "TA");
+    assert_eq!(row["interior_only"], true);
+    assert!((row["readings"][150]["gap"].as_f64().unwrap() - 55.).abs() < 1e-6);
+    assert!(row["readings"][0].get("concern").is_none());
+    assert!(row["readings"][300].get("concern").is_none());
+    assert_eq!(focused["controls"][0]["pair"], "TT");
+    assert!(
+        (focused["controls"][0]["readings"][150]["gap"]
+            .as_f64()
+            .unwrap()
+            - 180.)
+            .abs()
+            < 1e-6
+    );
+    let page = dir.join("gaps.html");
+    let html = fs::read_to_string(&page).unwrap();
+    assert!(html.contains("Axis clearance") && html.contains("Tightest sample"));
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(fs::read_to_string(page).unwrap(), html);
+    for bad in [r#"["T A"]"#, r#"["AZ"]"#, r#"[{"text":"TA"}]"#] {
+        fs::write(&samples, bad).unwrap();
+        assert!(!cli(dir, &args[..6]).status.success());
+    }
+    assert!(
+        !cli(dir, &["clearance", "cuts/Regular.ttf", "--all-pairs"])
+            .status
+            .success()
+    );
+}

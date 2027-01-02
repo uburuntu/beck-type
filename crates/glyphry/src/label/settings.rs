@@ -60,14 +60,14 @@ pub(crate) fn hidden(face: &ttf_parser::Face<'_>, index: usize) -> Result<bool, 
     Ok(word(offset + 20 * index + 16)? & 1 != 0)
 }
 
-pub(super) struct Resolved {
+pub(crate) struct Resolved {
     pub axes: BTreeMap<String, Axis>,
     pub available_features: BTreeSet<String>,
     pub features: BTreeMap<String, u32>,
     pub switches: Vec<Feature>,
 }
 
-pub(super) fn resolve(face: &mut Face<'_>, options: &Options<'_>) -> Result<Resolved, String> {
+pub(crate) fn resolve(face: &mut Face<'_>, options: &Options<'_>) -> Result<Resolved, String> {
     let mut requested = BTreeMap::new();
     for &(name, value) in &options.axes {
         let key = tag(name)?;

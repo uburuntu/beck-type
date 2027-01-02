@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use unicode_properties::{GeneralCategory as Cat, UnicodeGeneralCategory};
 use unicode_script::{Script, UnicodeScript};
 
-fn script(c: char) -> Option<&'static str> {
+pub(super) fn script(c: char) -> Option<&'static str> {
     use unicode_bidi::BidiClass as Class;
     if matches!(
         c.general_category(),
