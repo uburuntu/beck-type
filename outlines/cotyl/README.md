@@ -56,3 +56,16 @@ The original artist’s query without those protections offered 3,171 suggestion
 The gap columns cover 1,136 adjacent pairs in 100 English and 100 Russian words. The separate all-pairs scans find no gap below 40 across 19,705 combinations per font. Distance sums absolute differences in pair values across the union of keys, with an absent adjustment counted as zero. It measures proximity to one designer’s decisions. The recipe was informed by that designer’s filtering script.
 
 Open `en.html` and `ru.html` for new [blinded readings](../../qa/TYPE-DESIGN.md#reading-sheets). One agent reviewed samples 2, 6, 8, 12, 16, 18, 22, 26, 31, 33, 36, 41, 55, 57, 61, 66, 79, 85, 93 and 99 at 22 px in each language. One Russian word had only one layout. Among 39 decisions, 12 selected rows shared by multiple treatments. Full optical won 15 outright, approved 5, no kerning 4, tuned 2 and hand-set 1. The reviewer knew the alternatives and overall metrics before seeing the shuffled sheets. This favors keeping the full setting available. It cannot establish a reader preference.
+
+## Try both cuts before installing
+
+After replay, build and exercise a single local specimen.
+
+```sh
+python3 -B outlines/cotyl/try.py /tmp/cotyl
+python3 -B outlines/cotyl/visit.py /tmp/cotyl
+```
+
+Open `Try.html` in a browser. Set both lines in English or Russian, switch the flower to a tomato and compare the enlarged stem endings. The page lists the letters in your text whose outlines changed. Unsupported characters hide the affected line and show their code points. The editable kit contains synthetic source art and the selected export. Custom words and edited briefs stay out of that download. Copy a request separately if desired.
+
+[Visits](visit.py) at four widths from 320 to 1340 px exercise both drawings in offline Chromium. They check for network requests, missing glyphs, a long name and equal downloads before and after personalization. Both phone downloads unpack to their original font digests with the independent seed intact. The bundled page needs neither server nor installer. To edit the handoff, the recipient needs a compatible Glyphry installation. This is a local prototype. Keep the private draft notice with the work.

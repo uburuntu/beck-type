@@ -279,6 +279,10 @@ jobs:
         run: |
           python3 -B outlines/cotyl/replay.py "$RUNNER_TEMP/cotyl"
           python3 -B outlines/cotyl/browser.py "$RUNNER_TEMP/cotyl"
+      - name: Try both cuts offline and reopen the two phone downloads
+        run: |
+          python3 -B outlines/cotyl/try.py "$RUNNER_TEMP/cotyl"
+          python3 -B outlines/cotyl/visit.py "$RUNNER_TEMP/cotyl"
       - name: Compare six Cotyl spacing choices on the same 200 held-out words
         run: python3 -B outlines/cotyl/spacing.py "$RUNNER_TEMP/cotyl"
       - name: Check the agreed footprint and 245 labels from the two-designer trial

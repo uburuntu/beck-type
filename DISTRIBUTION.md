@@ -77,6 +77,8 @@ For interactive hosts, share a small [MCP Apps](https://modelcontextprotocol.io/
 
 ## The first visit
 
+The [local Cotyl prototype](outlines/cotyl/#try-both-cuts-before-installing) bundles two exact handoffs. A visitor can type a new name, see the letters affected by a revision, save the selected source and copy a change request. Four offline Chromium widths exercised the controls. Both downloads from the phone layout reopened with the custom zero, and no typed labels were included. The test uses Chromium emulation and an installed CLI to validate the handoff. A real visitor, public rights clearance and a public installer are still missing.
+
 Try one fast [Astro page](https://docs.astro.build/en/concepts/islands/) with an interactive specimen, a plain-language brief to copy, an editable sample and a direct path to installation. Keep the existing [collection and workbench](README.md#beck-type) reachable. Test on a phone, with no login, and with a visitor’s own text kept in the browser. Give each approved example a stable URL with its input, expected output, license and a copyable revision request. Only link to a working, tested installer. Make source sharing explicit. A packed handoff can include artwork a designer intended to keep private.
 
 Start with distinct tasks such as checking Cyrillic fallback, distinguishing O and zero, spacing display letters, turning SVG into type and previewing a web subset. Each indexed page should solve its task, show evidence and lead to a usable file or diagnosis. Expand from observed search demand and successful trials. Avoid [near-duplicate pages](https://developers.google.com/search/docs/essentials/spam-policies#scaled-content).

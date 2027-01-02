@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Cotyl · Glyphry type workshop</title>
+<style>
+@font-face{font-family:Soft;src:url(data:font/ttf;base64,@Initial@)}
+@font-face{font-family:Cut;src:url(data:font/ttf;base64,@Recipient@)}
+:root{--ink:#1e382f;--paper:#fff9ea;--accent:#a83e1d;--rule:#b9baa6;--type:Soft;--shade:#757d5d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
+main,header,footer{max-width:1440px;margin:auto}
+header,footer,.row{display:flex;align-items:center;justify-content:space-between;gap:14px}
+header,footer{padding:18px clamp(20px,4vw,62px)}
+header{border-bottom:1px solid var(--ink)}
+.brand{font:28px/1 Cut}
+.brand b{font:34px/1 Cut;color:var(--accent);padding-right:4px}
+.tag,small,legend,label{font:700 12px/1.35 system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase}
+main{display:grid;grid-template-columns:1.13fr 1fr}
+aside{position:relative;display:grid;place-items:center;background:var(--shade);isolation:isolate;overflow:hidden;padding:48px 16%;min-height:100%}
+aside:before{position:absolute;content:"";inset:0;background:linear-gradient(130deg,#fcecb560,transparent 60%,#23342440);z-index:-1}
+aside:after{position:absolute;inset:0;content:"";pointer-events:none;background:url(data:image/svg+xml;base64,@grain@);opacity:.25;mix-blend-mode:multiply}
+article{width:min(100%,430px);background:linear-gradient(124deg,#fff5d9,#fcf1d7 40%,#f4e4bd);color:#1d3552;--spot:#a73a19;box-shadow:0 2px 1px #4a3629a6,0 5px 12px #2c211752,8px 30px 55px #1c171454;container-type:inline-size;font-family:var(--type);text-rendering:geometricPrecision}
+article.red{color:#86311e;--spot:#1c4936}
+.stock{margin:3.4cqw;border:solid .6cqw;padding:2.5cqw;outline:.23cqw solid;outline-offset:-1.4cqw;text-align:center}
+.top,.bottom{display:flex;align-items:center;justify-content:space-between;margin:0 1.3cqw;white-space:nowrap;font-size:4.15cqw;line-height:10cqw}
+.stamp{color:var(--spot);font-size:6.8cqw}
+article img{display:block;width:100%;height:auto;aspect-ratio:460/394}
+.names{height:24cqw;display:grid;align-content:center;gap:.65cqw;white-space:nowrap}
+.names div{font-size:10cqw;line-height:1.05}
+.names span{display:inline-block}
+#species{color:var(--spot);font-size:4.15cqw}
+.bottom{position:relative;margin-top:2.3cqw;padding-top:1cqw;border-top:.45cqw solid}
+.bottom:before{content:"";position:absolute;inset:.6cqw 0 auto;border-top:.24cqw solid}
+.bottom span:nth-child(2){color:var(--spot);font-size:5.3cqw;letter-spacing:.08em}
+aside small{position:absolute;bottom:16px;color:white;font-size:10px;letter-spacing:.17em}
+section{align-self:center;padding:42px clamp(26px,5vw,72px)}
+h1{font:clamp(62px,7.4vw,110px)/1 var(--type);letter-spacing:-.035em;margin:0 0 14px}
+h1 span{font-size:.55em;color:var(--accent);vertical-align:top}
+p{margin:0 0 22px;max-width:48ch}
+fieldset{padding:0;margin:0 0 18px;border:none}
+legend{padding:0;margin-bottom:8px}
+button,input,textarea,a{font:inherit;color:inherit}
+input,textarea{border:1px solid var(--rule);border-radius:0;background:#fffdf7;padding:10px 12px;width:100%}
+label{display:block;margin-bottom:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{display:flex;align-items:center;justify-content:center;gap:9px;border:1px solid var(--rule);padding:10px;cursor:pointer;background:none;min-height:44px;font-weight:600}
+button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--ink);border-color:var(--ink);background:#e9ebd7}
+button:hover{border-color:var(--ink)}
+:focus-visible{outline:3px solid #d96329;outline-offset:3px}
+#themes b{color:#1d3552;font:21px Cut}
+#themes button+button b{color:#86311e}
+#cuts button{text-align:left;justify-content:flex-start;padding:0 12px;gap:4px;overflow:hidden}
+.crop{width:74px;height:75px;position:relative;overflow:hidden;flex:none}
+.crop span{font:218px/1 Soft;position:absolute;left:-89px;bottom:-25px;text-rendering:geometricPrecision}
+#cuts button+button .crop span{font-family:Cut}
+#message{min-height:43px;margin:9px 0 7px;font-size:14px;overflow-wrap:anywhere}
+#message.warn{color:var(--accent);font-weight:600}
+.controls{border-top:1px solid var(--rule);padding-top:18px}
+#save{width:100%;color:var(--paper);background:var(--ink);border:none;padding:14px}
+#save:hover{background:#335943}
+#save span{font-size:22px;line-height:1}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:15px;padding:4px 0}
+details p,footer,.note{font-size:13px;line-height:1.5}
+details p{margin:8px 0}
+textarea{font-size:14px;resize:vertical}
+#copy{font-size:14px}
+.note{margin:8px 0 0}
+footer{border-top:1px solid var(--rule);flex-wrap:wrap}
+[hidden]{display:none!important}
+@media(max-width:950px){
+ main{grid-template-columns:1fr 1fr}
+ aside{padding:48px 9%}
+ section{padding:30px 22px}
+ #cuts button{font-size:14px;padding:0 6px}
+ .crop{width:61px}.crop span{left:-100px}
+}
+@media(max-width:735px){
+ main{display:flex;flex-direction:column}
+ header{padding-block:12px}.brand{font-size:22px}
+ aside{min-height:0;padding:20px 10% 30px}
+ article{width:min(242px,100%)}
+ aside small{bottom:8px;font-size:9px}
+ section{width:min(100%,540px);padding:22px 18px}
+ h1{font-size:51px;margin-bottom:8px}
+ section p{font-size:15px;margin-bottom:14px}
+ #cuts button{font-size:14px}
+ #themes button{font-size:14px}
+ header .tag{font-size:10px}
+}
+@media(max-width:380px){.crop{width:49px}.crop span{left:-107px}input{padding:10px 5px}#themes b{display:none}}
+</style>
+</head>
+<body>
+<header><div class="brand"><b>❦</b> Glyphry</div><span class="tag">Type workshop &nbsp; / &nbsp; 01</span></header>
+<main>
+<aside aria-label="Live seed packet">
+<article id="packet">
+<div class="stock">
+<div class="top"><span>Seed Exchange</span><span class="stamp">❦</span><span lang="ru">Обмен семенами</span></div>
+<img id="sweet" src="data:image/svg+xml;base64,@Moon@" alt="Ivory sweet peas beneath a crescent moon">
+<img id="tomato" src="data:image/svg+xml;base64,@Ember@" alt="Tomatoes on a vine at sunset" hidden>
+<div class="names"><div><span id="primary"></span></div><div lang="ru"><span id="secondary"></span></div></div>
+<div id="species">Sweet pea • Душистый горошек</div>
+<div class="bottom"><span id="lot">№ 0042</span><span>COTYL</span><span id="quantity">20 seeds</span></div>
+</div>
+</article>
+<small id="caption">First drawing</small>
+</aside>
+<section>
+<h1>Cotyl<span> ❦</span></h1>
+<p>Set a name on a seed packet. Switch between two drawings and watch the foot of the stem.</p>
+<fieldset><legend>Packet</legend><div class="two" id="themes">
+<button aria-pressed="true"><b>❦</b>Sweet pea</button>
+<button aria-pressed="false"><b>❦</b>Tomato</button>
+</div></fieldset>
+<div class="two">
+<div><label for="first">First line</label><input id="first" maxlength="40" value="Moon Milk" spellcheck="false" autocomplete="off"></div>
+<div><label for="second">Second line</label><input id="second" maxlength="40" value="Лунное молоко" lang="ru" spellcheck="false" autocomplete="off"></div>
+</div>
+<div role="status" id="message"></div>
+<fieldset><legend>Stem finish</legend><div class="two" id="cuts">
+<button aria-pressed="true"><span class="crop" aria-hidden="true"><span>H</span></span>Rounded</button>
+<button aria-pressed="false"><span class="crop" aria-hidden="true"><span>H</span></span>Wedge</button>
+</div></fieldset>
+<div class="controls">
+<button id="save"><span aria-hidden="true">↓</span> Save editable kit</button>
+<p class="note">Includes this cut, its source artwork and the separate seed inside 0. Your text stays in this tab.</p>
+<details>
+<summary>Ask an agent for a revision</summary>
+<p>Give the downloaded HTML to an agent with Glyphry installed. It can reopen the artwork locally. Try this brief or change it.</p>
+<textarea rows="5" id="brief" aria-label="Revision request"></textarea>
+<div class="row"><button id="copy">Copy brief</button><span role="status" id="copied"></span></div>
+</details>
+</div>
+</section>
+</main>
+<footer><span>Private design study · Distribution rights unconfirmed</span><span>English and Russian · 164 characters</span></footer>
+<script>
+const data=@DATA@;
+const $=id=>document.getElementById(id);
+const inputs=[$('first'),$('second')], spans=[$('primary'),$('secondary')];
+const names=[['Moon Milk','Лунное молоко'],['Ember','Уголёк']];
+let cut=0,theme=0,edited=false;
+const drafts=[];
+function fit(){
+  const missing=new Set(),affected=new Set();
+  const values=inputs.map(i=>i.value.trim());
+  let crowded=false;
+  spans.forEach((span,n)=>{
+    const input=inputs[n], chars=Array.from(values[n]);
+    const absent=chars.filter(c=>!data.cuts[cut].characters.includes(c.codePointAt(0)));
+    absent.forEach(c=>missing.add('U+'+c.codePointAt(0).toString(16).padStart(4,'0').toUpperCase()));
+    input.setAttribute('aria-invalid',!!absent.length);
+    span.textContent=absent.length?'':values[n];
+    if(absent.length)return;
+    span.style.fontSize='';
+    const w=span.getBoundingClientRect().width, area=span.parentNode.clientWidth;
+    if(w>area){
+      const scale=area/w;
+      if(scale<.45)crowded=true;
+      span.style.fontSize=Number.parseFloat(getComputedStyle(span).fontSize)*scale*.99+'px';
+    }
+    for (const c of chars)if(data.redrawn.includes(c.codePointAt(0)))affected.add(c);
+  });
+  const complete=Array.from(affected).join(' ');
+  $('message').textContent=missing.size ? 'Line hidden. No drawing for '+Array.from(missing).join(', ')+'.' :
+    crowded ? 'This name prints very small. Try a shorter line.' :
+    complete ? 'Changed letters in your text   ·   '+complete :
+    'Same drawings in both cuts. Try H, a or Л.';
+  $('message').classList.toggle('warn',!!missing.size||crowded);
+}
+function mark(group,index){
+  Array.from($(group).children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+}
+function choose(index){
+  cut=index;
+  mark('cuts',index);
+  document.documentElement.style.setProperty('--type',index?'Cut':'Soft');
+  $('caption').textContent=(index?'02   /   Wedge':'01   /   Rounded')+'   ·   '+data.cuts[index].sha256.slice(0,8);
+  $('brief').value=drafts[index]??'Unpack the attached Cotyl kit into a new directory. '+(index?
+    'Keep the wedge. Give the upper curl on the shared bract a sharper point.':
+    'Change the rounded foot into a small wedge integrated with the stem. Keep the exact ink bounds.')+
+    ' Protect the independent seed in 0, all advances, bearings, tabular figures and kerning. Show the old and new lettering on Moon Milk and Лунное молоко at 22 and 50 px. Return a new editable kit, the revised TTF and a comparison proof.';
+  $('copied').textContent='';
+  fit();
+}
+function packet(index){
+  theme=index;
+  mark('themes',index);
+  $('packet').classList.toggle('red',!!index);
+  $('sweet').hidden=!!index;
+  $('tomato').hidden=!index;
+  if(!edited)inputs.forEach((el,i)=>el.value=names[index][i]);
+  $('lot').textContent=index?'№ 0186':'№ 0042';
+  $('quantity').textContent=index?'30 seeds':'20 seeds';
+  $('species').textContent=index?'Tomato • Томат':'Sweet pea • Душистый горошек';
+  fit();
+}
+for(const [group,fn] of [['themes',packet],['cuts',choose]]){
+  Array.from($(group).children).forEach((button,i)=>button.onclick=()=>fn(i));
+}
+inputs.forEach(input=>input.oninput=()=>{
+  edited=inputs.some((el,i)=>el.value!==names[theme][i]);
+  fit();
+});
+$('brief').oninput=()=>{drafts[cut]=$('brief').value;$('copied').textContent=''};
+$('copy').onclick=async()=>{
+  const text=$('brief');
+  try{
+    await navigator.clipboard.writeText(text.value);
+    $('copied').textContent='Copied';
+  }catch{
+    text.select();
+    $('copied').textContent='Selected for copying';
+  }
+};
+$('save').onclick=()=>{
+  const html=Uint8Array.from(atob(data.cuts[cut].kit),c=>c.charCodeAt(0));
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'}));
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=cut?'Cotyl-Wedge.html':'Cotyl-Rounded.html';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+choose(0);
+window.addEventListener('resize',fit);
+Promise.all(['Soft','Cut'].map(name=>document.fonts.load('50px '+name))).then(fit);
+</script>
+</body>
+</html>
