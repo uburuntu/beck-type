@@ -81,3 +81,46 @@ both no-break spaces keep it together.
 durations, selected fonts and page width. These are Linux Chromium
 emulations. No physical phone, native reading, print or adoption result
 is implied. Keep fonts and proofs private with the accompanying notice.
+
+## Read the rejected fit
+
+The original optical trial used the 192-character font. To isolate spacing,
+this [comparison](spacing.py) uses exactly the same 255 refined drawings in
+all six versions, before the revised e. Use the same trial folder as above.
+
+```sh
+python3 -B outlines/sorrel/spacing.py "$trial" "$trial-spacing"
+```
+
+The [original labels](fitting.json) and [tuning](tuning.json) reproduce the
+creator’s two contested suggestions. The other automatic methods use the
+same 56-unit minimum and 14-unit threshold. The nearest and full fits
+exceeded the 8,192-pair proposal limit. Each took two passes with the
+first batch held fixed.
+
+These are counts of gaps below 55 and above 150 in 1,249 occurrences in
+[100 English](en.txt) and [100 Russian](ru.txt) words absent from the
+fitting and protection lists. The full scan covers 49,600 ordered pairs.
+Distance sums the absolute difference in kerning from the designer across
+the 1,249 occurrences. It measures agreement with one designer.
+
+| Fit | Adjustments | Below 55 | Above 150 | Distance | Full scan below 30 |
+|---|---:|---:|---:|---:|---:|
+| Plain | 0 | 25 | 23 | 4,102 | 130 |
+| Designer | 2,055 | 7 | 17 | 0 | 0 |
+| Nearest | 16,306 | 2 | 0 | 67,350 | 1 |
+| Optical | 9,969 | 0 | 22 | 15,503 | 1 |
+| Restrained | 7,062 | 0 | 33 | 14,305 | 1 |
+| Tuned | 4,971 | 0 | 15 | 7,070 | 30 |
+
+Tuning suggested +24 on oo and −165 on Гр. It treated TA and ТА
+differently because the sample contains only the Latin pair. The designer
+matched both by hand. The restrained fit left Гр alone and chose −67 for
+both capital pairs. It did worse on the wide gaps here than in Selvedge.
+The designer’s settings are closer to no kerning than to any automatic
+method. Open en.html and ru.html at 17 px for blinded comparisons before
+looking at the key. Preferences are still open.
+
+All automatic versions left a 25.68-unit gap in _j. The tuning also
+excludes unseen lowercase to uppercase pairs. Twenty-nine of those fell
+below 30. A clean sample cannot replace a separate full scan.
