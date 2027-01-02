@@ -212,8 +212,13 @@ def replay(trial, root, rsvg=None):
         browser = pw.chromium.launch()
         chromium(browser, first, before, root / "First.pdf", FIRST_TIMES, variable=False)
         control = chromium(browser, revised, before, root / "Control.pdf", TIMES, variable=True)
-        latest = chromium(browser, revised, after, root / "River-Arcade-Poster.pdf", TIMES, variable=True)
-        verify_spacing(control, latest)
+        axis = chromium(browser, revised, after, root / "Variable.pdf", TIMES, variable=True)
+        verify_spacing(control, axis)
+        latest = chromium(browser, revised, after, root / "River-Arcade-Poster.pdf", TIMES, variable=False)
+        # Named instances avoid the Type 3 bounds Chromium emits for the variable font.
+        for variable, static in zip(axis, latest, strict=True):
+            assert variable[0] == static[0]
+            assert all(abs(variable[i] - static[i]) < 0.1 for i in (1, 3)), (variable, static)
         chromium(browser, walk, after, root / "River-Arcade-Walk.pdf", TIMES, variable=False)
     desktop(revised, after, root / "Desktop-Poster", TIMES, variable=False)
     desktop(walk, after, root / "Desktop-Walk", TIMES, variable=True)

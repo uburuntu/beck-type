@@ -189,8 +189,11 @@ python3 -B outlines/stave/publication.py "$trial/Publication" "$trial/River-Arca
 ```
 
 This replay uses Chromium, Inkscape and Poppler. Chromium prints the
-poster from the variable font and the programme from the four static
-cuts. It verifies the embedded fonts, aligned times and copyable text.
+variable-font poster as a spacing control. Both PDFs in the publication
+bundle use the named static cuts. The poster's horizontal word positions
+match the variable control within 0.1 PDF point, and the static export
+avoids Chromium's Type 3 glyph bounds warning in Poppler. The replay
+verifies the embedded fonts, aligned times and copyable text.
 Inkscape prints the same editable layouts from the static and variable
 cuts respectively. Its PDF preserves the ink but loses the Unicode
 values for the tabular digits, so the review bundle uses the Chromium
