@@ -8,7 +8,7 @@ from itertools import product
 from math import factorial
 from pathlib import Path
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import Error, sync_playwright
 
 
 def permutations(page):
@@ -96,6 +96,30 @@ def controls(page, report, out):
     page.set_viewport_size({"width": 980, "height": 1000})
 
 
+def capture(page, path):
+    # Headless Chromium can lose the compositor surface on a new tab
+    # (Page.captureScreenshot, CI run 53229404555). Wait for a paint
+    # before capture. Retry that one protocol failure after a fresh paint.
+    for attempt in range(2):
+        page.evaluate(
+            "new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(() => ok())))"
+        )
+        try:
+            page.screenshot(path=path)
+            return
+        except Error as exc:
+            if (
+                attempt
+                or "(Page.captureScreenshot): Unable to capture screenshot"
+                not in str(exc)
+            ):
+                raise
+            print(
+                f"{path.name}: compositor capture failed, retrying once",
+                file=sys.stderr,
+            )
+
+
 def audit(browser, folder, family, lang):
     page = browser.new_page(viewport={"width": 980, "height": 1000})
     errors = []
@@ -111,7 +135,7 @@ def audit(browser, folder, family, lang):
     page.wait_for_selector("#ready", timeout=8000)
     if family == "Crema" and lang == "en":
         permutations(page)
-    page.screenshot(path=folder / f"{lang}-review.png")
+    capture(page, folder / f"{lang}-review.png")
     controls(page, report, folder / f"{lang}-scripted.json")
     summary = subprocess.run(
         [
