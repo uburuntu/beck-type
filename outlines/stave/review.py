@@ -67,7 +67,7 @@ def render(root, key, projects):
                 assert text.count(number) == 1, template
                 copy.write_text(text.replace(number, f"{code} / {page}"))
                 pdf = copy.with_suffix(".pdf")
-                words = chromium(browser, copy, cuts, pdf, TIMES, variable=page == "01")
+                words = chromium(browser, copy, cuts, pdf, TIMES, variable=False)
                 assert [word[0] for word in words[-3:]] == [code, "/", page]
                 if page in reference:
                     assert words[:-3] == reference[page], (code, page)

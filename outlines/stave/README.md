@@ -222,9 +222,10 @@ python3 -B outlines/stave/review.py "$trial" "$trial/Blind"
 
 The private `Stave-Design-Review.zip` contains the revised poster and
 A5 programme in three coded sets with editable HTML family kits. Each
-kit reopens to its five font digests. The replay holds TO and tabular
-figures fixed, verifies the R change across the family, and checks that
-the word positions on both proofs agree outside the coded page number.
+kit reopens to its five font digests. The comparison prints both formats
+from the named static cuts. The replay holds TO and tabular figures
+fixed, verifies the R change across the family, and checks that the word
+positions on both proofs agree outside the coded page number.
 Keep `review-key.json` with the coordinator. Pass it as `--key` to
 repeat the letter assignment for an existing reviewer.
 
