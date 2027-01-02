@@ -67,6 +67,10 @@ If you like it, run `glyphry apply lamps first.json`. This writes
 - **Set spacing.** Use [kerning classes and exceptions](#set-related-pairs-together)
   with `glyphry kern lamps pairs.json > spacing.patch`. Review the patch
   before applying. Keep the rules file alongside the source.
+- **Check pairs outside the sample.** After fitting, run
+  `glyphry clearance lamps --all-pairs --min-gap 32`. Choose a gap for
+  your design. If the scan finds crowding, try [opening tight pairs](#open-tight-pairs)
+  and inspect the words again.
 
 For separate [SVG pages](#bring-a-drawing) named `tee.svg` and `vee.svg`,
 prepare up to 256 pages per batch in a new directory. Use one `--add`
@@ -331,6 +335,27 @@ with `glyphry clearance` before approval. Keep the recipe with the drawing
 source. The handoff carries the accepted pairs. For examples see the
 [Puffin groups](../arcade/puffin/src/fit.json) and [Sorrel exceptions](sorrel/fit.json).
 
+### Open tight pairs
+
+One narrow pair can hide in an alphabet even when all your sample words
+look good. After accepting the first fit, use the same minimum for the
+scan, the proposal and the second scan. Here 32 is an example in font units.
+
+```sh
+glyphry clearance type --all-pairs --min-gap 32
+glyphry optical type --all-pairs --open-tight --min-gap 32 --limit 512 --patch open.json
+```
+
+If the proposal produced a new patch, check it before applying.
+
+```sh
+glyphry clearance type open.json --all-pairs --min-gap 32
+```
+
+Inspect skipped and deferred pairs. Existing adjustments, intentional
+joins and protected figures may need individual decisions. Check those
+in real words with `--samples`. An empty proposal can leave concerns.
+
 ## Ask for optical spacing
 
 For a less aggressive fit try `--method restrained`. It uses the optical
@@ -408,6 +433,14 @@ require a larger opening. Check the [two-design trial](sorrel/#transfer-spacing-
 before applying a setting learned on one script to another.
 
 ## Combine marks on the baseline
+
+A successful sketch tells you what Glyphry could shape. In
+`samples.lines`, a label can be `supported` even when `direct` is
+false. Check `glyphry inspect FONT --samples words.json` for differences
+between spellings. For a precomposed letter missing from the character
+map, try a dedicated sheet group using shared base and accent parts.
+Check the exported font with both spellings in your target browser.
+A fallback can look plausible even if every word is readable.
 
 Use `glyphry attach --help` for a conditional proposal with zero-advance
 marks. The [Crema extension](editions/languages/#check-genuine-mark-attachment)

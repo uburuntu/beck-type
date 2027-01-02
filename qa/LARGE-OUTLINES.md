@@ -2,7 +2,7 @@
 
 [Roadmap C49](../PLAN.md#current-sequence) asks where an artist loses time between drawing a letter and reading it in context. Use one original, single-weight display face. The following are proposed tests with synthetic artwork and names. Use fresh inputs. Record which reported failures you can reproduce on the current build.
 
-Start with a small failing example for each issue. Then try roughly 400 drawing groups, 450 mapped characters and 3,000 pairs from a few dozen rules. Include European Latin, Russian, Kazakh and Kyrgyz letters, shared shapes, non-uniformly scaled strokes, white cutouts, accents and a hand-edited exception. Make the names exercise distinctive letters such as Ә, Қ, Ұ, Ң, Ө and Ү. Measure setup, first useful proof and complete rebuild separately on the same machine. Compare rebuild time with the previous version on identical input. Count attempts and workarounds. Compare repeat builds from clean inputs byte for byte.
+Start with a small failing example for each issue. Then try close to 500 drawing groups, over 500 mapped characters and several thousand pairs from class rules with manual exceptions. Include European Latin, Russian, Kazakh and Kyrgyz letters, shared shapes, non-uniformly scaled strokes, white cutouts, accents and a hand-edited exception. Make the names exercise distinctive letters such as Ә, Қ, Ұ, Ң, Ө and Ү. Measure setup, first useful proof and complete rebuild separately on the same machine. Compare rebuild time with the previous version on identical input. Count attempts and workarounds. Compare repeat builds from clean inputs byte for byte.
 
 ## 1. Know whether the sheet can work before fixing its curves
 
@@ -47,15 +47,86 @@ The repair required a script and an existing sheet. Creating a composition
 from loose pages, moving a mark and preserving its placement across a
 second edit remain open.
 
+### Portable accented letters
+
+A field run reported a fallback in Playwright WebKit on macOS while
+Chromium rendered the intended letter. Actual Safari and iPhone results
+remain open. Reproduce with synthetic glyphs. Keep three observations
+separate in the proof and machine report.
+
+- Does the exported font map each original code point to a real glyph?
+  Check NFC separately. Show missing codes even when a [verified spelling](../crates/glyphry/src/outline/composition.rs)
+  lets [sample review](../crates/glyphry/src/outline/sheet/samples.rs) succeed.
+- Does the shaper place the expected ink and advances for each spelling?
+  Preserve verified aliases. Flag a portability risk when an NFC letter
+  depends on decomposition. A missing mapping alone cannot prove fallback.
+- Which font drew the text? Use identical bytes and CSS in Chromium and
+  macOS WebKit. Compare a directly mapped control, a shaping-only case
+  and a known fallback. Verify the selected face or compare rendered ink
+  with unambiguous controls. A loaded font or matching line width is
+  insufficient. Record the renderer, OS and any untested device.
+
+**Small regression case.** Start with e, ê, combining circumflex, tilde
+and dot below. Check ễ and ệ as single characters, decomposed sequences
+and partially composed input. Try with and without a kerning lookup.
+Feed the [inventory draft](../crates/glyphry/src/outline/attachment/inventory.rs)
+back into [attachment review](../crates/glyphry/src/outline/attachment.rs).
+An isolated e plus circumflex can become ê while the full stack still
+needs a position on e. Exercise the actual cluster. A suppressed
+suggestion cannot count as a repair. Report all unresolved combinations,
+including geometry failures, and keep valid suggestions available.
+
+In an isolated [serializer](../crates/glyphry/src/outline/serialize.py)
+probe with synthetic rectangles, FontTools 4.61.1 and HarfBuzz 10.2.0,
+mapping ệ alone left its decomposed spelling as ê plus a misplaced dot.
+Adding the intermediate ẹ made both spellings select the same final
+glyph. A separate `ccmp` rule for ê plus dot below also repaired the
+tested spellings, but disabling that feature exposed the gap again.
+
+These probes bypassed Rust proposal checks. Retain a missing-intermediate
+control and verify the full edit through the CLI. A new direct glyph can
+make an existing attachment unreachable. Removing the last attachment
+can [change the mark’s advance](../crates/glyphry/src/outline/serialize.py).
+Review drawings, positions and substitutions together. Verify earlier
+mark advances and unrelated labels after apply, reopen and a base edit.
+
 ## 3. Read the usable letters now
 
 Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/outline/sketch.rs) already builds a temporary font in memory. Let the artist explicitly try valid words in a local browser. Verify that the browser uses the trial font. Show every omitted character, affected sample and unavailable layout feature. A previous drawing or system fallback must never make a missing character look successful.
 
 Keep the incomplete status, issue no applicable patch and leave the accepted files untouched. Fix the group, rebuild, then compare the complete preview with the accepted TTF. Exercise private WOFF2 output separately for a complete draft. Reopen it and check layout and notices. Keep [owner approval for distribution](../WEB.md#owner-approved-original-outlines) intact.
 
+## Change an accepted draft
+
+Try an intentional advance change on a shared Latin and Cyrillic group.
+Keep widths protected by default. The author should see old and new
+advances, affected names, line breaks and protected figures before
+accepting a scoped change. Reject a stale proposal or an unrequested
+width change without touching the accepted files.
+
+Reopen a [class recipe](../outlines/#set-related-pairs-together), change
+one rule and remove one member. Distinguish rule-owned values, deliberate
+exceptions, kept pairs and explicit removals. A manual value can equal
+the old rule. Matching numbers alone cannot establish ownership. For
+older kits without rule history, offer an explicit review before adopting
+existing pairs. Test conflicting and convergent edits, rejection with
+no partial changes, then pack, reopen and revise the rule again.
+
+## One skeleton with two pens
+
+For [family work](../PLAN.md#current-sequence), start with one open curve
+drawn at two pen widths. Both sheets can compile separately while their
+expanded contours disagree. Try corresponding subdivisions from the
+common path. Compare each endpoint to its independent build, then
+inspect intermediate cuts for twists, contacts and lost counters.
+Include a join that changes topology. A clear refusal with a useful
+static alternative is preferable to a distorted axis. Preserve the
+original strokes and report the supported subset before scaling up.
+
 ## Follow the next measured obstacle
 
 - **Curves.** Isolate a tiny loop created by a union. Preserve deliberate dots, holes and short strokes as controls. Report any cleanup and its source. For a suspected folded stroke, compare local curvature with half the pen width in the same coordinate system. Test transformed strokes and an unrelated crossing before offering a numeric repair. Confirm that a small real stem projection still triggers review.
 - **Edges.** Try exact edge contact after a cut, floating-point noise and real overshoot on all four sides. Compare board and final bounds. A tolerance must still catch clipping in the exported font.
 - **Spacing and size.** Reopen [class rules](../outlines/#set-related-pairs-together) with exceptions and measure the cost of changing a rule. Compare heavy AV and AY against hand spacing and restrained fitting in unseen words. Compare apparent size beside a reference at equal CSS size without relying on CSS scaling. Check accents and line metrics after a rebuild. SVG `data-em` sets the input grid.
+- **Iteration.** Group similar clearance findings by the actual drawings and retain every affected pair. Try mixed-script names without inventing cross-script adjustments. Identify unreadable inputs by argument. Exercise a failed refresh after a good one so a stale patch cannot be mistaken for the latest result.
 - **First use.** Have a fresh agent follow the [short route](../outlines/#start-a-typeface-from-scratch) from outside the repository. Test the [private wheel](../DISTRIBUTION.md#private-wheel-trial) on Apple silicon when available. Record unavailable devices and native-reader judgments as open.

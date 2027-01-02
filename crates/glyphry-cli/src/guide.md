@@ -266,6 +266,11 @@ no patch on failure. A malformed sheet or an ambiguous group can stop
 the whole pass with an error on stderr and no refreshed image. Missing
 sample coverage is reported separately from proposal validity.
 
+In samples.lines, direct checks character mappings. A spelling can
+be supported through shaping even when direct is false. Test the
+exported font on the target platform with the original input, NFC
+and NFD. Verify which font actually drew the accented letter.
+
 Read complete for the build, lint.blocked for strict review and
 samples.complete for all supplied labels. A valid proposal may still
 lack a letter. The red LABELS line identifies the first unsupported
@@ -1038,6 +1043,15 @@ To check the whole kerning table even when your examples miss a pair
 
     glyphry clearance puzzle --kerned --min-gap 26
     glyphry clearance puzzle edit.json --all-pairs --min-gap 26 --proof closest.svg
+
+To open tight pairs without tightening others, try a proposal on
+the accepted project. Use the same minimum as your scan.
+
+    glyphry optical puzzle --all-pairs --open-tight --min-gap 26 --limit 512 --patch open.json
+
+If a new patch was written, rescan it before applying. Review skipped
+and deferred pairs. Inspect protected manual adjustments separately. See
+glyphry optical --help for details.
 
 Use --kerned for one line per existing or proposed adjustment, including
 removals. --all-pairs also tries unadjusted neighbors among supported
