@@ -125,6 +125,27 @@ pub(super) fn page_width(page: &Page, root: Node<'_, '_>) -> Result<u16, String>
     Ok(width)
 }
 
+pub(super) fn resize(page: &Page, svg: &str, width: u16) -> Result<String, String> {
+    let doc = roxmltree::Document::parse(svg).map_err(|_| "invalid SVG page")?;
+    let root = doc.root_element();
+    let old = page_width(page, root)?;
+    if old == width {
+        return Ok(svg.to_owned());
+    }
+    let mut fields = [
+        ("width", width.to_string()),
+        ("viewBox", format!("0 {} {width} {}", page.top, page.height)),
+    ]
+    .map(|(key, value)| (root.attribute_node(key).unwrap().range_value(), value));
+    fields.sort_unstable_by_key(|(range, _)| std::cmp::Reverse(range.start));
+    let mut adjusted = svg.to_owned();
+    for (range, value) in fields {
+        adjusted.replace_range(range, &value);
+    }
+    parse(page, &adjusted)?;
+    Ok(adjusted)
+}
+
 pub(crate) fn parse(page: &Page, svg: &str) -> Result<Drawing, String> {
     if svg.len() > 256 * 1024 {
         return Err("SVG exceeds 256 KiB per glyph".into());

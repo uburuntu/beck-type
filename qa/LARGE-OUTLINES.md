@@ -347,6 +347,24 @@ had to guess or reconstruct.
    reconciliation. Distinguish a scripted replay from an independent
    recipient trial.
 
+On the original build, the broken-sheet proof showed both A shapes at
+480 units and silently drew the original sheet zero. With B fixed, the
+shared corner conflicted with the width edit. A fresh recipient with
+only the kit worked around the conflict by temporarily restoring the
+old width in a disposable project, accepting the shared edit there,
+and widening the two A mappings again. The four concrete kerning values
+left one choice to guess. The recipient moved both VC and VO to −24.
+They also had to invent sample labels and a target measure.
+
+The [combined replay](combined_handoff.py) now carries the accepted
+520-unit advance into a changed corner when the local page changed only
+its advance. An unchanged panel uses its accepted local drawing. The
+incomplete proof leaves out B and lists a conflicting local panel if it
+cannot safely combine both edits. At 50 px in Chromium, the two A labels
+wrap in the 108 px box and the zero label fits. The trial uses the
+embedded font. Repairing B and reopening the approved kit preserves
+the zero and reaches A, А and M in a single shared edit.
+
 ## One skeleton with two pens
 
 For [family work](../PLAN.md#current-sequence), start with one open curve

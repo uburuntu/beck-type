@@ -173,14 +173,49 @@ fn scratch(
     panels: &[TrialPanel],
     options: &Options<'_>,
     problems: &mut Vec<Value>,
+    cache: &mut PageCache,
 ) -> Check<Proof> {
     // Work only from the successful panels. In particular, never disguise a
     // failed redraw by silently substituting its last accepted shape.
     let mut design = Design::load(&source.manifest, project)?;
     let mut art = design.blanks();
+    let old = match &design.sheet {
+        Some(master) => cache.sheet(
+            design.page,
+            &source.files[sheet::FILE],
+            master.cutout.as_deref(),
+        )?,
+        None => BTreeMap::new(),
+    };
+    let local: std::collections::BTreeSet<_> = design
+        .drawings
+        .0
+        .iter()
+        .filter(|(group, file)| {
+            old.get(*group)
+                .is_none_or(|p| p.page.svg != source.files[*file])
+        })
+        .flat_map(|(group, _)| group.chars())
+        .collect();
     for panel in panels {
         if let Ok(page) = &panel.page {
-            let drawing = svg::parse(&design.page, &page.svg)?;
+            let group = &panel.group;
+            let reviewed = if group.chars().any(|c| local.contains(&c)) {
+                match (old.get(group), design.drawings.0.get(group)) {
+                    (Some(before), Some(file)) => sheet::merge_page(&design.page, group, file, &before.page.svg, &source.files[file], &page.svg),
+                    (_, Some(file)) if source.files[file] == page.svg => Ok(page.svg.clone()),
+                    _ => Err("reconcile this panel with the accepted independent drawings before previewing it".into()),
+                }
+            } else {
+                Ok(page.svg.clone())
+            };
+            let drawing = match reviewed.and_then(|svg| svg::parse(&design.page, &svg)) {
+                Ok(drawing) => drawing,
+                Err(message) => {
+                    problems.push(json!({"stage":"local","group":group,"message":message}));
+                    continue;
+                }
+            };
             for c in panel.group.chars() {
                 art.insert(c, drawing.clone());
             }
@@ -280,22 +315,36 @@ fn render_sheet(dir: &Path, svg: &str, options: Options<'_>, try_font: bool) -> 
     let mut cache = PageCache::default();
     let panels = cache.trial(design.page, svg, cutout.as_deref())?;
     let mut problems = issues(&panels, design);
-    let omitted: Vec<_> = panels
-        .iter()
-        .filter(|p| p.page.is_err())
-        .map(|p| &p.group)
-        .collect();
     let mut proof = if problems.is_empty() {
         match candidate(dir, svg, &options, &mut cache) {
             Ok(proof) => proof,
             Err(message) => {
                 problems.push(json!({"stage":"proposal","message":message}));
-                scratch(&source, &project, &panels, &options, &mut problems)?
+                scratch(
+                    &source,
+                    &project,
+                    &panels,
+                    &options,
+                    &mut problems,
+                    &mut cache,
+                )?
             }
         }
     } else {
-        scratch(&source, &project, &panels, &options, &mut problems)?
+        scratch(
+            &source,
+            &project,
+            &panels,
+            &options,
+            &mut problems,
+            &mut cache,
+        )?
     };
+    let omitted: Vec<_> = panels
+        .iter()
+        .filter(|p| p.group.chars().any(|c| !proof.art.contains_key(&c)))
+        .map(|p| &p.group)
+        .collect();
     proof.audit = joins::inspect(
         dir,
         &proof.art,
@@ -381,7 +430,13 @@ fn render_sheet(dir: &Path, svg: &str, options: Options<'_>, try_font: bool) -> 
     let html = if try_font {
         let notice = super::proof::notice(dir, &project)?;
         Some(desk::specimen(
-            &proof, &report, &panels, &samples, forms, &notice,
+            &proof,
+            &report,
+            &panels,
+            &samples,
+            forms,
+            &notice,
+            &design.page,
         ))
     } else {
         options
@@ -517,6 +572,7 @@ fn render_review(
             &samples,
             forms,
             &snapshot.notice,
+            &design.page,
         ))
     } else {
         options

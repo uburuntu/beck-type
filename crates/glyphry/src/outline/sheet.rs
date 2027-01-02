@@ -188,13 +188,17 @@ impl Change {
                     }
                     changes.shares.insert(chars.clone(), extra.to_owned());
                 }
-                if next.page.svg != before.page.svg {
-                    if !intact {
-                        return Err(local(&chars, file));
-                    }
-                    changes
-                        .drawings
-                        .insert(chars, (Kind::Redraw, next.page.svg));
+                let accepted = &source.files[file];
+                let page = merge_page(
+                    &design.page,
+                    &chars,
+                    file,
+                    &before.page.svg,
+                    accepted,
+                    &next.page.svg,
+                )?;
+                if page != *accepted {
+                    changes.drawings.insert(chars, (Kind::Redraw, page));
                 }
             } else {
                 if !intact {
@@ -220,6 +224,32 @@ impl Change {
         }
         Ok(changes)
     }
+}
+
+pub(super) fn merge_page(
+    page: &super::Page,
+    group: &str,
+    file: &str,
+    before: &str,
+    accepted: &str,
+    after: &str,
+) -> Check<String> {
+    if after == before || after == accepted {
+        return Ok(accepted.to_owned());
+    }
+    if accepted == before {
+        return Ok(after.to_owned());
+    }
+    let previous = super::svg::parse(page, before)?;
+    let current = super::svg::parse(page, accepted)?;
+    if previous.width != current.width && previous.contours == current.contours {
+        let next = super::svg::parse(page, after)?;
+        if next.width == previous.width || next.width == current.width {
+            return super::svg::resize(page, after, current.width)
+                .map_err(|error| format!("retain the accepted advance of {group:?}: {error}"));
+        }
+    }
+    Err(local(group, file))
 }
 
 fn local(group: &str, file: &str) -> String {

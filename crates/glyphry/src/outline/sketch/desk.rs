@@ -3,7 +3,7 @@
 //! SVG or the reasons in a local policy.
 use super::{Proof, Value, json};
 use crate::outline::proof::html;
-use crate::outline::{composition::Forms, prepare::TrialPanel, sheet};
+use crate::outline::{Page, composition::Forms, prepare::TrialPanel, sheet, svg};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use kurbo::{BezPath, Rect, Shape};
 use std::collections::{BTreeMap, BTreeSet};
@@ -49,10 +49,12 @@ pub(super) fn page(proof: &Proof, report: &Value, png: &[u8]) -> String {
     )
 }
 
-fn visible_groups(proof: &Proof, panels: &[TrialPanel]) -> Vec<Value> {
+fn visible_groups(proof: &Proof, panels: &[TrialPanel], page: &Page) -> Vec<Value> {
     let mut covered = BTreeSet::new();
     let mut groups = vec![];
-    for panel in panels.iter().filter(|p| p.page.is_ok()) {
+    for panel in panels {
+        let Ok(prepared) = &panel.page else { continue };
+        let prepared = svg::parse(page, &prepared.svg).ok();
         let mut chars: Vec<_> = panel
             .group
             .chars()
@@ -71,7 +73,16 @@ fn visible_groups(proof: &Proof, panels: &[TrialPanel]) -> Vec<Value> {
                     true
                 }
             });
-            groups.push(json!({"group":mappings,"change":"kept","parts":panel.parts,
+            let shared = prepared
+                .as_ref()
+                .is_some_and(|p| p.contours == art.contours);
+            let change = if shared && panel.width == Some(art.width) {
+                "kept"
+            } else {
+                "independent"
+            };
+            let parts = if shared { panel.parts.as_slice() } else { &[] };
+            groups.push(json!({"group":mappings,"change":change,"parts":parts,
                 "advance":art.width,"left":art.left}));
         }
     }
@@ -91,6 +102,7 @@ pub(super) fn specimen(
     samples: &[String],
     mut forms: Forms,
     notice: &str,
+    page: &Page,
 ) -> String {
     // A browser may substitute a face for a spelling with a missing direct
     // mapping, even though it passed native shaping with this exact font.
@@ -98,7 +110,7 @@ pub(super) fn specimen(
     let groups = report
         .get("groups")
         .cloned()
-        .unwrap_or_else(|| json!(visible_groups(proof, panels)));
+        .unwrap_or_else(|| json!(visible_groups(proof, panels, page)));
     sheet::browser(&json!({
         "family":report["family"], "font":STANDARD.encode(&proof.font),
         "original":null, "forms":forms, "coverage":proof.art.keys().collect::<String>(),
