@@ -101,7 +101,7 @@ pub fn export_ufo(dir: &Path, dest: &Path) -> Check<Value> {
         let repeats: Vec<_> = m.design().repeats.iter().flat_map(|r| r.0.keys()).collect();
         let input = json!({
             "root":root.to_str().ok_or("use a UTF-8 destination")?,
-            "family":m.p.family, "master":m.data(), "repeats":repeats
+            "family":m.p.family, "master":m.data(), "repeats":repeats,"compositions":m.design().substitutions()
         });
         let error = python(
             include_str!("weights/build.py"),
@@ -183,6 +183,9 @@ fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool, range: Range) -> Check
         .any(|d| d.repeats.as_ref().is_some_and(|r| !r.0.is_empty()))
     {
         return Err("use a static export for contextual repeat drawings".into());
+    }
+    if !x.compositions.is_empty() || !y.compositions.is_empty() {
+        return Err("use a static export for canonical compositions".into());
     }
     if x.icons.is_some() || y.icons.is_some() {
         return Err("named icons cannot be preserved in this family export".into());

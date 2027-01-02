@@ -21,6 +21,8 @@ pub(super) struct Design {
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
     #[serde(default)]
+    pub compositions: Vec<String>,
+    #[serde(default)]
     pub attachments: Vec<super::attachment::Position>,
     pub repeats: Option<Unique<char, String>>,
     pub sheet: Option<sheet::Master>,
@@ -123,6 +125,7 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
             }
         }
     }
+    spec.check_compositions(&seen, p)?;
     spec.check_attachments(&seen, p)
 }
 

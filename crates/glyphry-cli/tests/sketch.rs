@@ -859,6 +859,72 @@ fn extend_mark_groups_retains_a_hand_anchor_and_rejects_precomposed_shortcuts() 
 }
 
 #[test]
+fn compose_a_mixed_spelling_only_by_explicit_canonical_pair() {
+    let root = project();
+    let dir = root.path();
+    let master = sheet(
+        r#"<g data-chars="aă" data-width="500"><rect x="60" y="350" width="350" height="350"/></g>
+    <g data-chars="ặ" data-width="535"><rect x="70" y="220" width="350" height="480"/></g>
+    <g data-chars="&#x323;" data-width="200"><circle cx="95" cy="390" r="20"/></g>"#,
+    );
+    fs::write(dir.join("page.svg"), master).unwrap();
+    let art = check(dir, &["propose", "face", "--sheet", "page.svg"], 0);
+    fs::write(dir.join("art"), art.to_string()).unwrap();
+    let args = ["attach", "face", "rules", "--review", "art"];
+    for (pairs, problem) in [
+        (json!(["ă"]), "one letter"),
+        (json!(["ăa"]), "single NFC"),
+        (json!(["ạ"]), "U+1EA1"),
+        (json!(["ặ", "ặ"]), "one composition"),
+    ] {
+        fs::write(dir.join("rules"), json!({"compose":pairs}).to_string()).unwrap();
+        let out = cli(dir, &args);
+        assert!(
+            !out.status.success() && String::from_utf8_lossy(&out.stderr).contains(problem),
+            "{out:?}"
+        );
+    }
+    fs::write(dir.join("rules"), json!({"compose":["ặ"]}).to_string()).unwrap();
+    let combined = check(dir, &args, 0);
+    fs::write(dir.join("patch"), combined.to_string()).unwrap();
+    check(dir, &["apply", "face", "patch"], 0);
+    let font = "face/Morning.ttf";
+    let inspect =
+        |text: &str, opts: &[&str]| check(dir, &[&["inspect", font, text], opts].concat(), 0);
+    let one = inspect("ặ", &[]);
+    let check_pair = || {
+        let pair = inspect("ặ", &[]);
+        assert_eq!(pair["glyphs"].as_array().unwrap().len(), 1);
+        assert_eq!(pair["glyphs"][0]["id"], one["glyphs"][0]["id"]);
+        assert_eq!(pair["glyphs"][0]["advance"], 535);
+    };
+    check_pair();
+    let off = inspect("ặ", &["--feature", "ccmp=0"]);
+    assert_eq!(off["glyphs"].as_array().unwrap().len(), 2);
+    assert_eq!(off["glyphs"][1]["advance"], 0);
+    assert!(!cli(dir, &["apply", "face", "patch"]).status.success());
+    // A later change to a different seat must not discard the substitution.
+    fs::write(
+        dir.join("rules"),
+        json!({"extend":[{"on":"a","marks":"̣","gap":35}]}).to_string(),
+    )
+    .unwrap();
+    let next = check(dir, &args[..3], 0);
+    fs::write(dir.join("more"), next.to_string()).unwrap();
+    check(dir, &["apply", "face", "more"], 0);
+    check_pair();
+    let off = inspect("ặ", &["--feature", "ccmp=0"]);
+    let seated = inspect("ạ", &[]);
+    // Removal is explicit and preserves the dot position on a.
+    fs::write(dir.join("rules"), r#"{"compose":[]}"#).unwrap();
+    let remove = check(dir, &args[..3], 0);
+    fs::write(dir.join("remove"), remove.to_string()).unwrap();
+    check(dir, &["apply", "face", "remove"], 0);
+    assert_eq!(inspect("ặ", &[])["glyphs"], off["glyphs"]);
+    assert_eq!(inspect("ạ", &[])["glyphs"], seated["glyphs"]);
+}
+
+#[test]
 fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
     let root = project();
     let dir = root.path();

@@ -458,6 +458,16 @@ impl Plan {
             )?);
         }
         if let Some(change) = attachment {
+            if let Some(pairs) = &change.compositions {
+                edited.extend(
+                    source
+                        .design
+                        .compositions
+                        .iter()
+                        .chain(pairs)
+                        .filter_map(|s| s.chars().nth(1)),
+                );
+            }
             manifest =
                 Some(change.revise(&source, manifest.as_deref().unwrap_or(&source.manifest))?);
             edited.extend(

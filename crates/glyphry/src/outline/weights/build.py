@@ -89,7 +89,7 @@ def figures(font):
     return feature
 
 
-def export_ufo(path, font, family, style, pairs, positions, feature, repeats=()):
+def export_ufo(path, font, family, style, pairs, positions, feature, repeats=(), compositions=None):
     cmap = {chr(c): n for c, n in font.getBestCmap().items()}
     codes = {n: [ord(c)] for c, n in cmap.items()}
     anchors = {}
@@ -99,6 +99,11 @@ def export_ufo(path, font, family, style, pairs, positions, feature, repeats=())
         anchors.setdefault(mark, {})["_" + mark] = rule["anchor"]
         anchors.setdefault(host, {})[mark] = rule["at"]
     alternates = {c: cmap[c] + ".repeat" for c in repeats}
+    if compositions:
+        feature += "feature ccmp {\n"
+        for (base, mark), target in compositions.items():
+            feature += f"    sub {cmap[base]} {cmap[mark]} by {cmap[target]};\n"
+        feature += "} ccmp;\n"
     if alternates:
         feature += "feature calt {\n"
         for c, alternate in alternates.items():
@@ -187,6 +192,7 @@ def main():
                 *request["master"],
                 "",
                 request["repeats"],
+                request["compositions"],
             )
         return
     root, family, tag, cuts, masters, tnum = request

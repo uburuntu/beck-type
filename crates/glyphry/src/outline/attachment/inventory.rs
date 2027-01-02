@@ -113,6 +113,9 @@ pub fn inventory(dir: &Path, samples: &[u8], pending: Option<&[u8]>) -> Check<In
         unchecked_marks: report.unchecked_marks,
         review_marks: report.review_marks,
         pairs,
-        draft: Extension { extend },
+        draft: Extension {
+            extend,
+            compose: None,
+        },
     })
 }

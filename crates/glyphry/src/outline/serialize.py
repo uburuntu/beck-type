@@ -8,13 +8,14 @@ from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables.otBase import USE_HARFBUZZ_REPACKER
 
-family, copyright, ascent, descent, cap, drawings, pairs, positions, repeats = json.load(sys.stdin.buffer)
+family, copyright, ascent, descent, cap, drawings, pairs, positions, repeats, compositions = json.load(sys.stdin.buffer)
 builder = FontBuilder(1000, isTTF=True)
 cmap = {ord(c): f"u{ord(c):05X}" for c in drawings}
 alternates = {c: cmap[ord(c)] + ".repeat" for c in repeats}
 builder.setupGlyphOrder([".notdef", *cmap.values(), *alternates.values()])
 builder.setupCharacterMap(cmap)
 marks = {a["mark"]: a["anchor"] for a in positions}
+nonspacing = set(marks) | {pair[1] for pair in compositions}
 glyphs = {}
 metrics = {}
 # A missing character has a hollow box, distinct from a space.
@@ -34,7 +35,7 @@ for c, name, drawing in records:
             draw(*map(tuple, points))
         pen.closePath()
     glyphs[name] = pen.glyph()
-    metrics[name] = (0 if c in marks else drawing["width"]), drawing["left"]
+    metrics[name] = (0 if c in nonspacing else drawing["width"]), drawing["left"]
 builder.setupGlyf(glyphs)
 builder.setupHorizontalMetrics(metrics)
 builder.setupHorizontalHeader(ascent=ascent, descent=descent)
@@ -63,11 +64,16 @@ builder.setupOS2(
     sCapHeight=cap,
 )
 builder.setupPost()
-if pairs or positions or repeats:
+if pairs or positions or repeats or compositions:
     # Only generated glyph names and typed integers enter the feature compiler.
     code = ["languagesystem DFLT dflt;", "languagesystem latn dflt;", "languagesystem cyrl dflt;"]
-    if positions or repeats:
+    if positions or repeats or compositions:
         code.append("languagesystem grek dflt;")
+    if compositions:
+        code.append("feature ccmp {")
+        for (base, mark), target in compositions.items():
+            code.append(f"sub {cmap[ord(base)]} {cmap[ord(mark)]} by {cmap[ord(target)]};")
+        code.append("} ccmp;")
     if repeats:
         code.append("feature calt {")
         for c, alternate in alternates.items():

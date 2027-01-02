@@ -90,7 +90,7 @@ fn decompositions(c: char) -> BTreeSet<String> {
     options
 }
 
-fn equivalent(a: &label::Report, b: &label::Report) -> bool {
+pub(super) fn equivalent(a: &label::Report, b: &label::Report) -> bool {
     let clear = |r: &label::Report| {
         !r.shaped_missing
             && r.unrendered.is_empty()

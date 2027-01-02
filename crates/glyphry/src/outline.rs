@@ -93,10 +93,12 @@ fn compile_drawings(
         d.kern.as_ref().map(|k| &k.0),
         &d.attachments,
         &repeats,
+        d.substitutions(),
     ))
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;
     verify::check(p, d, art, &bytes)?;
+    d.verify_compositions(&bytes)?;
     repeat::verify(d, art, &repeats, &bytes)?;
     Ok(bytes)
 }

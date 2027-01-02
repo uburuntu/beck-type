@@ -397,6 +397,28 @@ repeated decisions and lists combinations already mapped to precomposed
 forms. Use a full list for changes to earlier positions. Inspect the
 spelling and adjust by eye before applying.
 
+### Compose an intermediate spelling
+
+When a letter is already accented, adding a second mark can fail even
+though the fully decomposed text works. A Vietnamese **ó** followed by
+U+031B needs the same drawing as **ớ**. To request that substitution,
+supply this recipe to `glyphry attach` after drawing the individual
+letters, combining marks and final letters.
+
+```json
+{"compose":["ó\u031b","ă\u0323"]}
+```
+
+The complete list replaces any previous canonical pairs. Omit it to keep
+the list or supply an empty array to clear it. The SDK only accepts a
+Latin, Greek or Cyrillic letter plus a nonspacing mark that normalize
+to one NFC letter. Each mark has zero advance. Each substitution must
+reproduce the target when shaped. Compare the actual words with
+`glyphry inspect` and with the feature disabled using `--feature ccmp=0`.
+A combining mark can be positioned on another base, but each combination
+must use one method. A static UFO keeps the substitutions. Family export
+rejects them until both masters and the interpolated fonts can be verified.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)

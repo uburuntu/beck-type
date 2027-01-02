@@ -536,6 +536,22 @@ combinations and precomposed forms. Check the sketch for optical balance
 and dot collisions. Revise the explicit positions in the proposed patch
 before approval if necessary.
 
+Partly composed text can need a substitution. For example, the inputs
+ă and U+0323 can miss ặ even if fully composed and decomposed text
+works. Draw all three characters and ask for the canonical pair.
+
+    {"compose":["ă\u0323"]}
+
+Give this recipe to attach. Each two-character string must have a
+single NFC letter. Glyphry derives that output, sets the mark advance
+to zero and checks the exported substitution against the target.
+The compose list replaces all earlier canonical pairs. Omit the field
+to preserve them, or supply an empty list to remove them. A recipe
+can also extend positions for other combinations. Never assign both
+a position and substitution to the same pair. Try inspect with and
+without --feature ccmp=0. Check normal words and the target app too.
+Use this on static outlines. A static UFO retains the rules.
+
 For exact positions supply a list instead. This one puts a circumflex
 on x and an acute on top.
 

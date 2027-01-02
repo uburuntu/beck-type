@@ -204,9 +204,10 @@ fn scratch(
     design.kern = Some(Unique(adjusted));
     // A failed drawing can also be the host of a mark. Incomplete
     // pictures remain useful without trying to attach to omitted ink.
-    if !design.attachments.is_empty() {
+    if !design.attachments.is_empty() || !design.compositions.is_empty() {
+        design.compositions.clear();
         design.attachments.clear();
-        problems.push(json!({"stage":"attachment","message":"attachment positioning is unavailable on this incomplete sheet"}));
+        problems.push(json!({"stage":"attachment","message":"mark positions and compositions are unavailable on this incomplete sheet"}));
     }
     if design.repeats.take().is_some_and(|r| !r.0.is_empty()) {
         problems.push(json!({"stage":"repeat","message":"contextual alternates are unavailable on this incomplete sheet"}));

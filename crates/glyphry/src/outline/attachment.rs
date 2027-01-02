@@ -2,6 +2,7 @@
 //! Coordinates are in font units, y up. No user-supplied feature code
 //! crosses the serialization boundary.
 mod inventory;
+mod recompose;
 use super::{Drawing, Item, Source, edit, manifest, source::Design, spacing};
 use crate::{Project, parse, project};
 pub use inventory::{Inventory, Pair, inventory};
@@ -33,12 +34,17 @@ pub struct Position {
 pub struct Change {
     pub source_sha256: String,
     pub attachments: Vec<Position>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compositions: Option<Vec<String>>,
 }
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
 pub struct Extension {
+    #[serde(default)]
     pub extend: Vec<Group>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub compose: Option<Vec<String>>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -155,8 +161,13 @@ pub fn propose(dir: &Path, recipe: &[u8], pending: Option<&[u8]>) -> Check<Vec<I
     let source = Source::load(dir, &p)?;
     let mut items = pending.map(edit::items).transpose()?.unwrap_or_default();
     let mut cache = Default::default();
+    let mut compositions = None;
     let attachments = if recipe.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{') {
-        let groups: Extension = parse(recipe, "attachment groups")?;
+        let mut groups: Extension = parse(recipe, "attachment groups")?;
+        compositions = groups.compose.take();
+        if groups.extend.is_empty() && compositions.is_none() {
+            return Err("provide a nonempty extend list or a compose list".into());
+        }
         if items.is_empty() {
             groups.expand(&source)?
         } else {
@@ -173,6 +184,7 @@ pub fn propose(dir: &Path, recipe: &[u8], pending: Option<&[u8]>) -> Check<Vec<I
     items.push(Item::Attachment(Change {
         source_sha256: source.fingerprint.clone(),
         attachments,
+        compositions,
     }));
     let plan = edit::Plan::assemble(dir, &p, source, &items, &mut cache)?;
     let font = super::compile(&plan.project, &plan.source)?;
@@ -188,10 +200,19 @@ impl Change {
                 "conflict: outline inputs changed. Recreate the attachment proposal".into(),
             );
         }
-        if self.attachments == source.design.attachments {
-            return Err("unchanged attachment positions".into());
+        let mut result = data.to_vec();
+        if self.attachments != source.design.attachments {
+            result = manifest::put(data, "attachments", &self.attachments)?;
         }
-        manifest::put(data, "attachments", &self.attachments)
+        if let Some(pairs) = &self.compositions
+            && *pairs != source.design.compositions
+        {
+            result = manifest::put(&result, "compositions", pairs)?;
+        }
+        if result == data {
+            return Err("unchanged attachment positions and compositions".into());
+        }
+        Ok(result)
     }
 }
 
@@ -204,6 +225,7 @@ pub(super) fn combining(c: char) -> bool {
 impl Design {
     pub(super) fn attached(&self, c: char) -> bool {
         self.attachments.iter().any(|a| a.mark == c)
+            || self.compositions.iter().any(|s| s.ends_with(c))
     }
     pub(super) fn check_attachments(&self, all: &BTreeSet<char>, p: &Project) -> Check<()> {
         let rules = &self.attachments;
