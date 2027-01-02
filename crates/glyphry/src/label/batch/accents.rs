@@ -88,19 +88,30 @@ impl Ink {
         if cluster.len() == 1 {
             return Some(Rendering::SingleGlyph);
         }
-        // A precomposed base such as ϊ can take a separate acute. Only
-        // accept that interpretation if the NFC prefix and the remaining
-        // marks map to exactly these glyph IDs in visual order.
-        let prefix = chars.len().checked_sub(cluster.len())? + 1;
-        let (stem, marks) = chars.split_at(prefix);
-        let mut normalized = stem.iter().copied().nfc();
+        // A shaper can compose a later mark into the base across a mark
+        // of a lower combining class (e + dot below + circumflex → ê + dot).
+        // Match the surviving marks from the end: among identical marks,
+        // normalization can consume an earlier one before a later one.
+        let mut unplaced = cluster[1..].iter().rev().peekable();
+        let mut marks = Vec::new();
+        let mut stem = Vec::new();
+        for &c in chars[1..].iter().rev() {
+            if unplaced
+                .next_if(|g| face.glyph_index(c) == Some(GlyphId(g.id)))
+                .is_some()
+            {
+                marks.push(c);
+            } else {
+                stem.push(c);
+            }
+        }
+        if unplaced.next().is_some() {
+            return None;
+        }
+        marks.reverse();
+        let mut normalized = std::iter::once(base).chain(stem.into_iter().rev()).nfc();
         let first = normalized.next()?;
-        if normalized.next().is_some()
-            || std::iter::once(first)
-                .chain(marks.iter().copied())
-                .zip(cluster)
-                .any(|(c, g)| face.glyph_index(c) != Some(GlyphId(g.id)))
-        {
+        if normalized.next().is_some() || face.glyph_index(first) != Some(GlyphId(cluster[0].id)) {
             return None;
         }
         let mut previous = [0, 0];

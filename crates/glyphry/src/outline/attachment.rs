@@ -8,7 +8,7 @@ mod recompose;
 use super::{Drawing, Item, Source, edit, manifest, source::Design, spacing};
 use crate::{Project, parse, project};
 pub use inventory::{Inventory, Pair, inventory};
-use kurbo::{Shape, Vec2};
+use kurbo::{Rect, Shape, Vec2};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -59,19 +59,61 @@ pub struct Group {
     pub shift: i16,
 }
 
+fn bounds(art: &BTreeMap<char, Drawing>, c: char) -> Check<Rect> {
+    art.get(&c)
+        .and_then(|d| {
+            d.paths
+                .iter()
+                .map(Shape::bounding_box)
+                .reduce(|a, b| a.union(b))
+        })
+        .ok_or_else(|| format!("draw U+{:04X} before extending mark positions", c as u32))
+}
+
+fn above(mark: char) -> Check<bool> {
+    match unicode_normalization::char::canonical_combining_class(mark) {
+        230 => Ok(true),
+        220 => Ok(false),
+        _ => Err(format!(
+            "U+{:04X} needs an explicit position. Only above and below marks can be centred",
+            mark as u32
+        )),
+    }
+}
+
+impl Position {
+    fn centred(
+        (on, mark): (char, char),
+        (host, ink): (Rect, Rect),
+        upper: bool,
+        anchor: Option<[i16; 2]>,
+        group: &Group,
+    ) -> Self {
+        let edge = if upper { ink.y0.floor() } else { ink.y1.ceil() };
+        let anchor = anchor.unwrap_or([ink.center().x.round() as i16, edge as i16]);
+        let x = (host.center().x - ink.center().x).round() + f64::from(group.shift);
+        let y = if upper {
+            host.y1.ceil() + f64::from(group.gap)
+        } else {
+            host.y0.floor() - f64::from(group.gap)
+        };
+        // Only the relative translation matters when reusing a hand-set anchor.
+        let at = [
+            (x + f64::from(anchor[0])) as i16,
+            (y - edge + f64::from(anchor[1])) as i16,
+        ];
+        Self {
+            on,
+            mark,
+            anchor,
+            at,
+        }
+    }
+}
+
 impl Extension {
     fn expand(self, source: &Source) -> Check<Vec<Position>> {
         let art = source.drawings()?;
-        let bounds = |c: char| {
-            art.get(&c)
-                .and_then(|d| {
-                    d.paths
-                        .iter()
-                        .map(Shape::bounding_box)
-                        .reduce(|a, b| a.union(b))
-                })
-                .ok_or_else(|| format!("draw U+{:04X} before extending mark positions", c as u32))
-        };
         let mut composed = Vec::new();
         let mut rules = source.design.attachments.clone();
         let mut seen: BTreeSet<_> = rules.iter().map(|a| (a.on, a.mark)).collect();
@@ -88,21 +130,8 @@ impl Extension {
                 );
             }
             for mark in group.marks.chars() {
-                let upper = match unicode_normalization::char::canonical_combining_class(mark) {
-                    230 => true,
-                    220 => false,
-                    _ => {
-                        return Err(format!(
-                            "U+{:04X} needs an explicit position. Only above and below marks can be centred",
-                            mark as u32
-                        ));
-                    }
-                };
-                let ink = bounds(mark)?;
-                let edge = if upper { ink.y0.floor() } else { ink.y1.ceil() };
-                let anchor = *anchors
-                    .entry(mark)
-                    .or_insert([ink.center().x.round() as i16, edge as i16]);
+                let upper = above(mark)?;
+                let ink = bounds(&art, mark)?;
                 for on in group.on.chars() {
                     if !seen.insert((on, mark)) {
                         return Err(format!(
@@ -113,7 +142,7 @@ impl Extension {
                     if rules.len() >= 2048 {
                         return Err("use at most 2048 mark positions".into());
                     }
-                    let host = bounds(on)?;
+                    let host = bounds(&art, on)?;
                     if let Some(c) = unicode_normalization::char::compose(on, mark)
                         && art.contains_key(&c)
                         && !combining(on)
@@ -123,24 +152,15 @@ impl Extension {
                             on as u32, mark as u32, c as u32
                         ));
                     }
-                    let x = (host.center().x - ink.center().x).round() + f64::from(group.shift);
-                    let y = if upper {
-                        host.y1.ceil() + f64::from(group.gap)
-                    } else {
-                        host.y0.floor() - f64::from(group.gap)
-                    };
-                    // Keep an accepted hand-set anchor even when it is far
-                    // from the edge. Only the relative translation matters.
-                    let at = [
-                        (x + f64::from(anchor[0])) as i16,
-                        (y - edge + f64::from(anchor[1])) as i16,
-                    ];
-                    rules.push(Position {
-                        on,
-                        mark,
-                        anchor,
-                        at,
-                    });
+                    let position = Position::centred(
+                        (on, mark),
+                        (host, ink),
+                        upper,
+                        anchors.get(&mark).copied(),
+                        &group,
+                    );
+                    anchors.entry(mark).or_insert(position.anchor);
+                    rules.push(position);
                 }
             }
         }
@@ -344,18 +364,15 @@ fn check_group(
     tolerance: f64,
 ) -> Check<()> {
     let text: String = group.iter().map(|(c, _)| c).collect();
-    let codes = group
-        .iter()
-        .map(|(c, _)| format!("U+{:04X}", *c as u32))
-        .collect::<Vec<_>>()
-        .join(" ");
+    let codes = || group_codes(group);
     let mut input = rustybuzz::UnicodeBuffer::new();
     input.push_str(&text);
     input.guess_segment_properties();
     let shaped = rustybuzz::shape(face, &[], input);
     if shaped.len() != group.len() {
         return Err(format!(
-            "attachment {codes} is not a direct stack. Check for a precomposed shortcut or substitution"
+            "attachment {} is not a direct stack. Check for a precomposed shortcut or substitution",
+            codes()
         ));
     }
     let advance = i32::from(drawings[&group[0].0].width);
@@ -375,31 +392,53 @@ fn check_group(
             || pos.x_advance != if i == 0 { advance } else { 0 }
         {
             return Err(format!(
-                "attachment {codes} did not reach its declared position. Check mark order and precomposed forms"
+                "attachment {} did not reach its declared position. Check mark order and precomposed forms",
+                codes()
             ));
         }
         placed.push((c, origin));
         x += pos.x_advance;
-        if i == 0 {
-            continue;
-        }
+    }
+    check_ink(design, drawings, &placed)
+}
+
+fn group_codes(group: &[(char, Vec2)]) -> String {
+    group
+        .iter()
+        .map(|(c, _)| format!("U+{:04X}", *c as u32))
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn check_ink(
+    design: &Design,
+    drawings: &BTreeMap<char, Drawing>,
+    placed: &[(char, Vec2)],
+) -> Check<()> {
+    let advance = f64::from(drawings[&placed[0].0].width);
+    for (i, &(c, origin)) in placed.iter().enumerate().skip(1) {
         for path in &drawings[&c].paths {
             let ink = path.bounding_box() + origin;
             if ink.x0 < 0.
-                || ink.x1 > f64::from(advance)
+                || ink.x1 > advance
                 || ink.y0 < f64::from(design.descent())
                 || ink.y1 > f64::from(design.ascent)
             {
                 return Err(format!(
-                    "attachment {codes} leaves the advance or line at x={:.1}..{:.1}, y={:.1}..{:.1}. Move its seat or revise the mark",
-                    ink.x0, ink.x1, ink.y0, ink.y1
+                    "attachment {} leaves the advance or line at x={:.1}..{:.1}, y={:.1}..{:.1}. Move its seat or revise the mark",
+                    group_codes(placed),
+                    ink.x0,
+                    ink.x1,
+                    ink.y0,
+                    ink.y1
                 ));
             }
         }
         for &(other, previous) in &placed[..i] {
             if !spacing::detached(&drawings[&other], &drawings[&c], origin - previous) {
                 return Err(format!(
-                    "attachment {codes} touches or overlaps U+{:04X}. Move the seat on its host",
+                    "attachment {} touches or overlaps U+{:04X}. Move the seat on its host",
+                    group_codes(placed),
                     other as u32
                 ));
             }

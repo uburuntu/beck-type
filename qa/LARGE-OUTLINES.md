@@ -76,6 +76,15 @@ needs a position on e. Exercise the actual cluster. A suppressed
 suggestion cannot count as a repair. Report all unresolved combinations,
 including geometry failures, and keep valid suggestions available.
 
+The [CLI control](../crates/glyphry-cli/tests/sketch.rs) now identifies ê
+and dot below even when HarfBuzz composes the later circumflex across the
+dot. With kerning enabled, the default roof for e is blocked because e
+plus circumflex maps to ê in isolation. A tilde on a tall t would reach
+838 units on an 825-unit line and is also blocked. The other suggestions
+pass proposal checks and apply. Two spellings of the dot-below name still
+need review after approval because the typed and decomposed forms produce
+different glyph sequences.
+
 In an isolated [serializer](../crates/glyphry/src/outline/serialize.py)
 probe with synthetic rectangles, FontTools 4.61.1 and HarfBuzz 10.2.0,
 mapping ệ alone left its decomposed spelling as ê plus a misplaced dot.

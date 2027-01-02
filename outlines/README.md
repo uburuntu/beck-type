@@ -470,8 +470,11 @@ separately. The inventory reveals characters from your text.
 
 To add placements while keeping earlier decisions, use a group recipe.
 Copy the `draft` object from the report and adjust the starting gap of
-35 units. It includes only unassigned pairs where ink bounds overlap
-vertically or miss horizontally. A valid recipe still needs to pass
+35 units. It suggests seats when unassigned pairs overlap vertically or
+miss horizontally. A pair with a `blocked` reason needs a separate
+decision. For example, review the complete spelling when an isolated pair
+already composes, or choose a different placement when the suggested seat
+would extend past the line. The remaining draft still needs to pass
 `glyphry attach type positions.json`. This checks actual shapes, line
 height, fit and supported stacks. Add the same `--review art.json` to
 both commands to include pending drawings.

@@ -903,6 +903,76 @@ fn extend_mark_groups_retains_a_hand_anchor_and_rejects_precomposed_shortcuts() 
 }
 
 #[test]
+fn accent_inventory_keeps_valid_seats_when_a_stacked_name_has_an_unusable_suggestion() {
+    let root = project();
+    let dir = root.path();
+    let master = sheet(
+        r#"<g data-chars="e" data-width="480"><rect x="70" y="400" width="300" height="280"/></g>
+        <g data-chars="ê" data-width="480"><rect x="70" y="400" width="300" height="280"/>
+            <path d="M140 370L220 300L300 370L265 370L220 337L180 370Z"/></g>
+        <g data-chars="t" data-width="480"><rect x="70" y="-45" width="300" height="650"/></g>
+        <g data-chars="&#x302;" data-width="260"><path d="M65 370L145 300L225 370L190 370L145 337L105 370Z"/></g>
+        <g data-chars="&#x303;" data-width="260"><path d="M75 500L128 476L163 497L210 472V503L162 526L125 506L75 530Z"/></g>
+        <g data-chars="&#x323;" data-width="260"><rect x="120" y="460" width="50" height="44"/></g>"#,
+    );
+    fs::write(dir.join("page.svg"), master).unwrap();
+    let art = check(dir, &["propose", "face", "--sheet", "page.svg"], 0);
+    fs::write(dir.join("art"), art.to_string()).unwrap();
+    check(dir, &["apply", "face", "art"], 0);
+    fs::write(dir.join("pairs"), r#"{"ee":-9,"eê":-5}"#).unwrap();
+    let kern = check(dir, &["kern", "face", "pairs"], 0);
+    fs::write(dir.join("kern"), kern.to_string()).unwrap();
+    fs::write(
+        dir.join("names"),
+        json!(["eễe", "eệe", "eê\u{323}e", "et\u{303}e"]).to_string(),
+    )
+    .unwrap();
+    let args = ["attach", "face", "--samples", "names"];
+    let unkerned = check(dir, &args, 0);
+    let staged = [&args[..], &["--review", "kern"]].concat();
+    let before = check(dir, &staged, 0);
+    for report in [&unkerned, &before] {
+        assert_eq!(report["incomplete"], json!([]));
+        assert_eq!(report["unchecked_marks"], json!([]));
+        assert_eq!(report["different_layout"], json!([2, 3]));
+        let pairs = report["pairs"].as_array().unwrap();
+        let dot = pairs
+            .iter()
+            .find(|p| p["on"] == "ê" && p["mark"] == "\u{323}")
+            .unwrap();
+        assert_eq!(dot["labels"], json!([2, 3]));
+    }
+    let pairs = before["pairs"].as_array().unwrap();
+    let blocked = |on, mark| {
+        pairs
+            .iter()
+            .find(|p| p["on"] == on && p["mark"] == mark)
+            .unwrap()["blocked"]
+            .as_str()
+            .unwrap()
+    };
+    assert!(blocked("e", "\u{302}").contains("mapped U+00EA"));
+    assert!(blocked("t", "\u{303}").contains("leaves the advance or line"));
+    fs::write(dir.join("draft"), before["draft"].to_string()).unwrap();
+    let approval = check(dir, &["attach", "face", "draft", "--review", "kern"], 0);
+    fs::write(dir.join("edit"), approval.to_string()).unwrap();
+    check(dir, &["apply", "face", "edit"], 0);
+    let after = check(dir, &args, 0);
+    assert_eq!(after["different_layout"], before["different_layout"]);
+    assert_eq!(after["review_marks"], json!([4]));
+    assert_eq!(after["unchecked_marks"], json!([2, 3]));
+    assert_eq!(
+        after["pairs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|p| p["seated"] == true)
+            .count(),
+        2
+    );
+}
+
+#[test]
 fn compose_a_mixed_spelling_only_by_explicit_canonical_pair() {
     let root = project();
     let dir = root.path();
