@@ -41,6 +41,12 @@ Start with straight and round letters such as `H O n o` and `Н О п о`. Compa
 
 Compare identical outlines with initial spacing, proposed spacing and a manually tuned control. A useful pilot signal is two of three independent designers preferring the proposal over the initial spacing on each face. Report how it fares against the manual control too. If it loses, isolate a repeatable cause before adding more rules. Reopen the preferred version, revise a shared detail and verify the protected exception and digit widths.
 
+The [three rotated agent reviews](../outlines/sorrel/#three-rotated-reviews)
+gave full optical spacing no word majorities on Sorrel and two on Cotyl.
+Each face drew 39 ties in 72 decisions. The initial pilot signal was
+not met. Test the artist’s decisions on unseen pairs separately from
+the question of what another reader prefers.
+
 ## Reading sheets
 
 ```sh

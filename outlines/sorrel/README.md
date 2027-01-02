@@ -45,8 +45,8 @@ labels retained placement. These include labels already seen during design.
 The artist enlarged the interior of the zero after seeing just two strongly
 covered pixels in one 17 px render. The redraw reached three in all four
 horizontal phases. The creator reported that the best overlap between З and
-3 fell from 89.6% to 65.2% after redrawing the numeral. Reader recognition
-remains untested.
+3 fell from 89.6% to 65.2% after redrawing the numeral. The [rotated readings](#three-rotated-reviews) below
+still found confusion between the two characters.
 
 The creator declined the proposed 24-unit opening of oo and 165-unit
 tightening of Гр. They kept oo, chose −122 for Гр after seeing Груша, and
@@ -119,7 +119,7 @@ matched both by hand. The restrained fit left Гр alone and chose −67 for
 both capital pairs. It did worse on the wide gaps here than in Selvedge.
 The designer’s settings are closer to no kerning than to any automatic
 method. Open en.html and ru.html at 17 px for blinded comparisons before
-looking at the key. Preferences are still open.
+looking at the key. See the [rotated reviews](#three-rotated-reviews) for a subset.
 
 All automatic versions left a 25.68-unit gap in _j. The tuning also
 excludes unseen lowercase to uppercase pairs. Twenty-nine of those fell
@@ -215,14 +215,55 @@ These rotate the fonts, keeping strings fixed so each face sees each
 challenge. Blindness here means withholding identities, prior reviews
 and keys. Similar agents can share perceptual biases.
 
-The first agent chose Kovrik in all six comparisons, citing darkness,
-roundness, the foot on l and line breaks. Sorrel stranded 18 at the end
-of a line. All three left “serving” alone in one passage. The reader
-missed all three strings mixing З and 3, including the revised Sorrel
-digit. All 24 other readings matched. Of 48 word comparisons 34 tied.
-The middle column received 11 of the 14 outright choices. Check the
-rotations before drawing conclusions. A human reading and actual use
-remain open.
+### Three rotated reviews
+
+Three fresh agents saw only the seven images at original size. They knew
+which rows used Cyrillic. Each transcribed the first image before seeing
+the passages or spacing sheets. They used Chromium 151.0.7922.34 images
+with seed 1741 and rotations 0, 1 and 2. All three selected Kovrik on
+**all six passages** over Sorrel and Noto Sans. They cited warmth,
+stroke weight, the foot on l and breaks around quantities. Sorrel left
+18 at the end of a line. All three faces stranded “serving” in one
+passage. These are six comparisons repeated across three sessions.
+They do not establish a preference for a particular toolchain.
+
+| Rotation | Literal matches | Missed face on З vs 3 | A / B / C choices across 48 words | Ties |
+|---|---:|---|---|---:|
+| 0 | 24 / 27 | All three | 0 / 11 / 3 | 34 |
+| 1 | 25 / 27 | Kovrik, Sorrel | 6 / 12 / 4 | 26 |
+| 2 | 25 / 27 | Kovrik, Noto Sans | 15 / 11 / 4 | 18 |
+
+Seven of the nine strings mixing З and 3 failed. All 72 other readings
+matched. The modified Sorrel numeral has a flat top and a diagonal, and
+the overlap score improved. Neither observation predicts recognition.
+Test new spellings with context and record what the reader actually sees.
+
+| Spacing at use size | Plain | Hand | Optical | Ties |
+|---|---:|---:|---:|---:|
+| Sorrel English, 17 px | 3 | 10 | 2 | 21 |
+| Sorrel Russian, 17 px | 4 | 11 | 3 | 18 |
+| Cotyl English, 22 px | 4 | 7 | 4 | 21 |
+| Cotyl Russian, 22 px | 6 | 5 | 7 | 18 |
+
+Each row above combines three decisions on each of twelve words.
+Counting each word once, at least two readers agreed on seven hand
+settings in Sorrel, one plain, no optical and thirteen ties. Three
+words split three ways. In Cotyl, two hand and two optical settings
+won a majority, fifteen tied and five split. The middle column got
+34 of 66 outright choices. The scorer compares all three pairs of
+treatments at each fixed column across rotations. Of 432 such checks
+only one was pixel identical, Hand and Optical on Visor in column B.
+A visible pixel change can still be too slight to favor a setting.
+
+All three chose the hand setting of Turnips. Its advance changes by
+−59 units from plain, compared with −107 for optical. In Клюква
+the artist added 34 units, optical added 140 and two readers favored
+the artist. In Cotyl two preferred the tighter optical Кувшинка.
+Keep optical fitting optional. Try calibrating how much to open and
+tighten from a creator’s own examples and check unrelated pairs.
+
+These are agent impressions from the same model family. Human reading,
+native review, physical phones and continued use remain open.
 
 ## Enlarge the half
 
