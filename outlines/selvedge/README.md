@@ -189,3 +189,32 @@ separate check with pdffonts found all four static cuts embedded, with
 no fallback fonts. Rendering with pdftoppm confirmed the captions and
 figures. Desktop editing, physical printing, professional review and
 adoption are separate questions.
+
+## Print the cards in Inkscape
+
+Use the revised project folder with Baseline and Reopened from the
+[catalogue trial](#read-a-woven-specimen). This separate Linux check
+needs Inkscape, Fontconfig, Pillow, Playwright Chromium and Poppler.
+
+```sh
+python3 -B outlines/selvedge/cards.py "$revised/Cards.svg"
+python3 -B outlines/selvedge/desktop.py "$revised"
+```
+
+[Cards.svg generation](cards.py) uses the catalogue's actual warp, weft
+and repeat to draw the upper band of each of six bilingual A4 sheet
+labels. The 48 live text elements remain editable with the four returned
+static cuts available. [Printing](desktop.py) uses private font directories
+for earlier static, returned static, returned variable and combined cuts.
+Return/Cards.pdf is the static result. No system font installation is needed.
+
+Inkscape 1.4 with Cairo 1.18.4 embedded all four static cuts. Poppler
+recovered all 119 words and symbols in each export. At 2,970 px page
+height, the revised static ink changed in all 16 words containing E, F,
+Е or Ё and nowhere outside their boxes. The horizontal edges of the word
+boxes were identical. The variable-only run used Cairo subset names
+for the three heavier settings and shifted some word edges by up to
+0.0038 pt. With both sets present, this installation chose the statics.
+Use one set at a time in production. This tests one Linux print pipeline.
+It leaves physical printing, other desktops and independent professional
+review open.
