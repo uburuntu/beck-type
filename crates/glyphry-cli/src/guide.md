@@ -1383,8 +1383,13 @@ Draw corresponding contours in the same order with the same start points
 and commands. Use filled lines and quadratics for control over point count.
 A changed stroke expansion can break correspondence. The exporter
 can reconcile a missing closing line, exactly collinear extra line points
-and a unique cyclic match of the command pattern. It changes only staged
-outlines when command lists disagree. Review alignment in report.json.
+and a unique cyclic match of the command pattern. On matching command
+lists, a polygon can still twist between the endpoints. For rings of
+3 to 256 edges the SDK also compares travel of corresponding points.
+It changes the staged start only with at least four times less RMS travel
+and a margin of more than two over the next choice. Check point_travel
+entries in alignment, especially if a rotation is intentional. It never
+changes the SVGs. Review the intermediate shapes in the masters proof.
 Contour numbers start at one. second_start_offset counts edges after
 simplification. removed_collinear lists removals in both masters. There
 is no endpoint approximation or automatic contour reordering.

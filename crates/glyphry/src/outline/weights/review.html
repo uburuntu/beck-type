@@ -153,6 +153,7 @@ function redraw(){
     const steps=r.second_start_offset;
     const changes=[];
     if(steps)changes.push('second start moved by '+steps+' steps');
+    if(r.reason==='point_travel')changes.push('same commands, much shorter point travel');
     if(l||h)changes.push('redundant line points removed ('+l+' first, '+h+' second)');
     return 'Contour '+r.contour+' · '+(changes.join(' · ')||'closing edges matched')+'.';
   }).join(' ')||'Commands match. Review the intermediate shape.';

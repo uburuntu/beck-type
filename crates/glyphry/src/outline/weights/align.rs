@@ -1,5 +1,5 @@
 //! Reconcile harmless differences in the representation of a closed ring.
-//! Work on staged drawings only. A matching pair is always left alone.
+//! Work on staged drawings only. The endpoints stay fixed.
 //! Do not reverse, approximate, reorder contours or add interpolated points.
 use super::{BTreeMap, Drawing, Value, json};
 use crate::outline::geometry::{Pen, outline};
@@ -46,6 +46,47 @@ fn close(mut ops: Pen) -> Pen {
     ops
 }
 
+// Even identical command lists can pair the wrong corners of two
+// polygons. Compare corresponding endpoints AND controls. Require a
+// fourfold reduction in RMS point travel from the original start and
+// a twofold margin over the runner-up. Leave weak evidence alone.
+fn geometric_start(left: &Pen, right: &Pen) -> Option<usize> {
+    if left == right || left.len() != right.len() || !(3..=256).contains(&left.len()) {
+        return None;
+    }
+    let cost = |shift: usize| {
+        let mut total = 0_u64;
+        for (i, a) in left.iter().enumerate() {
+            let b = &right[(i + shift) % right.len()];
+            if a.len() != b.len() {
+                return None;
+            }
+            for (x, y) in a.iter().zip(b) {
+                for k in 0..2 {
+                    total += u64::from(x[k].abs_diff(y[k])).pow(2);
+                }
+            }
+        }
+        Some(total)
+    };
+    let first = cost(0)?;
+    if first == 0 {
+        return None;
+    }
+    let mut best = (first, 0);
+    let mut second = u64::MAX;
+    for shift in 1..left.len() {
+        let Some(travel) = cost(shift) else { continue };
+        if travel < best.0 {
+            second = best.0;
+            best = (travel, shift);
+        } else {
+            second = second.min(travel);
+        }
+    }
+    (best.1 != 0 && best.0 * 16 <= first && best.0 * 4 < second).then_some(best.1)
+}
+
 fn reconcile(a: &Pen, b: &Pen) -> Option<(Pen, Pen, usize, [usize; 2])> {
     if a.iter().map(Vec::len).eq(b.iter().map(Vec::len)) {
         return None;
@@ -84,6 +125,7 @@ fn reconcile(a: &Pen, b: &Pen) -> Option<(Pen, Pen, usize, [usize; 2])> {
 pub(super) fn drawings(
     first: &mut BTreeMap<char, Drawing>,
     second: &mut BTreeMap<char, Drawing>,
+    geometric: bool,
 ) -> Vec<Value> {
     let mut decisions = Vec::new();
     for (ch, a) in first {
@@ -94,13 +136,29 @@ pub(super) fn drawings(
             continue;
         }
         for (i, (left, right)) in a.contours.iter_mut().zip(&mut b.contours).enumerate() {
-            if let Some((l, r, offset, removed)) = reconcile(left, right) {
+            let mut alignment = reconcile(left, right);
+            let mut point_travel = false;
+            if geometric
+                && alignment.is_none()
+                && left.iter().map(Vec::len).eq(right.iter().map(Vec::len))
+                && let (l, mut r) = (edges(left), edges(right))
+                && let Some(shift) = geometric_start(&l, &r)
+            {
+                r.rotate_left(shift);
+                alignment = Some((close(l), close(r), shift, [0, 0]));
+                point_travel = true;
+            }
+            if let Some((l, r, offset, removed)) = alignment {
                 *left = l;
                 *right = r;
                 a.paths[i] = outline(left);
                 b.paths[i] = outline(right);
-                decisions.push(json!({"character":ch,"contour":i+1,
-                    "second_start_offset":offset,"removed_collinear":removed}));
+                let mut item = json!({"character":ch,"contour":i+1,
+                    "second_start_offset":offset,"removed_collinear":removed});
+                if point_travel {
+                    item["reason"] = json!("point_travel");
+                }
+                decisions.push(item);
             }
         }
     }
@@ -137,6 +195,25 @@ mod tests {
         assert!(reconcile(&a, &a).is_none());
         assert!(!flat([0, 0], [1, 0], [0, 0]));
     }
+    #[test]
+    fn check_corner_travel_even_when_every_command_is_a_line() {
+        let ring = |points: &[[i16; 2]]| points.iter().map(|p| vec![*p]).collect::<Pen>();
+        let a = ring(&[[0, 0], [100, 0], [100, 100], [0, 100]]);
+        let b = ring(&[[108, 100], [-8, 100], [-8, 0], [108, 0]]);
+        assert_eq!(geometric_start(&a, &b), Some(2));
+        assert_eq!(geometric_start(&a, &a), None);
+        // A rotated diamond is equidistant from two possible starts.
+        let diamond = ring(&[[100, 50], [50, 100], [0, 50], [50, 0]]);
+        assert_eq!(geometric_start(&a, &diamond), None);
+        // A smaller movement at the cost of a much larger translation
+        // does not justify changing an artist's point correspondence.
+        let moved = ring(&[[200, 200], [100, 200], [100, 100], [200, 100]]);
+        assert_eq!(geometric_start(&a, &moved), None);
+        let mut mismatch = b;
+        mismatch[1].insert(0, [0, 20]);
+        assert_eq!(geometric_start(&a, &mismatch), None);
+    }
+
     #[test]
     fn refuse_a_guess_between_equal_command_patterns() {
         let a = vec![

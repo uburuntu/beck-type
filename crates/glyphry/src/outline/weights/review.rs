@@ -39,7 +39,7 @@ pub fn sheets(
     let page = source.design.page;
     let mut a = load(page, first, cutout).map_err(|e| format!("first sheet: {e}"))?;
     let mut b = load(page, second, cutout).map_err(|e| format!("second sheet: {e}"))?;
-    let alignment = align::drawings(&mut a, &mut b);
+    let alignment = align::drawings(&mut a, &mut b, true);
     let issue = (a.len() == b.len()
         && a.iter()
             .all(|(c, d)| b.get(c).is_some_and(|other| d.paths == other.paths)))
@@ -54,7 +54,7 @@ pub fn sheets(
 pub fn projects(first: &Path, second: &Path, html: bool) -> Check<Review> {
     let mut a = Master::load(first).map_err(|e| format!("first project: {e}"))?;
     let mut b = Master::load(second).map_err(|e| format!("second project: {e}"))?;
-    let alignment = align::drawings(&mut a.art, &mut b.art);
+    let alignment = align::drawings(&mut a.art, &mut b.art, true);
     let reason = compatible(&a, &b, false, super::WEIGHT).err();
     let mut inputs =
         json!({"scope":"projects","source_sha256":[a.src.fingerprint,b.src.fingerprint]});

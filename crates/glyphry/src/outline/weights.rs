@@ -30,17 +30,17 @@ const SIZES: [(u16, &str); 4] = [
 const SIZE_TEST: [u16; 7] = [12, 24, 27, 42, 48, 57, 72];
 
 #[derive(Clone, Copy)]
-struct Range {
+pub(super) struct Range {
     tag: [u8; 4],
     cuts: [(u16, &'static str); 4],
     test: [u16; 7],
 }
-const WEIGHT: Range = Range {
+pub(super) const WEIGHT: Range = Range {
     tag: *b"wght",
     cuts: CUTS,
     test: TEST,
 };
-const OPTICAL: Range = Range {
+pub(super) const OPTICAL: Range = Range {
     tag: *b"opsz",
     cuts: SIZES,
     test: SIZE_TEST,
@@ -219,7 +219,7 @@ pub fn export(
     samples: Option<&[u8]>,
     tnum: bool,
 ) -> Check<Value> {
-    interpolate(regular, bold, dest, samples, tnum, WEIGHT)
+    interpolate(regular, bold, dest, samples, tnum, WEIGHT, true)
 }
 
 /// Build a continuous optical size axis and four fixed optical sizes.
@@ -231,22 +231,23 @@ pub fn sizes(
     samples: Option<&[u8]>,
     tnum: bool,
 ) -> Check<Value> {
-    interpolate(text, display, dest, samples, tnum, OPTICAL)
+    interpolate(text, display, dest, samples, tnum, OPTICAL, true)
 }
 
-fn interpolate(
+pub(super) fn interpolate(
     start: &Path,
     end: &Path,
     dest: &Path,
     samples: Option<&[u8]>,
     tnum: bool,
     range: Range,
+    geometric: bool,
 ) -> Check<Value> {
     let (first, last) = (range.cuts[0].1, range.cuts[3].1);
     let axis = std::str::from_utf8(&range.tag).unwrap();
     let mut a = Master::load(start).map_err(|e| format!("{first}: {e}"))?;
     let mut b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
-    let alignment = align::drawings(&mut a.art, &mut b.art);
+    let alignment = align::drawings(&mut a.art, &mut b.art, geometric);
     compatible(&a, &b, tnum, range)?;
     let zeros = stage_pairs(&mut a, &mut b);
     let labels = proof::labels(&a, samples)?;

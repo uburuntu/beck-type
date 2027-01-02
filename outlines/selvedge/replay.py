@@ -8,6 +8,7 @@ from pathlib import Path
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from fontTools.varLib.interpolatable import test as correspondence
 
 HERE = Path(__file__).resolve().parent
 STYLES = ("Regular", "Bold")
@@ -132,6 +133,31 @@ def adjustment(font, text):
     )
 
 
+def multiplication(root, cuts, report):
+    # Twelve lines on both sides. FontTools independently catches the
+    # mismatch on the submitted projects and clears the staged family.
+    with (
+        TTFont(root / "Regular/Selvedge.ttf") as a,
+        TTFont(root / "Bold/Selvedge.ttf") as b,
+    ):
+        key = a.getBestCmap()[ord("×")]
+        (issue,) = correspondence(
+            [a.getGlyphSet(), b.getGlyphSet()], glyphs=[key], names=STYLES
+        )[key]
+        assert issue["type"] == "wrong_start_point" and not issue["reversed"]
+        assert issue["value_2"] == 2
+    changes = [
+        row for row in report["alignment"] if row.get("reason") == "point_travel"
+    ]
+    assert [(r["character"], r["second_start_offset"]) for r in changes] == [("×", 2)]
+    with TTFont(cuts / "Regular.ttf") as a, TTFont(cuts / "Bold.ttf") as b:
+        assert not correspondence([a.getGlyphSet(), b.getGlyphSet()], names=STYLES)
+    for style in ("Regular", "Medium", "Semibold", "Bold"):
+        with TTFont(cuts / f"{style}.ttf") as f:
+            xs, ys = zip(*f["glyf"][key].coordinates, strict=True)
+            assert max(xs) - min(xs) >= 480 and max(ys) - min(ys) >= 480
+
+
 def validate(root):
     regular, bold = [root / style for style in STYLES]
     report = run("masters", regular, bold, "--proof", root / "masters.html")
@@ -146,6 +172,7 @@ def validate(root):
     family = run("weights", regular, bold, cuts, "--samples", SAMPLES)
     assert family["pairs"] == 733 and family["implicit_zero_pairs"] == zeros
     assert family["alignment"] == report["alignment"]
+    multiplication(root, cuts, report)
     with TTFont(cuts / "Variable.ttf") as vf:
         letters = [chr(k) for k in vf.getBestCmap() if not chr(k).isspace()]
     tests = ["".join(p) for p in product(letters, repeat=2)]

@@ -22,11 +22,12 @@ impl Axis {
             Self::OpticalSize => ["Text", "Display"],
         }
     }
-    fn build(self, a: &Path, b: &Path, target: &Path, tnum: bool) -> Check<Value> {
-        match self {
-            Self::Weight => weights::export(a, b, target, None, tnum),
-            Self::OpticalSize => weights::sizes(a, b, target, None, tnum),
-        }
+    fn build(self, a: &Path, b: &Path, target: &Path, tnum: bool, geometric: bool) -> Check<Value> {
+        let range = match self {
+            Self::Weight => weights::WEIGHT,
+            Self::OpticalSize => weights::OPTICAL,
+        };
+        weights::interpolate(a, b, target, None, tnum, range, geometric)
     }
 }
 
@@ -38,6 +39,10 @@ pub(super) struct Pair {
     format: String,
     axis: Axis,
     tnum: bool,
+    // Older kits used command order even if the corners corresponded
+    // poorly. Always reproduce their saved fonts and original JSON.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    match_positions: bool,
     masters: [Archive; 2],
     #[serde(deserialize_with = "files")]
     sha256: BTreeMap<String, String>,
@@ -106,7 +111,7 @@ pub fn pack_family(
     let (b, y) = take(end, last)?;
     let tmp = tempfile::tempdir().map_err(|_| "cannot stage family preview")?;
     let cuts = tmp.path().join("Cuts");
-    let build = axis.build(start, end, &cuts, tnum)?;
+    let build = axis.build(start, end, &cuts, tnum, true)?;
     for (name, item) in [(first, &a), (last, &b)] {
         let key = format!("{}_sha256", name.to_lowercase());
         if build[key] != item.source_sha256 {
@@ -117,6 +122,9 @@ pub fn pack_family(
         format: FAMILY.into(),
         axis,
         tnum,
+        match_positions: build["alignment"]
+            .as_array()
+            .is_some_and(|items| items.iter().any(|row| row["reason"] == "point_travel")),
         masters: [a, b],
         sha256: serde_json::from_value(build["sha256"].clone()).unwrap(),
     };
@@ -157,7 +165,7 @@ pub(super) fn restore(
             restore::single(b, None, &end, activate).map_err(|e| format!("{last}: {e}"))?,
         ];
         let cuts = stage.join("Cuts");
-        let build = axis.build(&start, &end, &cuts, pair.tnum)?;
+        let build = axis.build(&start, &end, &cuts, pair.tnum, pair.match_positions)?;
         if build["sha256"] != json!(pair.sha256) {
             return Err(
                 "the rebuilt family differs from the handoff. Check the original compiler versions"

@@ -138,3 +138,25 @@ all 148 mappings before editing, four tip positions after rounding,
 208 protected labels and 21,904 ordered pairs in HarfBuzz. The rebuilt
 font uses two GPOS lookups where the original uses one. The positions
 still agree. This test does not require identical binary packaging.
+
+## Catch a rotating sign
+
+The first textile table displayed a small dark knot between the thread
+counts. At the endpoints × had 12 straight edges in the same order.
+The first corner in Regular belonged two steps later in Bold. At 550
+every contour remained valid but the crossing almost disappeared.
+[FontTools interpolatable](replay.py) independently finds the same
+two-point offset in the submitted drawings.
+
+For rings of 3 to 256 matching commands the [staging step](../../crates/glyphry/src/outline/weights/align.rs)
+also tests cyclic shifts against the squared travel of endpoints and
+controls. The chosen shift brings average squared travel down to at most
+one sixteenth of the starting value and below one quarter of the next
+choice. The proof marks these changes. Check intentional rotation by eye.
+Only × moved in this trial. Stave and Drowse had no new alignments.
+
+The submitted projects keep the original starts. FontTools finds no
+correspondence issues in the staged cuts. The multiplication sign spans at
+least 480 units in both dimensions in all four static fonts. The old
+family handoffs still reproduce their saved cuts with the original
+command-based staging. Repack their projects to get the corrected cuts.

@@ -860,6 +860,15 @@ fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handof
     square("one", "M50 50H590V650H50Z");
     fail("A U+0041");
     square("two", "M590 650H50V50H590Z");
+    // A different start on exactly the same square isn't a second design.
+    fail("different Regular");
+    let equal = check(root, &["masters", "one", "two"], 1);
+    assert_eq!(equal["alignment"][0]["reason"], "point_travel");
+    assert_eq!(equal["alignment"][0]["second_start_offset"], 2);
+    // When location changes substantially, refuse to guess. Pairing
+    // opposite corners collapses an otherwise valid shape at the midpoint.
+    square("one", "M50 200H250V400H50Z");
+    square("two", "M550 400H350V200H550Z");
     fail("wght 550");
     let matched = check(
         root,
@@ -877,6 +886,7 @@ fn family_diagnoses_incompatible_masters_and_degenerate_inbetweens_before_handof
     assert!(!bad_sizes.status.success());
     assert!(String::from_utf8_lossy(&bad_sizes.stderr).contains("opsz 42"));
     assert!(!root.join("sizes").exists());
+    square("one", "M50 50H590V650H50Z");
     square("two", "M10 50H630V650H10Z");
     let sizes = check(root, &["sizes", "one", "two", "sizes"], 0);
     assert_eq!(sizes["axis"], "opsz");
