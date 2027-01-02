@@ -160,6 +160,15 @@ The standalone report flags potential clipping using glyph boxes.
 The browser and FreeType checks inspect real pixels independently.
 Use a single literal label with `glyphry inspect` to see each position.
 
+Add `--proof spelling.html` for the private inspector. Filter by
+**Mark position**. Click a highlighted mark to read its vertical gap,
+horizontal overlap and centre offset from the base or previous mark.
+Choose **Whole line** to see the neighbours. Compare the input with
+NFC and NFD at reading size. The upper view uses only the inspected
+outlines. In the lower view, the [browser check](spelling.py) verifies
+Crema on both spellings of ἄνθρωπος and another face for an unsupported
+@ control. The HTML includes the entire font and supplied labels.
+
 ## Catch a misplaced acute
 
 The previous 1,000 labels passed. In **ἄ** the acute nevertheless sat

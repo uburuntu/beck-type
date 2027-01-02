@@ -592,3 +592,36 @@ fn score_numbered_png_readings_without_copy_in_the_report() {
         assert!(!v.to_string().contains("Зоя"));
     }
 }
+
+#[test]
+fn spellings_keep_the_same_report_with_a_private_proof() {
+    let dir = tempfile::tempdir().unwrap();
+    let labels = dir.path().join("labels.json");
+    let proof = dir.path().join("read.html");
+    let font = concat!(env!("CARGO_MANIFEST_DIR"), "/../../vendor/inter/roman.ttf");
+    std::fs::write(&labels, r#"["PRIVATE </script><i>name","MỘC","é"]"#).unwrap();
+    let opts = [
+        "inspect",
+        font,
+        "--samples",
+        labels.to_str().unwrap(),
+        "--axis",
+        "wght=533",
+        "--language",
+        "vi",
+    ];
+    let plain = run(&opts);
+    let full = [opts.as_slice(), &["--proof", proof.to_str().unwrap()]].concat();
+    let output = run(&full);
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(output.stdout, plain.stdout);
+    let value: serde_json::Value = serde_json::from_slice(&output.stdout).unwrap();
+    assert_eq!(value["axes"]["wght"]["value"], 533.);
+    assert_eq!(value["checked"], 3);
+    assert!(!value.to_string().contains("PRIVATE"));
+    let html = std::fs::read_to_string(&proof).unwrap();
+    assert!(!html.contains("</script><i>name"));
+    assert!(html.contains("PRIVATE \\u003c/script>"));
+    assert!(!run(&full).status.success());
+    assert_eq!(std::fs::read_to_string(proof).unwrap(), html);
+}

@@ -1437,6 +1437,17 @@ simple mark warnings. A deliberate side-by-side accent can trigger one.
 Check the actual ink. A clean report cannot establish attachment or legibility.
 Try the same samples with --feature mark=0 or --feature mkmk=0.
 
+    glyphry inspect face.ttf --samples labels.json --language el --proof spelling.html
+
+The optional offline proof contains the complete font, labels and
+outlines. Keep it private. Filter by issue or find a label with #12.
+Choose a spelling and select a mark to see its bounds in context.
+Negative horizontal overlap means a horizontal gap. A negative vertical
+gap can indicate overlapping boxes or a misplaced mark. Use the slider
+to compare the spellings in your browser. That preview can substitute
+another font. The enlarged paths above use only the inspected file.
+For a large study split the set or omit --proof.
+
 The axes map gives the range, default and selected value in design units.
 Use --axis TAG=VALUE once per axis. Set opsz explicitly to compare with
 a fixed optical size. Choose four-byte tags from available_features with

@@ -55,7 +55,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
-  inspect FONT --samples FILE      Check input, NFC and NFD across a set of labels
+  inspect FONT --samples FILE [--proof NEW.html]  Check input, NFC and NFD across a set of labels
   sketch DIR [--review PATCH.json] --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--strict]
   sketch DIR ART.svg --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--strict]
   sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
@@ -1028,12 +1028,34 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Ok(json!(glyphry::label::paths(&read(font)?, text, options)?))
         }
         ["inspect", font, "--samples", file, flags @ ..] => {
-            let options = label_options(flags)?;
-            Ok(json!(glyphry::label::batch::inspect(
-                &read(font)?,
-                &sample_bytes(file)?,
-                options
-            )?))
+            let (settings, extra) = flags.as_chunks::<2>();
+            if !extra.is_empty() {
+                return Err("invalid_arguments".into());
+            }
+            let mut proof = None;
+            let mut layout = Vec::new();
+            for &[key, value] in settings {
+                if key == "--proof" {
+                    if proof.is_some() || !value.ends_with(".html") || value.starts_with("--") {
+                        return Err("choose one new HTML proof".into());
+                    }
+                    proof = Some(Path::new(value));
+                } else {
+                    layout.extend([key, value]);
+                }
+            }
+            let options = label_options(&layout)?;
+            let font = read(font)?;
+            let data = sample_bytes(file)?;
+            if let Some(dest) = proof {
+                let (report, html) = glyphry::label::batch::proof(&font, &data, options)?;
+                sketch::save(dest, html.as_bytes(), false)?;
+                Ok(json!(report))
+            } else {
+                Ok(json!(glyphry::label::batch::inspect(
+                    &font, &data, options
+                )?))
+            }
         }
         ["inspect", font, text, flags @ ..] => {
             let options = label_options(flags)?;

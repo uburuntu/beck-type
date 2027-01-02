@@ -304,6 +304,8 @@ jobs:
         run: python3 -B outlines/editions/languages/study.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/cards"
       - name: Reopen the extended font and read another thousand labels with mark stacks
         run: python3 -B outlines/editions/languages/second.py "$RUNNER_TEMP/cards" "$RUNNER_TEMP/second"
+      - name: Inspect each spelling offline and verify the browser font and fallback
+        run: python3 -B outlines/editions/languages/spelling.py "$RUNNER_TEMP/second"
       - name: Catch misplaced Greek accents even when all the glyphs shape
         run: python3 -B outlines/editions/languages/scan.py "$RUNNER_TEMP/second" "$RUNNER_TEMP/accent-check"
       - name: Interpolate Stave and reopen the Designspace in fontmake

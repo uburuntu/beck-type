@@ -1,10 +1,12 @@
 //! Review a private set of labels without stopping at the first missing
 //! glyph. Preserve the submitted spelling and check canonical alternatives.
 mod accents;
+mod page;
 use super::{
     Axis, Direction, Glyph, Instance, LineMetrics, MarkReview, Options, Report, sample_texts,
 };
 pub use accents::{Accent, Measurement, Rendering};
+pub use page::proof;
 use rustybuzz::Face;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -126,6 +128,7 @@ pub(super) fn forms(text: &str) -> Vec<(String, Vec<&'static str>)> {
 }
 
 fn review(
+    mut sheet: Option<&mut page::Sheet>,
     ink: &mut accents::Ink,
     instance: &Instance<'_, '_>,
     text: &str,
@@ -133,6 +136,9 @@ fn review(
     let mut group = Vec::new();
     for (spelling, names) in forms(text) {
         let report = instance.shape(&spelling)?;
+        if let Some(page) = sheet.as_deref_mut() {
+            page.push(instance.face(), &spelling, &report, group.is_empty())?;
+        }
         let accents = ink.inspect(instance.face(), &spelling, &report);
         group.push((names, report, accents));
     }
@@ -162,12 +168,21 @@ fn review(
 /// Never ask the system for a substitute. A direct mapping is optional
 /// when shaping can draw the supplied spelling in full.
 pub fn inspect(bytes: &[u8], samples: &[u8], options: Options<'_>) -> Result<Batch, String> {
+    collect(bytes, &crate::sfnt(bytes)?, samples, options, None)
+}
+
+fn collect(
+    bytes: &[u8],
+    data: &[u8],
+    samples: &[u8],
+    options: Options<'_>,
+    mut sheet: Option<&mut page::Sheet>,
+) -> Result<Batch, String> {
     let words = sample_texts(samples)?;
     if !(1..=4096).contains(&words.len()) {
         return Err("inspect needs 1 to 4096 labels".into());
     }
-    let data = crate::sfnt(bytes)?;
-    let mut face = Face::from_slice(&data, 0).ok_or("invalid sfnt font")?;
+    let mut face = Face::from_slice(data, 0).ok_or("invalid sfnt font")?;
     let instance = Instance::new(&mut face, bytes, options)?;
     let mut batch = Batch {
         sha256: instance.sha256.clone(),
@@ -193,8 +208,8 @@ pub fn inspect(bytes: &[u8], samples: &[u8], options: Options<'_>) -> Result<Bat
         if !(1..=256).contains(&text.chars().count()) {
             return Err(format!("sample {n} needs 1 to 256 characters"));
         }
-        let spellings =
-            review(&mut ink, &instance, text).map_err(|e| format!("sample {n}: {e}"))?;
+        let spellings = review(sheet.as_deref_mut(), &mut ink, &instance, text)
+            .map_err(|e| format!("sample {n}: {e}"))?;
         batch.spellings += spellings.len();
         if spellings
             .iter()

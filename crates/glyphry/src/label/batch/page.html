@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Glyphry · Spelling proof</title>
+<style>
+@font-face{font-family:Sample;src:url(data:font/ttf;base64,{{FONT}})}
+:root{--ink:#18322c;--green:#065b47;--muted:#576b67;--paper:#f6f5ed;--line:#d6dcd7;--lime:#d5f790;--teal:#037866;--warn:#ad390c;--soft:#eff4e9;--violet:#6343bd;--size:22px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.22;letter-spacing:-.025em}
+header{background:var(--ink);color:white}
+header>div,main,footer{width:min(1260px,100%);margin:auto;padding:0 30px}
+header>div,.row,.split{display:flex;gap:12px;align-items:center}
+header>div,.split{justify-content:space-between}
+header>div{min-height:72px}
+h1{font-size:20px}h1 span{color:var(--lime);margin-right:12px}
+#family{font-weight:600;font-size:16px;max-width:30vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#lang,.caps,.pill,.number{font:600 12px/1.5 ui-monospace,'Liberation Mono',monospace;letter-spacing:.045em}
+#lang,.caps{text-transform:uppercase}
+#lang{color:var(--lime)}
+main{display:grid;grid-template-columns:268px minmax(0,1fr);gap:18px;margin-top:24px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;min-width:0}
+aside{position:sticky;top:14px;padding:18px 12px 12px}
+h2{font-size:21px}h3{font-size:17px}
+.small,small,.caps{color:var(--muted);font-size:13px}
+button,select,input{background:white;border:1px solid #cbd4cf;font:inherit;color:inherit;border-radius:8px;padding:8px 12px;min-width:0}
+input[type=range]{accent-color:var(--green);padding:0;width:126px}
+select,button{cursor:pointer}
+button{font-size:14px;font-weight:600;min-height:38px}
+button:disabled{opacity:.45;cursor:default}
+button:enabled:hover{background:#ecf3ee;border-color:var(--teal)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #379b85;outline-offset:2px}
+button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--ink);border-color:var(--ink);color:white}
+aside .split{padding:0 6px;margin-bottom:15px}
+#filter,#query{width:100%;margin-bottom:8px;font-size:14px}
+#list{border-top:1px solid var(--line);overflow-y:auto;max-height:clamp(190px,calc(100vh - 328px),760px);padding:6px 0;scrollbar-width:thin}
+#list button{width:100%;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:6px;align-items:center;text-align:left;padding:10px 8px;min-height:47px;border:0}
+#list bdi{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:500 17px/1.4 system-ui}
+#list button[aria-current=true]{background:var(--soft);box-shadow:inset 3px 0 var(--teal)}
+.number{font-size:11px;letter-spacing:0;color:var(--muted)}
+.pill{color:var(--green);background:#e1f4e6;border-radius:5px;padding:3px 6px;letter-spacing:0;font-size:11px}
+.warn{color:var(--warn)}
+.pill.warn{background:#ffe8d6}
+#body{min-width:0}
+#nav{flex-shrink:0}#status{min-width:0;display:flex;flex-wrap:wrap;gap:6px}
+#status .pill{font-size:13px}
+#forms,#focus{display:flex;gap:6px;flex-wrap:wrap}
+#forms button,#focus button{max-width:100%;overflow-wrap:anywhere;min-height:34px;font-size:13px;padding:6px 10px}
+#counter{font-variant-numeric:tabular-nums}
+#nav{gap:6px}#nav button{font-size:18px;line-height:1}
+.inside{padding:20px 22px}
+.toolbar{display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap}
+#word{font-size:26px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0 15px;unicode-bidi:plaintext}
+#viewer{padding:0 16px}
+#art{display:block;width:100%;height:clamp(230px,33vh,355px);border-radius:10px;background:#f6f8f5}
+#focus{margin-top:12px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:12px;color:var(--muted)}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;background:var(--dot);margin-right:5px;border-radius:3px}
+#guide{border-top:1px solid var(--line);margin-top:16px;padding-top:15px}
+#note{overflow-wrap:anywhere;max-width:78ch}
+#codes{font:13px/1.6 ui-monospace,'Liberation Mono',monospace;overflow-wrap:anywhere;color:var(--muted);margin-top:6px}
+#metrics{display:flex;flex-wrap:wrap;gap:10px 28px;margin:12px 0 0}
+#metrics div{display:flex;flex-direction:column;gap:2px}#metrics b{font-variant-numeric:tabular-nums;font-size:18px}
+#proof{margin-top:16px}
+#read{overflow:auto;margin:12px 0}
+#read>div{display:grid;grid-template-columns:96px minmax(max-content,1fr);align-items:center;gap:12px;border-top:1px solid var(--line);min-height:54px;width:max-content;min-width:100%}
+.sample{font:normal var(--size)/1.6 Sample,sans-serif;font-synthesis:none;white-space:pre;text-rendering:geometricPrecision;unicode-bidi:isolate}
+footer{font-size:12px;color:var(--muted);padding-top:17px;padding-bottom:24px}
+@media(max-width:820px){
+header>div,main,footer{padding-left:14px;padding-right:14px}
+main{display:flex;flex-direction:column;gap:12px;margin-top:12px}main>*{width:100%}
+aside{position:static;padding:12px}aside .split{margin-bottom:10px}
+#list{max-height:105px}#list button{grid-template-columns:36px minmax(0,1fr) auto;min-height:44px}
+.inside{padding:14px}#viewer{padding:0 10px}#word{font-size:22px}
+#lang{display:none}h1{font-size:17px}h1 span{display:block;font-size:13px}
+#family{font-size:14px;max-width:43vw}#art{height:220px}
+#read>div{grid-template-columns:74px minmax(max-content,1fr);gap:8px}
+}
+</style>
+<header><div>
+  <h1><span>Glyphry</span> Spelling proof</h1>
+  <div class="row"><span id="lang"></span><bdi id="family"></bdi></div>
+</div></header>
+<main>
+ <aside class="panel" aria-label="Choose a label">
+  <div class="split"><h2>Labels</h2><span class="small" id="counts"></span></div>
+  <select id="filter" aria-label="Filter labels"></select>
+  <input id="query" type="search" placeholder="Find text or #number" aria-label="Search labels">
+  <div id="list"></div>
+ </aside>
+ <div id="body">
+  <section class="panel" aria-label="Outline inspection" id="study">
+   <div class="inside">
+    <div class="split">
+     <div id="status"></div>
+     <div id="nav" class="row">
+      <span id="counter" class="small"></span>
+      <button id="prev" aria-label="Previous label" title="Previous (←)">←</button>
+      <button id="next" aria-label="Next label" title="Next (→)">→</button>
+     </div>
+    </div>
+    <h2 id="word" dir="auto"></h2>
+    <div class="toolbar"><div id="forms" aria-label="Spelling"></div><span class="small" id="width"></span></div>
+   </div>
+   <div id="viewer">
+    <svg id="art" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Shaped outlines and baseline"></svg>
+    <div class="legend"><span style="--dot:var(--teal)">Reference</span><span style="--dot:var(--violet)">Mark</span><span style="--dot:var(--warn)">Review</span> <small>Dashed lines show ascent and descent</small></div>
+   </div>
+   <div class="inside">
+    <div id="focus" aria-label="Details"></div>
+    <div id="guide" aria-live="polite">
+      <p id="note"></p><p id="codes"></p><div id="metrics"></div>
+    </div>
+   </div>
+  </section>
+  <section class="panel inside" id="proof">
+   <div class="toolbar"><h3>In this browser</h3><label class="row"><input type="range" min="12" max="72" value="22" id="size" aria-label="Reading size"><output id="px" for="size">22 px</output></label></div>
+   <div id="read"></div>
+   <p id="local" class="small"></p>
+  </section>
+  <p id="empty" hidden class="panel inside">No labels match. Try another filter or search.</p>
+ </div>
+</main>
+<footer>Private proof · Includes the font and entered text. Check rights before sharing. Measurements use font units. Verify placement in the target application.</footer>
+<script id="data" type="application/json">{{DATA}}</script>
+<script>{{SCRIPT}}</script>
+</html>
