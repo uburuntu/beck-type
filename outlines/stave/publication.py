@@ -66,6 +66,12 @@ def font_names(pdf):
     return set(names)
 
 
+def verify_times(words, times):
+    boxes = {word: (x, right) for word, x, _, right, _ in words if word in times}
+    for a, b in ((times[0], times[2]), (times[1], times[3])):
+        assert all(abs(x - y) < 0.02 for x, y in zip(boxes[a], boxes[b], strict=True)), boxes
+
+
 def chromium(browser, source, cuts, pdf, times, *, variable):
     svg = source.read_text()
     box = ET.fromstring(svg)
@@ -114,27 +120,41 @@ def chromium(browser, source, cuts, pdf, times, *, variable):
     assert font_names(pdf) == expected
     words = layout(pdf)
     verify_text(source, words, times)
-    boxes = {word: (x, right) for word, x, _, right, _ in words if word in times}
-    for a, b in ((times[0], times[2]), (times[1], times[3])):
-        assert all(abs(x - y) < 0.02 for x, y in zip(boxes[a], boxes[b], strict=True)), boxes
+    verify_times(words, times)
     return words
 
 
-def desktop(source, cuts, directory, times, *, variable):
+def desktop(source, cuts, directory, times, *, variable, rsvg=None):
     directory.mkdir()
     fonts = directory / "fonts"
     fonts.mkdir()
     for style in (("Variable",) if variable else STYLES):
         name = f"{style}.ttf"
         shutil.copyfile(cuts / name, fonts / name)
+    rules = ""
+    svg = source
+    if rsvg:
+        svg = directory / source.name
+        svg.write_text(source.read_text().replace(
+            'style="font-feature-settings:', 'font-family="Stave Schedule" style="font-feature-settings:',
+        ))
+        rules = """<alias><family>Stave Schedule</family><prefer><family>Stave</family></prefer></alias>
+        <match target="font">
+          <test target="pattern" name="family"><string>Stave Schedule</string></test>
+          <edit name="fontfeatures" mode="append"><string>tnum=1</string></edit>
+        </match>"""
     config = directory / "fonts.conf"
     config.write_text(
         f"<fontconfig><dir>{escape(str(fonts))}</dir>"
-        f"<cachedir>{escape(str(directory))}/cache</cachedir></fontconfig>"
+        f"<cachedir>{escape(str(directory))}/cache</cachedir>{rules}</fontconfig>"
     )
     env = dict(os.environ, FONTCONFIG_FILE=str(config), INKSCAPE_PROFILE_DIR=str(directory / "profile"))
     pdf = directory / source.with_suffix(".pdf").name
-    subprocess.run(["inkscape", source, f"--export-filename={pdf}"], env=env, check=True)
+    if rsvg:
+        args = [rsvg, "--format=pdf", f"--output={pdf}", svg]
+    else:
+        args = ["inkscape", source, f"--export-filename={pdf}"]
+    subprocess.run(args, env=env, check=True)
     names = font_names(pdf)
     if variable:
         # Cairo embeds some non-default weights as CFF instead of using the variable name.
@@ -143,7 +163,9 @@ def desktop(source, cuts, directory, times, *, variable):
     else:
         assert names == {f"Stave-{style}" for style in STYLES}, names
     words = layout(pdf)
-    verify_text(source, words, times, desktop=True)
+    verify_text(source, words, times, desktop=rsvg is None)
+    if rsvg:
+        verify_times(words, times)
     return words
 
 
@@ -182,7 +204,7 @@ Keep `RIGHTS.txt` with the private proof.
 """)
 
 
-def replay(trial, root):
+def replay(trial, root, rsvg=None):
     root.mkdir()
     first, revised, walk = editions(root)
     before, after = [trial / edition / "Cuts" for edition in ("Before", "Revision")]
@@ -195,6 +217,9 @@ def replay(trial, root):
         chromium(browser, walk, after, root / "River-Arcade-Walk.pdf", TIMES, variable=False)
     desktop(revised, after, root / "Desktop-Poster", TIMES, variable=False)
     desktop(walk, after, root / "Desktop-Walk", TIMES, variable=True)
+    if rsvg:
+        desktop(revised, after, root / "Native-Poster", TIMES, variable=False, rsvg=rsvg)
+        desktop(walk, after, root / "Native-Walk", TIMES, variable=True, rsvg=rsvg)
     bundle(root, trial, (revised, walk))
 
 
@@ -202,5 +227,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("trial", type=Path, help="private revision from revision.py")
     parser.add_argument("output", type=Path, help="new directory for the publication PDFs and editable SVGs")
+    parser.add_argument("--rsvg", type=Path, help="also print searchable native PDFs with rsvg-convert")
     args = parser.parse_args()
-    replay(args.trial.resolve(), args.output.resolve())
+    replay(args.trial.resolve(), args.output.resolve(), args.rsvg)

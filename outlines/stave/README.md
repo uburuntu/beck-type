@@ -197,6 +197,12 @@ values for the tabular digits, so the review bundle uses the Chromium
 PDFs. The private ZIP includes those PDFs, the editable SVGs and the
 reopenable family kit.
 
+Pass `--rsvg /path/to/rsvg-convert` to print a second set of searchable
+PDFs with librsvg on Linux. The native export uses an isolated Fontconfig
+alias for the schedule text, enabling the same tabular figures without
+changing the editable SVG or font files. Both programme columns aligned
+and all four times copied correctly in librsvg 2.60.
+
 Unpacking the ZIP and reopening its HTML kit reproduced all five font
 binaries. At phone and desktop widths, Firefox and WebKit on Linux
 matched the headlines and times to the restored fonts loaded separately.

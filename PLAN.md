@@ -8,7 +8,7 @@ Help people turn a brief into a font they can use, trust and refine in their own
 
 **Current bet.** Can a second designer improve a headline family and keep it through a publication revision? The [Stave review bundle](outlines/stave/#revise-the-poster-and-print-a-pocket-programme) carries the moderate R opening and TO correction into a revised poster and an A5 walking programme.
 
-**Next pass.** Ask an independent type designer to judge the [Bold R alternatives](outlines/stave/#open-the-bold-r-join) at publication size and record which family someone keeps through a later revision of their own project. The private Stave replay already exercises editable sources, static and variable fonts, revised copy and searchable PDF export.
+**Next pass.** Ask an independent type designer to judge the [Bold R alternatives](outlines/stave/#open-the-bold-r-join) at publication size and record which family someone keeps through a later revision of their own project. The private Stave replay covers editable sources, revised copy, and aligned, searchable schedules in both [Chromium and native SVG export](outlines/stave/#revise-the-poster-and-print-a-pocket-programme).
 
 Two fresh recipients completed the [combined handoff](qa/LARGE-OUTLINES.md#two-edits-from-the-kit-alone). The shared corner reached A, А and M twice. The wider advances, custom zero and hand-set VO stayed intact. A [dense draft](qa/LARGE-OUTLINES.md#reproduced-on-linux) reopened with 499 groups, seven readable labels in Chromium and all 8,944 pairs. Linux WebKit reproduced fallback for [shaping-only ễ and ệ](qa/LARGE-OUTLINES.md#reopen-a-portable-name-on-linux), and direct mappings resolved it in the reopened draft. macOS, Safari and iPhone remain open under unfamiliar-name rendering.
 
