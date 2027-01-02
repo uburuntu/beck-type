@@ -373,6 +373,26 @@ same class and exception. VC goes from −30 to −24 to −18. VO stays at
 equal existing value. The script exercises these mechanics separately
 from a recipient's visual judgment.
 
+Two fresh recipients worked from consecutive kits and the same five
+labels and target measure in the brief. Each found the saved recipe via
+the restored README and used one sheet proposal with `--kern`. The
+first curved the two shoulders of the shared tip, leaving an 18-unit
+flat at the top. The second extended the shoulder curves and left a
+12-unit flat. An enlarged overlay showed the two small changes on A, А
+and M. The second recipient initially expected only M to change. The
+revision check caught that mistake and their final check named all
+three drawings. All three accepted exports passed strict sketch review.
+
+Both returned kits rebuilt their preview TTF byte for byte. The two A
+advances remained 520, the zero SVG was identical from the original
+through both handoffs, and the class changed VC alone. Both recipients
+used Chromium to verify the embedded face. At 50 px in a 108 px box,
+`AV AV` and `АВ АВ` exceeded the measure by about 1.8 px. The zero label
+measured 107 px and the two accented spellings 74 px. The recipients
+used Audition for the measurements and added visible results to their
+HTML handoffs. These were independent agent trials on synthetic art.
+Native legibility and the reported macOS WebKit fallback remain open.
+
 ## One skeleton with two pens
 
 For [family work](../PLAN.md#current-sequence), start with one open curve
