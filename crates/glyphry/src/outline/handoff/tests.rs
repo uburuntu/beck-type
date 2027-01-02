@@ -334,3 +334,30 @@ fn family_restore_is_all_or_nothing_and_activates_both_policies_only_on_request(
         assert!(copy.join("Cuts/Sources/Family.designspace").is_file());
     }
 }
+
+#[test]
+fn restore_an_isolated_accent_even_without_a_start_adjustment() {
+    let root = tempfile::tempdir().unwrap();
+    let regular = root.path().join("one");
+    let bold = root.path().join("two");
+    for (dir, x) in [(&regular, 10), (&bold, 35)] {
+        outline::init_empty(dir, "Loom").unwrap();
+        // Only the grave changes. Crossing the left sidebearing changes
+        // the order of union contours, with no start-point adjustment.
+        let art = format!(
+            r#"<svg xmlns="http://www.w3.org/2000/svg">
+        <g data-chars="ì" data-width="300">
+        <path d="M{x} 10H105L185 136L142 147L{x} 31Z"/>
+        <rect x="22" y="215" width="201" height="485"/>
+        </g></svg>"#
+        );
+        let patch = sheet::propose(dir, &art, None, None, None, None).unwrap();
+        apply(dir, &serde_json::to_vec(&patch).unwrap()).unwrap();
+    }
+    let package = pack_family(&regular, &bold, Axis::Weight, false, false).unwrap();
+    let archive: Value = serde_json::from_str(&package.json).unwrap();
+    assert_eq!(archive["match_positions"], true);
+    let copy = root.path().join("returned");
+    let result = unpack(package.html.as_bytes(), &copy).unwrap();
+    assert_eq!(result["sha256"], package.report["sha256"]);
+}

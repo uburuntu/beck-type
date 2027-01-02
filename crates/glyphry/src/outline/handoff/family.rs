@@ -122,9 +122,14 @@ pub fn pack_family(
         format: FAMILY.into(),
         axis,
         tnum,
-        match_positions: build["alignment"]
-            .as_array()
-            .is_some_and(|items| items.iter().any(|row| row["reason"] == "point_travel")),
+        match_positions: build["alignment"].as_array().is_some_and(|items| {
+            items.iter().any(|row| {
+                matches!(
+                    row["reason"].as_str(),
+                    Some("point_travel" | "isolated_contour")
+                )
+            })
+        }),
         masters: [a, b],
         sha256: serde_json::from_value(build["sha256"].clone()).unwrap(),
     };
