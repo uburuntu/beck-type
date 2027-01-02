@@ -70,8 +70,12 @@ positions. Check `image.blank_without_parts` when a detail forms an entire
 glyph. Use `--cutout white` if white erases ink. Look at the JSON for
 sample coverage and clipping. A plus sign marks a line cut short at the
 right edge. The PNG contains up to twelve samples. All supplied lines
-are checked, including ones beyond the image. Keep private samples and
-proofs local. The TTF contours are drawn without platform hinting.
+are checked, including ones beyond the image. The LABELS header shows
+how many passed. Red line numbers mark unsupported labels. If the first
+gap has a missing code point the header shows it. Check `samples.complete`
+and the one-based `samples.incomplete` list before signing off. The
+top-level `complete` describes the build. Missing labels alone do not
+block a partial alphabet. Keep private samples and proofs local. The TTF contours are drawn without platform hinting.
 
 When a contour collapses while combining objects, check which side
 lost the segment. Adding an object can change the conversion grid for

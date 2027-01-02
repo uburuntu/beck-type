@@ -121,6 +121,27 @@ impl Paper {
     }
 }
 
+// Coverage belongs next to the build status, even when the first gap is
+// beyond this page. Leave the right half of the second line for lint.
+fn headline(samples: &Value, shown: usize) -> Option<String> {
+    let total = samples["checked"].as_u64()?;
+    if total == 0 {
+        return None;
+    }
+    let mut text = format!("LABELS {}/{total}", samples["supported"]);
+    if let Some(first) = samples["incomplete"][0].as_u64() {
+        text += &format!(" / CHECK {first}");
+        let line = &samples["lines"][first as usize - 1];
+        if let Some(code) = line["gaps"][0]["missing"][0].as_str() {
+            text += &format!(" / MISSING {code}");
+        }
+    }
+    if (shown as u64) < total {
+        text += &format!(" / {shown} SHOWN");
+    }
+    Some(text)
+}
+
 pub(super) fn render(
     proof: &Proof,
     panels: &[TrialPanel],
@@ -215,6 +236,15 @@ pub(super) fn render(
         2,
         accent,
     );
+    let coverage = &report["samples"];
+    if let Some(text) = headline(coverage, count) {
+        let color = if coverage["complete"] == true {
+            NOTE
+        } else {
+            RED
+        };
+        paper.legend(MARGIN, 51, &text, 1, color);
+    }
     let lint = &proof.audit.lint;
     if lint.truncated || lint.warnings + lint.accepted > 0 || !lint.unused_exceptions.is_empty() {
         let action = if lint.blocked { "BLOCKED" } else { "LINT" };
@@ -267,6 +297,11 @@ pub(super) fn render(
                 )
             })
             .transpose()?;
+        let label_color = if coverage["lines"][i]["supported"] == false {
+            RED
+        } else {
+            NOTE
+        };
         let mut visible = Vec::new();
         for &px in sizes {
             let s = f32::from(px) / 1000.;
@@ -290,7 +325,7 @@ pub(super) fn render(
                     y + rows(px) / 2 - 3,
                     &format!("{:02} / {px}PX{suffix}", i + 1),
                     1,
-                    NOTE,
+                    label_color,
                 );
                 let mut end = 0;
                 for (j, g) in shown.glyphs.iter().enumerate() {
@@ -476,4 +511,20 @@ pub(super) fn render(
     }
     report["image"] = json!({"width":WIDTH,"height":height,"samples":count,"clipped":clipped,"placements":placements,"without_parts":alternate.len(),"blank_without_parts":blank});
     paper.png()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn never_infer_coverage_from_the_visible_rows() {
+        let report = json!({"checked":15,"supported":14,"incomplete":[14],"lines":vec![json!({"gaps":[{"missing":["U+0064"]}]});15]});
+        assert_eq!(
+            headline(&report, 12).unwrap(),
+            "LABELS 14/15 / CHECK 14 / MISSING U+0064 / 12 SHOWN"
+        );
+        assert_eq!(headline(&json!({"checked":0}), 0), None);
+        assert_eq!(headline(&Value::Null, 0), None);
+    }
 }

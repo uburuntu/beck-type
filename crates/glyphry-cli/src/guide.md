@@ -231,8 +231,15 @@ A local drawing, pair or proposal error returns status 1 with JSON on
 stdout and an incomplete PNG. Fix the listed issues together. There is
 no patch on failure. A malformed sheet or an ambiguous group can stop
 the whole pass with an error on stderr and no refreshed image. Missing
-sample coverage is reported separately from proposal validity. Check
-samples.supported before deciding to apply.
+sample coverage is reported separately from proposal validity.
+
+Read complete for the build, lint.blocked for strict review and
+samples.complete for all supplied labels. A valid proposal may still
+lack a letter. The red LABELS line identifies the first unsupported
+sample and the first missing code point when available. Check
+samples.incomplete for every affected line (starting at one), even
+beyond the PNG. Open samples.lines for gaps and shaped results. With
+no samples, samples.checked is zero and samples.complete is true.
 
 # Draw a sheet
 

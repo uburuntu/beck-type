@@ -119,6 +119,46 @@ fn one_bad_drawing_leaves_a_useful_but_uninstallable_png() {
 }
 
 #[test]
+fn label_coverage_and_geometry_are_independent_even_beyond_the_png() {
+    let root = project();
+    let dir = root.path();
+    let svg = sheet(&(ink("A", 50) + &ink("B", 60)));
+    fs::write(dir.join("art.svg"), svg).unwrap();
+    let mut words = vec!["ABA"; 12];
+    words.push("BAdd");
+    let path = dir.join("words.json");
+    fs::write(&path, json!(words).to_string()).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--strict",
+        "--samples",
+        "words.json",
+        "--refresh",
+        "page.png",
+    ];
+    let first = check(dir, &[&args[..], &["--patch", "edit.json"]].concat(), 0);
+    assert_eq!(first["complete"], true);
+    assert_eq!(first["lint"]["blocked"], false);
+    assert!(dir.join("edit.json").is_file());
+    assert_eq!(first["samples"]["complete"], false);
+    assert_eq!(first["samples"]["incomplete"], json!([13]));
+    assert_eq!(first["samples"]["missing"], json!(["U+0064"]));
+    assert_eq!(first["image"]["samples"], 12);
+    assert!(!first.to_string().contains("BAdd"));
+    let warning = fs::read(dir.join("page.png")).unwrap();
+    words[12] = "BAB";
+    fs::write(path, json!(words).to_string()).unwrap();
+    let next = check(dir, &args, 0);
+    assert_eq!(next["samples"]["complete"], true);
+    assert_eq!(next["samples"]["incomplete"], json!([]));
+    assert_eq!(first["candidate_sha256"], next["candidate_sha256"]);
+    assert_eq!(first["image"], next["image"]);
+    assert_ne!(warning, fs::read(dir.join("page.png")).unwrap());
+}
+
+#[test]
 fn mixed_script_pairs_report_both_runs_and_the_valid_control_survives() {
     let root = project();
     let dir = root.path();

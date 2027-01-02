@@ -45,7 +45,7 @@ pub(in crate::outline) fn check(
     let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid sample font")?;
     let instance = label::Instance::new(&mut face, font, label::Options::default())?;
     let mut lines = vec![];
-    let mut supported = 0;
+    let mut incomplete = vec![];
     let mut absent = BTreeSet::new();
     for (index, text) in samples.iter().enumerate() {
         let mut gaps = vec![];
@@ -83,12 +83,18 @@ pub(in crate::outline) fn check(
                         .map(|g| i64::from(g.advance))
                         .sum::<i64>()
                 );
-                supported += 1;
             }
         } else {
             line["error"] = json!("use one printable line");
         }
+        if line["supported"] != true {
+            incomplete.push(index + 1);
+        }
         lines.push(line);
     }
-    Ok(json!({"checked":samples.len(),"supported":supported,"missing":absent,"lines":lines}))
+    Ok(json!({
+        "checked":samples.len(), "supported":samples.len() - incomplete.len(),
+        "complete":incomplete.is_empty(), "incomplete":incomplete,
+        "missing":absent, "lines":lines
+    }))
 }
