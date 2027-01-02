@@ -104,6 +104,19 @@ finding indices that fit in the PNG. Read the JSON for the rest.
 | `terminal_distribution` | Two or more similar ends carry the same part and another lacks it. Compare the two sets before extending or removing the finish. |
 | `hidden_layer` | Under 10% of a shared shape’s sampled edge survives where at least half is visible in another group. Red marks the source shape over the result. |
 | `edge_projection` | A straight edge leaves its line by 1–24 units toward the outside and returns within 100 units. Look for a protruding cap or bowl. |
+| `detached_foot` | A small separate shape and a taller body rest on the same baseline. Inspect where the diagonal or stem should meet the red foot. |
+| `narrow_opening` | A gap of at most 12 units opens into a large counter. Check the enlarged gap at the join and at the intended reading size. |
+
+The [break checks](../crates/glyphry/src/outline/sketch/joins/breaks.rs)
+look at the final contours of letters and digits, including independent
+pages. A detached piece must be at least 15% of cap height wide and 6%
+tall, and at most 48% of the height of the taller body. Both start
+within 7% of cap height of the baseline. A narrow opening must lead to
+a counter of at least 2.5% of the square of cap height. The check
+projects each vertex onto other segments of its outline and samples
+the gap for white space. It can miss an opening between two curve
+interiors. Stencil cuts may be deliberate. Inspect
+[the five Selvedge cases](selvedge/#check-broken-joins) before deciding.
 
 The terminal checks use the rightmost eligible near-vertical, round-ended
 stroke near the baseline. They compare width, slope and height. They need
@@ -127,7 +140,7 @@ glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 | Warning | Inspect the image and measurements. A strict sketch withholds the patch and exits 1. |
 | Note | A recorded exception matches this finding. The JSON retains the evidence. The close-up no longer takes space in the PNG. |
 
-The first four rules above and `lower_bar_spread` use the same policy.
+The six rules above and `lower_bar_spread` use the same policy.
 In JSON, follow each `lint.diagnostics[].location` as a JSON Pointer in the
 same report. Check `lint.blocked` separately from `complete`, which records
 build validity. A truncated scan or unused exception also blocks strict

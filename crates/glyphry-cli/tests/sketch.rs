@@ -37,6 +37,47 @@ fn sheet(body: &str) -> String {
 }
 
 #[test]
+fn strict_review_catches_a_severed_leg_and_an_almost_closed_counter() {
+    let root = project();
+    let dir = root.path();
+    let path = dir.join("letters.svg");
+    fs::write(&path, include_str!("../../../outlines/selvedge/broken.svg")).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "letters.svg",
+        "--strict",
+        "--refresh",
+        "test.png",
+        "--patch",
+        "edit",
+    ];
+    let blocked = check(dir, &args, 1);
+    assert_eq!(blocked["complete"], true);
+    assert_eq!(blocked["lint"]["warnings"], 5);
+    assert!(!dir.join("edit").exists());
+    let report = &blocked["outline_review"];
+    assert_eq!(report["shown"], json!([0, 1, 2, 3, 4]));
+    let rows = report["findings"].as_array().unwrap();
+    for (row, c) in rows.iter().zip(["R", "я", "Я", "6", "9"]) {
+        assert_eq!(row["group"], c);
+        if c == "6" || c == "9" {
+            assert_eq!(row["kind"], "narrow_opening");
+            let gap = row["measurement"]["gap"].as_f64().unwrap();
+            assert!((2.37..2.38).contains(&gap));
+        } else {
+            assert_eq!(row["kind"], "detached_foot");
+        }
+    }
+    // The dotted i and the two parts of the exclamation mark survive
+    // both versions. The five bad joins can be fixed on the same pass.
+    fs::write(&path, include_str!("../../../outlines/selvedge/joined.svg")).unwrap();
+    let fixed = check(dir, &args, 0);
+    assert_eq!(fixed["lint"]["warnings"], 0);
+    assert!(dir.join("edit").is_file());
+}
+
+#[test]
 fn one_bad_drawing_leaves_a_useful_but_uninstallable_png() {
     let root = project();
     let dir = root.path();

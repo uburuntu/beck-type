@@ -15,6 +15,8 @@ pub(super) enum Rule {
     EdgeProjection,
     HiddenLayer,
     LowerBarSpread,
+    DetachedFoot,
+    NarrowOpening,
 }
 
 #[derive(Deserialize)]

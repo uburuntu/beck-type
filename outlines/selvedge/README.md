@@ -50,6 +50,18 @@ the advances agree within half a unit. Unhinted FreeType comparisons
 include the space and the inventory stamp. Both endpoints matched their
 standalone masters at 16, 28, 44 and 96 px.
 
+## Check broken joins
+
+The abbreviated [first sheet](broken.svg) preserves the bad leg of R and its reflected forms Я and я. The endpoint of the bowl in 6 misses the inside of the curve by 2.38 font units. The same gap appears upside down in 9. These were valid outlines. The [next pass](joined.svg) reconnects the legs and closes both bowls. Both sheets include a raised dot and punctuation as controls.
+
+```sh
+glyphry init check Selvedge --outline --empty
+glyphry sketch check outlines/selvedge/broken.svg --strict --proof inspect.png --patch blocked.json
+glyphry sketch check outlines/selvedge/joined.svg --strict --proof joined.png --patch ready.json
+```
+
+The first sketch should exit 1 with five warnings and no patch. Compare the outlined gap and detached red piece above the repertoire with the corrected proof. The [CLI regression](../../crates/glyphry-cli/tests/sketch.rs) checks both versions. Neither rule added a warning in a separate survey of ten projects covering the two Selvedge, Stave and Cotyl cuts, Drowse Display, Shoal, Crema and Lintel. This is a small set of known designs. Review intentional stencils separately.
+
 ## Which words need space?
 
 Both masters start at a target of 108 units and a floor of 44. Each

@@ -11,6 +11,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 use std::path::Path;
 
+mod breaks;
 mod edges;
 
 #[derive(Default, Serialize)]
@@ -198,6 +199,7 @@ pub(super) fn inspect(
     let baseline = f64::from(page.baseline);
     let flip = Affine::new([1., 0., 0., -1., 0., baseline]);
     let mut budget = 3_000_000usize;
+    let mut scan = 3_000_000usize;
     for panel in panels {
         let Ok(prepared) = &panel.page else { continue };
         // Never blame a master for a detached or independently edited page.
@@ -216,6 +218,7 @@ pub(super) fn inspect(
         let d = &master;
         seen.extend(group.chars());
         edges::check(&group, d, &mut audit.findings);
+        breaks::check(&group, d, cap, &mut audit, &mut scan);
         audit.truncated |= panel.truncated;
         let segments = d.paths.iter().map(|p| p.elements().len()).sum::<usize>();
         let right = d.paths.iter().map(|p| p.bounding_box().x1).reduce(f64::max);
@@ -280,6 +283,7 @@ pub(super) fn inspect(
     for (&c, d) in art {
         if !seen.contains(&c) {
             edges::check(&c.to_string(), d, &mut audit.findings);
+            breaks::check(&c.to_string(), d, cap, &mut audit, &mut scan);
         }
     }
     for instances in layers.values() {

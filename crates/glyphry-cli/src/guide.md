@@ -186,6 +186,10 @@ Look above the grid for enlarged joins. outline_review.findings gives
 the group, local SVG bounds, measurements and a suggested check. Compare
 the with and without rows before deciding where a shared finish belongs.
 A sharp join, a covered detail or a small projection may be deliberate.
+For detached_foot, check the red baseline piece against the whole letter.
+For narrow_opening, inspect the enlarged gap into the counter. The two
+measured points are in font coordinates. svg_bounds locates the close-up
+on the original glyph page. An intentional stencil can have both traits.
 
     glyphry sketch lamps lamps.svg --strict --refresh desk.png --patch first.json
 
