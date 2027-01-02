@@ -11,6 +11,7 @@ use std::{
 mod align;
 mod check;
 mod classes;
+mod motion;
 mod proof;
 pub mod review;
 
@@ -50,10 +51,12 @@ pub(super) const OPTICAL: Range = Range {
 // Source packages pin stages which change the resulting font bytes.
 #[derive(Clone, Copy)]
 pub(super) struct Strategy {
+    pub recovering: bool,
     pub geometric: bool,
     pub shared_kerning: bool,
 }
 pub(super) const CURRENT: Strategy = Strategy {
+    recovering: false,
     geometric: true,
     shared_kerning: true,
 };
@@ -321,6 +324,32 @@ pub(super) fn interpolate(
     let mut b = Master::load(end).map_err(|e| format!("{last}: {e}"))?;
     let alignment = align::drawings(&mut a.art, &mut b.art, strategy.geometric);
     compatible(&a, &b, tnum, range)?;
+    let mut warning = None;
+    for (&c, start) in &a.art {
+        if c.is_whitespace() {
+            continue;
+        }
+        if let Err(problem) = motion::check(start, &b.art[&c], a.design().page.baseline) {
+            let at = problem
+                .percent()
+                .map(|p| {
+                    let min = f64::from(range.cuts[0].0);
+                    let max = f64::from(range.cuts[3].0);
+                    format!(" {value}", value = min + (max - min) * p / 100.)
+                })
+                .unwrap_or_default();
+            let message = format!(
+                "{axis}{at}: {c} U+{:04X} {}. Check the intermediate shape with glyphry masters",
+                c as u32,
+                problem.description()
+            );
+            if strategy.recovering {
+                warning = Some(message);
+                break;
+            }
+            return Err(message);
+        }
+    }
     let zeros = stage_pairs(&mut a, &mut b);
     let classes = if strategy.shared_kerning {
         classes::Classes::shared(a.pairs(), b.pairs())
@@ -385,6 +414,11 @@ pub(super) fn interpolate(
             "compositions":a.design().compositions.len(),
             "tnum":tnum,(if optical {"checked_sizes"} else {"checked_weights"}):range.test,"static":range.cuts,"sha256":files,"proof":page,
             "editable_fork":"Sources/Family.designspace"});
+        if let Some(message) = warning {
+            result["interpolation_warning"] = json!(message);
+        } else {
+            result["contour_intervals"] = json!(motion::STEPS);
+        }
         if let Some(groups) = classes {
             result["kerning_classes"] = groups.summary();
         }

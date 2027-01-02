@@ -21,6 +21,11 @@ nav label:first-child{flex:1;min-width:min(220px,100%)}
 input{accent-color:var(--blue);margin:0;min-height:40px;cursor:pointer}
 #state{background:#e3efe8;border-left:4px solid #1f7866;padding:13px 18px;margin-bottom:14px;overflow-wrap:anywhere}
 #state.problem{color:#842705;background:#ffede1;border-color:var(--mark)}
+#closeup{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:12px 16px;background:white;border:1px solid var(--line);margin-bottom:14px}
+#closeup svg{width:175px;max-width:100%;height:144px;border:1px solid var(--line);overflow:hidden;background:#f7f8f5}
+#closeup>div{flex:1;min-width:min(235px,100%)}
+#closeup button{color:white;background:var(--ink);border:0;border-radius:4px;font:inherit;padding:8px 12px;cursor:pointer}
+#closeup p{margin:4px 0 10px}
 #summary{margin:6px 0;color:#873016;max-width:80ch;overflow-wrap:anywhere}
 #strip{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);gap:1px}
 figure{padding:16px;min-width:0;display:grid;grid-template-rows:auto 1fr auto;align-items:center}
@@ -53,9 +58,15 @@ footer{border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
   <label>Drawing<select id="letter"></select></label>
   <label>Contour<select id="contour"></select></label>
   <label id="commandLabel">Command<select id="command"></select></label>
-  <label>Position<input type="range" min="0" max="100" step="1" value="50" id="percent"></label>
+  <label>Position<input type="range" min="0" max="100" step="0.006103515625" value="50" id="percent"></label>
 </nav>
 <div id="state" role="status"></div>
+<section id="closeup" hidden>
+ <svg id="detail" role="img" aria-label="Moving outlines near the reported point"></svg>
+ <div><strong id="focus"></strong>
+ <p>Move the slider to inspect the same area before and after the problem. Each outline has its own edge.</p>
+ <button id="return">Return to reported position</button></div>
+</section>
 <main id="strip">
   <figure><figcaption>First<span></span></figcaption><svg></svg><p class="coords"></p></figure>
   <figure><figcaption>Between<span></span></figcaption><svg></svg><p class="coords"></p></figure>
@@ -65,7 +76,7 @@ footer{border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
   <p>Pick an endpoint on either master or select its command above. Orange shows the selected segment. A solid start point marks the move command.</p>
   <p>Compare the contours in the same order. Check that starts, joins and counters correspond. A differing command can also be caused by an earlier change in the path.</p>
 </div>
-<footer>Coordinates use the local SVG page with y increasing downwards. The preview interpolates the rounded outlines before serialization. Only 25%, 50% and 75% are checked here. Run the full family export before using the result.</footer>
+<footer>Coordinates use the local SVG page with y increasing downwards. The preview interpolates the rounded outlines before serialization. Whole drawings are checked at 25%, 50% and 75%. Separate contours are checked between these positions on the normalized axis grid. Run the full family export before using the result.</footer>
 <script type="application/json" id="model">@@DATA@@</script>
 <script>
 'use strict';
@@ -127,11 +138,16 @@ function draw(figure,drawing,width,second=null){
   let body='<path class="grid" d="'+line+'"/>';
   const fill=centre?'#163339':'#096780';
   body+='<path d="'+path(drawing)+'" fill="'+fill+'" stroke="'+fill+'" class="'+(centre&&!second?'':'stroke')+'"/>';
+  if(centre&&!second&&issue(selected().character)?.percent===+percent.value){
+    for(const [i,ring] of drawing.contours.entries()){
+      body+='<path d="'+ring.map(segment).join('')+'Z" fill="none" stroke="'+(i%2?'#ae310a':'#cc872e')+'" stroke-width="4"/>';
+    }
+  }
   if(second){
     body+='<path d="'+path(second)+'" class="stroke" stroke="#b53b10" fill="#b53b10"/>';
     label.textContent='Overlay';note.textContent='Resolve the contour mismatch first.';
   }else{
-    label.textContent=centre?percent.value+'%':drawing.width+' units';
+    label.textContent=centre?(+percent.value).toFixed(4).replace(/\.?0+$/,'')+'%':drawing.width+' units';
     const ring=drawing.contours[+contour.value]||[];
     const step=+command.value,op=ring[step];
     note.textContent=op?kind(op,step)+' to '+format(last(op)):'No corresponding command';
@@ -144,6 +160,20 @@ function draw(figure,drawing,width,second=null){
     }
   }
   svg.innerHTML=body;
+}
+function closeup(error,middle){
+  $('closeup').hidden=!error?.svg;
+  if(!error?.svg)return;
+  const [x,y]=error.svg,detail=$('detail');
+  detail.setAttribute('viewBox',[x-59,y-49,118,98].join(' '));
+  let body='';
+  for(const [i,ring] of middle.contours.entries()){
+    const color=['#096780','#bf411c','#715595'][i%3];
+    body+='<path d="'+ring.map(segment).join('')+'Z" stroke-width="1.4" fill-opacity=".16" stroke="'+color+'" fill="'+color+'"/>';
+  }
+  detail.innerHTML=body+'<circle cx="'+x+'" cy="'+y+'" r="2" fill="#162f34" stroke="white"/>';
+  $('focus').textContent='Detail at '+Number((+percent.value).toFixed(4))+'%';
+  $('return').onclick=()=>{percent.value=error.percent;redraw()};
 }
 function redraw(){
   const {character:c,drawings:[a,b]}=selected();
@@ -166,8 +196,10 @@ function redraw(){
   percent.disabled=!allow;
   if(allow){
     const t=percent.value/100;
-    draw(charts[1],{contours:mix(a.contours,b.contours,t)},w);
-  }else draw(charts[1],a&&b?a:null,w,b);
+    const middle={contours:mix(a.contours,b.contours,t)};
+    draw(charts[1],middle,w);
+    closeup(error,middle);
+  }else {closeup(null);draw(charts[1],a&&b?a:null,w,b)}
 }
 function commands(start=0){
   const choices=selected().drawings.map(d=>d?.contours[+contour.value]||[]);
@@ -180,6 +212,7 @@ function commands(start=0){
 }
 function select(){
   const {drawings,character}=selected(),at=issue(character)?.at;
+  percent.value=issue(character)?.percent??50;
   options(contour,Math.max(...drawings.map(d=>d?.contours.length||0)),(at?.contour||1)-1);
   commands((at?.command||1)-1);
 }

@@ -1,11 +1,10 @@
 //! Check corresponding contours before invoking the family compiler.
 //! An incompatible drawing should not hide other letters on the sheet.
 use super::{
-    BTreeMap, BTreeSet, Check, Drawing, Master, Path, Value, align, compatible, contours, digest,
-    json, mismatch,
+    BTreeMap, BTreeSet, Check, Drawing, Master, Path, Value, align, compatible, digest, json,
+    mismatch, motion,
 };
 use crate::outline::{Page, parse_svg, prepare, proof};
-use kurbo::{BezPath, PathEl};
 
 type Pages = BTreeMap<char, Drawing>;
 
@@ -77,39 +76,6 @@ pub fn projects(first: &Path, second: &Path, html: bool) -> Check<Review> {
     ))
 }
 
-// Interpolate the actual quadratic segments, including implied midpoints.
-// Preserve the original orientation and parent relationship for each hole.
-fn between(a: &Drawing, b: &Drawing, baseline: i16) -> Option<String> {
-    let original = contours::validate(&a.paths, false).ok()?;
-    for percent in [25, 50, 75] {
-        let mut drawings = Vec::new();
-        let mix = |x: kurbo::Point, y| x.lerp(y, f64::from(percent) / 100.);
-        for (l, r) in a.paths.iter().zip(&b.paths) {
-            use PathEl::*;
-            let mut path = BezPath::new();
-            if l.elements().len() != r.elements().len() {
-                return Some("different closing edges".into());
-            }
-            for (x, y) in l.iter().zip(r.iter()) {
-                match (x, y) {
-                    (MoveTo(p), MoveTo(q)) => path.move_to(mix(p, q)),
-                    (LineTo(p), LineTo(q)) => path.line_to(mix(p, q)),
-                    (QuadTo(p, end), QuadTo(q, to)) => path.quad_to(mix(p, q), mix(end, to)),
-                    (ClosePath, ClosePath) => path.close_path(),
-                    _ => return Some("different segment types".into()),
-                }
-            }
-            drawings.push(path);
-        }
-        match contours::validate(&drawings, false) {
-            Ok(state) if state == original => (),
-            Ok(_) => return Some(format!("{percent}%: nesting or direction changed")),
-            Err(e) => return Some(format!("{percent}%: {}", e.svg(baseline))),
-        }
-    }
-    None
-}
-
 // Report the first differing command in local SVG coordinates. In a
 // shorter contour the last existing point is useful as a reference.
 fn location(first: &Drawing, second: &Drawing, baseline: i16) -> Option<Value> {
@@ -157,12 +123,18 @@ fn inspect(
         .collect::<BTreeSet<_>>();
     for &c in &keys {
         let pair = [a.get(&c), b.get(&c)];
+        let mut position = None;
+        let mut contact = None;
         let problem = match pair {
             [Some(first), Some(second)] => {
                 if let Some(message) = mismatch(first, second) {
                     Some(("structure", message))
                 } else {
-                    between(first, second, page.baseline).map(|message| ("interpolation", message))
+                    motion::check(first, second, page.baseline).err().map(|e| {
+                        position = e.percent();
+                        contact = e.svg;
+                        ("interpolation", e.description())
+                    })
                 }
             }
             [None, _] => Some(("missing", "add this drawing to the first master".into())),
@@ -175,6 +147,12 @@ fn inspect(
             {
                 issue["at"] = at;
             }
+            if let Some(at) = position {
+                issue["percent"] = json!(at);
+            }
+            if let Some(svg) = contact {
+                issue["svg"] = json!(svg);
+            }
             issues.push(issue);
         }
         if html {
@@ -183,6 +161,7 @@ fn inspect(
     }
     report["matches"] = json!(issues.is_empty() && reason.is_none());
     report["checked"] = json!(keys.len());
+    report["contour_intervals"] = json!(motion::STEPS);
     report["percentages"] = json!([25, 50, 75]);
     report["alignment"] = json!(alignment);
     report["issues"] = json!(issues);

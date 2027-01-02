@@ -3004,3 +3004,45 @@ fn fused_accents_require_two_named_sources_and_one_surviving_upper_contour() {
     assert_eq!(separated["lint"]["warnings"], 0);
     assert!(dir.join("candidate").exists());
 }
+
+#[test]
+fn a_brief_contact_between_the_named_cuts_blocks_both_axes() {
+    let temp = tempfile::tempdir().unwrap();
+    let dir = temp.path();
+    for (style, x, y) in [("one", 130, 30), ("two", 130, 510), ("safe", 130, 12)] {
+        check(dir, &["init", style, "Orbit", "--outline", "--empty"], 0);
+        let svg = sheet(&format!(
+            r#"<g data-chars="i" data-width="600">
+        <rect x="255" y="300" width="90" height="400"/>
+        <path d="M125 66L148 90L125 116L102 90Z"/>
+        <circle cx="{x}" cy="{y}" r="21"/></g>"#
+        ));
+        let file = format!("{style}.svg");
+        fs::write(dir.join(&file), svg).unwrap();
+        let patch = check(dir, &["propose", style, "--sheet", &file], 0);
+        fs::write(dir.join("patch"), patch.to_string()).unwrap();
+        check(dir, &["apply", style, "patch"], 0);
+    }
+    let projects = check(dir, &["masters", "one", "two", "--proof", "show.html"], 1);
+    let sheets = check(
+        dir,
+        &["masters", "one", "--sheets", "one.svg", "two.svg"],
+        1,
+    );
+    assert_eq!(projects["issues"], sheets["issues"]);
+    let issue = &projects["issues"][0];
+    assert_eq!(issue["character"], "i");
+    assert_eq!(issue["percent"], 12.5);
+    assert!(issue["message"].as_str().unwrap().contains("near SVG"));
+    assert_eq!(projects["contour_intervals"], 16384);
+    for (command, coordinate) in [("weights", "wght 437.5"), ("sizes", "opsz 19.5")] {
+        let invalid = cli(dir, &[command, "one", "two", "cuts"]);
+        assert_eq!(invalid.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&invalid.stderr).contains(coordinate));
+        assert!(!dir.join("cuts").exists());
+    }
+    let pack = cli(dir, &["pack", "one", "--weights", "two", "unsafe.html"]);
+    assert!(!pack.status.success() && !dir.join("unsafe.html").exists());
+    let control = check(dir, &["weights", "one", "safe", "pass"], 0);
+    assert_eq!(control["contour_intervals"], 16384);
+}

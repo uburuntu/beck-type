@@ -30,6 +30,10 @@ impl Problem {
         }
     }
 
+    pub(super) fn location(&self, baseline: i16) -> Option<[f64; 2]> {
+        self.at.map(|p| [p.x, f64::from(baseline) - p.y])
+    }
+
     pub(super) fn svg(self, baseline: i16) -> String {
         match self.at {
             None => self.reason.to_string(),

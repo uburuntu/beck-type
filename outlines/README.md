@@ -548,6 +548,41 @@ leaves the original sheet and both accepted drawings untouched. Check
 the [negative cases](../crates/glyphry/src/outline/weights/align.rs)
 for counters, reversed winding and distant components.
 
+### Follow a crossing inside one letter
+
+```sh
+glyphry masters Regular Bold --proof Contact.html
+```
+
+The private proof opens a failing drawing at the reported percentage.
+Move the slider to compare the same local area and choose Return to
+reported position to get back. The JSON includes `percent` for an
+intermediate problem and `svg` when its local coordinates are known.
+
+In the [moving dot regression](../crates/glyphry-cli/tests/sketch.rs)
+a dot travels past a diamond inside a single glyph. The original family
+passed seven binary samples. In an exported control, HarfBuzz and Shapely
+found overlap at 57 integer weights from 410 through 466. The first
+new witness was at 12.5%, or weight 437.5. An [additional test](../crates/glyphry/src/outline/weights/motion.rs)
+fits a contact entirely between two whole percentages.
+
+The check follows corresponding quadratic edges on **different contours**
+of the staged masters. When the control boxes stay in the same order
+on x or y at both ends of a linear interval, the curves stay separated
+inside it. The check subdivides uncertain edges and inspects actual
+intermediate drawings where separation remains unresolved. It can
+resolve positions down to one of 16,384 steps from the default master
+to the other end. A work limit reports uncertainty and holds the export.
+This grid describes the unhinted interpolation. A self-intersection
+within a single contour can still slip between whole-drawing checks.
+The independent compiled checks and the pair clearance test below
+cover different failures.
+
+New exports and family packs stop on a failure. Unpacking a previously
+saved kit still checks its font digests and can recover the original
+masters for repair. Inspect `interpolation_warning` in the result and
+Cuts/report.json before using recovered cuts.
+
 ### Look between the cuts
 
 A narrow spot can hide between two good masters. Start with the variable

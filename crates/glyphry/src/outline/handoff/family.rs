@@ -236,6 +236,9 @@ pub(super) fn restore(
             &cuts,
             pair.tnum,
             weights::Strategy {
+                // Still let a recipient recover the original drawings from
+                // an older archive. All new exports and packs check motion.
+                recovering: true,
                 geometric: pair.match_positions,
                 shared_kerning: pair.shared_kerning,
             },
@@ -269,12 +272,20 @@ pub(super) fn restore(
             Axis::OpticalSize => "sizes",
         };
         let tnum = if pair.tnum { " --tnum" } else { "" };
+        let warning = if build.get("interpolation_warning").is_some() {
+            "**Review the recovered drawings before use.** The saved cuts reproduce, but their interpolation failed a newer check. See Cuts/report.json.\n\n"
+        } else {
+            ""
+        };
         let guide = format!(
-            "# {}\n\nKeep the notices with both masters and exports. Edit the drawings in `{first}` and `{last}`. Each directory has its own README and standalone font. Check both revised masters together before export.\n\n```sh\nglyphry {command} {first} {last} Revised{tnum}\nglyphry pack {first} --{command} {last}{tnum} Revised.html\n```\n\nInspect the original axis in `Cuts/{command}.html`. The Designspace under `Cuts/Sources` is a separate fork. Changes made there do not update the Glyphry projects. Review decisions stay private unless you explicitly pack both policies with `--with-lint`.\n",
+            "# {}\n\n{warning}Keep the notices with both masters and exports. Edit the drawings in `{first}` and `{last}`. Each directory has its own README and standalone font. Check both revised masters together before export.\n\n```sh\nglyphry masters {first} {last} --proof Review.html\nglyphry {command} {first} {last} Revised{tnum}\nglyphry pack {first} --{command} {last}{tnum} Revised.html\n```\n\nInspect the original axis in `Cuts/{command}.html`. The Designspace under `Cuts/Sources` is a separate fork. Changes made there do not update the Glyphry projects. Review decisions stay private unless you explicitly pack both policies with `--with-lint`.\n",
             project.family
         );
         write(stage, "README.md", guide.as_bytes())?;
         result = report(&build, masters);
+        if let Some(message) = build.get("interpolation_warning") {
+            result["interpolation_warning"] = message.clone();
+        }
         Ok("Read README.md to revise both masters")
     })?;
     Ok(result)
