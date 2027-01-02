@@ -1,7 +1,11 @@
 //! One editable pair plus a reproducibility check on every interpolated
 //! export. Keep both captures private until the whole family verifies.
 use super::{Archive, Check, FAMILY, LIMIT, Package, capture, files, prepare, proof, restore};
-use crate::{outline::weights, parse, read, start_project, write};
+use crate::{
+    label,
+    outline::{composition, source::Design, weights},
+    parse, read, start_project, write,
+};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -65,7 +69,51 @@ fn archive(pair: &Pair) -> Check<String> {
     Ok(contents)
 }
 
-fn data(dir: &Path, source: &str, build: &Value, masters: &[Value; 2]) -> Check<Value> {
+// Only promise a spelling when its actual shaped positions agree with
+// the canonical drawing or declared mark chain throughout the proof.
+fn spellings(dir: &Path, build: &Value, chars: &str, outline: &str) -> Check<composition::Forms> {
+    let design: Design = parse(outline.as_bytes(), "master outline")?;
+    let axis = build["axis"].as_str().ok_or("missing axis")?;
+    let range = if axis == "wght" {
+        weights::WEIGHT
+    } else {
+        weights::OPTICAL
+    };
+    let font = read(dir, "Variable.ttf")?;
+    let mut common = composition::proof_forms(&font, chars.chars(), &design.attachments)?;
+    let mut include = |bytes: &[u8], options: label::Options<'_>| -> Check<()> {
+        if !common.is_empty() {
+            let found =
+                composition::proof_forms_at(bytes, chars.chars(), &design.attachments, options)?;
+            common.retain(|raw, c| found.get(raw) == Some(c));
+        }
+        Ok(())
+    };
+    for coordinate in range.test.into_iter().skip(1) {
+        include(
+            &font,
+            label::Options {
+                axes: vec![(axis, coordinate.into())],
+                ..Default::default()
+            },
+        )?;
+    }
+    for (_, style) in range.cuts {
+        include(
+            &read(dir, &format!("{style}.ttf"))?,
+            label::Options::default(),
+        )?;
+    }
+    Ok(common)
+}
+
+fn data(
+    dir: &Path,
+    source: &str,
+    outline: &str,
+    build: &Value,
+    masters: &[Value; 2],
+) -> Check<Value> {
     let mut fonts = BTreeMap::new();
     // Use only names reported by a fresh build.
     for file in build["sha256"].as_object().unwrap().keys() {
@@ -79,8 +127,9 @@ fn data(dir: &Path, source: &str, build: &Value, masters: &[Value; 2]) -> Check<
         .into_iter()
         .filter_map(char::from_u32)
         .collect::<String>();
+    let forms = spellings(dir, build, &chars, outline)?;
     Ok(
-        json!({"family":build["family"],"axis":build["axis"],"tnum":build["tnum"],
+        json!({"forms":forms,"family":build["family"],"axis":build["axis"],"tnum":build["tnum"],
         "static":build["static"],"coverage":chars,"fonts":fonts,"archive":source,"notice":notice,
         "independent":[masters[0]["independent"],masters[1]["independent"]],
         "with_lint":masters[0].get("lint").is_some()}),
@@ -145,7 +194,7 @@ pub fn pack_family(
     };
     let json = archive(&pair)?;
     let masters = [x, y];
-    let payload = data(&cuts, &json, &build, &masters)?;
+    let payload = data(&cuts, &json, &pair.masters[0].outline, &build, &masters)?;
     let html = proof::html(include_str!("family.html"), &payload);
     if html.len() > 4 * LIMIT {
         return Err("the master handoff exceeds 64 MiB".into());
@@ -167,6 +216,7 @@ pub(super) fn restore(
     let axis = pair.axis;
     let [first, last] = axis.names();
     let [a, b] = pair.masters;
+    let first_outline = a.outline.clone();
     if a.lint.is_some() != b.lint.is_some() {
         return Err("expected review policies on both masters or neither".into());
     }
@@ -196,10 +246,23 @@ pub(super) fn restore(
                     .into(),
             );
         }
-        if let Some(embedded) = embedded
-            && embedded != data(&cuts, &source, &build, &masters)?
-        {
-            return Err("embedded family proof differs from the rebuilt handoff".into());
+        if let Some(mut embedded) = embedded {
+            let current = data(&cuts, &source, &first_outline, &build, &masters)?;
+            // Older family pages had direct coverage only. Require all
+            // previously advertised spellings to agree with the new build.
+            if embedded.get("forms").is_some_and(|old| {
+                old.as_object().is_none_or(|before| {
+                    before
+                        .iter()
+                        .any(|(raw, c)| current["forms"].get(raw) != Some(c))
+                })
+            }) {
+                return Err("embedded family spellings differ from the rebuilt handoff".into());
+            }
+            embedded["forms"] = current["forms"].clone();
+            if embedded != current {
+                return Err("embedded family proof differs from the rebuilt handoff".into());
+            }
         }
         let command = match axis {
             Axis::Weight => "weights",

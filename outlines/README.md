@@ -524,6 +524,12 @@ glyphry unpack Family.html Received
 
 Open your own handoff to try words, inspect independent drawings and switch between each static cut and the corresponding variable instance. **Save both masters** downloads a source JSON file. Typed lines stay out of the download. The source-only CLI form is `glyphry pack Regular --weights Bold --source Family.json`. To include centered digit alternates, add `--tnum` after the second path. To share review notes, add `--with-lint` with a validated policy in each project. Both policies are inactive on a default restore.
 
+Try the spelling that will actually reach the app. The handoff checks
+alternate spellings in isolation at seven variable settings and all four
+static cuts. If all agree with a mapped letter or its declared mark chain,
+the original input stays visible even when a combining mark has no direct
+mapping. Check the whole word in the app as well.
+
 Check for `glyphry-masters/1` in `glyphry describe`. Keep both tools on compatible compiler versions. [Unpack](../crates/glyphry/src/outline/handoff/family.rs) rebuilds the two projects and all five family fonts in a temporary folder. A failed verification leaves no destination. The original masters remain the editable source. Changes in the Designspace under `Received/Cuts/Sources` stay in that independent fork. Review each endpoint and use `glyphry masters` before rebuilding the family.
 
 [Browser checks](check_family_kit.py) exercise both file types on Selvedge, Stave with tabular alternates and Drowse with an optical size axis. The corresponding [failure tests](../crates/glyphry/src/outline/handoff/tests.rs) cover an altered second master, incorrect intermediate digest, altered specimen data and opt-in decisions.

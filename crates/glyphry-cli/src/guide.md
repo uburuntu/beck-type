@@ -439,7 +439,11 @@ then need a lint.json. As for a single outline, the policies remain
 inactive on receipt unless the recipient opts in.
 
 Move the slider in your own HTML. Compare the four static cuts with
-their variable equivalents. Save both masters downloads the original
+their variable equivalents. Type a decomposed letter such as е plus
+diaeresis. The page accepts a missing direct mapping if that spelling
+matches the composed letter or a declared mark chain at every tested
+location. Your input stays intact. Check the surrounding words by eye.
+Save both masters downloads the original
 source JSON without any typed samples. Unpacking the HTML or JSON
 restores Regular and Bold (or Text and Display) side by side, with
 four static TTFs, Variable.ttf and a Designspace fork in Cuts. The

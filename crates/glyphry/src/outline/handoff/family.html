@@ -131,16 +131,23 @@ for(const c of coverage){
   $('chars').append(button);
 }
 const settings=n=>'"'+data.axis+'" '+n;
+const segments=new Intl.Segmenter();
 let loaded=false;
 function update(){
   if(!loaded)return;
-  const text=editor.value,missing=[...new Set(Array.from(text).filter(c=>!coverage.includes(c)))];
+  const text=editor.value, absent=new Set();
+  let composed=0;
+  for(const {segment} of segments.segment(text)){
+    if(Object.hasOwn(data.forms,segment)){composed++;continue}
+    for(const c of segment)if(!coverage.includes(c))absent.add(c);
+  }
+  const missing=[...absent];
   $('location').textContent=slider.value+(optical?' pt':'');
   $('mark').textContent=data.axis+' '+slider.value;
   $('chars').style.fontVariationSettings=settings(slider.value);
   $('family').style.fontVariationSettings=settings(slider.value);
   document.documentElement.style.setProperty('--size',size.value+'px');
-  $('status').textContent=missing.length?'No direct drawing for '+missing.map(code).join(', ')+'. Choose a character below.':text.trim()?'Each character has a direct drawing. Check the shaped result at reading size.':'Type a word or choose a character below.';
+  $('status').textContent=missing.length?'No direct drawing for '+missing.map(code).join(', ')+'. Choose a character below.':composed?'Spelling checked across the family. Inspect the whole line at reading size.':text.trim()?'Each character has a direct drawing. Check the shaped result at reading size.':'Type a word or choose a character below.';
   $('status').classList.toggle('warn',!!missing.length);
   $('proof').hidden=!!missing.length||!text.trim();
   $('live').style.fontVariationSettings=settings(slider.value);

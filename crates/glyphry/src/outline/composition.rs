@@ -103,11 +103,12 @@ pub(super) fn equivalent(a: &label::Report, b: &label::Report) -> bool {
 }
 
 pub(super) fn forms(font: &[u8], mapped: impl Iterator<Item = char>) -> Result<Forms, String> {
-    let mapped: BTreeSet<_> = mapped.collect();
+    proof_forms(font, mapped, &[])
+}
+
+fn singles(instance: &label::Instance<'_, '_>, mapped: &BTreeSet<char>) -> Result<Forms, String> {
     let mut result = Forms::new();
-    let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid proof font")?;
-    let instance = label::Instance::new(&mut face, font, label::Options::default())?;
-    for &c in &mapped {
+    for &c in mapped {
         let variants = variants(c);
         if variants.is_empty() {
             continue;
@@ -137,13 +138,19 @@ pub(super) fn proof_forms(
     mapped: impl Iterator<Item = char>,
     attachments: &[super::attachment::Position],
 ) -> Result<Forms, String> {
+    proof_forms_at(font, mapped, attachments, label::Options::default())
+}
+
+pub(super) fn proof_forms_at(
+    font: &[u8],
+    mapped: impl Iterator<Item = char>,
+    attachments: &[super::attachment::Position],
+    options: label::Options<'_>,
+) -> Result<Forms, String> {
     let mapped: BTreeSet<_> = mapped.collect();
-    let mut result = forms(font, mapped.iter().copied())?;
-    if attachments.is_empty() {
-        return Ok(result);
-    }
     let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid proof font")?;
-    let instance = label::Instance::new(&mut face, font, label::Options::default())?;
+    let instance = label::Instance::new(&mut face, font, options)?;
+    let mut result = singles(&instance, &mapped)?;
     let mut accept = |base: char, text: String| -> Result<(), String> {
         // compile_drawings already checked glyphs and exact positions for
         // the declared chain. Require the same output for every alias.

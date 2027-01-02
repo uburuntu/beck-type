@@ -315,6 +315,10 @@ fn family_restore_is_all_or_nothing_and_activates_both_policies_only_on_request(
         reject(&package.html.replace("\"coverage\":\"", "\"coverage\":\"X"))
             .contains("embedded family")
     );
+    let forged = package
+        .html
+        .replace(r#""forms":{}"#, r#""forms":{"Q":"A"}"#);
+    assert!(reject(&forged).contains("embedded family spellings"));
     assert_eq!(fs::read_dir(root.path()).unwrap().count(), 2);
     for active in [false, true] {
         let copy = root.path().join(if active { "active" } else { "inactive" });

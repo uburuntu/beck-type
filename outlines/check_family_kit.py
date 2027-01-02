@@ -55,6 +55,19 @@ def visit(browser, kit, report, output):
         page.fill("#sample", "MISSING @")
         assert page.locator("#proof").is_hidden()
         assert "U+0040" in page.inner_text("#status")
+        if family == "Selvedge":
+            page.fill("#sample", "Ёлочка")
+            probe(page, family, styles)
+            reference = page.locator("#proof").screenshot()
+            typed = "Е\u0308лочка"
+            page.fill("#sample", typed)
+            assert page.input_value("#sample") == typed
+            assert "Spelling checked" in page.inner_text("#status")
+            probe(page, family, styles)
+            assert page.locator("#proof").screenshot() == reference
+            page.fill("#sample", "Е\u0308лочка\u0308")
+            assert page.locator("#proof").is_hidden()
+            assert "U+0308" in page.inner_text("#status")
         page.fill("#sample", "WEAVE 0157")
         page.select_option("#size", "42")
         probe(page, family, styles)

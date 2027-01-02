@@ -33,8 +33,8 @@ const SIZE_TEST: [u16; 7] = [12, 24, 27, 42, 48, 57, 72];
 #[derive(Clone, Copy)]
 pub(super) struct Range {
     tag: [u8; 4],
-    cuts: [(u16, &'static str); 4],
-    test: [u16; 7],
+    pub(super) cuts: [(u16, &'static str); 4],
+    pub(super) test: [u16; 7],
 }
 pub(super) const WEIGHT: Range = Range {
     tag: *b"wght",
