@@ -3,12 +3,14 @@
 import argparse
 from base64 import b64encode
 from html import escape
+from io import BytesIO
 import json
 from pathlib import Path
 import platform
 import subprocess
 
 from fontTools.ttLib import TTFont
+from PIL import Image, ImageChops
 from playwright.sync_api import sync_playwright
 import uharfbuzz as hb
 
@@ -76,8 +78,17 @@ def paint(page, font, words, size, *, fallback=False):
     page.evaluate("document.fonts.ready")
 
 
+def ink_shape(png):
+    with Image.open(BytesIO(png)) as image:
+        ink = ImageChops.invert(image.convert("L"))
+    bounds = ink.getbbox()
+    assert bounds
+    cropped = ink.crop(bounds)
+    return cropped.size, cropped.tobytes()
+
+
 def render(fonts, webkit):
-    results = {"control_raster_changes": {}}
+    results = {"control_raster_changes": {}, "shaping_only_fallback": {}}
     with sync_playwright() as pw:
         for engine in ([pw.chromium, pw.webkit] if webkit else [pw.chromium]):
             browser = engine.launch()
@@ -88,6 +99,7 @@ def render(fonts, webkit):
                 cdp.send("DOM.enable")
                 cdp.send("CSS.enable")
             words = [*NAMES["tilde"], *NAMES["dot"], *CONTROLS, "@"]
+            isolated = [word[1:-1] for word in words[:6]]
 
             def pixels():
                 return [row.screenshot() for row in page.locator("div").all()]
@@ -103,6 +115,7 @@ def render(fonts, webkit):
                 return len(row) == 1 and row[0]["isCustomFont"] and row[0]["familyName"] == "Accent Relay"
 
             changes = {}
+            shaping_only = {}
             for size in (24, 64):
                 paint(page, fonts["mapped"], words, size, fallback=True)
                 fallback_ink = pixels()
@@ -113,7 +126,8 @@ def render(fonts, webkit):
                 paint(page, fonts["mapped"], words, size)
                 mapped = pixels()
                 assert len(set(mapped[:3])) == len(set(mapped[3:6])) == 1
-                assert mapped[-1] == fallback_ink[-1]
+                # A missing glyph may sit on the webfont's baseline.
+                assert ink_shape(mapped[-1]) == ink_shape(fallback_ink[-1])
                 assert all(a != b for a, b in zip(mapped[:6], fallback_ink[:6]))
                 if cdp is not None:
                     mapped_faces = faces()
@@ -127,7 +141,19 @@ def render(fonts, webkit):
                 assert seated[-1] == revised[-1] == mapped[-1]
                 if cdp is not None:
                     assert all(custom_only(f) for f in faces()[:-1])
+
+                paint(page, fonts["mapped"], isolated, size, fallback=True)
+                system_shapes = [ink_shape(png) for png in pixels()]
+                paint(page, fonts["seats"], isolated, size)
+                seat_shapes = [ink_shape(png) for png in pixels()]
+                shaping_only[size] = [
+                    word for word, seated_ink, system_ink in zip(isolated, seat_shapes, system_shapes, strict=True)
+                    if seated_ink == system_ink
+                ]
+                paint(page, fonts["mapped"], isolated, size)
+                assert all(ink_shape(png) != system for png, system in zip(pixels(), system_shapes, strict=True))
             results["control_raster_changes"][engine.name] = changes
+            results["shaping_only_fallback"][engine.name] = shaping_only
             results[engine.name] = browser.version
             browser.close()
     return results

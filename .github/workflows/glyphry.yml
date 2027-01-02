@@ -102,10 +102,11 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
-      - name: Reopen two multilingual edits and keep accepted artwork, widths and spacing
+      - name: Reopen multilingual edits and verify accented names in Chromium
         run: |
           export PATH="$PWD/target/debug:$PATH"
           python3 -B qa/combined_handoff.py "$RUNNER_TEMP/combined-handoff"
+          python3 -B qa/portable_accents.py "$RUNNER_TEMP/portable-accents"
       - name: Fit two alphabets on toy tags and issue tickets in both Unicode forms
         run: |
           export PATH="$PWD/target/debug:$PATH"

@@ -48,6 +48,10 @@ and 151,995 bytes. All seven labels pass and all 8,944 pairs survive
 another pack and reopen. The added drawings are synthetic coverage
 controls. Their visual design still needs review.
 
+The reopened draft's live sketch also drew all seven labels in WebKit
+26.5 on Linux. Its raster matched the reopened TTF loaded separately
+and differed from forced fallback for each label.
+
 The seven labels exercise 33 drawing groups. Of the 568 mappings, 405
 are private-use characters. The synthetic Ұ and Ү share identical artwork. Use
 this sheet to measure scale. Assess legibility separately with distinct
@@ -131,7 +135,7 @@ artist decide which pairs to carry over. Preserve hand-set exceptions.
 #### Reopen a portable name on Linux
 
 Run `python3 -B qa/portable_accents.py NEW_DIRECTORY` with Glyphry,
-FontTools, uharfbuzz and Playwright Chromium. The [replay](portable_accents.py)
+FontTools, Pillow, uharfbuzz and Playwright Chromium. The [replay](portable_accents.py)
 approves the usable seats, then derives directly mapped ễ and ệ from
 shared SVG parts. With only those two new mappings, the dot-below word
 still shapes differently in NFC and NFD. Adding ẹ makes all three tested
@@ -151,9 +155,16 @@ spellings still matched within the revised export. The x and zero
 drawings, mark outlines and HarfBuzz positions stayed identical. Chromium
 changed some pixels in the control lines between exports.
 
-Use `--webkit` to repeat the ink comparisons on an installed Playwright
-WebKit. The Linux runner here lacked WebKit's required shared libraries.
-The reported macOS fallback, Safari and iPhone remain unverified.
+Glyphry CI runs the Chromium comparison. Use `--webkit` to repeat the
+ink comparisons on an installed Playwright WebKit. WebKit 26.5 on Linux
+drew the isolated precomposed ễ and ệ with exactly the system fallback ink
+when their direct mappings were missing.
+The decomposed and partially composed controls used different ink. With
+direct mappings, neither precomposed form matched the fallback, and all
+three spellings per word matched in context at 24 and 64 px before and
+after reopening. The `@` control retained the same glyph shape at a
+different baseline. The comparison checks its ink independently of that
+position. The reported macOS fallback, Safari and iPhone remain unverified.
 
 ## 3. Read the usable letters now
 
@@ -393,6 +404,9 @@ used Chromium to verify the embedded face. At 50 px in a 108 px box,
 measured 107 px and the two accented spellings 74 px. The recipients
 used Audition for the measurements and added visible results to their
 HTML handoffs. These were independent agent trials on synthetic art.
+The final kit gave the same fit decisions in Firefox 153 and WebKit 26.5
+on Linux at desktop and phone widths. For each label, the embedded raster
+matched the reopened face and differed from a forced system font.
 Native legibility and the reported macOS WebKit fallback remain open.
 
 ## One skeleton with two pens
