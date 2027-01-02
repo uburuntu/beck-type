@@ -174,6 +174,37 @@ A separate edit to the Bold UFO kerning file reproduces the new TO and
 all other mapped outlines, approved pairs, mark placements and tabular
 figures at seven weights with fontmake.
 
+### Revise the poster and print a pocket programme
+
+The [publication replay](publication.py) keeps the River Arcade layout
+through new dates, two new viewing windows and a revised venue name.
+The [A5 walking programme](walk.svg) carries the same family, dates and
+times into a smaller print format. Comparing the same revised copy with
+both fonts isolates the position change to the right edge of TOWERS.
+A separate HarfBuzz and Shapely scan found no TO gaps below
+36 units at 2,401 settings spaced one eighth of a weight unit apart.
+
+```sh
+python3 -B outlines/stave/publication.py "$trial/Publication" "$trial/River-Arcade"
+```
+
+This replay uses Chromium, Inkscape and Poppler. Chromium prints the
+poster from the variable font and the programme from the four static
+cuts. It verifies the embedded fonts, aligned times and copyable text.
+Inkscape prints the same editable layouts from the static and variable
+cuts respectively. Its PDF preserves the ink but loses the Unicode
+values for the tabular digits, so the review bundle uses the Chromium
+PDFs. The private ZIP includes those PDFs, the editable SVGs and the
+reopenable family kit.
+
+Unpacking the ZIP and reopening its HTML kit reproduced all five font
+binaries. At phone and desktop widths, Firefox and WebKit on Linux
+matched the headlines and times to the restored fonts loaded separately.
+
+The publication replay establishes that the family can survive this
+revision. Independent type design review and adoption in another
+person’s publication remain open.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="148mm" height="210mm" viewBox="0 0 560 792">
+  <title>River Arcade walking programme. Private publication proof.</title>
+  <rect width="560" height="792" fill="#f2eddf"/>
+  <g fill="#122b2b" font-family="Stave">
+    <g font-size="24" font-weight="500">
+      <text x="34" y="47">STAVE / 09</text>
+      <text x="526" y="47" text-anchor="end">22-24 MAY</text>
+    </g>
+    <path d="M34 63H526M34 574H526M34 726H526" fill="none" stroke="#122b2b" stroke-width="2"/>
+    <g font-size="125" font-weight="700">
+      <text x="29" y="183">RIVER</text>
+      <text x="29" y="288">ARCADE</text>
+    </g>
+    <text x="35" y="333" font-size="25" font-weight="500">WALKING PROGRAMME</text>
+    <rect x="34" y="361" width="492" height="186" fill="#dd4828"/>
+    <path d="M34 530L177 396H526V434H191L69 547H34Z"/>
+    <path d="M95 515L189 427H466" fill="none" stroke="#f2eddf" stroke-width="3" stroke-dasharray="4 5"/>
+    <path d="M324 420L336 427L324 434Z" fill="#f2eddf"/>
+    <g fill="#f2eddf">
+      <circle cx="132" cy="480" r="23"/>
+      <circle cx="467" cy="427" r="23"/>
+    </g>
+    <g font-size="26" font-weight="700" text-anchor="middle">
+      <text x="132" y="487">01</text>
+      <text x="467" y="434">02</text>
+    </g>
+    <g font-size="25" font-weight="600">
+      <text x="34" y="615">01 / NORTH TOWERS</text>
+      <text x="34" y="681">02 / QUILT WORKS</text>
+    </g>
+    <g font-size="26" text-anchor="end" style="font-feature-settings:'tnum' 1">
+      <text x="526" y="615">09:45 / 12:30</text>
+      <text x="526" y="681">14:10 / 17:05</text>
+    </g>
+    <g font-size="20" font-weight="500">
+      <text x="34" y="763">MEET AT THE WEST GATE</text>
+      <text x="526" y="763" text-anchor="end">02 / 02</text>
+    </g>
+  </g>
+</svg>
