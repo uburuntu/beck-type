@@ -1,6 +1,6 @@
 //! Reconcile harmless differences in the representation of a closed ring.
 //! Work on staged drawings only. The endpoints stay fixed.
-//! Do not reverse, approximate, reorder contours or add interpolated points.
+//! Keep isolated components separate. Do not reverse, approximate or add points.
 use super::{BTreeMap, Drawing, Value, json};
 use crate::outline::geometry::{Pen, outline};
 
@@ -122,6 +122,66 @@ fn reconcile(a: &Pen, b: &Pen) -> Option<(Pen, Pen, usize, [usize; 2])> {
     Some((close(left), close(right), offset, counts.map(|k| k - n)))
 }
 
+// A sheet union can sort a grave before the stem in one cut and after
+// it in the other. Only rescue previously incompatible command lists.
+// Keep every already compatible contour in place, including counters.
+fn isolated_order(a: &Drawing, b: &Drawing) -> Option<Vec<usize>> {
+    use kurbo::{Rect, Shape};
+    let n = a.contours.len();
+    if !(2..=64).contains(&n) || n != b.contours.len() {
+        return None;
+    }
+    let same = |i: usize, j: usize| {
+        a.contours[i]
+            .iter()
+            .map(Vec::len)
+            .eq(b.contours[j].iter().map(Vec::len))
+    };
+    let unmatched: Vec<_> = (0..n)
+        .filter(|&i| !same(i, i) && reconcile(&a.contours[i], &b.contours[i]).is_none())
+        .collect();
+    if unmatched.len() < 2 {
+        return None;
+    }
+    // Bound all points, including off-curve controls. Convex combinations
+    // of corresponding points at any intermediate cut stay inside this box.
+    let bounds = |pen: &Pen| {
+        let [x, y] = pen[0][0].map(f64::from);
+        pen.iter()
+            .flatten()
+            .fold(Rect::new(x, y, x, y), |r, &[x, y]| {
+                r.union_pt((x as f64, y as f64))
+            })
+    };
+    let left: Vec<_> = a.contours.iter().map(bounds).collect();
+    let right: Vec<_> = b.contours.iter().map(bounds).collect();
+    let mut order: Vec<_> = (0..n).collect();
+    for &i in &unmatched {
+        let mut candidates = unmatched.iter().copied().filter(|&j| {
+            same(i, j)
+                && left[i].intersect(right[j]).area() > 0.
+                && a.paths[i].area().signum() == b.paths[j].area().signum()
+        });
+        order[i] = candidates.next()?;
+        if candidates.next().is_some() {
+            return None;
+        }
+    }
+    let mut sorted = order.clone();
+    sorted.sort_unstable();
+    if !sorted.into_iter().eq(0..n) {
+        return None;
+    }
+    let swept = |i: usize| left[i].union(right[order[i]]);
+    for i in unmatched {
+        let x = swept(i).inflate(1., 1.);
+        if (0..n).any(|j| j != i && x.intersect(swept(j)).area() > 0.) {
+            return None;
+        }
+    }
+    Some(order)
+}
+
 pub(super) fn drawings(
     first: &mut BTreeMap<char, Drawing>,
     second: &mut BTreeMap<char, Drawing>,
@@ -134,6 +194,14 @@ pub(super) fn drawings(
         };
         if a.contours.len() != b.contours.len() {
             continue;
+        }
+        if geometric && let Some(order) = isolated_order(a, b) {
+            b.contours = order.iter().map(|&j| b.contours[j].clone()).collect();
+            b.paths = order.iter().map(|&j| b.paths[j].clone()).collect();
+            for (i, j) in order.into_iter().enumerate().filter(|&(i, j)| i != j) {
+                decisions.push(json!({"character":ch,"contour":i+1, "second_contour":j+1,
+                    "second_start_offset":0,"removed_collinear":[0,0],"reason":"isolated_contour"}));
+            }
         }
         for (i, (left, right)) in a.contours.iter_mut().zip(&mut b.contours).enumerate() {
             let mut alignment = reconcile(left, right);
@@ -226,5 +294,52 @@ mod tests {
         let mut b = edges(&a);
         b.rotate_left(1);
         assert!(reconcile(&a, &close(b)).is_none());
+    }
+
+    #[test]
+    fn isolate_a_displaced_accent_without_guessing_a_counter() {
+        let ring = |points: &[[i16; 2]]| points.iter().map(|p| vec![*p]).collect::<Pen>();
+        let ink = |contours: Vec<Pen>| Drawing {
+            paths: contours.iter().map(outline).collect(),
+            contours,
+            ..Default::default()
+        };
+        let stem = ring(&[[10, 0], [110, 0], [110, 650], [10, 650]]);
+        let thick = ring(&[[0, 0], [130, 0], [130, 650], [0, 650]]);
+        let grave = ring(&[[0, 850], [80, 715], [35, 715]]);
+        let bold = ring(&[[10, 860], [114, 712], [40, 712]]);
+        let left = ink(vec![grave.clone(), stem.clone()]);
+        let right = ink(vec![thick.clone(), bold.clone()]);
+        assert_eq!(isolated_order(&left, &right), Some(vec![1, 0]));
+        let mut a = BTreeMap::from([('ì', left)]);
+        let mut b = BTreeMap::from([('ì', right)]);
+        assert!(drawings(&mut a, &mut b, false).is_empty());
+        assert_eq!(b[&'ì'].contours[0], thick);
+        let decisions = drawings(&mut a, &mut b, true);
+        assert_eq!(decisions.len(), 2);
+        assert_eq!(decisions[0]["second_contour"], 2);
+        assert_eq!(b[&'ì'].contours, [bold.clone(), thick.clone()]);
+        let hole = ring(&[[20, 400], [100, 325], [30, 325]]);
+        assert_eq!(
+            isolated_order(
+                &ink(vec![hole.clone(), stem.clone()]),
+                &ink(vec![thick.clone(), hole])
+            ),
+            None
+        );
+        let remote = ring(&[[150, 900], [250, 800], [160, 800]]);
+        assert_eq!(
+            isolated_order(
+                &ink(vec![grave.clone(), stem.clone()]),
+                &ink(vec![thick.clone(), remote])
+            ),
+            None
+        );
+        let mut reversed = bold;
+        reversed.reverse();
+        assert_eq!(
+            isolated_order(&ink(vec![grave, stem]), &ink(vec![thick, reversed])),
+            None
+        );
     }
 }

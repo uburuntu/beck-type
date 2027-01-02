@@ -528,6 +528,19 @@ Check for `glyphry-masters/1` in `glyphry describe`. Keep both tools on compatib
 
 [Browser checks](check_family_kit.py) exercise both file types on Selvedge, Stave with tabular alternates and Drowse with an optical size axis. The corresponding [failure tests](../crates/glyphry/src/outline/handoff/tests.rs) cover an altered second master, incorrect intermediate digest, altered specimen data and opt-in decisions.
 
+### Match an isolated accent
+
+An SVG union can switch the order of two parts. In the first Vietnamese
+Selvedge sheet the grave of ì sorted before the stem in Regular and
+after it in Bold. Check `glyphry masters Regular Bold --proof Parts.html`.
+The staged match names each original `second_contour` in `alignment`.
+Only incompatible command lists are candidates. Each part needs a unique
+partner with matching commands, winding and overlapping bounds. The
+combined control bounds must be clear of every other contour. Staging
+leaves the original sheet and both accepted drawings untouched. Check
+the [negative cases](../crates/glyphry/src/outline/weights/align.rs)
+for counters, reversed winding and distant components.
+
 ### Look between the cuts
 
 A narrow spot can hide between two good masters. Start with the variable

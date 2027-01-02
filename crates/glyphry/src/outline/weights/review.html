@@ -152,6 +152,7 @@ function redraw(){
     const [l,h]=r.removed_collinear;
     const steps=r.second_start_offset;
     const changes=[];
+    if(r.second_contour)changes.push('matched isolated contour '+r.second_contour+' in the second master');
     if(steps)changes.push('second start moved by '+steps+' steps');
     if(r.reason==='point_travel')changes.push('same commands, much shorter point travel');
     if(l||h)changes.push('redundant line points removed ('+l+' first, '+h+' second)');

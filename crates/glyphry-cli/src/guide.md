@@ -1647,7 +1647,16 @@ entries in alignment, especially if a rotation is intentional. It never
 changes the SVGs. Review the intermediate shapes in the masters proof.
 Contour numbers start at one. second_start_offset counts edges after
 simplification. removed_collinear lists removals in both masters. There
-is no endpoint approximation or automatic contour reordering.
+is no endpoint approximation.
+
+A sheet union can put a separate accent before its stem at just one
+endpoint. For 2 to 64 contours the exporter can match isolated contours
+whose original command lists were incompatible. Each match requires
+unique overlapping control bounds with identical commands and direction.
+The combined bounds must stay clear of all other contours across both
+cuts. Review isolated_contour entries. The one-based second_contour
+identifies the original ring in the second master. A matched contour
+keeps every endpoint. Counters and ambiguous orders still need review.
 
 Named icons are
 unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
