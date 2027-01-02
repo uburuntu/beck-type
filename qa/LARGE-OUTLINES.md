@@ -107,6 +107,33 @@ with each other. An explicit −5 adjustment on eễ restored the original
 width and base origins. Compare before and after in context and let the
 artist decide which pairs to carry over. Preserve hand-set exceptions.
 
+#### Reopen a portable name on Linux
+
+Run `python3 -B qa/portable_accents.py NEW_DIRECTORY` with Glyphry,
+FontTools, uharfbuzz and Playwright Chromium. The [replay](portable_accents.py)
+approves the usable seats, then derives directly mapped ễ and ệ from
+shared SVG parts. With only those two new mappings, the dot-below word
+still shapes differently in NFC and NFD. Adding ẹ makes all three tested
+spellings agree, including ê plus dot below. The deliberate eê adjustment
+stays at −5, and a second −5 for eễ restores the original word advance
+and base origins. The two marks retain their advances and seats on x.
+
+FontTools verifies the direct mappings and HarfBuzz 14.2.1 checks the
+glyphs and positions in each word. Chromium 151 on Linux reported only
+Accent Relay for each of the six spellings at 24 and 64 px. The `@`
+control used the system fallback. Chromium also used Accent Relay for
+all six spellings in the shaping-only build, where ễ and ệ have no
+direct mapping. In the directly mapped build, each set of three spellings
+rendered identically within the same export. Reopening from HTML
+reproduced the exact TTF. A base edit reached five mappings, and all six
+spellings still matched within the revised export. The x and zero
+drawings, mark outlines and HarfBuzz positions stayed identical. Chromium
+changed some pixels in the control lines between exports.
+
+Use `--webkit` to repeat the ink comparisons on an installed Playwright
+WebKit. The Linux runner here lacked WebKit's required shared libraries.
+The reported macOS fallback, Safari and iPhone remain unverified.
+
 ## 3. Read the usable letters now
 
 Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/outline/sketch.rs) already builds a temporary font in memory. Let the artist explicitly try valid words in a local browser. Verify that the browser uses the trial font. Show every omitted character, affected sample and unavailable layout feature. A previous drawing or system fallback must never make a missing character look successful.
