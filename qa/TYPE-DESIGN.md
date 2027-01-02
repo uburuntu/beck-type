@@ -226,3 +226,42 @@ The [SDK tests](../crates/glyphry/src/compare/distinguish.rs) use the Port and P
 For C47, design two compatible outline masters. Export Regular, Medium, Semibold and Bold plus a continuous weight axis. Check correspondence of contours and components, spacing, anchors and the behavior of selected OpenType features such as `tnum` for tabular figures and `locl` for localized forms where relevant. Compare static and variable output at matching locations. Inspect 25%, 50% and 75% between the masters for uneven weight, closed counters and broken joins.
 
 Reopen conventional editable sources in another tool, change a detail and rebuild. Review the result in a browser, a desktop app and a printed or PDF publication. A professional recommendation needs independent type design review. Record adoption only when someone chooses to keep the family through a later revision.
+
+### Would they keep Stave?
+
+Freeze the [moderate R and revised TO](../outlines/stave/#keep-the-opened-r-through-a-spacing-revision)
+as a provisional candidate. The existing [blind proof](../outlines/stave/#rebuild-the-blind-publication-review)
+asks which R works best. Ask whether the family earns its place first.
+
+**A revision that breaks the poster.** In the [publication replay](../outlines/stave/publication.py),
+replace NORTH TOWERS with NORTH MARKET HALL on both revised layouts.
+Leave the times and sizes alone. In a local Inkscape 1.4 print trial the
+poster went from 84.39 pt of space to a 9.13 pt overlap between the venue
+and the first time. The last L touched the zero in 09:45. The A5 programme
+still had 72.24 pt of space. These are Poppler word boxes from the static
+cuts, with a visual check of the ink. The probe used Stave’s drawing code
+and the FontTools writers directly, bypassing the Rust CLI.
+
+Recheck from the returned kit. Each text block can stay inside the page
+while two neighbours collide. Show that the original passes and the
+longer name fails before repair. Keep the full copy, aligned times and
+readable hierarchy. Check the exported pages, including text extraction
+on the searchable delivery route. Leave the working programme alone
+unless the brief calls for a change. Treat this as a test of the recipient’s
+publication workflow. A layout repair can be enough.
+
+**A choice the recipient can decline.** Give a fresh designer a different
+brief with a real constraint, such as an exhibition catalogue with a
+narrow contents column. Before seeing the results, pick a strong, appropriately
+licensed face a designer might normally use for the job. Follow the
+[matched comparison](#compare-like-with-like) with unseen copy. Allow equal
+time to fit each design. Hide names and the R study until the recipient
+has chosen a face, a tie or neither and explained why. Record the first
+useful proof, compromises and time to revise.
+
+Give the recipient new copy after their choice. Let them switch families.
+Record which they kept, why and what they changed. A loss is useful evidence.
+Use a fresh agent to test the workflow while human review is unavailable.
+Keep trials private. A professional recommendation still requires a type
+designer, and adoption requires a verifiable later edition of the recipient’s
+own project.

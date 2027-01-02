@@ -300,15 +300,15 @@ Chromium at 50 px, both two-word labels wrap from one line to two at
 108 px. The protected zero line still fits and all pair values survive
 this edit and the handoff.
 
-The original recipe gives VC, VO and VQ −30 each. VO is an explicit
+The version 1 recipe gives VC, VO and VQ −30 each. VO is an explicit
 exception at the same value as the class. After reopening, a changed
 class rule stops first at VC and then at VO until the recipient states
 their intent. An explicit VC of −24, a kept VO and a removal of VQ replay
 exactly. The next recipient adds Q again with the new value of −24 and
 the already agreed VC yields no new change. The kit preserves the
 compiled pairs. The separately saved recipe still carries the reason
-VO belongs to the hand edit. A kit that preserves that ownership remains
-open.
+VO belongs to the hand edit. The version 2 trial below carries that
+decision in the kit.
 
 ### Two edits from the kit alone
 
@@ -408,6 +408,44 @@ The final kit gave the same fit decisions in Firefox 153 and WebKit 26.5
 on Linux at desktop and phone widths. For each label, the embedded raster
 matched the reopened face and differed from a forced system font.
 Native legibility and the reported macOS WebKit fallback remain open.
+
+### Review the same proposal two ways
+
+An artist should be able to inspect a proposal without changing what the
+next designer inherits. Compare applying it directly with opening it in
+[`glyphry spacing`](../crates/glyphry-cli/src/guide.md#adjust-pairs) and
+downloading it untouched. Start both paths from the same accepted kit.
+Use the [combined handoff](combined_handoff.py) as a control.
+
+At `8e8c6dcb` the [page builder](../crates/glyphry/src/outline/spacing/page.rs)
+keeps pending numeric changes and removes the spacing item. With synthetic
+input, the [editor JavaScript](../crates/glyphry/src/outline/spacing/ui.js)
+returned the VC change without its recipe and counted a same-value pin
+alone as zero changes. [Applying a plain edit](../crates/glyphry/src/outline/spacing.rs)
+to a tracked pair can turn it into a hand-set exception. Reproduce through
+the real browser and CLI before choosing a fix.
+
+- **Check the next edit.** Review the −24 proposal. Compare the accepted
+  recipe as well as the TTF. Repack, reopen and change the class to −18.
+  VC must still follow it and VO must stay at −30. Repeat with just the
+  same-value pin, then with an intentional manual change during review.
+- **Check what the artist sees.** Review the pending 480 → 520 advance.
+  The isolated editor reported 2,116 units for `AV AV` instead of 2,196
+  and no movement for guarded `A0`. The zero moves 40 units. Compare the
+  actual preview and downloaded edit with the 108 px fit controls above.
+  If a review cannot represent a decision, say so before approval and
+  preserve the original proposal.
+- **Protect editable source.** After widening A, make a small independent
+  SVG edit that rounds to the same font coordinates. Change the shared
+  tip on the sheet. Check whether [merging the page](../crates/glyphry/src/outline/sheet.rs)
+  silently drops that local change. Preserve it or surface the conflict.
+  Keep the genuine width-only case working.
+
+The [accent replay](portable_accents.py) uses its own page. When checking
+portability, open the actual sheet and packed HTML with the same mapped
+and shaping-only names. Check what each tells the artist when a verified
+spelling lacks a direct mapping. Compare rendered ink against the forced
+fallback in WebKit.
 
 ## One skeleton with two pens
 
