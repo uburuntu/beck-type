@@ -91,8 +91,12 @@ pub(super) fn layers<'a, 'i>(root: Node<'a, 'i>) -> Check<Vec<(Node<'a, 'i>, Sty
             _ => groups.push((node, Style::default())),
         }
     }
-    if !(1..=256).contains(&groups.len()) {
-        return Err("include 1 to 256 glyph groups on the sheet".into());
+    const MAX_GROUPS: usize = 512;
+    if !(1..=MAX_GROUPS).contains(&groups.len()) {
+        return Err(format!(
+            "include 1 to {MAX_GROUPS} glyph groups on the sheet, found {}",
+            groups.len()
+        ));
     }
     Ok(groups)
 }
@@ -285,7 +289,16 @@ fn scan(
     let mode = Method::unite(cutout)?;
     let mut painter = parts::Painter::new(root, &mode)?;
     let mut seen = BTreeSet::new();
+    // Groups are visited in document order. Count source lines once,
+    // even for a dense, single-line sheet with hundreds of panels.
+    let (mut offset, mut line) = (0, 1);
     for (group, parent) in layers(root)? {
+        let start = group.range().start;
+        line += source.as_bytes()[offset..start]
+            .iter()
+            .filter(|&&b| b == b'\n')
+            .count() as u32;
+        offset = start;
         let chars = field(group, "data-chars", "data-char")?;
         if let Some(c) = chars.chars().find(|c| c.is_whitespace() && !c.is_control()) {
             return Err(format!(
@@ -332,8 +345,7 @@ fn scan(
             let parts = std::mem::take(&mut painter.used).into_iter().collect();
             Ok((scene, parts))
         };
-        visit(chars, doc.text_pos_at(group.range().start).row, render())
-            .map_err(|e| format!("glyph {chars:?}: {e}"))?;
+        visit(chars, line, render()).map_err(|e| format!("glyph {chars:?}: {e}"))?;
     }
     Ok(())
 }

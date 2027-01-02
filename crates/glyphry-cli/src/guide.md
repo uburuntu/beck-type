@@ -312,7 +312,8 @@ missing_intermediate drawing for the original input to work.
 Run glyphry sheet lamps alone to inspect current drawings as JSON. The
 review also works on ordinary outline projects without a master sheet.
 
-Use a plain SVG with one group per drawing. Put the groups directly inside
+Use a plain SVG up to 256 KiB with one group per drawing. A sheet holds
+up to 512 drawing groups. Put the groups directly inside
 svg or in a single untransformed group with id="art". Keep guide lines,
 paths and rectangles in a separate group with id="board". Give each
 drawing data-chars and data-width (also read as data-char and data-advance).

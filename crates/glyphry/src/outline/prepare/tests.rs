@@ -459,3 +459,34 @@ fn a_new_layer_can_change_the_grid_under_the_preceding_union() {
         "{error}"
     );
 }
+
+#[test]
+fn a_multilingual_sheet_keeps_late_groups_and_their_source_lines() {
+    let sheet = |count| {
+        let mut svg = String::from(
+            r#"<svg xmlns="http://www.w3.org/2000/svg">
+<defs><path id="stem" d="M50 100H100V600H50Z"/></defs>
+<g id="art">
+"#,
+        );
+        for i in 0..count {
+            let c = char::from_u32(0x4e00 + i).unwrap();
+            svg.push_str(&format!(
+                "<g data-chars=\"{c}\" data-width=\"500\"><use href=\"#stem\"/></g>\r\n"
+            ));
+        }
+        svg.push_str("</g></svg>");
+        svg
+    };
+    let panels = super::PageCache::default()
+        .trial(PAGE, &sheet(512), None)
+        .unwrap();
+    assert_eq!(panels.len(), 512);
+    for (i, panel) in panels.iter().enumerate() {
+        assert_eq!(panel.line, 4 + i as u32);
+        assert_eq!(panel.parts, ["stem"]);
+        assert_eq!(panel.page.as_ref().unwrap().advance, 500);
+    }
+    let error = super::sheet(PAGE, &sheet(513), None).err().unwrap();
+    assert!(error.contains("512") && error.contains("513"));
+}

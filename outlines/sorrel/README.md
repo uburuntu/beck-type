@@ -414,3 +414,13 @@ and advances against HarfBuzz. With Noto Sans Regular as a control and
 matched within each renderer. For 998 the two spellings differ in bytes.
 The largest advance differences were 0.069 px in FreeType via Raqm and
 0.016 px in Chromium, rounded up.
+
+The creator's first combined master had 338 drawing groups across the
+three languages. Its 84,085 bytes fit the size budget, but the CLI capped
+a sheet at 256 groups. The designer used a separate sheet for 102 new
+drawings. The [updated reader](../../crates/glyphry/src/outline/prepare/sheet.rs)
+accepts 512 groups within the same 256 KiB and counts source lines in
+one pass. Replaying that original combined master kept all 258 earlier
+mappings including the custom zero. Packing, reopening and exporting the
+sheet recovered every byte. All 360 mapped drawings and metrics agreed
+with the split export. Check kerning and shaped words separately.
