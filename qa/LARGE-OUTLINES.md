@@ -1,0 +1,32 @@
+# A large outline font through its second edit
+
+[Roadmap C49](../PLAN.md#current-sequence) asks where an artist loses time between drawing a letter and reading it in context. Use one original, single-weight display face. The following are proposed tests with synthetic artwork and names. Use fresh inputs. Record which reported failures you can reproduce on the current build.
+
+Start with a small failing example for each issue. Then try roughly 400 drawing groups, 450 mapped characters and 3,000 pairs from a few dozen rules. Include European Latin, Russian, Kazakh and Kyrgyz letters, shared shapes, non-uniformly scaled strokes, white cutouts, accents and a hand-edited exception. Make the names exercise distinctive letters such as Ә, Қ, Ұ, Ң, Ө and Ү. Measure setup, first useful proof and complete rebuild separately on the same machine. Compare rebuild time with the previous version on identical input. Count attempts and workarounds. Compare repeat builds from clean inputs byte for byte.
+
+## 1. Know whether the sheet can work before fixing its curves
+
+The [sheet reader](../crates/glyphry/src/outline/prepare/sheet.rs) accepts 512 groups within 256 KiB. [Sorrel](../outlines/sorrel/#a-vietnamese-cookbook-chapter) already reopens 338 groups. Test the group and byte boundaries independently, including many characters sharing one drawing. Check that a realistic sheet survives sketch, review, apply, pack and reopen. Use the measured constraint to decide whether to change a limit or support several masters.
+
+Try replacing the accepted sheet with only the new letters. Give one of them a bad contour. With and without `--from`, the artist should learn immediately that the proposed replacement drops existing groups. Report actual and allowed counts or bytes when a limit is exceeded. For a replacement, show representative missing groups and the [separate-page route](../outlines/#start-a-typeface-from-scratch) using `prepare --unite` then `propose --add`. Distinguish a stale original from an attempted extension. Respect allowed splits and detached edits. Once membership is valid, show all independent drawing failures together.
+
+## 2. Draw a base once and keep its accents editable
+
+[Mark attachment and canonical substitutions](../outlines/#combine-marks-on-the-baseline) handle shaped text. The [existing substitution](../crates/glyphry/src/outline/attachment/recompose.rs) requires the destination drawing. Test creating a directly mapped **á** from an existing **a**, an acute and a placement, with no copied paths or generator rerun.
+
+- Change the base, then the mark. Preview which letters change each time. Include an independently drawn letter, a local placement adjustment and a stacked accent. Protect unrelated outlines, advances, tabular digits and manual pairs. A conflicting hand edit must stop a stale proposal.
+- Reopen the kit with a fresh agent. Repeat a change using only saved sources. Verify both NFC and NFD text, mark placement and actual font selection in a browser and an independent shaper.
+- Try TrueType components where compatible. Inspect the exported glyphs and compare size, ink and shaping against flattened output. Check shared Unicode drawings with different kerning or substitutions before sharing glyph IDs. Preserve the artist’s ability to separate them.
+
+## 3. Read the usable letters now
+
+Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/outline/sketch.rs) already builds a temporary font in memory. Let the artist explicitly try valid words in a local browser. Verify that the browser uses the trial font. Show every omitted character, affected sample and unavailable layout feature. A previous drawing or system fallback must never make a missing character look successful.
+
+Keep the incomplete status, issue no applicable patch and leave the accepted files untouched. Fix the group, rebuild, then compare the complete preview with the accepted TTF. Exercise private WOFF2 output separately for a complete draft. Reopen it and check layout and notices. Keep [owner approval for distribution](../WEB.md#owner-approved-original-outlines) intact.
+
+## Follow the next measured obstacle
+
+- **Curves.** Isolate a tiny loop created by a union. Preserve deliberate dots, holes and short strokes as controls. Report any cleanup and its source. For a suspected folded stroke, compare local curvature with half the pen width in the same coordinate system. Test transformed strokes and an unrelated crossing before offering a numeric repair. Confirm that a small real stem projection still triggers review.
+- **Edges.** Try exact edge contact after a cut, floating-point noise and real overshoot on all four sides. Compare board and final bounds. A tolerance must still catch clipping in the exported font.
+- **Spacing and size.** Reopen [class rules](../outlines/#set-related-pairs-together) with exceptions and measure the cost of changing a rule. Compare heavy AV and AY against hand spacing and restrained fitting in unseen words. Compare apparent size beside a reference at equal CSS size without relying on CSS scaling. Check accents and line metrics after a rebuild. SVG `data-em` sets the input grid.
+- **First use.** Have a fresh agent follow the [short route](../outlines/#start-a-typeface-from-scratch) from outside the repository. Test the [private wheel](../DISTRIBUTION.md#private-wheel-trial) on Apple silicon when available. Record unavailable devices and native-reader judgments as open.
