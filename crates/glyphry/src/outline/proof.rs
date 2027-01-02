@@ -11,6 +11,15 @@ use std::{
 type Check<T> = Result<T, String>;
 type Glyphs = BTreeMap<char, Drawing>;
 
+pub(super) fn notice(dir: &Path, project: &Project) -> Check<String> {
+    let text = String::from_utf8(read(dir, project.notice_name())?)
+        .map_err(|_| "expected a UTF-8 notice")?;
+    if digest(text.as_bytes()) != project.notice_sha256 {
+        return Err("conflict: the font notice changed".into());
+    }
+    Ok(text)
+}
+
 /// The report never includes the original or proposed font bytes. The
 /// self-contained page embeds them together with their notice.
 pub struct Specimen {
@@ -62,11 +71,7 @@ impl Snapshot {
             let font = compile_drawings(&project, &source.design, &glyphs)?;
             (source, glyphs, font)
         };
-        let notice = String::from_utf8(read(dir, project.notice_name())?)
-            .map_err(|_| "expected a UTF-8 notice")?;
-        if digest(notice.as_bytes()) != project.notice_sha256 {
-            return Err("conflict: the font notice changed".into());
-        }
+        let notice = notice(dir, &project)?;
         Ok(Self {
             original_project: project,
             source,

@@ -10,8 +10,8 @@ use std::{
 };
 mod proof;
 pub(super) mod samples;
-pub(super) use proof::groups;
 pub use proof::{Specimen, review};
+pub(super) use proof::{browser, groups};
 
 type Check<T> = Result<T, String>;
 

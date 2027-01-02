@@ -3,6 +3,7 @@
 //! SVG or the reasons in a local policy.
 use super::{Proof, Value, json};
 use crate::outline::proof::html;
+use crate::outline::{composition::Forms, prepare::TrialPanel, sheet};
 use base64::{Engine, engine::general_purpose::STANDARD};
 use kurbo::{BezPath, Rect, Shape};
 use std::collections::{BTreeMap, BTreeSet};
@@ -46,4 +47,65 @@ pub(super) fn page(proof: &Proof, report: &Value, png: &[u8]) -> String {
             "lower_bars":report["lower_bars"], "png":STANDARD.encode(png)
         }),
     )
+}
+
+fn visible_groups(proof: &Proof, panels: &[TrialPanel]) -> Vec<Value> {
+    let mut covered = BTreeSet::new();
+    let mut groups = vec![];
+    for panel in panels.iter().filter(|p| p.page.is_ok()) {
+        let mut chars: Vec<_> = panel
+            .group
+            .chars()
+            .filter(|c| proof.art.contains_key(c))
+            .collect();
+        while let Some(&first) = chars.first() {
+            let art = &proof.art[&first];
+            let mut mappings = String::new();
+            chars.retain(|c| {
+                let d = &proof.art[c];
+                if d.width == art.width && d.contours == art.contours {
+                    covered.insert(*c);
+                    mappings.push(*c);
+                    false
+                } else {
+                    true
+                }
+            });
+            groups.push(json!({"group":mappings,"change":"kept","parts":panel.parts,
+                "advance":art.width,"left":art.left}));
+        }
+    }
+    for (c, d) in &proof.art {
+        if !covered.contains(c) && !d.paths.is_empty() {
+            groups.push(json!({"group":c,"change":"independent","parts":[],
+                "advance":d.width,"left":d.left}));
+        }
+    }
+    groups
+}
+
+pub(super) fn specimen(
+    proof: &Proof,
+    report: &Value,
+    panels: &[TrialPanel],
+    samples: &[String],
+    mut forms: Forms,
+    notice: &str,
+) -> String {
+    // A browser may substitute a face for a spelling with a missing direct
+    // mapping, even though it passed native shaping with this exact font.
+    forms.retain(|raw, _| raw.chars().all(|c| proof.art.contains_key(&c)));
+    let groups = report
+        .get("groups")
+        .cloned()
+        .unwrap_or_else(|| json!(visible_groups(proof, panels)));
+    sheet::browser(&json!({
+        "family":report["family"], "font":STANDARD.encode(&proof.font),
+        "original":null, "forms":forms, "coverage":proof.art.keys().collect::<String>(),
+        "groups":groups, "notice":notice.trim(), "samples":samples,
+        "trial":{"complete":report["complete"], "sha256":report["trial_sha256"],
+            "omitted":report["omitted"].as_array().map(Vec::as_slice).unwrap_or_default(),
+            "issues":report["issues"].as_array().map(Vec::as_slice).unwrap_or_default(),
+            "samples":report["samples"]},
+    }))
 }

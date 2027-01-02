@@ -136,6 +136,17 @@ and the one-based `samples.incomplete` list before signing off. The
 top-level `complete` describes the build. Missing labels alone do not
 block a partial alphabet. Keep private samples and proofs local. The TTF contours are drawn without platform hinting.
 
+Use `glyphry sketch lamps lamps.svg --try-font --proof type.html --samples words.json`
+to type with the same font used in the sketch. This private HTML embeds
+the font, rights notice and supplied labels. An incomplete sheet lists
+omitted drawings, sample numbers and unavailable layout features. Missing
+characters show placeholders. Use the PNG or `inspect` for spellings that
+depend on shaping across an absent Unicode mapping.
+
+Choose **Browse at 250 px** in a browser proof to scan one page of
+drawings at a time. Open a drawing for its full mapping and metrics.
+The title preview stays available at 24 and 64 px.
+
 When a contour collapses while combining objects, check which side
 lost the segment. Adding an object can change the conversion grid for
 earlier ink. The first reported contour and segment count from one on

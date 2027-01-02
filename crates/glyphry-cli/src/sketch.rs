@@ -1,5 +1,5 @@
 use super::{Path, Value, fs, read, sample_bytes};
-use glyphry::outline::sketch::{Options, is_sketch, review, sketch};
+use glyphry::outline::sketch::{Options, is_sketch, review, review_font, sketch, sketch_font};
 use std::io::Write;
 
 pub(super) fn save(path: &Path, bytes: &[u8], refresh: bool) -> Result<(), String> {
@@ -44,11 +44,19 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut dest = None;
     let mut patch = None;
     let mut guard_outlines = false;
+    let mut try_font = false;
     while !args.is_empty() {
         if let ["--strict" | "--guard-outlines", rest @ ..] = args
             && !guard_outlines
         {
             guard_outlines = true;
+            args = rest;
+            continue;
+        }
+        if let ["--try-font", rest @ ..] = args
+            && !try_font
+        {
+            try_font = true;
             args = rest;
             continue;
         }
@@ -90,6 +98,9 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         Some("html") if !refresh => true,
         _ => return Err("choose a new .png or .html proof. Refresh only supports .png".into()),
     };
+    if try_font && !interactive {
+        return Err("use --try-font with --proof NEW.html".into());
+    }
     if let Some(path) = patch
         && (path == output || path.symlink_metadata().is_ok())
     {
@@ -108,9 +119,11 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     };
     let result = if let Some(file) = file {
         let svg = String::from_utf8(read(file)?).map_err(|_| "expected UTF-8 SVG")?;
-        sketch(dir, &svg, options)?
+        let render = if try_font { sketch_font } else { sketch };
+        render(dir, &svg, options)?
     } else {
-        review(dir, proposed.as_deref(), options)?
+        let render = if try_font { review_font } else { review };
+        render(dir, proposed.as_deref(), options)?
     };
     save(
         output,

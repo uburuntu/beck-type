@@ -47,9 +47,8 @@ pub struct Options<'a> {
     pub hide: &'a [&'a str],
 }
 
-/// A report may contain multiple independent issues. Only the PNG
-/// contains sample text. Missing sample coverage is separate from a
-/// broken drawing and does not change the requested repertoire.
+/// A report may contain multiple independent issues. Sample text stays in
+/// the proof files. Coverage issues do not change the requested repertoire.
 pub struct Sketch {
     pub report: Value,
     pub png: Vec<u8>,
@@ -190,10 +189,14 @@ fn scratch(
     let fixed = format!("{}{}", project.tabular, options.tabular.unwrap_or_default());
     let pairs = scratch_pairs(source, &art, &fixed, options.kerning, problems)?;
     let mut adjusted = design.kern.take().map(|k| k.0).unwrap_or_default();
+    let saved_pairs = adjusted.len();
     adjusted.retain(|pair, delta| {
         pair.chars().all(|c| art.contains_key(&c))
             && i32::from(art[&pair.chars().next().unwrap()].width) + i32::from(*delta) > 0
     });
+    if saved_pairs > adjusted.len() {
+        problems.push(json!({"stage":"pair","message":format!("{} accepted pair adjustments are unavailable on this incomplete sheet", saved_pairs - adjusted.len())}));
+    }
     for (pair, change) in &pairs {
         if let Some(value) = change.after {
             adjusted.insert(pair.clone(), value);
@@ -250,6 +253,15 @@ fn candidate(dir: &Path, svg: &str, options: &Options<'_>, cache: &mut PageCache
 /// ownership fail the whole inspection. Local failures still produce a
 /// marked, un-installable proof. This call never writes to the project.
 pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
+    render_sheet(dir, svg, options, false)
+}
+
+/// Include the in-memory font in a private browser specimen of a new sheet.
+pub fn sketch_font(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
+    render_sheet(dir, svg, options, true)
+}
+
+fn render_sheet(dir: &Path, svg: &str, options: Options<'_>, try_font: bool) -> Check<Sketch> {
     let project = project(dir)?;
     let source = Source::load(dir, &project)?;
     let design = &source.design;
@@ -332,6 +344,30 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
             "page":[design.page.top,i32::from(design.page.top)+i32::from(design.page.height)],"baseline":design.page.baseline,
             "cap_height":design.cap_height,"space":design.space,"sizes":sizes,"hide":options.hide}
     });
+    if try_font {
+        report["trial_sha256"] = json!(digest(&proof.font));
+        let absent: Vec<String> = source
+            .design
+            .drawings
+            .0
+            .keys()
+            .filter_map(|group| {
+                let chars: String = group
+                    .chars()
+                    .filter(|&c| {
+                        !proof.art.contains_key(&c) && !omitted.iter().any(|g| g.contains(c))
+                    })
+                    .collect();
+                (!chars.is_empty()).then_some(chars)
+            })
+            .collect();
+        if !absent.is_empty() {
+            report["omitted"]
+                .as_array_mut()
+                .unwrap()
+                .extend(absent.into_iter().map(Value::String));
+        }
+    }
     let png = print::render(
         &proof,
         &panels,
@@ -342,10 +378,18 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
         &mut report,
     )?;
     source.confirm(dir, &project)?;
-    Ok(Sketch {
-        html: options
+    let html = if try_font {
+        let notice = super::proof::notice(dir, &project)?;
+        Some(desk::specimen(
+            &proof, &report, &panels, &samples, forms, &notice,
+        ))
+    } else {
+        options
             .interactive
-            .then(|| desk::page(&proof, &report, &png)),
+            .then(|| desk::page(&proof, &report, &png))
+    };
+    Ok(Sketch {
+        html,
         report,
         png,
         patch: if proof.audit.blocked {
@@ -367,6 +411,20 @@ fn sizes(requested: &[u16]) -> &[u16] {
 /// Use the same rendering for an accepted project or an existing conditional
 /// proposal. This route includes loose pages, local exceptions and pair edits.
 pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<Sketch> {
+    render_review(dir, patch, options, false)
+}
+
+/// Include the accepted or proposed font in a private browser specimen.
+pub fn review_font(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<Sketch> {
+    render_review(dir, patch, options, true)
+}
+
+fn render_review(
+    dir: &Path,
+    patch: Option<&[u8]>,
+    options: Options<'_>,
+    try_font: bool,
+) -> Check<Sketch> {
     if options.previous.is_some()
         || options.kerning.is_some()
         || options.tabular.is_some()
@@ -439,6 +497,9 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
         pairs: BTreeMap::new(),
         patch: None,
     };
+    if try_font {
+        report["trial_sha256"] = report["sha256"].clone();
+    }
     let png = print::render(
         &proof,
         &panels,
@@ -448,10 +509,22 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
         None,
         &mut report,
     )?;
-    Ok(Sketch {
-        html: options
+    let html = if try_font {
+        Some(desk::specimen(
+            &proof,
+            &report,
+            &panels,
+            &samples,
+            forms,
+            &snapshot.notice,
+        ))
+    } else {
+        options
             .interactive
-            .then(|| desk::page(&proof, &report, &png)),
+            .then(|| desk::page(&proof, &report, &png))
+    };
+    Ok(Sketch {
+        html,
         report,
         png,
         patch: None,

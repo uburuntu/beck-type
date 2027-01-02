@@ -110,6 +110,21 @@ def check(browser, path, screenshots):
         if width in (1440, 320):
             shot(width)
     if groups:
+        page.tap("#gallery")
+        assert not page.is_visible("#inspector")
+        assert page.locator(".tile").count() == min(12, len(groups))
+        assert page.locator(".tile b").first.evaluate("n => getComputedStyle(n).fontSize") == "250px"
+        layout(320)
+        layout(1440)
+        if len(groups) > 12:
+            page.tap("#nextPage")
+            assert page.inner_text("#galleryCount") == f"13–{min(24, len(groups))} of {len(groups)}"
+            page.locator(".tile").first.tap()
+            detail(12)
+        else:
+            page.locator(".tile").first.tap()
+            detail(0)
+        layout(320)
         # Touch, arrow keys and Home/End all track the same selected drawing.
         page.locator(".tile").first.tap()
         detail(0)

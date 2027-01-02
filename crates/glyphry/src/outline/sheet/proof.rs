@@ -12,6 +12,10 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use serde_json::json;
 use std::{collections::BTreeMap, path::Path};
 
+pub(in crate::outline) fn browser(data: &serde_json::Value) -> String {
+    html(include_str!("page.html"), data)
+}
+
 /// Make a private, offline type tester for an outline project. If a patch
 /// is given, also show the previous font and the effect on each drawing.
 /// Samples are embedded only in the HTML.
@@ -63,7 +67,7 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
     });
     Ok(Specimen {
         report,
-        html: html(include_str!("page.html"), &data),
+        html: browser(&data),
     })
 }
 

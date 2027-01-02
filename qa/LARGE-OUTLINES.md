@@ -140,6 +140,21 @@ Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/out
 
 Keep the incomplete status, issue no applicable patch and leave the accepted files untouched. Fix the group, rebuild, then compare the complete preview with the accepted TTF. Exercise private WOFF2 output separately for a complete draft. Reopen it and check layout and notices. Keep [owner approval for distribution](../WEB.md#owner-approved-original-outlines) intact.
 
+Run `python3 -B qa/browser_draft.py NEW_DIRECTORY` with Playwright Chromium.
+With a broken B, `--try-font` embeds only the disposable sketch font and
+shows the missing B, the independent zero absent from the partial sheet,
+the affected sample numbers and an unavailable pair adjustment. Chromium
+used the embedded face at 24 and 64 px. The old B never entered a browser
+text run. The project bytes stayed identical and no patch was written.
+After fixing the sheet, the embedded font digest matched the applied TTF.
+
+The 512-group capacity proof showed all 512 drawings on 43 overview
+pages at a 390 px viewport, including the group with 65 mappings. The
+overview shows up to 12 drawings at 250 px per page. The drawing detail
+still opens a single group with all its mappings and metrics. The test
+used synthetic rectangles. Scanning hundreds of complex drawings and a
+private WOFF2 round trip remain open.
+
 ## Inspect the exported contours
 
 A creator spotted a step and a bend after a clean strict sketch. Their

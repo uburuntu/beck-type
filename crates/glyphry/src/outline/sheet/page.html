@@ -117,6 +117,11 @@
   #part { max-width: min(15rem, 100%) }
   .browser { display: grid; grid-template-columns: 1.32fr minmax(380px, 1fr); gap: clamp(18px, 3vw, 44px); align-items: start }
   #index { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 1px; padding: 1px }
+  .browser.gallery { display: block }
+  .gallery #index { grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)) }
+  .gallery .tile b { font: 250px/1.35 Candidate; overflow-x: auto; white-space: pre; padding-inline: 15px }
+  #galleryNav { margin: 0 0 10px }
+  #trialStatus { margin: 8px 0 }
   .tile {
     position: relative;
     box-shadow: 0 0 0 1px var(--rule);
@@ -230,6 +235,7 @@
       </span>
     </div>
     <p class="muted" id="notice"></p>
+    <section id="trialStatus" aria-label="Sketch status" hidden></section>
   </header>
   <noscript>Enable JavaScript to compare the embedded fonts.</noscript>
   <p id="error" role="alert" hidden></p>
@@ -254,7 +260,10 @@
     </section>
     <div class="filters row between">
       <div class="row" role="group" aria-label="Filter drawings" id="statuses"></div>
-      <select id="part" aria-label="Filter by sheet part"><option value="">All parts</option></select>
+      <div class="row">
+        <select id="part" aria-label="Filter by sheet part"><option value="">All parts</option></select>
+        <button id="gallery" aria-pressed="false" aria-controls="index">Browse at 250 px</button>
+      </div>
     </div>
     <div class="browser" id="browser">
       <section id="inspector" aria-label="Drawing detail">
@@ -281,6 +290,11 @@
         <p id="explanation"></p>
         <div class="row append" id="append"></div>
       </section>
+      <nav id="galleryNav" class="row" aria-label="Drawing pages" hidden>
+        <button id="previousPage">Previous page</button>
+        <span id="galleryCount" aria-live="polite"></span>
+        <button id="nextPage">Next page</button>
+      </nav>
       <div id="index" role="group" aria-label="Drawings. Use the arrow keys to move through the index."></div>
       <p id="empty" hidden>No drawings match these filters.</p>
     </div>
@@ -323,6 +337,19 @@ async function init() {
   $("family").textContent = family;
   $("notice").hidden = !notice;
   $("notice").textContent = notice;
+  if (data.trial) {
+    const trial = data.trial;
+    $("trialStatus").hidden = false;
+    $("trialStatus").append(item("strong", trial.complete ? "Sketch font" : "Incomplete sketch"));
+    if (trial.omitted.length) {
+      const names = trial.omitted.map(group => [...group].map(c => c + " " + code(c)).join(" / "));
+      $("trialStatus").append(item("p", "Omitted drawings · " + names.join(", ")));
+    }
+    if (trial.samples.incomplete.length) $("trialStatus").append(item("p", "Samples to review · " + trial.samples.incomplete.join(", ")));
+    for (const issue of trial.issues) {
+      $("trialStatus").append(item("p", [issue.group || issue.pair, issue.message].filter(Boolean).join(" · ")));
+    }
+  }
   const letters = groups.map(g => g.group).join("");
   $("total").textContent = count(groups.length, "drawing") + " · " + count([...letters].length, "drawn character") + " + space";
   await Promise.all([install("Candidate", font), original && install("Original", original)]);
@@ -348,6 +375,16 @@ async function init() {
     // through when this exact font shaped the whole cluster successfully.
     const forms = fontName === "Original" ? data.previousForms : data.forms;
     for (const cluster of $("title").value.match(/[^\p{M}]\p{M}*|\p{M}/gu) ?? []) {
+      if (data.trial) {
+        const normalized = [...cluster.normalize("NFC")];
+        const missing = normalized.filter(c => !available[fontName].has(c));
+        if (missing.length || /^\p{M}/u.test(cluster)) {
+          if (run) result.push({run});
+          result.push({missing: missing.join("") || cluster, placement: !missing.length});
+          run = "";
+          continue;
+        }
+      }
       if (Object.hasOwn(forms, cluster)) {
         run += cluster;
         continue;
@@ -386,10 +423,10 @@ async function init() {
     const absent = new Set();
     const content = document.createDocumentFragment();
     for (const piece of current) {
-      if (piece.run) content.append(piece.run);
+      if (piece.run) content.append(data.trial ? item("span", piece.run, "font-run") : piece.run);
       else {
         const reason = piece.placement ? "Check placement " + [...piece.missing].map(code).join(" ") :
-          piece.missing + " " + code(piece.missing);
+          [...piece.missing].map(c => c + " " + code(c)).join(" ");
         absent.add(reason);
         const box = item("span", "", "missing");
         box.title = reason;
@@ -405,7 +442,9 @@ async function init() {
     $("warning").hidden = !absent.size;
     $("warning").textContent = absent.size ? "Check " + version + " · " + [...absent].join(" · ") : "";
   }
-  for (const [i, title] of samples.entries()) $("samples").add(new Option(title, String(i)));
+  for (const [i, title] of samples.entries()) {
+    $("samples").add(new Option(data.trial ? `${i + 1}. ${title}` : title, String(i)));
+  }
   $("samples").hidden = !samples.length;
   const alphabet = groups.map(g => [...g.group][0]).filter(c => /\p{L}/u.test(c));
   $("title").value = samples[0] || (alphabet.length ? alphabet : [...letters]).slice(0, 7).join("");
@@ -485,7 +524,8 @@ async function init() {
     }
   }
 
-  let visible, active, status = "all";
+  let visible, active, status = "all", gallery = false, galleryPage = 0;
+  const perPage = 12;
   function inspect(g) {
     active = g;
     const at = visible.indexOf(g);
@@ -554,6 +594,7 @@ async function init() {
   document.addEventListener("keydown", event => {
     if (event.altKey || event.metaKey || event.ctrlKey || event.shiftKey ||
         event.target.matches("input,select") || !visible.length) return;
+    if (gallery) return;
     if (event.key === "Escape" && $("browser").classList.contains("large")) {
       $("enlarge").click();
       return;
@@ -583,25 +624,48 @@ async function init() {
       pressed(button, key === status);
     }
     visible = subset.filter(g => status === "all" || g.change === status);
+    galleryPage = 0;
+    drawings();
+  }
+  function drawings() {
     $("browser").classList.toggle("few", visible.length <= 4);
+    $("browser").classList.toggle("gallery", gallery);
     $("browser").style.setProperty("--shelf", visible.length * 82 + "px");
     $("empty").hidden = !!visible.length;
-    $("inspector").hidden = $("index").hidden = !visible.length;
+    $("gallery").disabled = !visible.length && !gallery;
+    pressed($("gallery"), gallery);
+    $("gallery").textContent = gallery ? "Drawing detail" : "Browse at 250 px";
+    $("inspector").hidden = gallery || !visible.length;
+    $("index").hidden = !visible.length;
+    $("galleryNav").hidden = !gallery || !visible.length;
+    const from = galleryPage * perPage;
+    const to = Math.min(from + perPage, visible.length);
+    $("galleryCount").textContent = `${from + 1}–${to} of ${visible.length}`;
+    $("previousPage").disabled = galleryPage === 0;
+    $("nextPage").disabled = to === visible.length;
     const tiles = document.createDocumentFragment();
-    for (const g of visible) {
+    for (const g of gallery ? visible.slice(from, to) : visible) {
       const chars = [...g.group];
       const tile = item("button", "", "tile");
       const desc = chars.map(c => nameOf(c) + " " + code(c)).join(", ") + " · " + states[g.change];
       tile.title = desc;
       tile.setAttribute("aria-label", desc);
-      pressed(tile, false);
-      tile.tabIndex = -1;
-      const glyph = item("b", chars[0]);
-      const size = Math.min(44, 58000 / Math.max(1, measure("Candidate", chars[0]).width));
-      glyph.style.fontSize = size + "px";
+      if (!gallery) {
+        pressed(tile, false);
+        tile.tabIndex = -1;
+      }
+      const glyph = item("b", available.Candidate.has(chars[0]) ? chars[0] : "");
+      if (!gallery) {
+        glyph.style.fontSize = Math.min(44, 58000 / Math.max(1, measure("Candidate", chars[0]).width)) + "px";
+      }
       tile.append(mark(g.change), glyph, item("code", code(chars[0]) + (chars.length > 1 ? " +" + (chars.length - 1) : "")));
       tile.onclick = () => {
-        inspect(g);
+        if (gallery) {
+          active = g;
+          gallery = false;
+          drawings();
+          $("index").querySelector("[aria-pressed=true]").focus({preventScroll:true});
+        } else inspect(g);
         const box = $("inspector").getBoundingClientRect();
         if (box.top < 0 || box.bottom > innerHeight)
           $("inspector").scrollIntoView({block: "nearest"});
@@ -609,11 +673,18 @@ async function init() {
       tiles.append(tile);
     }
     $("index").replaceChildren(tiles);
-    if (!visible.length) return;
+    if (!visible.length || gallery) return;
     const changed = g => g.change === "redrawn" || g.change === "added" || g.change === "extended" || g.change === "detached";
     const first = visible.find(g => changed(g) && /\p{L}/u.test(g.group)) || visible.find(changed) || visible[0];
     inspect(visible.includes(active) ? active : first);
   }
+  $("gallery").onclick = () => {
+    gallery = !gallery;
+    galleryPage = 0;
+    drawings();
+  };
+  $("previousPage").onclick = () => { galleryPage--; drawings(); };
+  $("nextPage").onclick = () => { galleryPage++; drawings(); };
   for (const [key, label] of Object.entries(states)) {
     if (key !== "all" && !groups.some(g => g.change === key)) continue;
     const button = item("button", "", "row");
