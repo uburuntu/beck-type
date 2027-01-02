@@ -18,6 +18,7 @@ pub(super) enum Rule {
     DetachedFoot,
     NarrowOpening,
     CrowdedAccent,
+    FusedAccent,
 }
 
 #[derive(Deserialize)]

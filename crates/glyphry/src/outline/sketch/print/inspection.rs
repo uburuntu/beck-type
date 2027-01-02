@@ -14,6 +14,7 @@ pub(super) fn rows(proof: &Proof, room: u32) -> Vec<Vec<usize>> {
         Rule::DetachedFoot,
         Rule::NarrowOpening,
         Rule::CrowdedAccent,
+        Rule::FusedAccent,
         Rule::TerminalDistribution,
         Rule::HiddenLayer,
         Rule::AbruptTerminal,
@@ -100,6 +101,7 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
     let first = &proof.audit.findings[row[0]];
     let title = match first.kind {
         Rule::DetachedFoot => "CHECK DETACHED FOOT   /   SEPARATE PIECE IN RED",
+        Rule::FusedAccent => "CHECK ACCENTS   /   TWO PARTS IN ONE OUTLINE",
         Rule::CrowdedAccent => "CHECK ACCENT   /   GAP IN FONT UNITS",
         Rule::NarrowOpening => "CHECK OPEN COUNTER   /   GAP IN FONT UNITS",
         Rule::TerminalDistribution => return distribution(paper, proof, first, y),
@@ -134,6 +136,7 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
         );
         let number = |k: &str| f.measurement[k].as_f64().unwrap();
         let label = match f.kind {
+            Rule::FusedAccent => "JOINED".into(),
             Rule::DetachedFoot => "DETACHED".into(),
             Rule::NarrowOpening | Rule::CrowdedAccent => format!("{:.2} GAP", number("gap")),
             Rule::AbruptTerminal => format!("{:.0} DEG", number("turn_degrees")),

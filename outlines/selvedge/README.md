@@ -243,7 +243,7 @@ composition rules for 116 mixed spellings. Disabling ccmp in HarfBuzz
 broke equivalence for 24 of them.
 
 Compare First/Gaps.html and Reopened/Gaps.html. The first version passed
-strict sketch review. It still missed the 44-unit pair floor 83 times in
+the original sketch rules. It missed the 44-unit pair floor 83 times in
 Regular and 14 times in Bold. GĐ fell to 32. Moving the bars on Đ and đ
 and narrowing the accents on I and i cleared all 54,409 tested pairs at
 both ends. Of 1,060 flagged pairs across the first variable, 79 missed
@@ -321,3 +321,40 @@ with identical NFC and NFD pixels within each engine. Two labels were
 already identical as strings. At 17 px, advance errors against HarfBuzz
 were under 0.069 px in FreeType and 0.016 px in Chromium. These measurements
 do not predict clipping at other sizes or recognition by a reader.
+
+## Separate the tilde from the roof
+
+The 625 overlay revealed a tiny connection in Ễ. In both masters the
+tilde had also joined the roof of Ẫ and Ỗ. `crowded_accent` needs two
+separate contours to measure. The new [inspection](../../crates/glyphry/src/outline/sketch/joins.rs)
+checks a different case. For a letter with two above marks in its
+canonical decomposition it looks for two named source parts occupying
+one upper contour after the union. The finding includes both names.
+A single hand-drawn mark or a flat TTF without the parts gives this
+check no evidence. A join can be deliberate. Use an exception with a
+reason after inspecting it.
+
+The historical First build now has three `fused_accent` warnings in
+each master. The [regression](../../crates/glyphry-cli/tests/sketch.rs)
+keeps the patch blocked under strict review, including after opening
+a gap of just five units. One separate Crema language study had nine
+joins involving a hat or bowl and an acute or grave. Nine other projects
+kept their earlier lint reports. These are visual review prompts.
+
+Moving both marks apart changed six reviewed pairs involving Ư and Ẫ
+or their relatives. Moving just the tilde right by 48 units kept all
+5,603 Regular and 6,160 Bold pairs. Both revised editions clear strict
+review. To [isolate the change](separation.py), recreate a joined copy
+from the accepted family. Compare Separate.html at seven weights. The
+three redraws keep their true ink bounds and leave all 281 other
+mappings unchanged.
+
+```sh
+python3 -B outlines/selvedge/separation.py "$book" "$book/Joined"
+"$geometry" -B outlines/selvedge/separation.py "$book/Reopened/Cuts/Variable.ttf"
+```
+
+For the second command use a Python environment with the dependencies
+in [axis.py](../../qa/axis.py). Sampling every integer from 400 to 700
+gave 903 HarfBuzz outlines. The closest gap was 47.04 units in Shapely.
+Check the marks separately at the intended size and on the actual device.

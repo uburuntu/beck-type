@@ -27,14 +27,18 @@ def extend(source, root, style, first):
         old,
         "--samples",
         lines,
-        "--strict",
+        # Rebuild the historical failure for the pair and axis comparisons.
+        # Both deliverable editions must pass strict sketch review.
+        *([] if first else ["--strict"]),
         "--proof",
         root / f"{style}.png",
         "--patch",
         patch,
     )
     write(root / f"{style}.json", report)
-    assert report["complete"] and not report["lint"]["warnings"]
+    assert report["complete"]
+    issues = [(e["rule"], e["group"]) for e in report["lint"]["diagnostics"]]
+    assert issues == ([("fused_accent", c) for c in "ẪỄỖ"] if first else [])
 
     # Ask for ordinary vowels. The inventory supplies the intermediate
     # spellings which still require explicit substitution rules.

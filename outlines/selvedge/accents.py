@@ -121,7 +121,7 @@ def share(old, defs):
     return ET.tostring(source, encoding="unicode"), widths
 
 
-def make(old, b, first=False):
+def make(old, b, first=False, *, joined=False):
     defs = traits(b)
     groups = []
     sides = defaultdict(str)
@@ -150,10 +150,11 @@ def make(old, b, first=False):
             if tone and tone != "̣":
                 if cap:
                     sign = -1 if tone == "̀" else 1
+                    extra = 0 if first or joined or tone != "̃" or mod == "cup" else 48
                     ink += use(mod, x - sign * 113, bottom, 0.91, 1)
                     ink += use(
                         TONE[tone],
-                        x + sign * 134,
+                        x + sign * (134 + extra),
                         bottom - 7,
                         0.68 if tone == "̃" else 0.84,
                         0.89,

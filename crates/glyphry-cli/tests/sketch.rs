@@ -2940,3 +2940,67 @@ fn review_detects_a_bold_only_redraw_and_shift_at_the_requested_location() {
         assert!(!dir.join("bad.html").exists());
     }
 }
+#[test]
+fn fused_accents_require_two_named_sources_and_one_surviving_upper_contour() {
+    let temp = project();
+    let dir = temp.path();
+    let source = |gap: i32| {
+        let mut body = String::from(
+            r##"<defs>
+            <g id="ridge"><rect x="90" y="80" width="180" height="56"/></g>
+            <g id="wave"><circle cx="0" cy="95" r="45"/></g></defs>"##,
+        );
+        // Ễ has two top marks. The other samples have a single accent,
+        // an upper and lower mark, or two deliberately unified strokes.
+        for c in ['Ễ', 'Ê', 'Ệ', 'Ẫ'] {
+            let accents = if c == 'Ẫ' {
+                r#"<rect x="90" y="80" width="270" height="56"/>"#.into()
+            } else {
+                format!(
+                    r##"<use href="#ridge"/><use href="#wave" x="{}"/>"##,
+                    315 + gap
+                )
+            };
+            body.push_str(&format!(
+                r#"<g data-chars="{c}" data-width="500">
+                <rect x="55" y="195" width="375" height="470"/>{accents}</g>"#
+            ));
+        }
+        fs::write(dir.join("sheet.svg"), sheet(&body)).unwrap();
+    };
+    let sketch = |dest: &str, code| {
+        check(
+            dir,
+            &[
+                "sketch",
+                "face",
+                "sheet.svg",
+                "--strict",
+                "--proof",
+                dest,
+                "--patch",
+                "candidate",
+            ],
+            code,
+        )
+    };
+    source(-10);
+    let merged = sketch("unsafe.html", 1);
+    assert_eq!(merged["lint"]["warnings"], 1);
+    let only = &merged["outline_review"]["findings"][0];
+    assert_eq!(only["kind"], "fused_accent");
+    assert_eq!(only["group"], "Ễ");
+    assert_eq!(only["measurement"]["parts"], json!(["ridge", "wave"]));
+    assert!(!dir.join("candidate").exists());
+    source(5);
+    let crowded = sketch("near.png", 1);
+    assert_eq!(
+        crowded["outline_review"]["findings"][0]["kind"],
+        "crowded_accent"
+    );
+    assert!(!dir.join("candidate").exists());
+    source(40);
+    let separated = sketch("apart.png", 0);
+    assert_eq!(separated["lint"]["warnings"], 0);
+    assert!(dir.join("candidate").exists());
+}

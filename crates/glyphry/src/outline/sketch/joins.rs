@@ -183,6 +183,76 @@ fn compare_feet(feet: &[Foot], out: &mut Vec<Finding>) {
     }
 }
 
+// A gap of zero can vanish in the union. Require evidence of two
+// separately named top marks in the source *and* one upper island in
+// the rounded export. Skip a mark authored as one continuous shape.
+fn fused_accent(
+    group: &str,
+    drawing: &Drawing,
+    cap: f64,
+    parts: &[(String, Rect)],
+) -> Option<Finding> {
+    use unicode_normalization::{UnicodeNormalization, char::canonical_combining_class};
+    if parts.len() < 2
+        || !group.chars().any(|c| {
+            std::iter::once(c)
+                .nfd()
+                .filter(|&m| canonical_combining_class(m) == 230)
+                .count()
+                >= 2
+        })
+    {
+        return None;
+    }
+    let outside: Vec<_> = drawing
+        .paths
+        .iter()
+        .filter(|p| p.area() < 0.)
+        .map(|p| p.bounding_box())
+        .collect();
+    let body = outside
+        .iter()
+        .max_by(|a, b| a.height().total_cmp(&b.height()))?;
+    let above = |b: &&Rect| b.y0 >= body.y1 - cap * 0.03 && b.height() < cap * 0.5;
+    let mut tops = outside.iter().filter(above);
+    let top = *tops.next()?;
+    if tops.next().is_some() {
+        return None;
+    }
+    // Allow for coordinate rounding and curve conversion. Ignore
+    // components extending down into the body, such as a horn.
+    let covers = top.inflate(2., 2.);
+    let mut marks = BTreeMap::new();
+    for (id, bounds) in parts {
+        if covers.contains(bounds.origin()) && covers.contains(Point::new(bounds.x1, bounds.y1)) {
+            marks
+                .entry(id)
+                .and_modify(|b: &mut Rect| *b = b.union(*bounds))
+                .or_insert(*bounds);
+        }
+    }
+    if marks.len() != 2 {
+        return None;
+    }
+    let mut items = marks.iter();
+    let (a, first) = items.next()?;
+    let (b, second) = items.next()?;
+    if first.x0 > second.x1 + 1.
+        || second.x0 > first.x1 + 1.
+        || first.y0 > second.y1 + 1.
+        || second.y0 > first.y1 + 1.
+    {
+        return None;
+    }
+    Some(Finding::new(
+        group,
+        Rule::FusedAccent,
+        top,
+        json!({"parts":[a,b],"contours":1}),
+        "Two upper marks form one outline. Inspect their join and move the parts apart if the marks should read separately",
+    ))
+}
+
 pub(super) fn inspect(
     dir: &Path,
     art: &Art,
@@ -228,6 +298,7 @@ pub(super) fn inspect(
             .filter(|e| right.is_some_and(|right| right - e.center.x <= e.width * 1.2))
             .max_by(|a, b| a.center.x.total_cmp(&b.center.x));
         let mut parts = vec![];
+        let mut sources = vec![];
         for (id, offset, source) in &panel.shared {
             let work = segments.saturating_mul(source.elements().len());
             if work > budget {
@@ -237,6 +308,7 @@ pub(super) fn inspect(
             budget -= work;
             let path = flip * source;
             let bounds = path.bounding_box();
+            sources.push((id.clone(), bounds));
             let ratio = exposure(&path, d);
             audit.shared_layers += 1;
             layers.entry(*offset).or_default().push(Instance {
@@ -270,6 +342,9 @@ pub(super) fn inspect(
                 }
             }
         }
+        audit
+            .findings
+            .extend(fused_accent(&group, d, cap.into(), &sources));
         if let Some(end) = foot {
             feet.push(Foot {
                 group,
