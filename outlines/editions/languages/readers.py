@@ -77,7 +77,7 @@ CANVAS = """([box,border,px]) => {
 }"""
 
 
-def browser_read(browser, html, box, expected):
+def browser_read(browser, html, box, expected, family, px, control):
     page = browser.new_page()
     page.goto(html.resolve().as_uri())
     page.locator("#mode").click()
@@ -93,9 +93,9 @@ def browser_read(browser, html, box, expected):
         assert (
             len(fonts) == 1
             and fonts[0]["isCustomFont"]
-            and fonts[0]["familyName"] == "Crema"
+            and fonts[0]["familyName"] == family
         ), fonts
-    actual = page.evaluate(CANVAS, [box, BORDER, PX])
+    actual = page.evaluate(CANVAS, [box, BORDER, px])
     assert len(actual) == len(expected)
     error = max(
         abs(px - w) for row, w in zip(actual, expected, strict=True) for px in row
@@ -103,7 +103,9 @@ def browser_read(browser, html, box, expected):
     assert error < 0.1, error
     # Force an unsupported scalar on a duplicate line after the positive check.
     # Require actual fallback. Generic font availability varies across Linux images.
-    page.locator("#sheet .specimen").first.evaluate("el=>el.textContent='AΩЖ@'")
+    page.locator("#sheet .specimen").first.evaluate(
+        "(el,text)=>el.textContent=text", control
+    )
     controls = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": nodes[0]})["fonts"]
     assert any(f["isCustomFont"] for f in controls) and any(
         not f["isCustomFont"] for f in controls
@@ -112,17 +114,18 @@ def browser_read(browser, html, box, expected):
     return error
 
 
-def read(root, run, *, collections=None):
+def read(root, run, *, collections=None, path=None, px=PX, control="AΩЖ@"):
     assert features.check("raqm")
-    path = root / "final" / "Crema.ttf"
+    path = path or root / "final" / "Crema.ttf"
     font = hb.Font(hb.Face(path.read_bytes()))
-    freetype = ImageFont.truetype(path, PX, layout_engine=ImageFont.Layout.RAQM)
+    freetype = ImageFont.truetype(path, px, layout_engine=ImageFont.Layout.RAQM)
     with TTFont(path) as tt:
+        family = tt["name"].getBestFamilyName()
         em = tt["head"].unitsPerEm
-        top = math.ceil(tt["hhea"].ascent * PX / em)
-        box = (top, top + math.ceil(-tt["hhea"].descent * PX / em))
+        top = math.ceil(tt["hhea"].ascent * px / em)
+        box = (top, top + math.ceil(-tt["hhea"].descent * px / em))
     unsupported = root / "negative.json"
-    unsupported.write_text('["AΩЖ@"]')
+    unsupported.write_text(json.dumps([control]))
     failure = run("audition", path, "--samples", unsupported, status=1)
     assert "sample 1" in failure["error"]
     gaps = run("inspect", path, "--samples", unsupported)
@@ -130,7 +133,7 @@ def read(root, run, *, collections=None):
     stats = {
         "freetype": features.version("freetype2"),
         "raqm": features.version("raqm"),
-        "px": PX,
+        "px": px,
         "line_px": box[1],
     }
     with sync_playwright() as pw:
@@ -160,7 +163,7 @@ def read(root, run, *, collections=None):
                 "--language",
                 lang,
                 "--sizes",
-                "32,64",
+                f"{px},{px * 2}",
                 "--proof",
                 proof,
             )
@@ -181,10 +184,10 @@ def read(root, run, *, collections=None):
                     assert spelling["same_layout"] and spelling["advance"] == width
                 image, length = pixels(freetype, a, lang, box)
                 assert (image, length) == pixels(freetype, b, lang, box)
-                errors.append(abs(length - width * PX / em))
-                expected.extend([width * PX / em] * 2)
+                errors.append(abs(length - width * px / em))
+                expected.extend([width * px / em] * 2)
             assert max(errors) < 0.35
-            error = browser_read(browser, proof, box, expected)
+            error = browser_read(browser, proof, box, expected, family, px, control)
             stats[lang] = {
                 "words": len(words),
                 "different_forms": len(changed),

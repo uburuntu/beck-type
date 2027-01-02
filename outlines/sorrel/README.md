@@ -393,3 +393,24 @@ digit inside a name or a letter inside a quantity. The seven groups have
 nine examples each. They include invented names and controls without
 either character. A correct transcription is evidence about one spelling,
 size and reader. It cannot establish native fluency or general readability.
+
+## A Vietnamese cookbook chapter
+
+Before the new creator saw the brief, we set aside twenty synthetic names
+paired with twenty-five dishes, in mixed case and all capitals. That gives
+1,000 distinct labels. The strings in [vietnamese.py](vietnamese.py) are
+combinations of a small vocabulary. They test reuse across neighbours,
+case and spelling. They cannot establish language coverage.
+
+```sh
+python3 -B outlines/sorrel/vietnamese.py revised/Sorrel.ttf readings
+```
+
+Use the dependencies from [the Crema study](../editions/languages/).
+At 17 px the [same reader](../editions/languages/readers.py) checks the
+font selected for every line, both spellings, pixels inside the line box
+and advances against HarfBuzz. With Noto Sans Regular as a control and
+`--control "Aא"` to require fallback on a separate line, all 1,000 pairs
+matched within each renderer. For 998 the two spellings differ in bytes.
+The largest advance differences were 0.069 px in FreeType via Raqm and
+0.016 px in Chromium, rounded up.
