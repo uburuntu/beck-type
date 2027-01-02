@@ -253,6 +253,24 @@ which letters gain or lose compatibility after a change in fitting. Check
 the new joins at both weights and in between. Equal point counts can
 still pair the wrong features.
 
+Run `python3 -B qa/two_pens.py NEW_DIRECTORY` to replay the 38- and
+58-unit pens. Independent expansion produced 34 points in the light J
+and 45 in the heavy. Fitting eight quadratic spans on each side at the
+same centerline parameters produces 34 in both masters. The sampled
+difference from the independent endpoints is 0.797 units in Regular
+and 0.720 in Bold. FontTools recovers those fitted endpoints exactly
+from the exported axis. In 13 sampled cuts the J grew in area and the
+sampled contour edges had no proper crossings. I keeps its original
+endpoints and also passes.
+
+The same 9 from the join trial switches from one contour to two when the
+cap reaches the stem. Keep both static versions. The open C passes
+the structural check, then the variable export rejects its Bold
+endpoint. The complete trial therefore offers I and J on the axis and
+all four drawings as separate static fonts. The shared subdivision
+method is a drawing experiment for this cubic, with broader stroke
+compatibility and the curved C endpoint still open.
+
 ## Follow the next measured obstacle
 
 - **Curves.** Isolate a tiny loop created by a union. Preserve deliberate dots, holes and short strokes as controls. Report any cleanup and its source. For a suspected folded stroke, compare local curvature with half the pen width in the same coordinate system. Test transformed strokes and an unrelated crossing before offering a numeric repair. Confirm that a small real stem projection still triggers review.
