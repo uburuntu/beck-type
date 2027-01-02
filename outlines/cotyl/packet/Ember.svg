@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 394" role="img" aria-label="Ripe scarlet beefsteak tomatoes on a vine at sunset">
+<defs>
+<clipPath id="emberfield"><path d="M2 392V182C2 66 103 2 230 2S458 66 458 182V392Z"/></clipPath>
+<g id="sprig">
+<path fill="#245342" d="M0 0Q-56 -1 -72 -32L-53 -39Q-89 -58 -90 -94L-72 -90Q-88 -108 -76 -147Q-29 -118 -32 -99L-26 -115Q1 -91 -2 -61L13 -73Q29 -32 0 0Z"/>
+<path fill="#427259" d="M0 0Q-56 -1 -72 -32L-53 -39Q-89 -58 -90 -94L-72 -90Q-88 -108 -76 -147Q-22 -80 0 0Z"/>
+<path stroke="#edb45d" fill="none" stroke-width="2" d="M-65 -119Q-36 -97 -3 -1M-12 -24L-47 -28M-13 -27L0 -49M-24 -48L-64 -70M-22 -45L-20 -76M-41 -79L-69 -103M-43 -80L-47 -106"/>
+</g>
+<g id="bunch">
+<path d="M0 0Q-11 -97 -96 -177" stroke="#154934" stroke-width="8" fill="none"/>
+<use href="#sprig" transform="translate(-57 -132) rotate(-18) scale(.5)"/>
+<use href="#sprig" transform="translate(-38 -106) rotate(48) scale(.57)"/>
+<use href="#sprig" transform="translate(-32 -76) rotate(-56) scale(.64)"/>
+<use href="#sprig" transform="translate(-16 -40) rotate(46) scale(.62)"/>
+<use href="#sprig" transform="translate(-9 -30) rotate(-62) scale(.45)"/>
+</g>
+<g id="fruit">
+<path fill="#b02e21" stroke="#7e301e" stroke-width="2.5" d="M0 4C-32 -12 -59 -22 -82 -6C-153 -1 -165 80 -126 127Q-93 184 -42 178Q-8 203 38 179C79 180 101 165 119 132Q167 72 133 20Q120 -8 89 -7C61 -28 20 -22 0 4Z"/>
+<path fill="#e85027" d="M-1 12C-71 -31 -138 -7 -145 52Q-149 114 -106 137Q-63 183 19 143Q96 157 123 94Q157 -10 64 -15Q24 -17 -1 12Z"/>
+<path fill="#f97c2f" d="M-61 -6Q-132 -3 -139 67Q-118 24 -96 26L-101 44Q-87 40 -81 36Q-91 62 -86 66Q-70 48 -54 44L-54 61Q-39 36 -12 15ZM17 16Q55 -25 91 3Q82 1 68 8L77 20Q50 15 37 32Z"/>
+<path d="M-94 11Q-139 41 -127 80M-54 15Q-84 38 -76 73M-27 21L-44 35M87 12L97 20" fill="none" stroke="#ffcf79" stroke-width="6" stroke-linecap="round"/>
+<g fill="none" stroke="#92291e" stroke-width="2.5">
+<path d="M-68 -5Q-144 60 -92 141M-55 18Q-110 98 -46 176M2 20Q58 108 15 175M47 6Q101 49 87 124M77 6Q139 47 115 111"/>
+<path d="M-84 121L-76 122M-81 129L-70 130M-78 136L-64 139M-73 144L-61 147M-65 153L-50 155M-39 127L-29 132M-35 136L-20 141M-26 146L-8 151M-19 155L-3 159M39 125L53 120M39 134L60 127M34 145L63 133M27 157L66 141M72 131L80 124M76 136L89 125M77 143L98 126M75 152L96 138M99 85L104 81M99 93L105 88M99 100L109 93"/>
+</g>
+<path d="M-68 0Q-32 -8 -10 0Q-30 -37 -59 -44Q-25 -48 0 -14Q19 -49 47 -47Q15 -29 15 -5Q59 -24 93 -1Q53 -9 25 6Q57 14 62 47Q39 21 11 22Q8 49 -22 63Q-4 46 -10 21Q-36 18 -86 30Q-54 4 -30 6Z" fill="#194832"/>
+<path d="M-34 -27L0 7L24 -25M-43 11L2 12L44 27M15 1L49 -8" fill="none" stroke="#82a065" stroke-width="3"/>
+</g>
+<g id="flower">
+<path d="M0 -6L-7 -26Q-7 -34 0 -32Q13 -29 8 -6Q31 -13 31 -2Q31 8 12 8Q27 31 12 30L0 12Q-14 38 -21 25L-10 6Q-38 10 -31 -1Q-23 -12 0 -6Z" fill="#ffd454" stroke="#8c5c20" stroke-width="1.3"/>
+<circle r="6" fill="#8d3b25"/>
+</g>
+</defs>
+<g clip-path="url(#emberfield)">
+<rect width="460" height="394" fill="#f4b46a"/>
+<circle cx="176" cy="129" r="85" fill="#ffe6a0"/>
+<path d="M10 94H88M20 84H101M63 72H102M310 126H449M321 118H417M371 109H421M-12 178H89M291 166H423M363 173H476" stroke="#f5d491" stroke-width="4"/>
+<path d="M0 212Q73 166 100 190L180 224Q223 166 314 183L380 166Q423 156 460 177V408H-3Z" fill="#d78151"/>
+<path d="M-5 255Q91 197 210 271Q341 182 476 233V411H-3Z" fill="#a3432b"/>
+<path d="M-3 314Q87 266 212 286Q352 242 482 315L473 411H-5Z" fill="#253e32"/>
+<path d="M284 403Q265 252 202 179Q191 112 287 -10M236 257Q326 205 315 130M206 190Q170 175 144 191" stroke="#22503b" fill="none" stroke-width="13" stroke-linecap="round"/>
+<path d="M281 401Q265 251 200 179Q190 113 276 0M235 258Q325 205 311 132" fill="none" stroke="#85a359" stroke-width="2.3"/>
+<use href="#bunch" transform="translate(200 155) rotate(-21) scale(.84)"/>
+<use href="#bunch" transform="translate(297 238) rotate(72) scale(.84)"/>
+<use href="#bunch" transform="translate(252 300) rotate(89) scale(.95)"/>
+<use href="#bunch" transform="translate(67 310) rotate(-7) scale(.83)"/>
+<use href="#bunch" transform="translate(255 372) rotate(-45) scale(.76)"/>
+<use href="#bunch" transform="translate(284 357) rotate(83) scale(.82)"/>
+<use href="#fruit" transform="translate(288 114) rotate(-15) scale(.79)"/>
+<path d="M266 7Q247 60 287 115M276 81Q273 28 337 28" stroke="#194832" stroke-width="12" fill="none" stroke-linecap="round"/>
+<path d="M269 4Q248 60 287 115M275 81Q297 35 337 28" stroke="#85a359" stroke-width="2.6" fill="none"/>
+<use href="#sprig" transform="translate(275 78) rotate(106) scale(.67)"/>
+<use href="#fruit" transform="translate(173 169) rotate(11) scale(.94)"/>
+<path d="M202 120Q209 160 173 171M187 165Q159 128 108 159" stroke="#194832" stroke-width="12" stroke-linecap="round" fill="none"/>
+<path d="M199 125Q205 162 173 171M187 165Q159 128 108 159" stroke="#82a065" stroke-width="2.2" fill="none"/>
+<use href="#flower" transform="translate(82 124) rotate(19) scale(.76)"/>
+<use href="#flower" transform="translate(387 308) rotate(-21) scale(.94)"/>
+<use href="#flower" transform="translate(352 349) rotate(8) scale(.52)"/>
+<use href="#sprig" transform="translate(211 417) rotate(-28) scale(.85)"/>
+<use href="#sprig" transform="translate(371 417) rotate(-18) scale(.77)"/>
+<use href="#sprig" transform="translate(380 427) rotate(80) scale(.8)"/>
+<use href="#sprig" transform="translate(70 415) rotate(-10) scale(.72)"/>
+</g>
+</svg>

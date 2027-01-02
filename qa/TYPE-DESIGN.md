@@ -29,6 +29,8 @@ For the quick pass, aim for one invocation per sheet revision and zero custom bu
 - Related forms side by side. Compare the bars of Ш, Щ and Ц independently of descenders or feet. Try one deliberate offset and one accidental offset. Both merit a look. Neither should block export by itself.
 - A proposed spacing change for conspicuous holes in LT and ТА, alongside a deliberate join and fixed-width digits. Confirm refusal or rejection leaves the accepted project intact.
 
+The [Cotyl trial](../outlines/cotyl/) separates time to first picture (54 s with a missing d), full export (6 min 50 s) and independently reopened kit (3 min 58 s from a different agent’s start). The second agent’s control and revised labels matched in a canvas proof. Actual packet DOM ranges moved by up to 3 px with hinting. Keep application CSS, wrapping, columns and fallback in the test.
+
 Repeat the workflow on less decorative mixed-case lettering. The title exercise alone cannot establish paragraph quality.
 
 ## Optical spacing

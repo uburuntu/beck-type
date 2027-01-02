@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320">
+<filter id="tooth"><feTurbulence type="fractalNoise" baseFrequency=".86" numOctaves="3" stitchTiles="stitch"/>
+<feColorMatrix type="saturate" values="0"/>
+<feComponentTransfer><feFuncR type="linear" slope="2.7" intercept="-.46"/><feFuncG type="linear" slope="2.7" intercept="-.46"/><feFuncB type="linear" slope="2.7" intercept="-.46"/><feFuncA type="linear" slope="1.8" intercept="0"/></feComponentTransfer>
+</filter><rect width="320" height="320" filter="url(#tooth)"/>
+</svg>

@@ -275,6 +275,17 @@ jobs:
           after: ${{ runner.temp }}/shoal/recipient/Shoal.ttf
           plan: outlines/shoal/revision.json
           samples: ${{ runner.temp }}/shoal/words.json
+      - name: Reopen both Cotyl deliveries and inspect the failed and accepted wedge
+        run: |
+          python3 -B outlines/cotyl/replay.py "$RUNNER_TEMP/cotyl"
+          python3 -B outlines/cotyl/browser.py "$RUNNER_TEMP/cotyl"
+      - name: Check the agreed footprint and 245 labels from the two-designer trial
+        uses: ./.github/actions/glyphry-review
+        with:
+          before: ${{ runner.temp }}/cotyl/Initial/Cotyl.ttf
+          after: ${{ runner.temp }}/cotyl/Recipient/Cotyl.ttf
+          plan: outlines/cotyl/revision.json
+          samples: ${{ runner.temp }}/cotyl/samples.json
       - name: Test fixed label and column widths at matched x-height
         run: |
           python3 -B outlines/editions/frame.py "$RUNNER_TEMP/editions"

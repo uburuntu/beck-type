@@ -1,0 +1,82 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cotyl Seed Exchange / Обмен семенами</title>
+<style>
+@font-face{font-family:Cotyl;src:url(../Cotyl.ttf) format('truetype');font-weight:400}
+:root{color-scheme:light;--paper:#fff4da;--ink:#233e38}
+*{box-sizing:border-box}
+body{margin:0;background:#aaa891;background-image:radial-gradient(ellipse at 20% 0%,#d3c8ac,#acae96 48%,#8d9686 100%);color:var(--ink);font:400 22px/1.18 Cotyl;font-kerning:normal;text-rendering:optimizeLegibility;min-height:100vh;isolation:isolate}
+body:after{content:"";position:absolute;inset:0;pointer-events:none;background-image:url(grain.svg);mix-blend-mode:multiply;opacity:.24;z-index:1}
+body{position:relative}
+main{margin:auto;padding:62px 24px 72px;max-width:1158px}
+.packets{display:flex;justify-content:space-between;gap:48px;flex-wrap:wrap}
+article{width:520px;container-type:inline-size;color:var(--pen)}
+.stock{background:linear-gradient(110deg,#fff5d9,#fcf1d7 42%,#f6e8c5);box-shadow:0 1px 0 #faf8e2,0 3px 1px #5d4a39a9,0 6px 4px #55443155,0 17px 24px #4c382c33,0 35px 66px -23px #33261949}
+.blue{--pen:#1d3552;--red:#af5128}
+.vermilion{--pen:#86311e;--red:#1c4936}
+.wrapper{font-size:4.230769cqw; padding:3.2cqw; text-align:center}
+.inside{border:.58cqw solid currentColor;padding:1.73cqw;position:relative}
+.inside:before{content:"";position:absolute;inset:.68cqw;border:.245cqw solid currentColor;pointer-events:none}
+.top,.bottom{display:flex;align-items:center;justify-content:space-between;height:10.38cqw;margin:0 2.5cqw;white-space:nowrap}
+.top .twig{font-size:6.7cqw;color:var(--red)}
+.bottom{border-top:.38cqw solid currentColor;height:10.3cqw;margin:3.4cqw 1.8cqw 0;padding-top:.8cqw;position:relative}
+.bottom:before{position:absolute;content:"";top:.55cqw;width:100%;border-top:.18cqw solid currentColor}
+.bottom .brand{position:absolute;left:50%;transform:translateX(-50%);letter-spacing:.08em;color:var(--red);font-size:5.35cqw}
+.fresco{margin:.35cqw .44cqw 0}
+.fresco img{display:block;width:100%}
+.name{font-size:9.6153846154cqw;line-height:1.02;margin:2.1cqw 0 2cqw}
+.name [lang=ru]{display:block}
+.species{color:var(--red)}
+.rule{font-size:.85em;margin:0 .28em}
+section{color:#233f38}
+.ledger{margin-top:64px;border-top:14px solid #214940;padding:34px 46px 30px}
+.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:50px;line-height:1.05;text-align:center}
+.heading .seed{color:#b84727;font-size:60px}
+table{font:inherit;width:100%;border-collapse:collapse;margin:30px 0 24px}
+td,th{font-weight:400;border-bottom:1.7px solid #28574699;text-align:left;padding:15px 12px}
+th{color:#fcf2d5;background:#223e39}
+td:last-child,th:last-child{text-align:right}
+td:first-child,td:last-child{font-variant-numeric:tabular-nums;color:#9a3d26}
+td:nth-child(3){color:#84341f}
+tfoot td{border-bottom:none}
+.foot{display:flex;justify-content:space-between;align-items:center;color:#934025}
+.foot span:nth-child(2){letter-spacing:.12em;color:#233f38}
+@media(max-width:1138px){.packets{gap:30px;justify-content:center}article{width:min(520px,calc(50% - 15px))}.heading{font-size:4.2vw}.ledger{padding:26px 18px;font-size:19px}}
+@media(max-width:860px){main{max-width:564px;padding:30px 18px}.packets{gap:34px}article{width:100%;max-width:520px}.ledger{margin-top:34px;font-size:min(4.5vw,22px);padding:16px 14px}.heading{flex-direction:column;font-size:min(7vw,34px);gap:4px}.heading .seed{display:none}table{margin-top:16px}tr{display:grid;grid-template-columns:44% 56%;border-bottom:1px solid #26584e;padding:6px 4px}td,th{border:0;padding:3px 2px}td:nth-child(2),td:last-child,th:nth-child(2),th:last-child{text-align:right}td:nth-child(2),th:nth-child(2){grid-area:2/1;text-align:left}td:nth-child(3),th:nth-child(3){grid-area:2/2;text-align:right}.foot{flex-direction:column;gap:6px}}
+@media print{body{background:#fff}main{padding:0}.stock{box-shadow:none}.packets{break-after:page}article{break-inside:avoid}.ledger{break-inside:avoid;margin:0}}
+</style>
+<body>
+<main>
+<div class="packets">
+<article class="blue stock"><div class="wrapper"><div class="inside">
+<div class="top"><span>Seed Exchange</span><span class="twig">❦</span><span lang="ru">Обмен семенами</span></div>
+<div class="fresco"><img src="Moon.svg" alt="Sweet peas and a gold moon"></div>
+<div class="name">Moon Milk<span lang="ru">Лунное молоко</span></div>
+<div class="species">Sweet pea <span class="rule">•</span> <span lang="ru">Душистый горошек</span></div>
+<div class="bottom"><span>№ 0042</span><span class="brand">COTYL</span><span>20 seeds</span></div>
+</div></div></article>
+<article class="vermilion stock"><div class="wrapper"><div class="inside">
+<div class="top"><span>Seed Exchange</span><span class="twig">❦</span><span lang="ru">Обмен семенами</span></div>
+<div class="fresco"><img src="Ember.svg" alt="Ripe red tomatoes in the setting sun"></div>
+<div class="name">Ember<span lang="ru">Уголёк</span></div>
+<div class="species">Tomato <span class="rule">•</span> <span lang="ru">Томат</span></div>
+<div class="bottom"><span>№ 0186</span><span class="brand">COTYL</span><span>30 seeds</span></div>
+</div></div></article>
+</div>
+<section class="ledger stock">
+<div class="heading"><span>Summer seeds</span><span class="seed">❦</span><span lang="ru">Семена на лето</span></div>
+<table>
+<thead><tr><th>Lot / №</th><th>Variety</th><th lang="ru">Сорт</th><th>Seeds / шт.</th></tr></thead>
+<tbody>
+<tr><td>0042</td><td>Moon Milk</td><td lang="ru">Лунное молоко</td><td>020</td></tr>
+<tr><td>0073</td><td>Wren’s wing</td><td lang="ru">Крыло крапивника</td><td>035</td></tr>
+<tr><td>0118</td><td>Cloudberry tea</td><td lang="ru">Чай с морошкой</td><td>100</td></tr>
+<tr><td>0186</td><td>Ember</td><td lang="ru">Уголёк</td><td>030</td></tr>
+<tr><td>0259</td><td>Goldfinch</td><td lang="ru">Щегол</td><td>075</td></tr>
+<tr><td>0360</td><td>Velvet evening</td><td lang="ru">Бархатный вечер</td><td>060</td></tr>
+</tbody>
+</table>
+<div class="foot"><span>Save a seed for a friend.</span><span>COTYL</span><span lang="ru">Поделись семенами с другом.</span></div>
+</section>
+</main>
+</body></html>
