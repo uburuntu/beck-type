@@ -141,3 +141,21 @@ horizontal phases. Only Latin p and Cyrillic р remained identical. At
 17 px, ἆ and ἇ shared up to 97.1% of their ink. Most of that ink belongs
 to the same base letter. Review the breathing itself at reading size.
 No native speakers have verified these spellings or judged the design.
+
+## Check spellings together
+
+Pass only the original inputs to the exported font. One run checks the
+input, composed and decomposed spelling of each label wherever distinct.
+
+```sh
+glyphry inspect final/Crema.ttf --samples el-input.json --language el
+```
+
+The [two-renderer check](readers.py) also compares these results against
+HarfBuzz on every line. The second thousand labels produced 1,864
+spellings across the four lists. Of those, 778 lacked at least one
+direct mapping. Every spelling shaped without missing outlines, agreed
+in placement with its canonical forms and stayed inside the line metrics.
+The standalone report flags potential clipping using glyph boxes.
+The browser and FreeType checks inspect real pixels independently.
+Use a single literal label with `glyphry inspect` to see each position.

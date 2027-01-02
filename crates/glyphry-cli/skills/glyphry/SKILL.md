@@ -43,6 +43,8 @@ glyphry sketch type art.svg --samples words.json --sizes 24,64 --proof desk.png 
 
 Open desk.png. Review coverage, counters, baseline, joins, spacing and every flagged group. On failure read the JSON from stdout as well as errors on stderr. Use `--refresh desk.png` and a fresh patch name for the next attempt. A partial proof cannot be applied. For a shared decoration, repeat with `--hide PART` to see what survives in each letter.
 
+For names and unfamiliar languages, run `glyphry inspect type/Window.ttf --samples words.json --language vi` with the exported font and the appropriate language. Inspect the original and both Unicode spellings. Check complete, incomplete, different_layout, outside_line and unchecked_marks. A missing direct mapping can still shape correctly. Verify actual font selection and clipping in the target application.
+
 Set ordinary space with `--space` at initialization. For nonbreaking quantities, add `"spaces":{"\u00a0":254,"\u202f":140}` to `outline.json` with the widths you want. Leave these blanks off the SVG sheet.
 
 For hand-set groups try `glyphry kern --help`. One file like `{"version":1,"rules":[["TV","CO",-30]],"keep":["VO"]}` expands to three concrete adjustments. Use the same format with `--kern` while sketching new letters.

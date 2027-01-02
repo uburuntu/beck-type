@@ -55,6 +55,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
+  inspect FONT --samples FILE      Check input, NFC and NFD across a set of labels
   sketch DIR [--review PATCH.json] --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--strict]
   sketch DIR ART.svg --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--strict]
   sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
@@ -1025,6 +1026,14 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["paths", font, text, flags @ ..] => {
             let options = label_options(flags)?;
             Ok(json!(glyphry::label::paths(&read(font)?, text, options)?))
+        }
+        ["inspect", font, "--samples", file, flags @ ..] => {
+            let options = label_options(flags)?;
+            Ok(json!(glyphry::label::batch::inspect(
+                &read(font)?,
+                &sample_bytes(file)?,
+                options
+            )?))
         }
         ["inspect", font, text, flags @ ..] => {
             let options = label_options(flags)?;

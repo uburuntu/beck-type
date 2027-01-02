@@ -125,6 +125,8 @@ def read(root, run, *, collections=None):
     unsupported.write_text('["AΩЖ@"]')
     failure = run("audition", path, "--samples", unsupported, status=1)
     assert "sample 1" in failure["error"]
+    gaps = run("inspect", path, "--samples", unsupported)
+    assert not gaps["complete"] and gaps["incomplete"] == [1]
     stats = {
         "freetype": features.version("freetype2"),
         "raqm": features.version("raqm"),
@@ -141,6 +143,14 @@ def read(root, run, *, collections=None):
             lines = [normalize(form, s) for s in words for form in ("NFC", "NFD")]
             sample = root / f"{lang}.json"
             sample.write_text(json.dumps(lines, ensure_ascii=False, indent=2))
+            submitted = root / f"{lang}-input.json"
+            submitted.write_text(json.dumps(lines[::2], ensure_ascii=False))
+            batch = run("inspect", path, "--samples", submitted, "--language", lang)
+            assert batch["checked"] == len(words) and batch["complete"]
+            assert not batch["different_layout"] and not batch["outside_line"]
+            assert batch["spellings"] == len(words) + sum(
+                a != b for a, b in zip(lines[::2], lines[1::2], strict=True)
+            )
             proof = root / f"{lang}.html"
             r = run(
                 "audition",
@@ -167,6 +177,8 @@ def read(root, run, *, collections=None):
                 assert all(g[0] for g in shaped) and shaped == shape(font, b, lang)
                 width = sum(g[1] for g in shaped)
                 assert record["advances"][pos : pos + 2] == [width, width]
+                for spelling in batch["labels"][pos // 2]:
+                    assert spelling["same_layout"] and spelling["advance"] == width
                 image, length = pixels(freetype, a, lang, box)
                 assert (image, length) == pixels(freetype, b, lang, box)
                 errors.append(abs(length - width * PX / em))

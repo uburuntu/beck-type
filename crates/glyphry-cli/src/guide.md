@@ -1384,10 +1384,32 @@ Pass an optional base direction and language at the end of inspect,
 proof or preview. Use a BCP 47 language tag for the whole line.
 
     glyphry inspect face.ttf 'Player Љуба' --language sr
+    glyphry inspect face.ttf --samples labels.json --language vi
     glyphry proof face.ttf 'سلام 12:34' clock.svg --direction rtl
 
     glyphry inspect variable.ttf ''
     glyphry proof variable.ttf '11:00' clock-2.svg --axis wght=550.5 --feature tnum=1
+
+For a collection, pass --samples with a JSON array of 1 to 4096
+single-line labels, up to 256 characters each. Use - to read stdin.
+The report omits the original text. Keep it private. Code points,
+byte ranges, widths and file digests can identify a sample.
+
+Inspect each distinct spelling in labels in input order. The first
+item for each label is the original, even if neither NFC nor NFD.
+Each forms array lists equivalent spellings checked in that item.
+All byte ranges refer to that spelling. Top-level issue lists use
+one-based label numbers. Inspect is informational. Check complete
+and incomplete to catch missing glyphs or visible text without
+outlines across the original and both canonical forms.
+
+Check different_layout for changes in direction, glyph IDs, advances
+or offsets between complete spellings. Different IDs can still draw
+the same picture. Check outside_line for glyph boxes above the ascent
+or below the descent in font units. These boxes include control points.
+Verify clipping and fallback in the target app. Review unchecked_marks
+and review_marks even on a complete font. Try inspect on an individual
+line for the full positioned glyphs.
 
 The axes map gives the range, default and selected value in design units.
 Use --axis TAG=VALUE once per axis. Set opsz explicitly to compare with

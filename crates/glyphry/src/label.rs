@@ -1,6 +1,7 @@
 //! Shape one horizontal label in a single face, without system fallback.
 //! Byte offsets always refer to the original UTF-8 input. Runs and glyphs
 //! are in visual order. All ranges are half-open.
+pub mod batch;
 mod blanks;
 mod drawing;
 pub use drawing::{Drawing, paths};
