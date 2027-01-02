@@ -40,6 +40,8 @@ struct Exception {
 
 #[derive(Default, Serialize)]
 pub(super) struct Report {
+    #[serde(skip)]
+    pub policy_sha256: Option<String>,
     pub strict: bool,
     pub configured: bool,
     pub warnings: usize,
@@ -103,6 +105,7 @@ impl Policy {
             return Err("expected lint.json version 1".into());
         }
         policy.report.configured = true;
+        policy.report.policy_sha256 = Some(digest(bytes));
         policy.report.strict = config.strict;
         for (i, item) in config.exceptions.into_iter().enumerate() {
             if item.reason.trim().is_empty() || item.group.trim().is_empty() {

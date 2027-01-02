@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
 pub mod bearings;
+mod desk;
 mod detail;
 pub use detail::detail;
 mod joins;
@@ -35,6 +36,8 @@ type Art = BTreeMap<char, Drawing>;
 pub struct Options<'a> {
     /// Withhold a patch when visual findings need a decision or review ran out of budget.
     pub guard_outlines: bool,
+    /// Include an offline view of all diagnostic evidence alongside the PNG.
+    pub interactive: bool,
     pub previous: Option<&'a [u8]>,
     pub cutout: Option<&'a str>,
     pub tabular: Option<&'a str>,
@@ -50,6 +53,7 @@ pub struct Options<'a> {
 pub struct Sketch {
     pub report: Value,
     pub png: Vec<u8>,
+    pub html: Option<String>,
     pub patch: Option<Vec<u8>>,
 }
 
@@ -337,6 +341,9 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
     )?;
     source.confirm(dir, &project)?;
     Ok(Sketch {
+        html: options
+            .interactive
+            .then(|| desk::page(&proof, &report, &png)),
         report,
         png,
         patch: if proof.audit.blocked {
@@ -440,6 +447,9 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
         &mut report,
     )?;
     Ok(Sketch {
+        html: options
+            .interactive
+            .then(|| desk::page(&proof, &report, &png)),
         report,
         png,
         patch: None,

@@ -83,17 +83,21 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
         }
         args = rest;
     }
-    let (png, refresh) = dest.ok_or("choose --proof NEW.png or --refresh PROOF.png")?;
-    if png.extension().and_then(|s| s.to_str()) != Some("png") {
-        return Err("choose a .png proof".into());
-    }
-    if let Some(output) = patch
-        && (output == png || output.symlink_metadata().is_ok())
+    let (output, refresh) =
+        dest.ok_or("choose --proof NEW.png, --proof NEW.html or --refresh PROOF.png")?;
+    let interactive = match output.extension().and_then(|s| s.to_str()) {
+        Some("png") => false,
+        Some("html") if !refresh => true,
+        _ => return Err("choose a new .png or .html proof. Refresh only supports .png".into()),
+    };
+    if let Some(path) = patch
+        && (path == output || path.symlink_metadata().is_ok())
     {
         return Err("choose a new path for the conditional patch".into());
     }
     let options = Options {
         guard_outlines,
+        interactive,
         previous: previous.as_deref(),
         cutout,
         tabular,
@@ -108,7 +112,14 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     } else {
         review(dir, proposed.as_deref(), options)?
     };
-    save(png, &result.png, refresh)?;
+    save(
+        output,
+        result
+            .html
+            .as_ref()
+            .map_or(result.png.as_slice(), |s| s.as_bytes()),
+        refresh,
+    )?;
     if let (Some(path), Some(bytes)) = (patch, result.patch) {
         save(path, &bytes, false)?;
     }

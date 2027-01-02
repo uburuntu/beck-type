@@ -199,6 +199,17 @@ status 1 with JSON and a proof but no patch. Check lint.blocked separately
 from complete, which describes build validity. The earlier --guard-outlines
 spelling still works.
 
+    glyphry sketch lamps lamps.svg --strict --proof review.html
+
+Open this private file offline. Findings shows each warning and accepted
+note. Compare the whole drawing and a close-up. Switch off Show evidence
+to judge the ink alone. Leave problems open for a redraw. For a deliberate
+shape, write a specific reason and record that exception. In Policy,
+download lint.json, check it, place it in lamps and rerun the sketch.
+The page cannot change a project. A new policy starts strict. To revise
+one, load the exact lint.json from the sketch. Existing reasons stay out
+of the page until then. Retire old decisions only after checking the edit.
+
 To make strict review the project default, put this in lamps/lint.json
 
     {"version":1,"strict":true,"exceptions":[]}

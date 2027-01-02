@@ -146,6 +146,30 @@ same report. Check `lint.blocked` separately from `complete`, which records
 build validity. A truncated scan or unused exception also blocks strict
 review. An incomplete proposal still cannot produce an installable patch.
 
+To review every finding, including notes and warnings beyond the printed
+close-ups, make an offline page. Keep it private. The page includes the
+sketch, sample image and relevant outlines.
+
+```sh
+glyphry sketch lamps lamps.svg --strict --proof review.html
+```
+
+1. Open **Findings**. Compare the whole glyph with the detail, zoom and
+   toggle the overlay. Use **Sheet** to see the words.
+2. Leave a problem open for a redraw. For a deliberate detail, describe
+   the effect and record the exception. An existing policy requires loading
+   the matching file in **Policy** first. The page verifies the original
+   bytes locally. It contains a digest and omits the private reasons.
+3. In **Policy**, check obsolete exceptions and retire the ones that no
+   longer apply. New policies default to strict review. Download a copy,
+   inspect the diff, save it as `lamps/lint.json` and run the sketch
+   again. Only the rerun can release a held patch. Closing the page
+   discards unsaved decisions. Use a fresh path for each HTML proof.
+
+The [browser test](editions/review.py) checks Crema’s twelve findings,
+then carries an intentional bar offset through an unrelated edit. Moving
+the bar again reopens the warning.
+
 To turn on strict review for this project, start with
 `{"version":1,"strict":true,"exceptions":[]}` in `lamps/lint.json`.
 The CLI can request strict checks even if the project omits them.

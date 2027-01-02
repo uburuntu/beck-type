@@ -1,0 +1,49 @@
+//! A private visual review of every finding in a sketch. The HTML
+//! contains the proof image and numeric contour paths, never the original
+//! SVG or the reasons in a local policy.
+use super::{Proof, Value, json};
+use crate::outline::proof::html;
+use base64::{Engine, engine::general_purpose::STANDARD};
+use kurbo::{BezPath, Rect, Shape};
+use std::collections::{BTreeMap, BTreeSet};
+
+fn area(r: Rect) -> [f64; 4] {
+    [r.x0, -r.y1, r.width(), r.height()]
+}
+
+pub(super) fn page(proof: &Proof, report: &Value, png: &[u8]) -> String {
+    let mut codes = BTreeSet::new();
+    let mut marks = vec![];
+    for f in &proof.audit.findings {
+        codes.extend(f.group.chars().take(1));
+        codes.extend(f.peers.iter().copied());
+        marks.push(
+            json!({"region":area(f.bounds),"overlay":f.overlay.as_ref().map(BezPath::to_svg)}),
+        );
+    }
+    for row in &proof.audit.bars {
+        codes.extend(row.bars.iter().map(|b| b.character));
+    }
+    let mut art = BTreeMap::new();
+    for c in codes {
+        if let Some(d) = proof.art.get(&c)
+            && let Some(bounds) = d
+                .paths
+                .iter()
+                .map(Shape::bounding_box)
+                .reduce(|a, b| a.union(b))
+        {
+            art.insert(c,json!({"box":area(bounds),"d":d.paths.iter().map(BezPath::to_svg).collect::<String>()}));
+        }
+    }
+    html(
+        include_str!("desk.html"),
+        &json!({
+            "family":report["family"],"status":report["status"], "issues":report["issues"],
+            "complete":report["complete"], "samples":report["samples"],
+            "lint":report["lint"], "policy":proof.audit.lint.policy_sha256,
+            "marks":marks, "art":art,"outline_review":report["outline_review"],
+            "lower_bars":report["lower_bars"], "png":STANDARD.encode(png)
+        }),
+    )
+}

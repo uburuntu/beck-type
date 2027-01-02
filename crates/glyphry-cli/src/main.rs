@@ -53,8 +53,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
   inspect FONT TEXT                Report direct gaps and shaped glyphs
-  sketch DIR [--review PATCH.json] --proof NEW.png [--samples FILE] [--sizes 24,64] [--strict]
-  sketch DIR ART.svg --proof NEW.png [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--strict]
+  sketch DIR [--review PATCH.json] --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--strict]
+  sketch DIR ART.svg --proof NEW.png|NEW.html [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--hide PART] [--strict]
   sketch DIR ART.svg --refresh PROOF.png [--from BEFORE.svg] [--tabular CHARS] [--kern FILE] [--patch NEW.json]
   board DIR [ART.svg] [--cutout COLOR] [--proof NEW.html]  Check raw lettering and page bounds
   board DIR [ART.svg] [--cutout COLOR] --sheet NEW.svg [--columns N]  Arrange drawings for editing

@@ -34,7 +34,7 @@ pub(super) struct Finding {
     #[serde(skip)]
     pub accepted: bool,
     #[serde(skip)]
-    peers: Vec<char>,
+    pub peers: Vec<char>,
     pub svg_bounds: [f64; 4],
     pub measurement: Value,
     message: &'static str,

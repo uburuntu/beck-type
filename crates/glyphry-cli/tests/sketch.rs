@@ -1499,6 +1499,50 @@ fn strict_covers_lower_bars_and_never_waives_broken_drawings() {
 }
 
 #[test]
+fn review_page_keeps_the_png_evidence_and_never_refreshes_or_releases_a_held_patch() {
+    let root = project();
+    let dir = root.path();
+    fs::write(
+        dir.join("art.svg"),
+        include_str!("../../../outlines/selvedge/broken.svg"),
+    )
+    .unwrap();
+    let mut args = [
+        "sketch",
+        "face",
+        "art.svg",
+        "--proof",
+        "drawing.html",
+        "--patch",
+        "edit",
+        "--strict",
+    ];
+    let report = check(dir, &args, 1);
+    assert!(!dir.join("edit").exists());
+    let file = dir.join("drawing.html");
+    let page = fs::read_to_string(&file).unwrap();
+    assert!(page.contains("data:image/png;base64,"));
+    assert!(!page.contains("@@DATA@@"));
+    assert!(page.contains("narrow_opening"));
+    assert!(page.contains("detached_foot"));
+    assert!(
+        page.contains(
+            report["lint"]["diagnostics"][0]["fingerprint"]
+                .as_str()
+                .unwrap()
+        )
+    );
+    assert!(!cli(dir, &args).status.success());
+    args[3] = "--refresh";
+    assert!(!cli(dir, &args).status.success());
+    assert_eq!(fs::read_to_string(file).unwrap(), page);
+    args[4] = "drawing.png";
+    let png = check(dir, &args, 1);
+    assert_eq!(report, png);
+    assert!(!dir.join("edit").exists());
+}
+
+#[test]
 fn invalid_lint_policy_cannot_silently_relax_checks_or_replace_a_proof() {
     let root = project();
     let dir = root.path();

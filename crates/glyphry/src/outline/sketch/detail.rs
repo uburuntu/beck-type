@@ -339,6 +339,7 @@ pub fn detail(
         "method":"tiny-skia unhinted coverage","scope":"advisory"});
     snapshot.confirm(dir)?;
     Ok(Sketch {
+        html: None,
         png,
         report,
         patch: None,
