@@ -1,0 +1,892 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Selvedge · Woven specimens</title>
+    <style>
+      /*FACES*/
+      :root {
+        --ink: #192e29;
+        --red: #99351e;
+        --mid: #56605a;
+        --line: #c7c9ba;
+        --card: #eeeade;
+        --paper: #f9f7ef;
+        --face: ShuttleStatic;
+        --weight: 500;
+        color-scheme: light;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        background: var(--paper);
+        color: var(--ink);
+        font:
+          400 18px/1.4 var(--face),
+          serif;
+        font-synthesis: none;
+        text-rendering: geometricPrecision;
+        margin: 0;
+      }
+      header,
+      main,
+      footer {
+        max-width: 1224px;
+        padding-inline: 42px;
+        margin: auto;
+      }
+      button,
+      select,
+      input {
+        color: inherit;
+        text-rendering: inherit;
+        font: inherit;
+        cursor: pointer;
+        accent-color: var(--red);
+        border: 0;
+        border-radius: 0;
+        margin: 0;
+        background: none;
+        padding: 0;
+      }
+      button {
+        min-height: 40px;
+      }
+      button:hover,
+      summary:hover {
+        color: var(--red);
+      }
+      button[aria-pressed="true"] {
+        color: var(--red);
+      }
+      button:focus-visible,
+      select:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 2px solid var(--red);
+        outline-offset: 4px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      .apart {
+        justify-content: space-between;
+      }
+      #mark {
+        color: var(--red);
+        width: 38px;
+      }
+      .brand {
+        font-size: 36px;
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+      .name {
+        gap: 12px;
+      }
+      header > div {
+        border-bottom: 2px solid var(--ink);
+        padding-block: 23px 20px;
+      }
+      .small {
+        font-size: 13px;
+        line-height: 1.25;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-weight: 600;
+      }
+      #series {
+        margin-right: auto;
+        border-left: 1px solid var(--line);
+        padding-left: 22px;
+        margin-left: 4px;
+      }
+      #lang {
+        gap: 6px;
+      }
+      #lang button {
+        font-size: 15px;
+        font-weight: 600;
+        width: 38px;
+      }
+      #lang [aria-pressed="true"] {
+        text-decoration: underline;
+        text-underline-offset: 5px;
+      }
+      #print {
+        display: grid;
+        place-items: center;
+        width: 40px;
+      }
+      #print svg {
+        width: 22px;
+      }
+      article {
+        display: grid;
+        grid-template-columns: 1.09fr 1fr;
+        align-items: center;
+        gap: 6%;
+        padding: 38px 0;
+      }
+      article[hidden] {
+        display: none;
+      }
+      figure,
+      h1,
+      p,
+      dl,
+      dd {
+        margin: 0;
+      }
+      .plate {
+        background: radial-gradient(ellipse at 36% 25%, #f3eee1, #e7e1d3 83%);
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        isolation: isolate;
+      }
+      .plate:before,
+      .plate:after {
+        content: "";
+        position: absolute;
+        top: 22px;
+        width: 12px;
+        height: 12px;
+        opacity: 0.62;
+        border-top: 1px solid var(--mid);
+      }
+      .plate:before {
+        left: 22px;
+        border-left: 1px solid var(--mid);
+      }
+      .plate:after {
+        right: 22px;
+        border-right: 1px solid var(--mid);
+      }
+      .fabric {
+        width: 100%;
+        position: relative;
+        display: block;
+        overflow: hidden;
+        cursor: zoom-in;
+        aspect-ratio: 1.07;
+      }
+      .fabric img {
+        position: absolute;
+        inset: 11% 7% 0;
+        width: 86%;
+        transform: rotate(-3.5deg);
+        filter: drop-shadow(1px 3px 1px #2b1c1147) drop-shadow(4px 9px 6px #3d2a1429);
+      }
+      .fabric[aria-pressed="true"] {
+        cursor: zoom-out;
+      }
+      .fabric[aria-pressed="true"] img {
+        transform: scale(2.4);
+        filter: none;
+        transform-origin: var(--origin, 50% 50%);
+      }
+      figcaption {
+        padding: 8px 24px 13px;
+        width: 100%;
+        font-size: 16px;
+      }
+      figcaption button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+      }
+      figcaption svg {
+        width: 18px;
+      }
+      .folio {
+        color: var(--red);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+      .folio:before {
+        content: "";
+        background: currentColor;
+        width: 33px;
+        height: 2px;
+      }
+      h1 {
+        font-weight: var(--weight);
+        font-size: clamp(52px, 6.55vw, 86px);
+        letter-spacing: -0.035em;
+        line-height: 1.03;
+        margin: 15px 0 19px;
+        text-wrap: balance;
+      }
+      .story {
+        font-size: clamp(19px, 1.65vw, 22px);
+        line-height: 1.46;
+        max-width: 26em;
+        text-wrap: pretty;
+      }
+      .register {
+        display: grid;
+        grid-template-columns: 1fr 112px;
+        gap: 36px;
+        border-top: 1px solid var(--ink);
+        margin-top: 32px;
+        padding-top: 15px;
+        align-items: start;
+      }
+      dl > div {
+        display: flex;
+        gap: 10px;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--line);
+        padding: 7px 0;
+        font-size: 17px;
+      }
+      dt {
+        color: var(--mid);
+      }
+      dd {
+        text-align: right;
+        font-weight: 600;
+      }
+      .grid {
+        width: 100%;
+        height: auto;
+        display: block;
+        shape-rendering: crispEdges;
+      }
+      .diagram {
+        padding-top: 9px;
+        color: var(--mid);
+        font-size: 14px;
+        text-align: center;
+      }
+      .diagram .small {
+        margin-top: 11px;
+        font-size: 11px;
+        letter-spacing: 0.055em;
+        text-wrap: balance;
+      }
+      nav {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-block: 1px solid var(--ink);
+      }
+      nav button {
+        position: relative;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        text-align: left;
+        padding: 19px 6px 20px;
+      }
+      nav button + button {
+        padding-left: 28px;
+      }
+      nav button + button:before {
+        content: "";
+        position: absolute;
+        top: 23px;
+        bottom: 23px;
+        left: 0;
+        width: 1px;
+        background: var(--line);
+      }
+      nav button[aria-pressed="true"]:after {
+        content: "";
+        position: absolute;
+        top: -2px;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: currentColor;
+      }
+      .thumb {
+        flex: none;
+        width: 68px;
+        aspect-ratio: 1.35;
+        background-size: 190%;
+        background-position: center;
+      }
+      nav em {
+        display: block;
+        font-style: normal;
+        color: var(--mid);
+        font-size: 13px;
+        letter-spacing: 0.12em;
+      }
+      nav strong {
+        font-size: 22px;
+        font-weight: 600;
+      }
+      footer {
+        font-size: 16px;
+        margin-bottom: 36px;
+      }
+      summary {
+        cursor: pointer;
+        padding: 17px 0;
+        width: fit-content;
+      }
+      details[open] summary {
+        color: var(--red);
+      }
+      .tools {
+        display: flex;
+        gap: 24px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px;
+        background: var(--card);
+        flex-wrap: wrap;
+      }
+      .tools label {
+        display: grid;
+        gap: 8px;
+      }
+      .tools input {
+        height: 34px;
+        width: 185px;
+      }
+      .tools select {
+        font-weight: 600;
+        min-width: 154px;
+        height: 34px;
+        border-bottom: 1px solid var(--mid);
+      }
+      .tools output {
+        font-weight: var(--weight);
+        font-size: clamp(24px, 3.25vw, 42px);
+      }
+      .note {
+        color: var(--mid);
+        margin-top: 12px;
+        font-size: 14px;
+      }
+      .printline,
+      .colophon {
+        display: none;
+      }
+      @media (max-width: 980px) {
+        header,
+        main,
+        footer {
+          padding-inline: 26px;
+        }
+        article {
+          grid-template-columns: 1fr 1fr;
+          gap: 4%;
+        }
+        .register {
+          gap: 17px;
+          grid-template-columns: 1fr 85px;
+        }
+        dl > div {
+          font-size: 16px;
+        }
+        .story {
+          font-size: 18px;
+        }
+        nav button + button {
+          padding-left: 16px;
+        }
+        nav strong {
+          font-size: 19px;
+        }
+      }
+      @media (max-width: 790px) {
+        header,
+        main,
+        footer {
+          max-width: 600px;
+          padding-inline: 18px;
+        }
+        header > div {
+          padding-block: 13px;
+          gap: 5px;
+        }
+        #series {
+          display: none;
+        }
+        .name {
+          gap: 8px;
+        }
+        .brand {
+          font-size: 29px;
+        }
+        #mark {
+          width: 30px;
+        }
+        #print {
+          width: 32px;
+        }
+        #lang {
+          margin-left: auto;
+          gap: 0;
+        }
+        article {
+          grid-template-columns: 1fr;
+          gap: 24px;
+          padding: 20px 0 24px;
+        }
+        .plate {
+          padding-top: 0;
+        }
+        .fabric {
+          aspect-ratio: 1.5;
+        }
+        .fabric img {
+          width: 68%;
+          inset: 5% 16% 0;
+        }
+        figcaption {
+          font-size: 15px;
+          padding: 1px 15px 5px;
+        }
+        h1 {
+          font-size: clamp(44px, 12.7vw, 64px);
+          margin: 10px 0 12px;
+        }
+        .small {
+          font-size: 12px;
+        }
+        .register {
+          margin-top: 22px;
+          padding-top: 9px;
+        }
+        nav button,
+        nav button + button {
+          padding: 14px 3px;
+          gap: 6px;
+          flex-direction: column;
+          text-align: center;
+        }
+        nav button + button:before {
+          display: none;
+        }
+        nav em {
+          display: none;
+        }
+        nav strong {
+          font-size: 16px;
+        }
+        .thumb {
+          width: min(82px, 20vw);
+        }
+        .tools {
+          gap: 14px;
+          padding: 14px;
+        }
+        .tools label,
+        .tools input {
+          width: 100%;
+        }
+      }
+      @media (max-width: 380px) {
+        .register {
+          grid-template-columns: 1fr 72px;
+          gap: 12px;
+        }
+        dl > div {
+          font-size: 15px;
+        }
+        .brand {
+          font-size: 25px;
+        }
+        nav strong {
+          font-size: 14px;
+        }
+      }
+      @page {
+        size: 210mm 280mm;
+        margin: 0;
+      }
+      @media print {
+        :root {
+          print-color-adjust: exact;
+          -webkit-print-color-adjust: exact;
+        }
+        header,
+        nav,
+        footer,
+        .plate figcaption,
+        .plate:before,
+        .plate:after {
+          display: none;
+        }
+        main {
+          padding: 0;
+          max-width: none;
+        }
+        article,
+        article[hidden] {
+          display: block;
+          position: relative;
+          height: 279mm;
+          padding: 13mm 16mm;
+          break-after: page;
+        }
+        article:last-child {
+          break-after: auto;
+        }
+        .colophon {
+          display: flex;
+          position: absolute;
+          bottom: 15mm;
+          left: 16mm;
+          right: 16mm;
+          border-top: 1pt solid var(--ink);
+          padding-top: 3mm;
+          font-size: 12pt;
+        }
+        .printline {
+          display: flex;
+          border-bottom: 1.5pt solid var(--ink);
+          padding-bottom: 3mm;
+          margin-bottom: 7mm;
+        }
+        .printline .brand {
+          font-size: 24pt;
+        }
+        .printline .small {
+          font-size: 9pt;
+        }
+        .plate {
+          height: 119mm;
+          justify-content: center;
+          background: #eeeade;
+        }
+        .fabric,
+        .fabric[aria-pressed="true"] {
+          position: static;
+          height: 100%;
+          width: 100%;
+          overflow: visible;
+        }
+        .fabric img,
+        .fabric[aria-pressed="true"] img {
+          width: 127mm;
+          height: auto;
+          inset: 3mm auto auto 25mm;
+          filter: none;
+          transform: rotate(-2deg);
+        }
+        .entry {
+          margin-top: 9mm;
+          display: grid;
+          grid-template-columns: 1.14fr 1fr;
+          column-gap: 8mm;
+        }
+        .register {
+          grid-area: 1/2/4/3;
+          display: flex;
+          flex-direction: column;
+          gap: 4mm;
+          margin: 0;
+          padding-top: 1mm;
+        }
+        dl {
+          width: 100%;
+        }
+        dl > div {
+          font-size: 11.5pt;
+          padding: 1.4mm 0;
+        }
+        .diagram,
+        .diagram .small {
+          display: flex;
+          align-items: center;
+          gap: 4mm;
+          padding: 0;
+          margin: 0;
+        }
+        .grid {
+          width: 21mm;
+        }
+        h1 {
+          font-size: 33pt;
+          margin: 4mm 0;
+          line-height: 1.05;
+        }
+        .story {
+          font-size: 13pt;
+          line-height: 1.4;
+        }
+        .folio {
+          font-size: 9pt;
+        }
+        .entry {
+          grid-template-rows: auto auto 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="row name">
+          <svg id="mark" aria-hidden="true" viewBox="0 0 40 40" fill="currentColor">
+            <path
+              d="M2 3H11L2 12ZM16 3H25L2 26V17ZM30 3H38V12L30 20V12L2 38V31ZM2 2H11V3H2ZM38 17V26L26 38H17ZM38 31V38H31Z"
+            />
+          </svg>
+          <div class="brand">Selvedge</div>
+        </div>
+        <div id="series" class="small"></div>
+        <div class="row" id="lang">
+          <button lang="en" value="en">EN</button><button lang="ru" value="ru">РУ</button>
+        </div>
+        <button id="print">
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" fill="none">
+            <path d="M6 8V3H18V8M6 17H3V8H21V17H18M6 13H18V21H6ZM16 11H18" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <div id="articles"></div>
+      <nav></nav>
+    </main>
+    <footer>
+      <details>
+        <summary></summary>
+        <div class="tools">
+          <label
+            ><span id="style"></span
+            ><select id="version">
+              <option value="Flare"></option>
+              <option selected value="Shuttle"></option>
+              <option value="Short"></option></select
+          ></label>
+          <label
+            ><span id="format"></span
+            ><select id="kind">
+              <option value="Static"></option>
+              <option value="Variable"></option></select
+          ></label>
+          <label
+            ><span id="heading"></span
+            ><input id="weight" type="range" min="400" max="700" step="100" value="500"
+          /></label>
+          <output>EF ЕЁ</output>
+        </div>
+        <p class="note"></p>
+      </details>
+    </footer>
+    <script>
+      "use strict";
+      const collection = __TEXTILES__;
+      const words = {
+        en: [
+          "Woven specimens",
+          "Print collection",
+          "Plate",
+          "Fibre",
+          "Weave",
+          "Threads per cm",
+          "Weight",
+          "Draft",
+          "Turn over",
+          "Face",
+          "Reverse",
+          "Enlarge cloth",
+          "Show whole cloth",
+          "Compare lettering",
+          "Ending",
+          "Flare",
+          "Shuttle",
+          "Short point",
+          "Font",
+          "Static",
+          "Variable",
+          "Heading",
+          "g per m2",
+          "Private design study. The fabrics and their records are illustrative. Rights to distribute the fonts have not been established.",
+        ],
+        ru: [
+          "Коллекция тканей",
+          "Печать коллекции",
+          "Образец",
+          "Волокно",
+          "Плетение",
+          "Нитей на см",
+          "Плотность",
+          "Схема",
+          "Перевернуть",
+          "Лицо",
+          "Изнанка",
+          "Приблизить",
+          "Весь образец",
+          "Сравнить начертания",
+          "Окончание",
+          "Раструб",
+          "Челнок",
+          "Короткий мыс",
+          "Шрифт",
+          "Статический",
+          "Переменный",
+          "Заголовок",
+          "г на м2",
+          "Частное исследование шрифта. Образцы и записи вымышлены. Право на распространение шрифтов не установлено.",
+        ],
+      };
+      const $ = (s) => document.querySelector(s);
+      const all = (s) => Array.from(document.querySelectorAll(s));
+      let lang = "en",
+        index = 0;
+      const version = $("#version"),
+        kind = $("#kind"),
+        weight = $("#weight");
+      const side = [0, 0, 0];
+      const flipIcon =
+        '<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none" aria-hidden="true"><path d="M3 12a9 9 0 0 1 16-5l2 3M21 4v6h-6M21 12a9 9 0 0 1-16 5l-2-3M3 20v-6h6"/></svg>';
+      function diagram(f, reverse) {
+        const d = f.repeat;
+        let path = "";
+        f.grid.forEach((row, y) =>
+          row.forEach((over, x) => {
+            if (over !== reverse) path += "M" + x + " " + y + "h1v1h-1Z";
+          }),
+        );
+        return (
+          '<svg aria-hidden="true" class="grid" viewBox="0 0 ' +
+          d +
+          " " +
+          d +
+          '"><rect width="100%" height="100%" fill="#e0ddcc"/><path fill="' +
+          f.warp[0] +
+          '" d="' +
+          path +
+          '"/></svg>'
+        );
+      }
+      function selectPlate(i) {
+        index = i;
+        all("article").forEach((n, k) => (n.hidden = k !== index));
+        all("nav button").forEach((n, k) => n.setAttribute("aria-pressed", k === index));
+      }
+      function settings() {
+        const single = version.value === "Short";
+        if (single) kind.value = "Variable";
+        kind.options[0].disabled = single;
+        const fixed = kind.value === "Static";
+        weight.step = fixed ? "100" : "1";
+        if (fixed) weight.value = Math.round(Number(weight.value) / 100) * 100;
+        const root = document.documentElement.style;
+        root.setProperty("--face", version.value + (fixed ? "Static" : ""));
+        root.setProperty("--weight", weight.value);
+        $("#heading").textContent = words[lang][21] + "  /  " + weight.value;
+      }
+      function display() {
+        const t = words[lang];
+        document.documentElement.lang = lang;
+        $("#series").textContent = t[0];
+        $("#print").title = t[1];
+        $("#print").setAttribute("aria-label", t[1]);
+        $("nav").setAttribute("aria-label", t[0]);
+        all("#lang button").forEach((b) => b.setAttribute("aria-pressed", b.value === lang));
+        $("#articles").replaceChildren();
+        $("nav").replaceChildren();
+        collection.forEach((f, i) => {
+          const [name, fibre, structure, description] = f[lang];
+          const card = document.createElement("article");
+          const data = [
+            fibre,
+            structure,
+            f.density.join(" × "),
+            f.weight + " " + t[22].slice(0, -1) + "<sup>2</sup>",
+          ];
+          card.innerHTML =
+            '<div class="printline row apart"><div class="brand">Selvedge</div><div class="small">' +
+            t[0] +
+            "  /  0" +
+            (i + 1) +
+            "</div></div>" +
+            '<figure class="plate"><button class="fabric" aria-pressed="false"><img alt=""></button>' +
+            '<figcaption class="row apart"><span></span><button>' +
+            flipIcon +
+            t[8] +
+            "</button></figcaption></figure>" +
+            '<div class="row apart colophon"><span></span><span>Selvedge  /  ' +
+            name +
+            '</span></div><div class="entry"><div class="small folio">' +
+            t[2] +
+            " " +
+            f.number +
+            "</div><h1>" +
+            name +
+            "</h1>" +
+            '<p class="story">' +
+            description +
+            '</p><div class="register"><dl>' +
+            data.map((value, j) => "<div><dt>" + t[j + 3] + "</dt><dd>" + value + "</dd></div>").join("") +
+            '</dl><div class="diagram"></div></div></div>';
+          $("#articles").append(card);
+          const find = (s) => card.querySelector(s);
+          const image = find("img"),
+            zoom = find(".fabric");
+          function show() {
+            image.src = f.photos[side[i]];
+            image.alt = name + " / " + t[9 + side[i]];
+            find("figcaption span").textContent =
+              t[9 + side[i]] + "  ·  " + f.size.join(" × ") + (lang === "en" ? " cm" : " см");
+            find(".colophon span").textContent = find("figcaption span").textContent;
+            find(".diagram").innerHTML =
+              diagram(f, side[i]) + '<div class="small">' + t[7] + " " + f.repeat + " × " + f.repeat + "</div>";
+          }
+          show();
+          find("figcaption button").onclick = () => {
+            side[i] = 1 - side[i];
+            show();
+          };
+          zoom.setAttribute("aria-label", name + " / " + t[11]);
+          zoom.onclick = () => {
+            const open = zoom.getAttribute("aria-pressed") !== "true";
+            zoom.setAttribute("aria-pressed", open);
+            zoom.setAttribute("aria-label", name + " / " + t[open ? 12 : 11]);
+          };
+          zoom.onpointermove = (e) => {
+            if (e.pointerType !== "mouse") return;
+            const r = zoom.getBoundingClientRect();
+            const at = (v, size) => Math.max(27, Math.min(73, (100 * v) / size)) + "%";
+            zoom.style.setProperty(
+              "--origin",
+              at(e.clientX - r.left, r.width) + " " + at(e.clientY - r.top, r.height),
+            );
+          };
+          const tab = document.createElement("button");
+          tab.innerHTML =
+            '<span class="thumb"></span><span><em>0' + (i + 1) + "</em><strong>" + name + "</strong></span>";
+          tab.querySelector(".thumb").style.backgroundImage = "url(" + f.photos[0] + ")";
+          tab.onclick = () => selectPlate(i);
+          $("nav").append(tab);
+        });
+        $("summary").textContent = t[13];
+        $("#style").textContent = t[14];
+        all("#version option").forEach((o, i) => (o.textContent = t[15 + i]));
+        $("#format").textContent = t[18];
+        all("#kind option").forEach((o, i) => (o.textContent = t[19 + i]));
+        $(".note").textContent = t[23];
+        settings();
+        selectPlate(index);
+      }
+      all("#lang button").forEach(
+        (b) =>
+          (b.onclick = () => {
+            lang = b.value;
+            display();
+          }),
+      );
+      version.onchange = kind.onchange = weight.oninput = settings;
+      $("#print").onclick = () => window.print();
+      display();
+    </script>
+  </body>
+</html>

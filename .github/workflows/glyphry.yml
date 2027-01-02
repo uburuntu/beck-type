@@ -337,3 +337,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/fontmake/bin/python" -B outlines/selvedge/fork.py "$RUNNER_TEMP/revised"
           python3 -B outlines/selvedge/verify_fork.py "$RUNNER_TEMP/revised"
+      - name: Read the returned family at 348 catalogue settings and print both languages
+        run: |
+          python3 -B outlines/selvedge/catalogue.py "$RUNNER_TEMP/revised"
+          python3 -B outlines/selvedge/visit.py "$RUNNER_TEMP/revised"

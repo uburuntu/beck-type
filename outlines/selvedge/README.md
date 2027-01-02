@@ -160,3 +160,32 @@ correspondence issues in the staged cuts. The multiplication sign spans at
 least 480 units in both dimensions in all four static fonts. The old
 family handoffs still reproduce their saved cuts with the original
 command-based staging. Repack their projects to get the corrected cuts.
+
+## Read a woven specimen
+
+The [catalogue](catalogue.html) takes its lettering from the reopened
+cuts and the conventional edit. The [weave program](weave.js) uses the
+same intersection rules for six simulated cloth surfaces and the diagrams.
+The collection and dimensions are fictional. Build after both revisions.
+
+```sh
+python3 -B outlines/selvedge/catalogue.py "$trial-revised"
+python3 -B outlines/selvedge/visit.py "$trial-revised"
+```
+
+Open Catalogue.html offline. Choose a plate, turn the swatch over and
+select the cloth to magnify individual threads. Switch between English and
+Russian. Under Compare lettering try the flared arm, the shuttle or the
+shorter point. The last cut comes from fontmake and only has a variable
+version. At 400 the two pointed tips coincide. Compare them at 700.
+
+The [layout trial](visit.py) checks the positions of individual words
+across revisions in Chromium. Two page widths, three plates, two languages,
+four fixed weights in two revisions and seven variable settings in three
+revisions give 348 layouts. It checks actual font selection on each
+plate at 500. The first printed swatch covered its caption. Dimensions
+now appear in the footer. The two PDFs each contain three pages. A
+separate check with pdffonts found all four static cuts embedded, with
+no fallback fonts. Rendering with pdftoppm confirmed the captions and
+figures. Desktop editing, physical printing, professional review and
+adoption are separate questions.
