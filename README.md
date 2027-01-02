@@ -8,7 +8,9 @@ Glyphry gives you and your agent editable artwork, a reproducible font and proof
 
 [Get started](#develop-glyphry) · [See a bilingual seed packet](outlines/leaflet/) · [Test a web font](meridian/) · [Reopen an illustrator’s work](outlines/#hand-off-an-outline)
 
-We’re working on [original typefaces and optical spacing](PLAN.md#current-sequence). Try a [sleepy alphabet](outlines/drowse/), [mixed-case reading trials](outlines/editions/) or [an editable variable family](outlines/stave/).
+**Drawing your own letters?** [Start a typeface from an empty folder](outlines/#start-a-typeface-from-scratch). Run `glyphry init lamps Lamps --outline --empty`, draw or generate an SVG sheet, then use `glyphry sketch` to see words and drawing errors together. Keep the editable artwork when you export the TTF.
+
+Try a [sleepy alphabet](outlines/drowse/), [mixed-case reading trials](outlines/editions/) or [an editable variable family](outlines/stave/). See [what we’re working on](PLAN.md#current-sequence).
 
 [Roadmap](PLAN.md) · [Creator scenarios](INTENTS.md) · [Architecture](ARCHITECTURE.md) · [Contributing](AGENTS.md) · [Field guide](references/README.md)
 

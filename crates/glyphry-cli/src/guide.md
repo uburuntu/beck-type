@@ -63,7 +63,11 @@ tabular in project.json for the final repertoire and fixed-width digits.
 
 # Draw smooth letters
 
-For letters with shared SVG parts, try glyphry sheet --help.
+For a master SVG, use glyphry sketch --help to diagnose the whole
+sheet and propose edits. Use glyphry sheet --help for a sample SVG
+and a browser proof. A project accepts one master with up to 512
+drawing groups and 256 KiB. To extend it from separate pages, see
+the prepare --unite and propose --add example below.
 For named game icons with editable layers, try glyphry icons --help.
 For lettering you drew yourself, skip both sample letters. Set your own
 widths on the first proposal, before building a font.
@@ -163,6 +167,13 @@ width if any. Keep them out of kerning pairs. Inspect locked pairs in
 spacing and redraw the SVG to change the ink inside its advance.
 
 # Sketch a sheet
+
+Start here to see independent drawing errors in one pass. One
+project has one master sheet of up to 512 drawing groups and 256 KiB.
+A shared data-chars group counts once. On revision, --from identifies
+the accepted master. Keep its groups when adding new ones. To add
+separate pages use prepare --unite and propose --add instead. See
+glyphry prepare --help for an example.
 
 Run glyphry sheet --help for the lamps.svg example. With your Python
 environment active, try this loop. Keep iterating on the same master.
@@ -329,10 +340,9 @@ baseline at 140. The default is 1000 units, y=-50 to 750, baseline 700.
 
 Open layout.html before proposing. It shows the source layers with
 guides for the cap height, baseline and page. Pick a part to find all
-its uses. Outside page currently checks the top and bottom. For each
-panel also compare the first and third values of bounds with zero and
-advance. A negative first value or a third value above advance means
-raw ink crossed a side. Moving the panel on the board cannot fix that.
+its uses. Outside page checks raw ink on all four sides. Inspect
+each panel’s excess in the board report for distances in font units.
+Moving a panel on the board cannot fix an overrun.
 Save sheet SVG exports the current view. The board includes positive
 ink before cutouts and shows raw advances without kerning.
 Check final contours and hand edits in the compiled sheet proof.
@@ -361,6 +371,11 @@ top-level defs by href="#id". They work in prepare --unite too. The sheet
 always joins the ink. To subtract white shapes, add --cutout white to the
 first proposal. This choice carries over to later versions. Add --tabular
 0123456789 for new score digits of equal width. Put --kern pairs.json last.
+
+One project holds one master sheet. --from identifies that master
+for a revision. A second sheet with only new groups cannot replace it.
+Append to the master or use separate SVG pages, up to 256 per prepare
+batch. See glyphry prepare --help for prepare --unite and propose --add.
 
 Apply keeps the exact master in art/sheet.svg and one prepared SVG per
 drawing. Keep the master in place. Use redraw --sheet for a fresh copy.

@@ -32,6 +32,56 @@ just enough room beside a curve](toovo/). The sample file works with
 `spacing`, `clearance` and `compare-text`. Only the ink check can find
 a new contact when every glyph position stays fixed.
 
+## Start a typeface from scratch
+
+[Install Glyphry](../README.md#develop-glyphry). In an empty folder, save the
+SVG from `glyphry sheet --help` as `lamps.svg`. It draws L and shares one
+stem between Latin I and Cyrillic І. Replace the SVG and sample words
+with your own when you’re ready.
+
+```sh
+glyphry init lamps Lamps --outline --empty
+echo '["LIL","ILL"]' > words.json
+glyphry sketch lamps lamps.svg --samples words.json --refresh desk.png --patch first.json
+```
+
+Open `desk.png`. Fix the marked drawings together and repeat the sketch.
+Use a fresh patch name if one already exists. Add `--cutout white` if
+white paint erases ink. Check both `complete` and `samples.complete` in
+the JSON. A valid font can still lack a letter your reader will type.
+
+Once you have a complete proposal, try the font in a browser with
+`glyphry sheet lamps first.json --samples words.json --proof first.html`.
+If you like it, run `glyphry apply lamps first.json`. This writes
+`lamps/Lamps.ttf` and keeps the source editable. Keep private drafts local.
+
+### Which command comes next?
+
+- **Redraw the sheet.** Use `glyphry redraw lamps --sheet before.svg`,
+  edit a copy and pass the copy to `sketch` with `--from before.svg`.
+  Use `board` to inspect raw artwork and `sheet` for the compiled result.
+- **Grow beyond one sheet.** One project has one master SVG, up to 512
+  drawing groups and 256 KiB. A group can serve several characters.
+  `--from` identifies the previous master. A revision must account for its
+  existing groups. Append new groups there or [add individual pages](#add-new-characters).
+- **Set spacing.** Use [kerning classes and exceptions](#set-related-pairs-together)
+  with `glyphry kern lamps pairs.json > spacing.patch`. Review the patch
+  before applying. Keep the rules file alongside the source.
+
+For separate [SVG pages](#bring-a-drawing) named `tee.svg` and `vee.svg`,
+prepare up to 256 pages per batch in a new directory. Use one `--add`
+per new group. The example assumes T and V have no mapping yet.
+
+```sh
+glyphry prepare lamps ready tee.svg vee.svg --unite
+glyphry propose lamps --add T ready/tee.svg --add V ready/vee.svg > more.patch
+glyphry sketch lamps --review more.patch --proof more.png
+```
+
+Review the new letters, then run `glyphry apply lamps more.patch`.
+Keep the original pages too. A raw master SVG omits those separate
+drawings, so [pack the project](#hand-off-an-outline) for another editor.
+
 ## Several letters on one sheet
 
 [Alder Bark](bobbin/) shares glints and cuts across a bilingual title.
