@@ -45,6 +45,8 @@ Open desk.png. Review coverage, counters, baseline, joins, spacing and every fla
 
 Set ordinary space with `--space` at initialization. For nonbreaking quantities, add `"spaces":{"\u00a0":254,"\u202f":140}` to `outline.json` with the widths you want. Leave these blanks off the SVG sheet.
 
+For hand-set groups try `glyphry kern --help`. One file like `{"version":1,"rules":[["TV","CO",-30]],"keep":["VO"]}` expands to three concrete adjustments. Use the same format with `--kern` while sketching new letters.
+
 Use `glyphry bearings --help` to change margins before accepting the first sheet. Inspect `glyphry optical --help` for reversible pair edits, `glyphry clearance --help` for collisions and `glyphry audition --help` for reading trials. Compare against manual decisions on new words. For confusable letters, figures or short strings, use `glyphry distinguish --help` to compare the actual pixels. Check skipped pairs and inspect the differences at reading size. Check fixed figures and intentional joins. Run `sketch --strict` for sign-off. Resolve warnings or record deliberate exceptions with specific visual reasons as described in `glyphry sketch --help`. Review `complete` for the build, `lint.blocked` for strict checks and `samples.complete` for the supplied labels. Read `samples.incomplete` for unsupported lines beyond the picture. Check `image.clipped` for cropped samples.
 
 After accepting the drawing and its proof, apply exactly the reviewed patch. Make a private editable handoff for outline projects.

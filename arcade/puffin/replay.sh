@@ -10,7 +10,7 @@ glyphry doctor >toolchain.json
 glyphry init font "Puffin Pocket" --outline --empty --page -120 870 --space 247 --cap-height 685
 cp font/RIGHTS.txt .
 python3 "$src/puffin.py" 01-original.svg
-python3 "$src/adjust.py" fit.json
+cp "$src/fit.json" fit.json
 cp "$src/samples.json" samples.json
 cp "$src/j-hand.svg" 02-hand.svg
 python3 "$src/puffin.py" 03-polished.svg --revision

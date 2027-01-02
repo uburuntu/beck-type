@@ -233,6 +233,28 @@ the interpolation and compare the cuts in `family/sizes.html`. Use
 `glyphry weights` for [a weight axis](stave/) instead. Both commands
 leave the input drawings alone and include a separate UFO fork.
 
+## Set related pairs together
+
+Use the same values file with `glyphry kern` on an approved project or
+`--kern` on a proposed sheet. In this example the first rule gives TC,
+TO, VC and VO the same adjustment. TQ gets an explicit value and VQ
+keeps its previous setting. The second rule adjusts four Cyrillic pairs.
+
+```json
+{
+  "version": 1,
+  "classes": {"round": "COQ"},
+  "rules": [["TV", {"class": "round"}, -30], ["ТГ", "ОС", -26]],
+  "pairs": {"TQ": -20},
+  "keep": ["VQ"]
+}
+```
+
+Use `glyphry kern --help` for conflict handling. Check the concrete edits
+with `glyphry clearance` before approval. Keep the recipe with the drawing
+source. The handoff carries the accepted pairs. For examples see the
+[Puffin groups](../arcade/puffin/src/fit.json) and [Sorrel exceptions](sorrel/fit.json).
+
 ## Ask for optical spacing
 
 For a less aggressive fit try `--method restrained`. It uses the optical

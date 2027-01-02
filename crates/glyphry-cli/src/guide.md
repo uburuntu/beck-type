@@ -801,6 +801,26 @@ an existing adjustment, set its value to null. Omit unchanged pairs.
     glyphry preview puzzle pairs.patch --fonts candidate
     glyphry apply puzzle pairs.patch
 
+For repeated values, put a group recipe in the same file. This also
+works with --kern on a new sheet or proposed drawing.
+
+    {"version":1,
+     "classes":{"round":"COQ"},
+     "rules":[["TV",{"class":"round"},-30],["ТГ","ОС",-26]],
+     "pairs":{"TQ":-20},"keep":["VQ"]}
+
+Each rule lists first characters, second characters and an absolute
+adjustment. Use a string or a named class on either side. Try at most
+100,000 combinations per file. This sets TC, TO, VC and VO to -30,
+TQ to -20 and four Cyrillic pairs to -26. VQ keeps its previous setting,
+including no adjustment. Keep different scripts in separate rules.
+
+Equal group values are skipped on a later visit. If two rules disagree,
+or a rule would change a previous choice, name the pair in keep or put
+the intended value in pairs. Explicit pairs follow the ordinary single
+pair rules, including null for removal. Keep the recipe alongside the
+artwork. The patch and the stored project contain explicit changes only.
+
 Use a downloaded patch, a kern proposal, or a pending SVG proposal. You
 can include drawing and pair edits in one review. To continue adjusting
 an unapplied patch, use

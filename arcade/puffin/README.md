@@ -31,7 +31,7 @@ and descenders reach y=861. The first board at the default size flagged
 and look for the parts named **button** and **j-button**.
 
 1. The [replay](replay.sh) sets page edges at −120 and 870, selects
-   600-unit score figures and fits [302 pairs](src/adjust.py).
+   600-unit score figures and fits [302 pairs](src/fit.json).
 2. A [hand edit](src/j-hand.svg) replaces the dot on **j** with a star.
 3. A shared panel revision turns the buttons on **i**, **Ё**, **ё**
    and seven punctuation marks into soft diamonds. In **review.html**

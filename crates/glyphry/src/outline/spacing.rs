@@ -10,6 +10,7 @@ pub mod optical;
 pub use clearance::clearance;
 mod distance;
 pub use distance::Relation;
+mod groups;
 mod labels;
 mod manifest;
 mod page;
@@ -117,8 +118,8 @@ pub fn propose(dir: &Path, data: &[u8]) -> Result<Proposal, String> {
 }
 
 pub(super) fn capture(source: &Source, data: &[u8]) -> Result<Proposal, String> {
-    let Unique(input): Unique<String, Option<i16>> = crate::parse(data, "pair adjustments")?;
     let previous = current(source);
+    let input = groups::values(data, &previous)?;
     let edits = input
         .into_iter()
         .map(|(pair, after)| {

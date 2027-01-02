@@ -2097,3 +2097,53 @@ fn open_below_the_baseline_without_inventing_an_optical_measure() {
     assert_eq!(review["concerns"], 1); // _0 remains protected.
     assert_eq!(check(dir, &base, 0)["proposed"], 0);
 }
+
+#[test]
+fn grouped_kerning_covers_pending_pages_then_respects_a_hand_edit() {
+    let home = project();
+    let dir = home.path();
+    let body = ink("OО", 60) + &ink("HН", 40) + &ink("TТ", 50);
+    fs::write(dir.join("a.svg"), sheet(&body)).unwrap();
+    fs::write(
+        dir.join("fit"),
+        r#"{"version":1,"rules":[["OT","H",-12],["ОТ","Н",-12]],"pairs":{"TH":-17},"keep":["ТН"]}"#,
+    )
+    .unwrap();
+    check(
+        dir,
+        &[
+            "sketch", "face", "a.svg", "--kern", "fit", "--proof", "a.png", "--patch", "a.json",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "a.json"], 0);
+    let manifest = dir.join("face/outline.json");
+    let saved = fs::read(&manifest).unwrap();
+    assert_eq!(
+        serde_json::from_slice::<Value>(&saved).unwrap()["kern"],
+        json!({"OH":-12,"ОН":-12,"TH":-17})
+    );
+    fs::write(
+        dir.join("group"),
+        r#"{"version":1,"rules":[["OT","HO",-12]]}"#,
+    )
+    .unwrap();
+    let err = cli(dir, &["kern", "face", "group"]);
+    assert!(!err.status.success() && String::from_utf8_lossy(&err.stderr).contains("TH"));
+    assert_eq!(fs::read(&manifest).unwrap(), saved);
+    fs::write(
+        dir.join("group"),
+        r#"{"version":1,"rules":[["OT","HO",-12]],"keep":["TH"]}"#,
+    )
+    .unwrap();
+    fs::write(dir.join("flat"), r#"{"OO":-12,"TO":-12}"#).unwrap();
+    let pair = check(dir, &["kern", "face", "group"], 0);
+    assert_eq!(pair, check(dir, &["kern", "face", "flat"], 0));
+    fs::write(dir.join("change"), serde_json::to_vec(&pair).unwrap()).unwrap();
+    check(dir, &["apply", "face", "change"], 0);
+    let after: Value = serde_json::from_slice(&fs::read(&manifest).unwrap()).unwrap();
+    assert_eq!(
+        after["kern"],
+        json!({"TH":-17,"OH":-12,"ОН":-12,"TO":-12,"OO":-12})
+    );
+}

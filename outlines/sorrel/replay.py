@@ -39,9 +39,9 @@ def verify(old, new, plan, report):
     )
     assert result["matches"] and result["checked"] == 157
     assert (old / "art/u0030.svg").read_bytes() == (new / "art/u0030.svg").read_bytes()
-    assert json.loads((new / "outline.json").read_bytes())["kern"] == json.loads(
-        (HERE / "fit.json").read_bytes()
-    )
+    retained = json.loads((new / "outline.json").read_bytes())["kern"]
+    assert len(retained) == 2055
+    assert retained == json.loads((old / "outline.json").read_bytes())["kern"]
     print(report.name, result["actual"]["changes"], result["checked"], flush=True)
 
 

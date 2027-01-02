@@ -132,3 +132,18 @@ curves to 30.03. All 30 proposed changes together cleared the 49,600-pair
 scan on the preview font. The [small regression](../../crates/glyphry-cli/tests/sketch.rs)
 keeps a deliberate _j join and a protected score untouched. The same
 drawing next to a digit still needs a manual decision.
+
+## Reuse pair choices
+
+The original helper expanded groups and corrected for clearance in
+several passes. After the trial, [a grouped file](fit.json) captured
+the resulting absolute choices in 236 rules for 1,919 pairs and 136
+individual adjustments. It is 9,548 bytes versus 28,448 for the original
+literal list. The two proposals matched byte for byte. The replay checks
+the original control and revision font digests after this change. The
+groups are one possible way to organize the approved results. They do
+not establish which letters must always share an edge.
+
+Try changing the cap A adjustment before T on a fresh copy. To keep a
+local decision on ÀT, list it in keep. An existing conflicting value
+makes the SDK stop and identify the rule and pair before writing a patch.

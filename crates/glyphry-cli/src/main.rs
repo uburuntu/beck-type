@@ -71,7 +71,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   clearance DIR [PATCH.json] --samples LABELS.json [--min-gap N] [--proof NEW.svg]  Locate touching or tightly spaced ink
   clearance DIR [PATCH.json] --kerned [--min-gap N] [--proof NEW.svg]  Check every adjusted pair
   clearance DIR [PATCH.json] --all-pairs [--min-gap N] [--proof NEW.svg]  Include unadjusted neighbors
-  kern DIR VALUES.json             Propose absolute pair adjustments or removals
+  kern DIR VALUES.json             Propose individual or grouped pair adjustments
   propose DIR --sheet NEW.svg [--from BEFORE.svg] [--cutout COLOR] [--tabular CHARS] [--kern FILE]
   propose DIR --icons LIST.json    Add or revise named private-use drawings
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON

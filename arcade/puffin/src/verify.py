@@ -48,7 +48,9 @@ def pairs(name):
 
 # A table-only check misses four uncomfortable gaps.
 assert len(pairs("adjusted")) == 302 and not read("adjusted")["concerns"]
-assert set(pairs("adjusted")) == set(read("fit"))
+expected = {a + b: delta for first, second, delta in read("fit")["rules"] for a in first for b in second}
+assert set(pairs("adjusted")) == set(expected)
+assert read("font/outline")["kern"] == {**expected, "тт": 5, "fT": 5}
 fixes = {"»«", "тт", "fT", "4«"}
 assert {k for k, v in pairs("all").items() if "concern" in v["current"]} == fixes
 for step in ("all", "four"):

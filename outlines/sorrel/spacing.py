@@ -101,7 +101,7 @@ def main(source, root):
     for f in [FIT, HERE / "protected.json"]:
         assert not keys.intersection(re.findall(r"\w+", f.read_text().casefold()))
     samples = write(root / "words.json", words)
-    manual = json.loads((HERE / "fit.json").read_bytes())
+    manual = json.loads((source / "Control/outline.json").read_bytes())["kern"]
     stats = {}
     fonts = []
     for mode in MODES:
