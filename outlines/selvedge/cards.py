@@ -1,10 +1,17 @@
 """Build editable A4 specimen cards from the catalogue's weave definitions."""
 
-import sys
+import argparse
 from pathlib import Path
 from xml.sax.saxutils import escape
 
+from catalogue import VIETNAMESE
 from playwright.sync_api import sync_playwright
+
+LEGENDS = {
+    "en": ("SAMPLE", "Threads per cm", "Dimensions", "cm"),
+    "ru": ("ОБРАЗЕЦ", "Нитей на см", "Размер", "см"),
+    "vi": ("MẪU", "Số sợi mỗi cm", "Kích thước", "cm"),
+}
 
 
 def fabrics():
@@ -19,6 +26,8 @@ def fabrics():
             Array.from({length:f.repeat}, (_,x) => f.over(x,y)))
         }))""")
         browser.close()
+    for swatch, copy in zip(result, VIETNAMESE, strict=True):
+        swatch["vi"] = copy
     return result
 
 
@@ -45,11 +54,8 @@ def card(fabric, lang, x, y):
     title, fibre, weave, _ = fabric[lang]
     w, h = fabric["size"]
     a, b = fabric["density"]
-    english = lang == "en"
-    cm = "cm" if english else "см"
-    line = "Threads per cm" if english else "Нитей на см"
+    label, line, dimensions, cm = LEGENDS[lang]
     ink = fabric["warp"][0]
-    label = "SAMPLE" if english else "ОБРАЗЕЦ"
     paths = [
         f'<g id="card-{lang}-{fabric["number"]}" transform="translate({x},{y})">',
         '<rect width="900" height="850" fill="#faf7ef"/>',
@@ -70,13 +76,13 @@ def card(fabric, lang, x, y):
     text(50, 519, 47, 400, fibre + " · " + weave)
     text(50, 655, 43, 400, line)
     text(850, 655, 45, 600, f"{a} × {b}", True)
-    text(50, 743, 43, 400, "Dimensions" if english else "Размер")
+    text(50, 743, 43, 400, dimensions)
     text(850, 743, 45, 600, f"{w} × {h} {cm}", True)
     paths.append("</g>")
     return "\n".join(paths)
 
 
-def sheet():
+def sheet(languages=("en", "ru")):
     rows = [
         (
             '<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" '
@@ -84,7 +90,7 @@ def sheet():
         )
     ]
     for row, fabric in enumerate(fabrics()):
-        for col, lang in enumerate(("en", "ru")):
+        for col, lang in enumerate(languages):
             x, y = 110 + 980 * col, 130 + 930 * row
             rows.append(card(fabric, lang, x, y))
             for u, dx in ((x, -1), (x + 900, 1)):
@@ -96,4 +102,10 @@ def sheet():
 
 
 if __name__ == "__main__":
-    Path(sys.argv[1]).write_text(sheet())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument(
+        "columns", nargs="?", default="en-ru", choices=["en-ru", "en-vi", "ru-vi"]
+    )
+    options = parser.parse_args()
+    options.output.write_text(sheet(options.columns.split("-")))

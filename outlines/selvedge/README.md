@@ -266,6 +266,26 @@ three PDFs embedded just the four Selvedge cuts in a local Poppler check.
 The text is a synthetic editorial proof. Native reading, translation
 quality and suitability for a real collection need independent review.
 
+## Print a second language beside Vietnamese
+
+Run the [desktop check](#print-the-cards-in-inkscape) on the expanded
+family. Use `en-vi` for English alongside Vietnamese or omit the last
+argument for the original English and Russian columns.
+
+```sh
+python3 -B outlines/selvedge/cards.py "$book/Cards.svg" ru-vi
+python3 -B outlines/selvedge/desktop.py "$book"
+```
+
+All 128 words and symbols in Russian and Vietnamese survived the four
+exports. The English and Vietnamese sheet retained 129. Word edges moved
+less than 0.004 pt in the variable runs. In the static revision, ten words
+changed in the first sheet and twelve in the second. No pixels outside
+those words changed. The word boxes must stay at least 4 mm inside the
+edges of each card and below the woven band. Try replacing Nhành thông
+with Nhành thông dài in the SVG. Poppler still extracts the complete
+title but the check catches dài beyond the edge of the card.
+
 ## Catch a change away from Regular
 
 After [extending the catalogue](#extend-the-catalogue-to-vietnamese), check

@@ -6,6 +6,7 @@ import subprocess
 import sys
 from collections import Counter
 from pathlib import Path
+from unicodedata import normalize
 from xml.etree import ElementTree
 from xml.sax.saxutils import escape
 
@@ -58,10 +59,24 @@ def read_words(root, name):
         word for line in source.findall(".//{*}text") for word in line.text.split()
     )
     assert Counter(w.text for w in words) == expected
-    return [
+    boxes = [
         (w.text, *(float(w.get(k)) for k in ["xMin", "yMin", "xMax", "yMax"]))
         for w in words
     ]
+
+    # Convert Poppler points to tenths of a millimetre. A translation can
+    # overrun the card in both editions without moving between exports.
+    for word, *bounds in boxes:
+        x, y, right, bottom = (v * 25.4 / 7.2 for v in bounds)
+        assert any(
+            left + 40 <= x
+            and right <= left + 860
+            and top + 160 + 40 <= y
+            and bottom <= top + 810
+            for left in (110, 1090)
+            for top in (130, 1060, 1990)
+        ), (name, word, bounds)
+    return boxes
 
 
 def verify(root):
@@ -93,11 +108,12 @@ def verify(root):
         )
 
     # Require actual changed ink in every word with revised uppercase
-    # Latin E or F or Cyrillic Е or Ё. The rest of the page must be identical.
+    # Latin E or F or Cyrillic Е, including accented forms.
+    # The rest of the page must be identical.
     scale = 2970 / (297 * 72 / 25.4)
     changed = 0
     for word, x, y, r, b in original:
-        if not set(word).intersection("EFЕЁ"):
+        if not set(normalize("NFD", word)).intersection("EFЕ"):
             continue
         box = (
             int(x * scale) - 1,
