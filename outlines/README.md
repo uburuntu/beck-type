@@ -243,6 +243,18 @@ unchanged. Only run `apply` with the version you approve. An empty
 result has no patch. `--all-pairs` also tries unseen combinations.
 Inspect the JSON for skipped pairs and any truncated results.
 
+If a full pass is too strong, try a [tuning file](cotyl/tuning.json).
+Use `--all-pairs --samples spacing.json --tuning touch.json` to give
+unseen pairs less weight. Choose percentages from 0 to 100 for sampled
+and unseen pairs. Zero omits that group. The optional
+`skip_unseen_lower_to_upper` leaves unsampled transitions like eB alone.
+A spelling such as eBay in the sample still gets the sampled setting.
+Existing pair values stay fixed. The threshold applies after scaling
+and the new gap is checked against the contours again. Compare
+`full_adjustment` and `adjustment` and see `selection` for the two
+counts. Try this with optical or restrained fitting. The [Cotyl
+comparison](cotyl/#spacing-on-unfamiliar-words) illustrates the tradeoff.
+
 For a longer test after fitting, try a separate list of up to 1,024
 unfamiliar words with `glyphry clearance type --samples test.json
 --min-gap 44 --proof detail.svg`. A stricter minimum on a label wins.

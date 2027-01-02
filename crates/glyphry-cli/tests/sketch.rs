@@ -303,6 +303,73 @@ fn optical_project() -> tempfile::TempDir {
 }
 
 #[test]
+fn scaled_optical_spacing_rechecks_clearance_and_counts_both_scopes() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(
+        dir.join("list"),
+        r#"[{"text":"LT","min_gap":140},{"text":"HH","min_gap":120},{"text":"HT0","guard":true}]"#,
+    )
+    .unwrap();
+    let flags = [
+        "optical",
+        "face",
+        "--target",
+        "180",
+        "--all-pairs",
+        "--samples",
+        "list",
+        "--tuning",
+        "tune",
+        "--threshold",
+        "1",
+    ];
+    let write = |a: u8, b: u8| {
+        fs::write(
+            dir.join("tune"),
+            json!({"version":1,"sampled_percent":a,"unseen_percent":b}).to_string(),
+        )
+        .unwrap()
+    };
+    write(25, 50);
+    let report = check(dir, &flags, 0);
+    let rows = report["suggestions"].as_array().unwrap();
+    let find = |p: &str| rows.iter().find(|s| s["pair"] == p).unwrap();
+    assert_eq!(find("HH")["full_adjustment"], 100);
+    // A quarter of 100 is 25, but this sample needs 40 extra units.
+    assert_eq!(find("HH")["adjustment"], 40);
+    assert_eq!(find("HH")["gap_after"], 120.);
+    assert_eq!(find("НН")["adjustment"], 50);
+    assert_eq!(find("НН")["occurrences"], 0);
+    let lt = find("LT");
+    assert!(lt["adjustment"].as_i64().unwrap() < 0);
+    assert!(lt["gap_after"].as_f64().unwrap() >= 140.);
+    assert!(rows.iter().all(|s| s["pair"] != "TL" && s["pair"] != "HT"));
+    assert_eq!(report["selection"]["sampled"]["selected"], 2);
+    write(100, 0);
+    let only = check(dir, &flags, 0);
+    assert_eq!(only["proposed"], 2);
+    assert_eq!(only["selection"]["unseen"]["eligible"], 0);
+    write(100, 100);
+    let full = check(dir, &flags, 0);
+    assert!(
+        full["suggestions"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|s| s["full_adjustment"] == s["adjustment"])
+    );
+    assert_eq!(
+        cli(dir, &[&flags[..], &["--method", "minimum-gap"]].concat())
+            .status
+            .code(),
+        Some(1)
+    );
+    write(100, 101);
+    assert_eq!(cli(dir, &flags).status.code(), Some(1));
+}
+
+#[test]
 fn reversible_optical_spacing_respects_manual_values_joins_and_scores() {
     let root = optical_project();
     let dir = root.path();

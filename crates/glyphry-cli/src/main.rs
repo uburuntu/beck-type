@@ -62,7 +62,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   bearings DIR ART.svg [--target N] [--min-gap N] [--set FILE] --sheet NEW.svg --proof NEW.png [--patch NEW.json]
   bearings DIR ART.svg ... [--samples FILE] [--sizes 24,64] [--cutout COLOR] [--tabular CHARS]
   optical DIR [--samples LABELS.json] [--all-pairs] [--reference HH | --target N | --minimum-only | --open-tight]
-  optical DIR ... [--method optical|restrained|minimum-gap|open-tight]
+  optical DIR ... [--method optical|restrained|minimum-gap|open-tight] [--tuning FILE]
   optical DIR --inherit SIDES.json [--adapt] [--samples FILE] [--patch NEW.json] [--proof NEW.png]
   optical DIR ... [--review PATCH.json] [--min-gap N] [--threshold N] [--limit N] [--proof NEW.png] [--sizes 24,64] [--patch NEW.json]
   spacing DIR [PATCH.json] [--samples LABELS.json] NEW.html  Fit pairs by eye at game sizes

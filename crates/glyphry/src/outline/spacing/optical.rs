@@ -3,6 +3,7 @@
 //! separate constraint, checked on the actual TrueType contours.
 mod inherit;
 pub(in crate::outline) mod profile;
+mod tuning;
 use super::{Change, Proposal, Relation, distance, labels::Layout};
 use crate::{
     digest,
@@ -44,6 +45,9 @@ pub struct Options<'a> {
     /// Optionally carry an unapproved outline proposal through the fit.
     pub review: Option<&'a [u8]>,
     pub all_pairs: bool,
+    /// Version 1 optical tuning. Distinguish pairs in the sample from
+    /// unseen pairs in an all-pair fit.
+    pub tuning: Option<&'a [u8]>,
     /// Expand accepted pairs by left and right side classes instead of fitting.
     pub inherit: Option<&'a [u8]>,
     /// Allow a smaller negative value when an accent needs room.
@@ -63,6 +67,7 @@ impl Default for Options<'_> {
             samples: None,
             review: None,
             all_pairs: false,
+            tuning: None,
             inherit: None,
             adapt: false,
             target: None,
@@ -191,6 +196,8 @@ struct Suggestion {
     gap_after: f64,
     minimum: u16,
     adjustment: i16,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    full_adjustment: Option<i16>,
     limited: bool,
 }
 
@@ -275,6 +282,10 @@ fn suggestions(
     report: &mut Value,
 ) -> Check<BTreeMap<String, Change>> {
     let chosen = controls(options, model)?;
+    let tuning = tuning::Tuning::load(options)?;
+    if let Some(settings) = &tuning {
+        report["tuning"] = json!(settings);
+    }
     let layout = model.layout;
     let mut uses = uses(layout, options.all_pairs)?;
     let mut inherited = BTreeMap::new();
@@ -311,6 +322,11 @@ fn suggestions(
         }
         if !a.is_alphabetic() || !b.is_alphabetic() || layout.scripts[&a] != layout.scripts[&b] {
             skip("outside_scope");
+            continue;
+        }
+        let percent = tuning.as_ref().map_or(100, |t| t.strength(item, a, b));
+        if percent == 0 {
+            skip("tuning_excluded");
             continue;
         }
         let Some((optical, horizontal)) = model
@@ -403,6 +419,30 @@ fn suggestions(
             skip("within_threshold");
             continue;
         }
+        // Scale the safe adjustment, not the unconstrained target. The
+        // requested floor still applies, including to partial openings.
+        let full = delta;
+        let (delta, after) = if percent == 100 {
+            (delta, after)
+        } else {
+            let scaled = (f64::from(full) * f64::from(percent) / 100.).round() as i16;
+            if scaled.unsigned_abs() < options.threshold {
+                skip("below_tuned_threshold");
+                continue;
+            }
+            let Some((part, gap)) = safe_delta(left, right, scaled.max(floor), minimum)? else {
+                skip("no_safe_fit");
+                continue;
+            };
+            if part.unsigned_abs() < options.threshold
+                || part.signum() != full.signum()
+                || part.unsigned_abs() > full.unsigned_abs()
+            {
+                skip("clearance_conflict");
+                continue;
+            }
+            (part, gap)
+        };
         let after_optical = optical + f64::from(delta);
         if options.method.uses_target()
             && (after_optical - target).abs() >= (optical - target).abs()
@@ -430,10 +470,11 @@ fn suggestions(
             gap_after: round(after),
             minimum,
             adjustment: delta,
+            full_adjustment: tuning.as_ref().map(|_| full),
             limited: if !options.method.uses_target() {
                 delta == -bound
             } else {
-                delta != desired
+                full != desired
             },
         });
     }
@@ -479,7 +520,13 @@ fn suggestions(
         ))
     });
     let count = candidates.len();
+    let sampled = candidates.iter().take_while(|s| s.occurrences > 0).count();
     candidates.truncate(options.limit);
+    let selected = sampled.min(candidates.len());
+    report["selection"] = json!({
+        "sampled":{"eligible":sampled,"selected":selected},
+        "unseen":{"eligible":count-sampled,"selected":candidates.len()-selected}
+    });
     let edits = candidates
         .iter()
         .map(|s| {

@@ -5,6 +5,7 @@ use std::collections::BTreeSet;
 pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     let mut options = Options::default();
     let mut inheritance = None;
+    let mut tuning = None;
     let mut pending = None;
     let mut seen = BTreeSet::new();
     let mut proof = None;
@@ -59,6 +60,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
                     "--samples" => samples = Some(sample_bytes(value)?),
                     "--target" => options.target = Some(number()?),
                     "--review" => pending = Some(super::read(value)?),
+                    "--tuning" => tuning = Some(super::read(value)?),
                     "--inherit" => inheritance = Some(super::read(value)?),
                     "--min-gap" => options.min_gap = number()?,
                     "--threshold" => options.threshold = number()?,
@@ -82,6 +84,7 @@ pub(super) fn run(dir: &Path, mut args: &[&str]) -> Result<Value, String> {
     }
     options.review = pending.as_deref();
     options.inherit = inheritance.as_deref();
+    options.tuning = tuning.as_deref();
     if options.inherit.is_some() && seen.contains(&"--threshold") {
         return Err("inheritance copies exact values. Omit --threshold".into());
     }

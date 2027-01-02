@@ -667,6 +667,24 @@ The default method is optical. The earlier --minimum-only and
 --open-tight forms still select minimum-gap and open-tight. Choose
 one method. Use --inherit separately.
 
+To reduce the number and strength of edits outside the sample, try
+a tuning file. For example, save this as touch.json
+
+    {"version":1,"sampled_percent":75,"unseen_percent":55,"skip_unseen_lower_to_upper":true}
+
+    glyphry optical type --all-pairs --samples labels.json --tuning touch.json --proof trial.png --patch trial.json
+
+Choose both percentages from 0 (omit) to 100 (full strength). With
+no samples every pair is unseen. The optional skip applies only to
+unseen lowercase-to-uppercase transitions. Named words like McKay
+keep the sampled setting. Use optical or restrained fitting. Review
+selection for the eligible and selected counts in each group.
+
+Compare full_adjustment with adjustment. The threshold applies again
+after scaling. The actual curves are checked again, so an opening may
+need to be larger than the scaled amount to respect minimum clearance.
+Protections on existing pairs, guards, joins and figures still apply.
+
 The minimum applies to edited pairs. Close neighbours under the change
 threshold can remain as drawn. After accepting a fit, scan it separately.
 
