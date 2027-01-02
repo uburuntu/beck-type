@@ -352,6 +352,12 @@ async function init() {
         run += cluster;
         continue;
       }
+      if (/^.\p{Mn}/u.test(cluster) && [...cluster].every(c => available[fontName].has(c))) {
+        if (run) result.push({run});
+        result.push({missing: cluster, placement: true});
+        run = "";
+        continue;
+      }
       for (const c of cluster) {
         if (available[fontName].has(c)) run += c;
         else {
@@ -382,9 +388,11 @@ async function init() {
     for (const piece of current) {
       if (piece.run) content.append(piece.run);
       else {
-        absent.add(piece.missing);
+        const reason = piece.placement ? "Check placement " + [...piece.missing].map(code).join(" ") :
+          piece.missing + " " + code(piece.missing);
+        absent.add(reason);
         const box = item("span", "", "missing");
-        box.title = "Missing " + code(piece.missing);
+        box.title = reason;
         content.append(box);
       }
     }
@@ -395,8 +403,7 @@ async function init() {
     }
     const version = original ? (face === "Original" ? "Before" : "After") : "this font";
     $("warning").hidden = !absent.size;
-    $("warning").textContent = absent.size ? "Missing in " + version + " · " +
-      [...absent].map(c => c + " " + code(c)).join(" · ") : "";
+    $("warning").textContent = absent.size ? "Check " + version + " · " + [...absent].join(" · ") : "";
   }
   for (const [i, title] of samples.entries()) $("samples").add(new Option(title, String(i)));
   $("samples").hidden = !samples.length;

@@ -775,6 +775,57 @@ fn inherit_each_edge_once_protect_local_work_and_check_blocked_pairs() {
 }
 
 #[test]
+fn extend_mark_groups_retains_a_hand_anchor_and_rejects_precomposed_shortcuts() {
+    let root = project();
+    let dir = root.path();
+    let master = sheet(
+        r#"<g data-chars="xzoа" data-width="500"><rect x="110" y="350" width="300" height="350"/></g>
+    <g data-chars="&#x323;" data-width="200"><circle cx="80" cy="390" r="20"/></g>
+    <g data-chars="&#x301;" data-width="200"><rect x="70" y="390" width="60" height="70"/></g>
+    <g data-chars="ó" data-width="500"><rect x="95" y="220" width="310" height="480"/></g>"#,
+    );
+    fs::write(dir.join("page.svg"), master).unwrap();
+    let art = check(dir, &["propose", "face", "--sheet", "page.svg"], 0);
+    fs::write(dir.join("art"), art.to_string()).unwrap();
+    let positions = json!([{"mark":"́","on":"x","anchor":[70,210],"at":[230,400]}]);
+    fs::write(dir.join("recipe"), positions.to_string()).unwrap();
+    let hand = check(dir, &["attach", "face", "recipe", "--review", "art"], 0);
+    fs::write(dir.join("edit"), hand.to_string()).unwrap();
+    check(dir, &["apply", "face", "edit"], 0);
+    let args = ["attach", "face", "recipe"];
+    let put = |group: Value| {
+        fs::write(dir.join("recipe"), json!({"extend":[group]}).to_string()).unwrap()
+    };
+    put(json!({"on":"zа","marks":"̣́","gap":46,"shift":-5}));
+    let patch = check(dir, &args, 0);
+    let seats = &patch[0]["attachments"];
+    assert_eq!(seats[0], positions[0]);
+    assert_eq!(seats.as_array().unwrap().len(), 5);
+    // Keep the artist's anchor. Acute starts at 396, dot ends at -46.
+    assert_eq!(seats[1]["anchor"], json!([70, 210]));
+    assert_eq!(seats[1]["at"], json!([225, 366]));
+    assert_eq!(seats[3]["at"], json!([255, -46]));
+    for (host, mark, msg) in [
+        ("o", "́", "U+00F3"),
+        ("x", "́", "already has"),
+        ("z", "̸", "explicit position"),
+        ("aa", "́", "draw U+0061"),
+        ("zz", "́", "already has"),
+    ] {
+        put(json!({"on":host,"marks":mark,"gap":44}));
+        let err = cli(dir, &args);
+        assert!(
+            !err.status.success() && String::from_utf8_lossy(&err.stderr).contains(msg),
+            "{err:?}"
+        );
+    }
+    assert_eq!(
+        check(dir, &["inspect", "face/Morning.ttf", "x́"], 0)["glyphs"][1]["y_offset"],
+        190
+    );
+}
+
+#[test]
 fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
     let root = project();
     let dir = root.path();
@@ -793,6 +844,12 @@ fn a_real_stack_has_zero_advances_and_is_checked_after_every_move() {
     let args = ["attach", "face", "seats", "--review", "art"];
     fs::write(dir.join("seats"), recipe.to_string()).unwrap();
     let patch = check(dir, &args, 0);
+    let groups = json!({"extend":[
+        {"on":"x","marks":"̂","gap":70},
+        {"on":"̂","marks":"́","gap":70}
+    ]});
+    fs::write(dir.join("seats"), groups.to_string()).unwrap();
+    assert_eq!(patch, check(dir, &args, 0));
     fs::write(dir.join("placement"), patch.to_string()).unwrap();
     assert!(!dir.join("face/Morning.ttf").exists());
     check(dir, &["apply", "face", "placement"], 0);

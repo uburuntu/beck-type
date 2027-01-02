@@ -3,7 +3,7 @@
 //! crosses the serialization boundary.
 use super::{Drawing, Item, Source, edit, manifest, source::Design, spacing};
 use crate::{Project, parse, project};
-use kurbo::Vec2;
+use kurbo::{Shape, Vec2};
 use serde::{Deserialize, Serialize};
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -33,18 +33,146 @@ pub struct Change {
     pub attachments: Vec<Position>,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Extension {
+    extend: Vec<Group>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Group {
+    on: String,
+    marks: String,
+    gap: u16,
+    #[serde(default)]
+    shift: i16,
+}
+
+impl Extension {
+    fn expand(self, source: &Source) -> Check<Vec<Position>> {
+        let art = source.drawings()?;
+        let bounds = |c: char| {
+            art.get(&c)
+                .and_then(|d| {
+                    d.paths
+                        .iter()
+                        .map(Shape::bounding_box)
+                        .reduce(|a, b| a.union(b))
+                })
+                .ok_or_else(|| format!("draw U+{:04X} before extending mark positions", c as u32))
+        };
+        let mut composed = Vec::new();
+        let mut rules = source.design.attachments.clone();
+        let mut seen: BTreeSet<_> = rules.iter().map(|a| (a.on, a.mark)).collect();
+        let mut anchors: BTreeMap<_, _> = rules.iter().map(|a| (a.mark, a.anchor)).collect();
+        for group in self.extend {
+            if group.on.is_empty()
+                || group.marks.is_empty()
+                || !(1..=1000).contains(&group.gap)
+                || group.shift.unsigned_abs() > 1000
+            {
+                return Err(
+                    "choose hosts, marks, a gap of 1–1000 and a horizontal shift within 1000"
+                        .into(),
+                );
+            }
+            for mark in group.marks.chars() {
+                let upper = match unicode_normalization::char::canonical_combining_class(mark) {
+                    230 => true,
+                    220 => false,
+                    _ => {
+                        return Err(format!(
+                            "U+{:04X} needs an explicit position. Only above and below marks can be centred",
+                            mark as u32
+                        ));
+                    }
+                };
+                let ink = bounds(mark)?;
+                let edge = if upper { ink.y0.floor() } else { ink.y1.ceil() };
+                let anchor = *anchors
+                    .entry(mark)
+                    .or_insert([ink.center().x.round() as i16, edge as i16]);
+                for on in group.on.chars() {
+                    if !seen.insert((on, mark)) {
+                        return Err(format!(
+                            "U+{:04X} on U+{:04X} already has a position. Omit it or supply a full replacement",
+                            mark as u32, on as u32
+                        ));
+                    }
+                    if rules.len() >= 2048 {
+                        return Err("use at most 2048 mark positions".into());
+                    }
+                    let host = bounds(on)?;
+                    if let Some(c) = unicode_normalization::char::compose(on, mark)
+                        && art.contains_key(&c)
+                        && !combining(on)
+                    {
+                        composed.push(format!(
+                            "U+{:04X} + U+{:04X} → U+{:04X}",
+                            on as u32, mark as u32, c as u32
+                        ));
+                    }
+                    let x = (host.center().x - ink.center().x).round() + f64::from(group.shift);
+                    let y = if upper {
+                        host.y1.ceil() + f64::from(group.gap)
+                    } else {
+                        host.y0.floor() - f64::from(group.gap)
+                    };
+                    // Keep an accepted hand-set anchor even when it is far
+                    // from the edge. Only the relative translation matters.
+                    let at = [
+                        (x + f64::from(anchor[0])) as i16,
+                        (y - edge + f64::from(anchor[1])) as i16,
+                    ];
+                    rules.push(Position {
+                        on,
+                        mark,
+                        anchor,
+                        at,
+                    });
+                }
+            }
+        }
+        if !composed.is_empty() {
+            let count = composed.len();
+            composed.truncate(12);
+            return Err(format!(
+                "omit {count} combinations with mapped precomposed forms from the extension. Check {}",
+                composed.join(", ")
+            ));
+        }
+        Ok(rules)
+    }
+}
+
 /// Check a complete set of anchors, optionally together with new drawings.
 /// The same proposal is accepted by preview, sketch --review and apply.
 pub fn propose(dir: &Path, recipe: &[u8], pending: Option<&[u8]>) -> Check<Vec<Item>> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
     let mut items = pending.map(edit::items).transpose()?.unwrap_or_default();
-    let attachments = parse(recipe, "attachment positions")?;
+    let mut cache = Default::default();
+    let attachments = if recipe.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{') {
+        let groups: Extension = parse(recipe, "attachment groups")?;
+        if items.is_empty() {
+            groups.expand(&source)?
+        } else {
+            let pending_source = Source::load(dir, &p)?;
+            if pending_source.fingerprint != source.fingerprint {
+                return Err("conflict: outline inputs changed while extending marks".into());
+            }
+            let staged = edit::Plan::assemble(dir, &p, pending_source, &items, &mut cache)?;
+            groups.expand(&staged.source)?
+        }
+    } else {
+        parse(recipe, "attachment positions")?
+    };
     items.push(Item::Attachment(Change {
         source_sha256: source.fingerprint.clone(),
         attachments,
     }));
-    let plan = edit::Plan::new(dir, &p, source, &items)?;
+    let plan = edit::Plan::assemble(dir, &p, source, &items, &mut cache)?;
     let font = super::compile(&plan.project, &plan.source)?;
     plan.verify(&font)?;
     plan.source.confirm(dir, &p)?;
@@ -65,7 +193,7 @@ impl Change {
     }
 }
 
-fn combining(c: char) -> bool {
+pub(super) fn combining(c: char) -> bool {
     c.general_category() == GeneralCategory::NonspacingMark
         && crate::label::visible(c)
         && unicode_normalization::char::canonical_combining_class(c) > 0
@@ -229,7 +357,6 @@ fn check_group(
         if i == 0 {
             continue;
         }
-        use kurbo::Shape;
         for path in &drawings[&c].paths {
             let ink = path.bounding_box() + origin;
             if ink.x0 < 0.

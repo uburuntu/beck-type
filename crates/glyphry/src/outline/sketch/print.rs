@@ -134,6 +134,8 @@ fn headline(samples: &Value, shown: usize) -> Option<String> {
         let line = &samples["lines"][first as usize - 1];
         if let Some(code) = line["gaps"][0]["missing"][0].as_str() {
             text += &format!(" / MISSING {code}");
+        } else if let Some(code) = line["gaps"][0]["unverified_marks"][0].as_str() {
+            text += &format!(" / POSITION {code}");
         }
     }
     if (shown as u64) < total {

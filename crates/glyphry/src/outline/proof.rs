@@ -83,12 +83,16 @@ impl Snapshot {
         &self.original_project.family
     }
 
+    pub fn original_design(&self) -> Check<Design> {
+        Design::load(&self.source.manifest, &self.original_project)
+    }
+
     // The captured manifest still describes the originals.
     pub fn original(&self) -> Check<Option<Vec<u8>>> {
         self.previous
             .as_ref()
             .map(|old| {
-                let design = Design::load(&self.source.manifest, &self.original_project)?;
+                let design = self.original_design()?;
                 compile_drawings(&self.original_project, &design, old)
             })
             .transpose()

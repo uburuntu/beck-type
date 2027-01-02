@@ -73,3 +73,28 @@ HarfBuzz agreed on every tested position, Chromium rendered three
 different lines and the source package reopened to identical bytes.
 These checks cover the specified Latin and Cyrillic sequences.
 They do not imply general mark support on other letters.
+
+## Extend a hand placement
+
+The [next recipe](more.json) adds an acute to 16 Cyrillic vowels and
+a dot below eight Latin letters on the reopened project. The six earlier
+positions stay exact. Try [the samples](accents.json) in marks.html.
+The [replay](stack.py) checks all 24 new placements against FontTools
+BoundsPen and HarfBuzz. Measuring control points instead of actual
+quadratic extrema would understate the gap on э by seven units. An
+earlier group attempted to place dots below aeiou. All five already
+have precomposed drawings and the proposal now identifies them together.
+
+Open accented.html from that replay and type Kṛṣṇa. The precomposed
+characters are absent from the direct map. The first sketch therefore
+reported U+1E47 missing in khaṇḍa even as Chromium drew the word in
+Crema. The proof now accepts the declared mark chain and its NFC or NFD
+spelling when the same glyphs and positions come back. In both the sheet
+and the packed project Chromium matched pixels and selected only Crema
+for both spellings of Kṛṣṇa. The old font still raises a warning.
+
+Try z followed by U+0323. Both characters are mapped but this combination
+has no declared placement. The sample report includes unverified_marks
+with the byte range and mark code. A shaper's ability to put ink on a
+page cannot verify an attachment. The synthetic samples exercise selected
+sequences only. This extension leaves the original stroke endings alone.

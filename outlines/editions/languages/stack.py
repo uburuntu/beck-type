@@ -1,13 +1,15 @@
 """A mark-to-base and mark-to-mark trial without precomposed shortcuts."""
 
 import json
+import math
 import shutil
+import unicodedata
 from pathlib import Path
 
 import uharfbuzz as hb
+from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
-
 from readers import shape
 
 HERE = Path(__file__).resolve().parent
@@ -109,3 +111,138 @@ def test(root, run):
     run("unpack", root / "attached.json", copy)
     run("build", copy)
     assert (copy / output.name).read_bytes() == output.read_bytes()
+    extend_positions(root, run)
+
+
+def extend_positions(root, run):
+    src = root / "returned"
+    dest = root / "accented"
+    shutil.copytree(src, dest)
+    positions = json.loads((dest / "outline.json").read_bytes())["attachments"]
+    rejected = root / "mapped.json"
+    rejected.write_text(
+        json.dumps({"extend": [{"on": "aeiou", "marks": "̣", "gap": 60}]})
+    )
+    error = run("attach", dest, rejected, status=1)["error"]
+    assert "U+1EA1" in error and "U+1EE5" in error
+    proposal = run("attach", dest, HERE / "more.json")
+    extra = root / "more.patch"
+    extra.write_text(json.dumps(proposal))
+    lines = HERE / "accents.json"
+    check = run(
+        "sketch",
+        dest,
+        "--review",
+        extra,
+        "--samples",
+        lines,
+        "--proof",
+        root / "accents.png",
+        "--sizes",
+        "20,48",
+    )
+    assert check["samples"]["supported"] == 5
+    assert run("apply", dest, extra)["sha256"] == check["sha256"]
+    rules = json.loads((dest / "outline.json").read_bytes())["attachments"]
+    assert len(rules) == 30 and rules[:6] == positions
+    assert "already has" in run("attach", dest, HERE / "more.json", status=1)["error"]
+    original = src / "Crema.ttf"
+    after = dest / "Crema.ttf"
+    assert run("compare", original, after)["unchanged"] == 284
+    assert not run("compare-text", original, after, "--samples", HERE / "stacks.json")[
+        "changes"
+    ]
+    hb_font = hb.Font(hb.Face(after.read_bytes()))
+    with TTFont(after) as font:
+        cmap = font.getBestCmap()
+        glyphs = font.getGlyphSet()
+
+        def ink(letter):
+            pen = BoundsPen(glyphs)
+            glyphs[cmap[ord(letter)]].draw(pen)
+            return pen.bounds
+
+        for rule in rules[6:]:
+            host, mark = rule["on"], rule["mark"]
+            text = host + mark
+            seq = shape(hb_font, text, "ru" if mark == "́" else "en")
+            assert len(seq) == 2
+            _, advance, dx, dy = seq[1]
+            l, b, r, t = ink(host)
+            ml, mb, mr, mt = ink(mark)
+            shift = seq[0][1] + dx
+            assert advance == 0 and abs((l + r) - (ml + mr + 2 * shift)) <= 1.001
+            if mark == "́":
+                assert math.floor(mb) + dy - math.ceil(t) == 55
+            else:
+                assert math.floor(b) - math.ceil(mt) - dy == 60
+    check_spellings(root, run)
+
+
+def check_spellings(root, run):
+
+    words = ["Капу́ста", "Kṛṣṇa", "x̂́", "ко́т"]
+    extra = unicodedata.normalize("NFD", words[1])
+    labels = root / "marked.json"
+    labels.write_text(json.dumps([*words, extra, "ẓ"]))
+    sheet = root / "marks.html"
+    pack = root / "accented.html"
+    report = run(
+        "sheet",
+        root / "returned",
+        root / "more.patch",
+        "--samples",
+        labels,
+        "--proof",
+        sheet,
+    )
+    assert report["previous_samples"]["incomplete"] == [1, 2, 5, 6]
+    assert report["samples"]["incomplete"] == [6]
+    lines = report["samples"]["lines"]
+    assert lines[1]["shaped"] and not lines[1]["direct"] and lines[4]["direct"]
+    assert lines[5]["gaps"] == [{"bytes": [0, 3], "unverified_marks": ["U+0323"]}]
+    run("pack", root / "accented", pack)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch()
+        for file in [sheet, pack]:
+            page = browser.new_page(offline=True)
+            page.goto(file.resolve().as_uri())
+            page.wait_for_function(
+                'document.querySelector("#sample").textContent.length > 0'
+            )
+            cdp = page.context.new_cdp_session(page)
+            cdp.send("DOM.enable")
+            cdp.send("CSS.enable")
+            node = cdp.send(
+                "DOM.querySelector",
+                {
+                    "nodeId": cdp.send("DOM.getDocument")["root"]["nodeId"],
+                    "selector": "#sample",
+                },
+            )["nodeId"]
+            images = []
+            for word in [*words, extra]:
+                page.fill("#title", word)
+                assert page.text_content("#sample") == word and not page.is_visible(
+                    "#warning"
+                )
+                fonts = cdp.send("CSS.getPlatformFontsForNode", {"nodeId": node})[
+                    "fonts"
+                ]
+                assert (
+                    len(fonts) == 1
+                    and fonts[0]["isCustomFont"]
+                    and fonts[0]["familyName"] == "Crema"
+                )
+                if word in [words[1], extra]:
+                    images.append(page.locator("#sample").screenshot())
+            assert images[0] == images[1]
+            if file == sheet:
+                page.click("#before")
+                assert page.is_visible("#warning")
+                page.click("#after")
+                assert not page.is_visible("#warning")
+            page.fill("#title", "ẓ")
+            assert "U+0323" in page.text_content("#warning")
+            page.close()
+        browser.close()

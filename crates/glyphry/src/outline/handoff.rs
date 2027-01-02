@@ -165,7 +165,7 @@ fn capture(dir: &Path, cache: &mut prepare::PageCache, policy: Option<&str>) -> 
     if json.len() > LIMIT {
         return Err("the editable handoff exceeds 16 MiB".into());
     }
-    let forms = composition::forms(font, art.keys().copied())?;
+    let forms = composition::proof_forms(font, art.keys().copied(), &d.attachments)?;
     let mut report = json!({
         "family":p.family,"sha256":payload.sha256,"source_sha256":payload.source_sha256,
         "notice":p.notice_name(),"notice_sha256":p.notice_sha256,"draft":p.draft,

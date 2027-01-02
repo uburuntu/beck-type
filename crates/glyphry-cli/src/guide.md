@@ -497,7 +497,22 @@ Give the attachment positions in font units, y up from the baseline.
     glyphry attach type positions.json --review art.json > fitted.json
     glyphry sketch type --review fitted.json --samples stacks.json --proof check.png
 
-A minimal positions.json can put a circumflex on x and an acute on top.
+To extend the current set, give positions.json one or more groups.
+
+    {"extend":[{"on":"ио","marks":"\u0301","gap":55},
+               {"on":"nrs","marks":"\u0323","gap":60,"shift":-6}]}
+
+Each mark goes on every listed host. The gap separates the actual ink
+bounds vertically, in units from 1 to 1000. Combining classes 230 and
+220 go above and below. Horizontal ink centres align by default. A
+positive shift moves the mark right. An existing anchor on the mark
+is reused. Each host can still have its own seat. Omit already placed
+combinations and precomposed forms. Check the sketch for optical balance
+and dot collisions. Revise the explicit positions in the proposed patch
+before approval if necessary.
+
+For exact positions supply a list instead. This one puts a circumflex
+on x and an acute on top.
 
     [{"mark":"\u0302","anchor":[150,240],"on":"x","at":[260,551]},
      {"mark":"\u0301","anchor":[120,240],"on":"\u0302","at":[150,450]}]

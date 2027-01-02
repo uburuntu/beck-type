@@ -293,7 +293,15 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
             "runs":issue.runs,"glyphs":issue.glyphs,"message":issue.message()}));
         proof.patch = None;
     }
-    let forms = composition::forms(&proof.font, proof.art.keys().copied())?;
+    let forms = composition::proof_forms(
+        &proof.font,
+        proof.art.keys().copied(),
+        if proof.patch.is_some() {
+            &design.attachments
+        } else {
+            &[]
+        },
+    )?;
     let sample_report =
         sheet::samples::check(&proof.font, proof.art.keys().copied(), &forms, &samples)?;
     let plain = if options.hide.is_empty() {
@@ -366,7 +374,11 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, options: Options<'_>) -> Check<S
         .unwrap_or_default();
     let sizes = sizes(options.sizes);
     let design = &snapshot.source.design;
-    let forms = composition::forms(&snapshot.font, snapshot.glyphs.keys().copied())?;
+    let forms = composition::proof_forms(
+        &snapshot.font,
+        snapshot.glyphs.keys().copied(),
+        &design.attachments,
+    )?;
     let sample_report = sheet::samples::check(
         &snapshot.font,
         snapshot.glyphs.keys().copied(),

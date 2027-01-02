@@ -2,7 +2,10 @@
 //! shaped line. Keep successful names private. Report only the code
 //! points needed to locate a gap, with one-based line numbers.
 use super::Check;
-use crate::{label, outline::composition};
+use crate::{
+    label,
+    outline::{attachment::combining, composition},
+};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 use unicode_normalization::UnicodeNormalization;
@@ -63,6 +66,11 @@ pub(in crate::outline) fn check(
                 let mut gap = json!({"bytes":[start,start+cluster.len()],"missing":missing});
                 alternatives(cluster, &mapped, &mut gap);
                 gaps.push(gap);
+            } else if cluster.chars().count() > 1 && cluster.chars().any(combining) {
+                // A shaper can draw an unpositioned mark even when both
+                // characters are mapped. No declared chain backs this one.
+                gaps.push(json!({"bytes":[start,start+cluster.len()],
+                    "unverified_marks":cluster.chars().filter(|&c|combining(c)).map(code).collect::<Vec<_>>()}));
             }
         }
         let mut line = json!({"label":index+1,"gaps":gaps,"supported":false});

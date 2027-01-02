@@ -26,9 +26,17 @@ pub fn review(dir: &Path, patch: Option<&[u8]>, samples: Option<&[u8]>) -> Check
     let groups = groups(&proof, &mut cache)?;
     let master = proof.source.design.sheet.as_ref();
     let original = proof.original()?;
-    let forms = composition::forms(&proof.font, proof.glyphs.keys().copied())?;
+    let forms = composition::proof_forms(
+        &proof.font,
+        proof.glyphs.keys().copied(),
+        &proof.source.design.attachments,
+    )?;
     let previous_forms = match (&proof.previous, &original) {
-        (Some(drawings), Some(bytes)) => composition::forms(bytes, drawings.keys().copied())?,
+        (Some(drawings), Some(bytes)) => composition::proof_forms(
+            bytes,
+            drawings.keys().copied(),
+            &proof.original_design()?.attachments,
+        )?,
         _ => composition::Forms::new(),
     };
     let mut report = json!({

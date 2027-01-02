@@ -128,6 +128,52 @@ pub(super) fn forms(font: &[u8], mapped: impl Iterator<Item = char>) -> Result<F
     Ok(result)
 }
 
+/// A verified mark chain may cover an unmapped precomposed character.
+/// Keep these aliases out of spacing::labels. A displayed word still
+/// contains more than one glyph, so replacing the cluster with its host
+/// while measuring pairs would discard ink and change kerning.
+pub(super) fn proof_forms(
+    font: &[u8],
+    mapped: impl Iterator<Item = char>,
+    attachments: &[super::attachment::Position],
+) -> Result<Forms, String> {
+    let mapped: BTreeSet<_> = mapped.collect();
+    let mut result = forms(font, mapped.iter().copied())?;
+    if attachments.is_empty() {
+        return Ok(result);
+    }
+    let mut face = rustybuzz::Face::from_slice(font, 0).ok_or("invalid proof font")?;
+    let instance = label::Instance::new(&mut face, font, label::Options::default())?;
+    let mut accept = |base: char, text: String| -> Result<(), String> {
+        // compile_drawings already checked glyphs and exact positions for
+        // the declared chain. Require the same output for every alias.
+        let direct = instance.shape(&text)?;
+        let composed = text.nfc().collect::<String>();
+        let decomposed = text.nfd().collect::<String>();
+        for raw in [text, composed, decomposed] {
+            if raw.parse::<char>().is_ok_and(|c| mapped.contains(&c)) {
+                continue;
+            }
+            if equivalent(&direct, &instance.shape(&raw)?) {
+                result.entry(raw).or_insert(base);
+            }
+        }
+        Ok(())
+    };
+    for first in attachments
+        .iter()
+        .filter(|a| a.on.is_alphabetic() && canonical_combining_class(a.on) == 0)
+    {
+        let base = first.on;
+        let pair = format!("{}{}", base, first.mark);
+        accept(base, pair.clone())?;
+        for next in attachments.iter().filter(|a| a.on == first.mark) {
+            accept(base, format!("{pair}{}", next.mark))?;
+        }
+    }
+    Ok(result)
+}
+
 pub(super) fn mapped(text: &str, forms: &Forms) -> String {
     let mut result = String::new();
     for cluster in text.graphemes(true) {

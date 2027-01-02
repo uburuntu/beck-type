@@ -306,6 +306,25 @@ places a circumflex and acute on x without a precomposed glyph.
 The stack must fit the base advance and the line. Compare with the
 OpenType features off and on, then reopen the approved source.
 
+To add placements while keeping earlier decisions, use a group recipe.
+
+```json
+{"extend":[
+  {"on":"аеу","marks":"\u0301","gap":55},
+  {"on":"nrs","marks":"\u0323","gap":60,"shift":-6}
+]}
+```
+
+Each mark is placed on each host in its group. The SDK centres the ink
+bounds, adds the optional horizontal shift, and keeps the requested
+vertical gap above (combining class 230) or below (220). Positive
+shifts move right. Keep gap within 1–1000 and shift within ±1000 font
+units. Other kinds of placement need the complete explicit list. The
+proposal uses the accepted anchor for each existing mark. It rejects
+repeated decisions and lists combinations already mapped to precomposed
+forms. Use a full list for changes to earlier positions. Inspect the
+spelling and adjust by eye before applying.
+
 ## Hand off an outline
 
 [![Puffin Pocket with its independent star over j selected](handoff.png)](handoff.png)
@@ -441,7 +460,10 @@ glyphry sheet shop edit.patch --samples names.json --proof compare.html
 Compare `previous_samples.supported` and `samples.supported`. Lines are
 numbered from one. A name can have no direct mapping for its accents and
 still work. For each gap, the report gives the affected UTF-8 byte range
-and missing codes. Only the offline proof contains the supplied names.
+and missing codes. Verified mark chains can support both NFC and NFD
+even with no direct mapping for the composed character. A sequence
+of mapped characters with no verified placement can shape but still
+produce `unverified_marks`. Only the offline proof contains the supplied names.
 See [the Ukrainian train game](../arcade/karpaty/) for a complete replay.
 
 ## Arrange a master for an editor

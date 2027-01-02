@@ -532,8 +532,9 @@ async function init() {
         flush();
         const points = [...cluster].map(code).join(" ");
         const box = element("span", "", "missing");
-        box.title = "Missing " + points;
-        absent.add(points);
+        const mapped = [...cluster].every(c => available.has(c));
+        box.title = (mapped ? "Check placement " : "Missing ") + points;
+        absent.add(box.title);
         content.append(box);
         width += 600;
       }
@@ -551,7 +552,7 @@ async function init() {
       sample.append(element("span", "Type below or add a drawing", "mono"));
     }
     $("warning").hidden = !absent.size;
-    $("warning").textContent = absent.size ? "Missing in this font · " + [...absent].join(" / ") : "";
+    $("warning").textContent = absent.size ? [...absent].join(" / ") : "";
     $("title").classList.toggle("face", !absent.size && /\p{Co}/u.test(text));
   }
   const letters = groups.map(first).filter(c => /\p{L}/u.test(c));
