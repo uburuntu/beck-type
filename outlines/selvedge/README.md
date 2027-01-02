@@ -405,3 +405,41 @@ all measured losses at 12, 14, 16, 17, 18, 20, 22, 24, 26, 28, 32 and
 34 px across all seven locations. No label crossed below. See 625.png
 for magnified pixels. These are local crop measurements. Recheck the
 settings of any production renderer.
+
+## Follow the eye of e through a handoff
+
+A fresh agent received only the editable Vietnamese edition, the catalogue
+and the installed CLI. The brief asked for one visible change in Bold while
+protecting Regular, the unusual zero, figure columns, advances and spacing.
+In about six minutes the recipient tried three counters and preferred
+the middle width at 75 px. They found little difference at 16–21 px.
+The new white space spans 194 units instead of 158. It changes the inner
+outline while leaving the crown and outer edge in place.
+
+The recipient had to change the path twice. The shared e reached the
+Russian е and the accented Latin letters, but ё had its own shifted copy.
+[Replay the edit](eye.py) after the [third language](#extend-the-catalogue-to-vietnamese).
+
+```sh
+python3 -B outlines/selvedge/eye.py "$book" "$book-eye"
+```
+
+Shared.svg first replaces that copy with a local reference, keeping its
+five-unit shift, two diamonds and narrower advance. The standalone Bold
+TTF stays byte-identical. Open.svg changes the counter in just one place.
+Review.html shows 14 changes at each of six heavier positions and none
+at 400. The four static cuts and variable file from Revised.html matched
+the recipient's five fonts byte for byte. Independently, HarfBuzz retained
+the positions of all 80,656 ordered pairs at seven weights and the
+[reading trial](#check-the-same-labels-across-the-weight-axis) passed
+on the returned variable.
+
+Compare font bytes using the font's sha256. The source_sha256 in a
+[preview or apply report](../../crates/glyphry/src/outline/edit.rs)
+covers the artwork being written. The [project fingerprint](../../crates/glyphry/src/outline/source.rs)
+in masters covers the whole source. The two identifiers differed even
+when the reopened directory was identical.
+
+This is a source-level repair for one known drawing. The next test is
+creating and moving such references from accepted pages without a
+one-off script. See [C49](../../qa/LARGE-OUTLINES.md).

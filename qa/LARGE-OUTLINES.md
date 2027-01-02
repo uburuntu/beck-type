@@ -40,6 +40,13 @@ extensions that do not belong on the master.
 - Reopen the kit with a fresh agent. Repeat a change using only saved sources. Verify both NFC and NFD text, mark placement and actual font selection in a browser and an independent shaper.
 - Try TrueType components where compatible. Inspect the exported glyphs and compare size, ink and shaping against flattened output. Check shared Unicode drawings with different kerning or substitutions before sharing glyph IDs. Preserve the artist’s ability to separate them.
 
+The [recipient trial](../outlines/selvedge/#follow-the-eye-of-e-through-a-handoff)
+found an actual duplicate inside ё. A local SVG reference let one edit
+reach 14 letters with the same five font binaries as the manual revision.
+The repair required a script and an existing sheet. Creating a composition
+from loose pages, moving a mark and preserving its placement across a
+second edit remain open.
+
 ## 3. Read the usable letters now
 
 Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/outline/sketch.rs) already builds a temporary font in memory. Let the artist explicitly try valid words in a local browser. Verify that the browser uses the trial font. Show every omitted character, affected sample and unavailable layout feature. A previous drawing or system fallback must never make a missing character look successful.
