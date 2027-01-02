@@ -285,3 +285,52 @@ fn damaged_or_invalid_policy_is_never_installed() {
     assert!(pack_with_lint(&dir).is_err());
     assert!(pack(&dir).is_ok());
 }
+
+#[test]
+fn family_restore_is_all_or_nothing_and_activates_both_policies_only_on_request() {
+    let (root, dir) = source();
+    let bold = root.path().join("bold");
+    unpack(pack(&dir).unwrap().json.as_bytes(), &bold).unwrap();
+    let heavier = ART.replace("width=\"150\"", "width=\"170\"");
+    let patch = sheet::propose(&bold, &heavier, Some(ART.as_bytes()), None, None, None).unwrap();
+    apply(&bold, &serde_json::to_vec(&patch).unwrap()).unwrap();
+    let config = br#"{"version":1,"strict":true}"#;
+    write(&dir, "lint.json", config).unwrap();
+    assert!(pack_family(&dir, &bold, Axis::Weight, false, true).is_err());
+    write(&bold, "lint.json", config).unwrap();
+    let package = pack_family(&dir, &bold, Axis::Weight, false, true).unwrap();
+    let reject = |source: &str| {
+        let copy = root.path().join("damaged");
+        let err = unpack(source.as_bytes(), &copy).unwrap_err();
+        assert!(!copy.exists());
+        err
+    };
+    let mut damaged: Value = serde_json::from_str(&package.json).unwrap();
+    damaged["masters"][1]["sha256"] = json!("wrong");
+    assert!(reject(&damaged.to_string()).contains("Bold"));
+    let mut damaged: Value = serde_json::from_str(&package.json).unwrap();
+    damaged["sha256"]["Semibold.ttf"] = json!("wrong");
+    assert!(reject(&damaged.to_string()).contains("rebuilt family"));
+    assert!(
+        reject(&package.html.replace("\"coverage\":\"", "\"coverage\":\"X"))
+            .contains("embedded family")
+    );
+    assert_eq!(fs::read_dir(root.path()).unwrap().count(), 2);
+    for active in [false, true] {
+        let copy = root.path().join(if active { "active" } else { "inactive" });
+        let result = if active {
+            unpack_with_lint(package.json.as_bytes(), &copy)
+        } else {
+            unpack(package.html.as_bytes(), &copy)
+        }
+        .unwrap();
+        assert_eq!(result["sha256"], package.report["sha256"]);
+        for (i, name) in ["Regular", "Bold"].iter().enumerate() {
+            assert_eq!(result["masters"][i]["lint"]["active"], active);
+            let master = copy.join(name);
+            assert_eq!(master.join("lint.json").exists(), active);
+            assert_eq!(master.join("lint.received.json").exists(), !active);
+        }
+        assert!(copy.join("Cuts/Sources/Family.designspace").is_file());
+    }
+}

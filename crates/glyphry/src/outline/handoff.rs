@@ -2,6 +2,7 @@
 //! individual drawing only if the master cannot reproduce its exact bytes.
 //! Restoring requires a matching source fingerprint and a fresh build of
 //! the same TTF. These checks establish consistency, not authorship.
+mod family;
 mod restore;
 #[cfg(test)]
 mod tests;
@@ -13,13 +14,15 @@ use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
 
+pub use family::{Axis, pack_family};
 pub use restore::{unpack, unpack_with_lint};
 
 type Check<T> = Result<T, String>;
 const FORMAT: &str = "glyphry-outline/1";
 const WITH_LINT: &str = "glyphry-outline/2";
-/// Supported editable handoffs, from artwork only to artwork plus lint.
-pub const FORMATS: [&str; 2] = [FORMAT, WITH_LINT];
+const FAMILY: &str = "glyphry-masters/1";
+/// Supported editable handoffs for single outlines and paired masters.
+pub const FORMATS: [&str; 3] = [FORMAT, WITH_LINT, FAMILY];
 const LIMIT: usize = 16 * 1024 * 1024;
 
 // JSON fields contain the *original* text, including whitespace, ordering

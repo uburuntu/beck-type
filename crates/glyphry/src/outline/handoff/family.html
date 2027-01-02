@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'">
+<title>Glyphry family handoff</title>
+<style>
+:root{--paper:#faf8f1;--ink:#142e34;--line:#c8cec8;--accent:#b2411a;--small:#4f6465;--size:42px}
+*{box-sizing:border-box;min-width:0}
+body{color:var(--ink);background:var(--paper);font:16px/1.4 system-ui,sans-serif;margin:0}
+header,main{padding:0 clamp(20px,5vw,75px);max-width:1420px;margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{padding-block:16px;border-bottom:1px solid var(--ink)}
+b,.cap{font-size:12px;font-weight:650;letter-spacing:.11em;text-transform:uppercase}
+button,input,select{color:inherit;font:inherit;padding:9px 13px;border:1px solid var(--line);background:white;border-radius:3px;max-width:100%}
+button,summary,select{cursor:pointer}
+button:hover,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button:active{transform:translateY(1px)}
+#save{background:var(--ink);color:white;border-color:var(--ink);font-weight:600}
+input{accent-color:var(--accent)}
+h1,h2,p{margin:0}
+h1{font:500 clamp(40px,5vw,74px)/1.1 Variable,system-ui;overflow-wrap:anywhere}
+h2{font-size:21px}
+#intro{padding:32px 0 26px;align-items:flex-end}
+#intro p{max-width:400px;font-size:15px;color:var(--small)}
+#controls{display:grid;grid-template-columns:minmax(190px,1fr) minmax(220px,.52fr) auto;gap:24px;align-items:end}
+#controls input,#controls select{display:block;width:100%;margin-top:8px;height:44px}
+input[type=range]{padding:0;background:transparent}
+output{font-variant-numeric:tabular-nums;color:var(--accent);float:right}
+#status{margin:10px 0 16px;color:var(--small);overflow-wrap:anywhere;font-size:14px}
+#status.warn{color:var(--accent);font-weight:600}
+#focus{background:var(--ink);color:var(--paper);padding:24px}
+#focus .cap{color:#bfd8ca;margin-bottom:16px}
+.text{font:400 var(--size)/1.26 Variable,system-ui;white-space:pre-wrap;overflow-wrap:anywhere;font-optical-sizing:none;font-synthesis:none;text-rendering:geometricPrecision;font-feature-settings:inherit}
+#compare{margin-top:24px;padding:0 0 14px}
+#stack>div{display:grid;grid-template-columns:184px 1fr;gap:16px;align-items:center;border-top:1px solid var(--line);padding:15px 0}
+#stack span{text-align:left;font-size:14px;font-weight:600}
+code{color:var(--small);font-size:13px}
+label input{margin-right:6px}
+#chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(55px,1fr));gap:4px;padding:14px 0}
+#chars button{font:34px/1.2 Variable;padding:9px 0 6px;color:var(--ink);font-optical-sizing:none;font-variation-settings:inherit}
+#chars code{display:block;font-size:10px;margin-top:8px}
+details{border-top:1px solid var(--ink);padding:16px 0}
+summary{font-weight:600}
+details p{margin:8px 0;overflow-wrap:anywhere}
+pre{white-space:pre-wrap;word-break:break-word;background:#e9ede6;padding:14px}
+#notice{font-size:14px;white-space:pre-wrap;color:var(--small);margin-bottom:24px}
+[hidden]{display:none!important}
+@media(max-width:780px){
+ #controls{grid-template-columns:1fr auto;gap:14px}
+ #controls label:first-child{grid-column:span 2}
+ #stack>div{grid-template-columns:1fr;gap:6px}
+ #intro{padding:24px 0 18px}
+ #focus{padding:14px}
+ header{gap:12px}
+}
+</style>
+</head>
+<body>
+<header><b>Glyphry &nbsp; / &nbsp; Private family</b><button id="save">Save both masters ↓</button></header>
+<main>
+<div class="row" id="intro"><h1 id="family"></h1><p id="about"></p></div>
+<div id="controls">
+  <label><b>Try a line</b><input id="sample" autocomplete="off" spellcheck="false" dir="auto" maxlength="256"></label>
+  <label><b id="axis"></b><output for="value" id="location"></output><input id="value" type="range"></label>
+  <label><b>Type size</b><select id="size"></select></label>
+</div>
+<p id="status" role="status">Loading all five fonts…</p>
+<div id="proof" hidden>
+  <div id="focus"><div class="cap">Variable font &nbsp; / &nbsp; <span id="mark"></span></div><div dir="auto" class="text" id="live"></div></div>
+  <div class="row" id="compare"><h2>Compare the four cuts</h2><div class="row"><label id="numbers"><input id="tnum" type="checkbox">Tabular figures</label><label><input id="use" type="checkbox">Show variable equivalents</label></div></div>
+  <div id="stack"></div>
+</div>
+<details><summary id="count">Characters</summary><div id="chars"></div></details>
+<details><summary>Reopen the family</summary>
+<p>Keep the private artwork and notices together. The saved JSON includes both source projects. It omits the line typed above.</p>
+<p id="edits"></p><p id="policy"></p>
+<pre id="command"></pre>
+<p>The rebuilt folder has both masters and a Cuts directory with the checked exports. Edit copies of the masters. Changes to the exported Designspace stay in that separate fork.</p>
+</details>
+<p id="notice"></p>
+</main>
+<script type="application/json" id="data">@@DATA@@</script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const data=JSON.parse($('data').textContent);
+const optical=data.axis==='opsz', stops=data.static, variable='Variable';
+const coverage=Array.from(data.coverage), first=stops[0], last=stops.at(-1);
+const editor=$('sample'), slider=$('value'), size=$('size');
+const name=data.family.replaceAll(' ','')+'-'+data.axis+'.json';
+const code=c=>'U+'+c.codePointAt(0).toString(16).toUpperCase().padStart(4,'0');
+document.title=data.family+' · editable family';
+$('family').textContent=data.family;
+$('about').textContent='Move through the '+(optical?'optical sizes':'weights')+' and compare static cuts with their variable equivalents. Everything stays on this device.';
+$('axis').textContent=optical?'Optical size':'Weight';
+$('notice').textContent=data.notice;
+$('numbers').hidden=!data.tnum;
+$('count').textContent=coverage.length+' characters · click to insert';
+$('edits').textContent=data.independent.map((groups,i)=>(i?last:first)[1]+' independent pages · '+(groups.join(' ')||'none')).join('  /  ');
+$('policy').textContent=data.with_lint?'Both sets of review decisions are included. Read them before activation.':'Review policies are separate from this package.';
+$('command').textContent='glyphry unpack '+name+' Working';
+$('save').onclick=()=>{
+  const url=URL.createObjectURL(new Blob([data.archive],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),30000);
+};
+for(const px of [12,16,18,22,28,32,42,56,72,96,128])size.add(new Option(px+' px',px));
+size.value=innerWidth<600?'28':'42';
+slider.min=first[0];slider.max=last[0];slider.value=(+slider.min + +slider.max)/2;
+const initial=[data.family+' 0123',data.family].find(t=>Array.from(t).every(c=>coverage.includes(c)))||coverage.filter(c=>c!==' ').slice(0,12).join('');
+editor.value=initial;
+const lines=stops.map(([value,name])=>{
+  const section=document.createElement('div'),title=document.createElement('span'),line=document.createElement('div');
+  title.textContent=name+' · '+value+(optical?' pt':'');
+  line.dir='auto';line.className='text';
+  section.append(title,line);$('stack').append(section);
+  return line;
+});
+for(const c of coverage){
+  const button=document.createElement('button'),label=document.createElement('code');
+  button.textContent=c===' '?'␣':c;
+  label.textContent=code(c);button.append(label);
+  button.onclick=()=>{
+    if(editor.value.length-(editor.selectionEnd-editor.selectionStart)+c.length>editor.maxLength)return;
+    editor.setRangeText(c,editor.selectionStart,editor.selectionEnd,'end');
+    editor.focus();update();
+  };
+  $('chars').append(button);
+}
+const settings=n=>'"'+data.axis+'" '+n;
+let loaded=false;
+function update(){
+  if(!loaded)return;
+  const text=editor.value,missing=[...new Set(Array.from(text).filter(c=>!coverage.includes(c)))];
+  $('location').textContent=slider.value+(optical?' pt':'');
+  $('mark').textContent=data.axis+' '+slider.value;
+  $('chars').style.fontVariationSettings=settings(slider.value);
+  $('family').style.fontVariationSettings=settings(slider.value);
+  document.documentElement.style.setProperty('--size',size.value+'px');
+  $('status').textContent=missing.length?'No direct drawing for '+missing.map(code).join(', ')+'. Choose a character below.':text.trim()?'Each character has a direct drawing. Check the shaped result at reading size.':'Type a word or choose a character below.';
+  $('status').classList.toggle('warn',!!missing.length);
+  $('proof').hidden=!!missing.length||!text.trim();
+  $('live').style.fontVariationSettings=settings(slider.value);
+  $('live').textContent=text;
+  $('proof').style.fontFeatureSettings=$('tnum').checked?'"tnum" 1':'normal';
+  lines.forEach((line,i)=>{
+    const [value,name]=stops[i];
+    line.style.fontFamily=$('use').checked?variable:'Cut'+name;
+    line.style.fontVariationSettings=$('use').checked?settings(value):'normal';
+    line.textContent=text;
+  });
+}
+for(const input of [slider,size,editor,$('tnum'),$('use')])input.oninput=update;
+Promise.all(Object.entries(data.fonts).map(async([file,body])=>{
+  const key=file==='Variable.ttf'?variable:'Cut'+file.slice(0,-4);
+  const font=new FontFace(key,'url(data:font/ttf;base64,'+body+')');
+  await font.load();document.fonts.add(font);
+})).then(()=>{loaded=true;update()}).catch(()=>{$('status').textContent='Could not load the complete family in this browser.'});
+</script>
+</body>
+</html>

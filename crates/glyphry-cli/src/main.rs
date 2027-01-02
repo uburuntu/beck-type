@@ -27,6 +27,8 @@ const HELP: &str = "Usage: glyphry COMMAND
   build DIR                        Validate and export TTFs
   pack DIR [--with-lint] NEW.html  Keep editable outline sources with an offline type tester
   pack DIR --source [--with-lint] NEW.json  Save just the editable outline handoff
+  pack REGULAR --weights BOLD [--tnum] [--with-lint] [--source] NEW.html
+  pack TEXT --sizes DISPLAY [--tnum] [--with-lint] [--source] NEW.html
   unpack HANDOFF NEW_DIR [--with-lint]  Restore from pack HTML or JSON and verify the rebuilt TTF
   web-review DIR TERMS.json [--bold DIR] [--tnum]  Prepare unapproved original web terms
   web-original DIR APPROVAL.json NEW_DIR [--bold DIR]  Build an owner-approved local kit
@@ -831,19 +833,32 @@ fn run(args: &[&str]) -> Result<Value, String> {
             let options = label_options(flags)?;
             proof(&read(font)?, text, dest, options)
         }
-        ["pack", dir, flags @ .., dest]
-            if !dest.starts_with("--")
-                && matches!(
-                    flags,
-                    [] | ["--source"]
-                        | ["--with-lint"]
-                        | ["--source", "--with-lint"]
-                        | ["--with-lint", "--source"]
-                ) =>
-        {
-            use glyphry::outline::handoff;
+        ["pack", dir, flags @ .., dest] if !dest.starts_with("--") && !dir.starts_with("--") => {
+            use glyphry::outline::handoff::{self, Axis};
             use std::io::Write;
-            let package = if flags.contains(&"--with-lint") {
+            let (pair, flags) = match flags {
+                [mode @ ("--weights" | "--sizes"), end, rest @ ..] if !end.starts_with("--") => {
+                    let axis = if *mode == "--weights" {
+                        Axis::Weight
+                    } else {
+                        Axis::OpticalSize
+                    };
+                    (Some((axis, Path::new(end))), rest)
+                }
+                _ => (None, flags),
+            };
+            for (i, flag) in flags.iter().enumerate() {
+                if flags[..i].contains(flag)
+                    || !(matches!(*flag, "--with-lint" | "--source")
+                        || *flag == "--tnum" && pair.is_some())
+                {
+                    return Err("invalid_arguments".into());
+                }
+            }
+            let policy = flags.contains(&"--with-lint");
+            let package = if let Some((axis, end)) = pair {
+                handoff::pack_family(Path::new(dir), end, axis, flags.contains(&"--tnum"), policy)?
+            } else if policy {
                 handoff::pack_with_lint(Path::new(dir))?
             } else {
                 handoff::pack(Path::new(dir))?

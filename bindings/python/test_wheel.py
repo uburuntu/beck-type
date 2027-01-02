@@ -27,7 +27,7 @@ def check_skill(run, work, info):
     skills.mkdir(parents=True)
     export = run("glyphry", "skill", skills)
     assert export["version"] == info["skill"]["version"] == 1
-    assert info["handoffs"] == ["glyphry-outline/1", "glyphry-outline/2"]
+    assert info["handoffs"] == ["glyphry-outline/1", "glyphry-outline/2", "glyphry-masters/1"]
     skill = (skills / "glyphry/SKILL.md").read_text(encoding="utf-8")
     assert skill == (ROOT / "crates/glyphry-cli/skills/glyphry/SKILL.md").read_text(encoding="utf-8")
     (project / "art.svg").write_text(re.search(r"```svg\n(.+?)```", skill, re.DOTALL)[1], encoding="utf-8")

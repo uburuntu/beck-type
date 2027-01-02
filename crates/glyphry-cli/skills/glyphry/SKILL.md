@@ -54,7 +54,7 @@ glyphry pack type Window.html
 
 ## Revise a handoff
 
-Unpack to a new directory. Read the restored README and rights notice. Keep the original TTF as the control. If a review policy arrived, inspect lint.received.json and only activate trusted decisions. Explicit `--with-lint` on pack shares them and on unpack activates them. Version 1 handoffs carry artwork only. Version 2 also carries review decisions.
+Unpack to a new directory. Read the restored README and rights notice. Keep the original TTF as the control. If a review policy arrived, inspect lint.received.json and only activate trusted decisions. Explicit `--with-lint` on pack shares them and on unpack activates them. The single-outline formats carry artwork alone in version 1 and include review decisions in version 2. A `glyphry-masters/1` family restores two editable masters beside `Cuts`. Review both directories, including each independent page. Rebuild and verify the axis after editing, then pack both masters together. See `glyphry pack --help`.
 
 ```sh
 glyphry unpack Window.html next

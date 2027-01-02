@@ -1,4 +1,6 @@
-use super::{Archive, Check, FORMAT, FORMATS, LIMIT, WITH_LINT, capture, prepare, sheet};
+use super::{
+    Archive, Check, FAMILY, FORMAT, FORMATS, LIMIT, WITH_LINT, capture, family, prepare, sheet,
+};
 use crate::{
     Project, digest, document::Unique, outline::source::Design, parse, start_project, write,
 };
@@ -7,9 +9,14 @@ use std::{collections::BTreeMap, fs, path::Path};
 
 const MARKER: &str = r#"<script type="application/json" id="data">"#;
 
+enum Contents {
+    One(Box<Archive>),
+    Pair(Box<family::Pair>),
+}
+
 // Only read the one inert JSON object. Do not open the page, interpret
 // scripts, load external assets, extract paths or execute a recipe.
-fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
+fn decode(bytes: &[u8]) -> Check<(Contents, Option<Value>)> {
     if bytes.len() > 4 * LIMIT {
         return Err("expected a handoff up to 64 MiB".into());
     }
@@ -53,7 +60,15 @@ fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
             FORMATS.join(" and ")
         ));
     }
-    let archive: Archive = parse(body.as_bytes(), "editable handoff")?;
+    let contents = if header.format == FAMILY {
+        Contents::Pair(parse(body.as_bytes(), "master handoff")?)
+    } else {
+        Contents::One(parse(body.as_bytes(), "editable handoff")?)
+    };
+    Ok((contents, data))
+}
+
+fn validate(archive: &Archive) -> Check<()> {
     match (archive.format.as_str(), &archive.lint) {
         (FORMAT, None) => (),
         (WITH_LINT, Some(lint)) => {
@@ -63,7 +78,7 @@ fn decode(bytes: &[u8]) -> Check<(Archive, Option<Value>)> {
         }
         _ => return Err("mismatched lint policy and handoff format".into()),
     }
-    Ok((archive, data))
+    Ok(())
 }
 
 fn instructions(p: &Project, d: &Design, files: &[String]) -> String {
@@ -108,7 +123,20 @@ pub fn unpack_with_lint(bytes: &[u8], dir: &Path) -> Check<Value> {
 }
 
 fn restore(bytes: &[u8], dir: &Path, activate: bool) -> Check<Value> {
-    let (mut a, embedded) = decode(bytes)?;
+    let (contents, embedded) = decode(bytes)?;
+    match contents {
+        Contents::One(a) => single(*a, embedded, dir, activate),
+        Contents::Pair(pair) => family::restore(*pair, embedded, dir, activate),
+    }
+}
+
+pub(super) fn single(
+    mut a: Archive,
+    embedded: Option<Value>,
+    dir: &Path,
+    activate: bool,
+) -> Check<Value> {
+    validate(&a)?;
     if activate && a.lint.is_none() {
         return Err("this handoff has no lint policy. Omit --with-lint".into());
     }

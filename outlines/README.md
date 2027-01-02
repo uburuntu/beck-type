@@ -332,7 +332,7 @@ controls at desktop and phone sizes.
 
 ### Share review decisions
 
-By default, handoffs keep the existing `glyphry-outline/1` data format
+By default, single-master handoffs keep the existing `glyphry-outline/1` data format
 and omit `lint.json`. To include that file with its reasons, inspect
 each exception first. Keep the resulting file private.
 
@@ -360,6 +360,22 @@ glyphry sketch Trusted --strict --proof review.png
 Both uses of `--with-lint` require a policy. Recheck the restored project
 before accepting any exceptions. Stale decisions and new warnings are
 still reported. The policy never changes the compiled font.
+
+### Hand off a family
+
+Keep both source projects in a single private file. For a weight axis use the first command. For optical sizes use the second.
+
+```sh
+glyphry pack Regular --weights Bold Family.html
+glyphry pack Text --sizes Display Optical.html
+glyphry unpack Family.html Received
+```
+
+Open your own handoff to try words, inspect independent drawings and switch between each static cut and the corresponding variable instance. **Save both masters** downloads a source JSON file. Typed lines stay out of the download. The source-only CLI form is `glyphry pack Regular --weights Bold --source Family.json`. To include centered digit alternates, add `--tnum` after the second path. To share review notes, add `--with-lint` with a validated policy in each project. Both policies are inactive on a default restore.
+
+Check for `glyphry-masters/1` in `glyphry describe`. Keep both tools on compatible compiler versions. [Unpack](../crates/glyphry/src/outline/handoff/family.rs) rebuilds the two projects and all five family fonts in a temporary folder. A failed verification leaves no destination. The original masters remain the editable source. Changes in the Designspace under `Received/Cuts/Sources` stay in that independent fork. Review each endpoint and use `glyphry masters` before rebuilding the family.
+
+[Browser checks](check_family_kit.py) exercise both file types on Selvedge, Stave with tabular alternates and Drowse with an optical size axis. The corresponding [failure tests](../crates/glyphry/src/outline/handoff/tests.rs) cover an altered second master, incorrect intermediate digest, altered specimen data and opt-in decisions.
 
 ## Extend a drawing
 

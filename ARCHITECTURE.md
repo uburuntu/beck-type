@@ -97,6 +97,7 @@ the generated delivery directory.
 | Alternate repeated letters in static outlines | `outline::repeat::{propose, original}` | `repeat`, `redraw --repeat` |
 | Attach marks in original lettering | `outline::attachment::propose` | `attach` |
 | Plan [combining mark placements](arcade/stress/) | `repair::anchors::plan` | `anchors` |
+| Transfer two accepted masters as one editable kit | `outline::handoff::pack_family` captures both projects and binds all five export digests. Unpack rebuilds the complete set in one staging directory | `pack --weights`, `pack --sizes`, `unpack` |
 | Interpolate two compatible outline masters | `outline::weights::export` checks seven locations and creates a one-way UFO and Designspace fork | `weights` |
 | Design and revise related styles | `family::init`, `family::propose`, `family::derive`, `family::preview`, `family::Preview::proof`, `apply` | `init --styles`, `propose`, `derive`, `preview`, `apply` |
 | [Add new outline groups and fixed-width figures](arcade/cafe/) | `outline::propose_set`, `Request::Add`, `Request::Tabular` | `propose --add`, `--tabular` |

@@ -90,7 +90,11 @@ fn installed_skill_is_versioned_and_never_overwrites_local_guidance() {
     assert_eq!(export["bytes"], skill.len());
     assert_eq!(
         info["handoffs"],
-        serde_json::json!(["glyphry-outline/1", "glyphry-outline/2"])
+        serde_json::json!([
+            "glyphry-outline/1",
+            "glyphry-outline/2",
+            "glyphry-masters/1"
+        ])
     );
     std::fs::write(&dest, "local guidance").unwrap();
     assert!(!run(&args).status.success());

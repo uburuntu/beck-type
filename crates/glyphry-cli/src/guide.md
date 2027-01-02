@@ -412,6 +412,27 @@ versions for both ends. Source or font mismatches leave no new directory.
 Use glyphry doctor to check the environment. Keep editable JSON under
 16 MiB and the HTML under 64 MiB.
 
+For a pair of accepted masters use one family handoff. The installed
+tool must list glyphry-masters/1 in glyphry describe. For example
+
+    glyphry pack Regular --weights Bold Family.html
+    glyphry pack Text --sizes Display --source Optical.json
+    glyphry unpack Family.html Received
+
+For centered digit alternates use --tnum after the second directory.
+To include reviewed policies, use --with-lint on pack. Both masters
+then need a lint.json. As for a single outline, the policies remain
+inactive on receipt unless the recipient opts in.
+
+Move the slider in your own HTML. Compare the four static cuts with
+their variable equivalents. Save both masters downloads the original
+source JSON without any typed samples. Unpacking the HTML or JSON
+restores Regular and Bold (or Text and Display) side by side, with
+four static TTFs, Variable.ttf and a Designspace fork in Cuts. The
+two standalone TTFs and five family digests must all match before
+the new directory appears. Edit each Glyphry master independently.
+Consult the restored README for the family build and repack commands.
+
 # Name an icon
 
 Keep the name, character, label and original SVG together. Start with
@@ -1349,6 +1370,7 @@ Named icons are
 unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
 Use up to 32 mapped sample strings. Open weights.html offline. Move the
 slider and switch the lower proofs between static cuts and the variable.
+For an editable handoff of the pair, see glyphry pack --help.
 
 The new directory carries the source notice. Keep private drafts private.
 Check Regular, Medium, Semibold and Bold against Variable.ttf at 400, 500,
