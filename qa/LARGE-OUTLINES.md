@@ -10,6 +10,28 @@ The [sheet reader](../crates/glyphry/src/outline/prepare/sheet.rs) accepts 512 g
 
 Try replacing the accepted sheet with only the new letters. Give one of them a bad contour. With and without `--from`, the artist should learn immediately that the proposed replacement drops existing groups. Report actual and allowed counts or bytes when a limit is exceeded. For a replacement, show representative missing groups and the [separate-page route](../outlines/#start-a-typeface-from-scratch) using `prepare --unite` then `propose --add`. Distinguish a stale original from an attempted extension. Respect allowed splits and detached edits. Once membership is valid, show all independent drawing failures together.
 
+### Reproduced on Linux
+
+Run `python3 -B qa/sheet_limits.py` with the installed CLI on PATH. This
+[capacity control](sheet_limits.py) uses rectangles and pads the document
+with spaces. The 512 groups include one shared by 65 characters. At
+262,144 bytes two sketches produced identical proposals. After review,
+apply, pack and unpack, the TTF, manifest and SVG matched byte for byte.
+A 513th group in a shorter file and a single excess byte in the original
+each stopped before the proof. These numbers say nothing about the cost
+of resolving 512 complex drawings.
+
+For a [second control](../crates/glyphry-cli/tests/sketch.rs), offer only
+a self-crossing Ә against a sheet containing Latin A and B and Cyrillic А.
+Previously Sketch showed the bad contour without the missing mappings.
+Now both Sketch and Propose report three missing characters in two groups,
+with or without a matching original. A stale original takes precedence.
+Restoring the groups exposes separate failures in Ә and Ұ in the same
+sketch. On Selvedge Regular the replacement would drop 283 characters
+across all 265 groups. The independent zero still belongs to its own page
+edit. Keep the [page route](../outlines/#which-command-comes-next) for
+extensions that do not belong on the master.
+
 ## 2. Draw a base once and keep its accents editable
 
 [Mark attachment and canonical substitutions](../outlines/#combine-marks-on-the-baseline) handle shaped text. The [existing substitution](../crates/glyphry/src/outline/attachment/recompose.rs) requires the destination drawing. Test creating a directly mapped **á** from an existing **a**, an acute and a placement, with no copied paths or generator rerun.

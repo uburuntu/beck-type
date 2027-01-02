@@ -94,7 +94,7 @@ pub(super) fn layers<'a, 'i>(root: Node<'a, 'i>) -> Check<Vec<(Node<'a, 'i>, Sty
     const MAX_GROUPS: usize = 512;
     if !(1..=MAX_GROUPS).contains(&groups.len()) {
         return Err(format!(
-            "include 1 to {MAX_GROUPS} glyph groups on the sheet, found {}",
+            "include 1 to {MAX_GROUPS} glyph groups on the sheet, found {}. For separate pages use prepare --unite and propose --add",
             groups.len()
         ));
     }
@@ -222,14 +222,12 @@ pub(super) fn each(
 
 // Structural errors make group ownership ambiguous. Once ownership is known,
 // a draft can recover from a local failure without weakening strict import.
-fn scan(
-    page: Page,
-    source: &str,
-    cutout: Option<&str>,
-    mut visit: impl FnMut(&str, u32, Check<(Scene, Vec<String>)>) -> Check<()>,
-) -> Check<()> {
+fn document(source: &str) -> Check<roxmltree::Document<'_>> {
     if source.len() > 256 * 1024 {
-        return Err("SVG sheet exceeds 256 KiB".into());
+        return Err(format!(
+            "SVG sheet exceeds 256 KiB (262144 bytes), found {} bytes. Simplify the sheet or use separate pages with prepare --unite and propose --add",
+            source.len()
+        ));
     }
     let doc =
         roxmltree::Document::parse(source).map_err(|e| format!("invalid SVG near {}", e.pos()))?;
@@ -237,6 +235,27 @@ fn scan(
     if !root.has_tag_name((NS, "svg")) || doc.descendants().any(|n| n.is_pi()) {
         return Err("expected a plain SVG contact sheet".into());
     }
+    Ok(doc)
+}
+
+/// Read the same group labels as the renderer without resolving a single path.
+/// Split groups and local exceptions require a comparison of the actual pages later.
+pub(in crate::outline) fn membership(source: &str) -> Check<Vec<String>> {
+    let doc = document(source)?;
+    layers(doc.root_element())?
+        .into_iter()
+        .map(|(node, _)| field(node, "data-chars", "data-char").map(str::to_owned))
+        .collect()
+}
+
+fn scan(
+    page: Page,
+    source: &str,
+    cutout: Option<&str>,
+    mut visit: impl FnMut(&str, u32, Check<(Scene, Vec<String>)>) -> Check<()>,
+) -> Check<()> {
+    let doc = document(source)?;
+    let root = doc.root_element();
     for a in root.attributes() {
         if a.namespace().is_some()
             || !matches!(
@@ -286,13 +305,14 @@ fn scan(
     {
         return Err("expected a positive cap height".into());
     }
+    let groups = layers(root)?;
     let mode = Method::unite(cutout)?;
     let mut painter = parts::Painter::new(root, &mode)?;
     let mut seen = BTreeSet::new();
     // Groups are visited in document order. Count source lines once,
     // even for a dense, single-line sheet with hundreds of panels.
     let (mut offset, mut line) = (0, 1);
-    for (group, parent) in layers(root)? {
+    for (group, parent) in groups {
         let start = group.range().start;
         line += source.as_bytes()[offset..start]
             .iter()

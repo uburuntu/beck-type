@@ -3046,3 +3046,97 @@ fn a_brief_contact_between_the_named_cuts_blocks_both_axes() {
     let control = check(dir, &["weights", "one", "safe", "pass"], 0);
     assert_eq!(control["contour_intervals"], 16384);
 }
+
+#[test]
+fn missing_members_precede_contour_errors_and_distinguish_stale_originals() {
+    let root = project();
+    let dir = root.path();
+    let accepted = sheet(&format!(
+        r#"<g id="art">{}{}</g>"#,
+        ink("AА", 30),
+        ink("B", 30)
+    ));
+    fs::write(dir.join("first.svg"), &accepted).unwrap();
+    let patch = check(dir, &["propose", "face", "--sheet", "first.svg"], 0);
+    fs::write(dir.join("first.json"), patch.to_string()).unwrap();
+    check(dir, &["apply", "face", "first.json"], 0);
+    let broken = r#"<g data-char="Ә" data-width="420"><path d="M0 0L9 9L0 9L9 0Z"/></g>"#;
+    fs::write(dir.join("new.svg"), sheet(broken)).unwrap();
+    for command in [
+        vec!["propose", "face", "--sheet", "new.svg"],
+        vec![
+            "sketch", "face", "new.svg", "--proof", "bad.png", "--patch", "bad.json",
+        ],
+    ] {
+        for previous in [None, Some("first.svg"), Some("new.svg")] {
+            let mut args = command.clone();
+            if let Some(file) = previous {
+                args.extend(["--from", file]);
+            }
+            let out = cli(dir, &args);
+            assert!(!out.status.success() && out.stdout.is_empty());
+            let diagnostic: Value = serde_json::from_slice(&out.stderr).unwrap();
+            let message = diagnostic["error"].as_str().unwrap();
+            if previous == Some("new.svg") {
+                assert!(message.contains("stale --from") && !message.contains("drop"));
+            } else {
+                for part in [
+                    "drop",
+                    "3 characters",
+                    "2 of 2",
+                    "AА",
+                    "U+0042",
+                    "--unite",
+                    "--add",
+                    "--from",
+                ] {
+                    assert!(message.contains(part), "{message}");
+                }
+            }
+        }
+    }
+    assert!(!dir.join("bad.png").exists() && !dir.join("bad.json").exists());
+    let partial = accepted
+        .replace("AА", "A")
+        .replace("</svg>", &format!("{broken}</svg>"));
+    fs::write(dir.join("partial.svg"), partial).unwrap();
+    let error = cli(
+        dir,
+        &[
+            "propose",
+            "face",
+            "--sheet",
+            "partial.svg",
+            "--from",
+            "first.svg",
+        ],
+    );
+    assert!(String::from_utf8_lossy(&error.stderr).contains("U+0410"));
+    let all = accepted.replace(
+        "</svg>",
+        &format!("{broken}{}</svg>", broken.replace('Ә', "Ұ")),
+    );
+    fs::write(dir.join("all.svg"), all).unwrap();
+    let report = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "all.svg",
+            "--from",
+            "first.svg",
+            "--proof",
+            "all.png",
+            "--patch",
+            "bad.json",
+        ],
+        1,
+    );
+    assert_eq!(report["issues"][0]["group"], "Ә");
+    assert_eq!(report["issues"][1]["group"], "Ұ");
+    assert!(dir.join("all.png").is_file() && !dir.join("bad.json").exists());
+    assert_eq!(
+        fs::read_to_string(dir.join("face/art/sheet.svg")).unwrap(),
+        accepted
+    );
+}

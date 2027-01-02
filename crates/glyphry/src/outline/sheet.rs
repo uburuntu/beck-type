@@ -50,6 +50,54 @@ struct Edits {
     shares: BTreeMap<String, String>,
 }
 
+/// Compare the old sheet, not all mappings in the font. Separate pages
+/// need not appear here. A split or extension may still cover every member.
+pub(super) fn preflight(source: &Source, svg: &str, previous: Option<&[u8]>) -> Check<()> {
+    let Some(accepted) = &source.design.sheet else {
+        return Ok(());
+    };
+    if previous.is_some_and(|data| digest(data) != accepted.sha256) {
+        return Err("conflict: stale --from, expected the previous accepted sheet. Use redraw DIR --sheet BEFORE.svg and reapply the change to a copy".into());
+    }
+    let new = prepare::membership(svg)?;
+    let present: BTreeSet<_> = new.iter().flat_map(|group| group.chars()).collect();
+    let old = prepare::membership(&source.files[FILE])?;
+    let mut missing = 0;
+    let mut examples = vec![];
+    let mut affected = 0;
+    for group in &old {
+        let mut absent = group.chars().filter(|c| !present.contains(c));
+        if let Some(c) = absent.next() {
+            missing += 1 + absent.count();
+            affected += 1;
+            if examples.len() < 4 {
+                let label: String = group.chars().take(12).collect();
+                let suffix = if group.chars().count() > 12 {
+                    "…"
+                } else {
+                    ""
+                };
+                examples.push(format!("{label:?}{suffix} (missing U+{:04X})", c as u32));
+            }
+        }
+    }
+    if missing == 0 {
+        return Ok(());
+    }
+    let what = if missing == 1 {
+        "character"
+    } else {
+        "characters"
+    };
+    Err(format!(
+        "replacement would drop {missing} {what}. Affected groups ({affected} of {}) include {}. \
+         Use redraw DIR --sheet BEFORE.svg, edit a copy of the whole sheet and pass --from BEFORE.svg. \
+         For separate SVG pages use prepare DIR READY PAGE.svg --unite then propose DIR --add CHAR READY/PAGE.svg",
+        old.len(),
+        examples.join(", ")
+    ))
+}
+
 impl Change {
     pub(super) fn manifest(&self, data: &[u8]) -> Check<Vec<u8>> {
         manifest::put(
@@ -373,6 +421,7 @@ pub(super) fn propose_cached(
 ) -> Check<(Vec<Item>, edit::Plan)> {
     let p = project(dir)?;
     let source = Source::load(dir, &p)?;
+    preflight(&source, svg, previous)?;
     let cutout = cutout
         .map(prepare::color)
         .transpose()?

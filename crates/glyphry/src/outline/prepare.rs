@@ -6,7 +6,7 @@ mod parts;
 mod shapes;
 mod sheet;
 mod terminals;
-pub(super) use sheet::{PageCache, TrialPanel};
+pub(super) use sheet::{PageCache, TrialPanel, membership};
 pub use sheet::{Panel, sheet};
 mod unite;
 use super::{

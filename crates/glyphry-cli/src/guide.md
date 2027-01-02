@@ -171,9 +171,11 @@ spacing and redraw the SVG to change the ink inside its advance.
 Start here to see independent drawing errors in one pass. One
 project has one master sheet of up to 512 drawing groups and 256 KiB.
 A shared data-chars group counts once. On revision, --from identifies
-the accepted master. Keep its groups when adding new ones. To add
-separate pages use prepare --unite and propose --add instead. See
-glyphry prepare --help for an example.
+the accepted master. Sketch and propose check for lost characters
+before rendering curves, even without --from. If a group is missing,
+edit a copy of the full sheet. If --from is stale, redraw a fresh
+copy first. To add separate pages use prepare --unite and propose
+--add. See glyphry prepare --help for an example.
 
 Run glyphry sheet --help for the lamps.svg example. With your Python
 environment active, try this loop. Keep iterating on the same master.

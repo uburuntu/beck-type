@@ -264,6 +264,7 @@ pub fn sketch(dir: &Path, svg: &str, options: Options<'_>) -> Check<Sketch> {
         .transpose()?
         .unwrap_or_default();
     let sizes = sizes(options.sizes);
+    sheet::preflight(&source, svg, options.previous)?;
     let mut cache = PageCache::default();
     let panels = cache.trial(design.page, svg, cutout.as_deref())?;
     let mut problems = issues(&panels, design);

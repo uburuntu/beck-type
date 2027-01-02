@@ -505,3 +505,31 @@ fn board_measures_each_horizontal_edge_before_subtracting_cutters() {
         *panels
     );
 }
+
+#[test]
+fn sheet_bytes_and_group_count_are_independent_of_mapping_count() {
+    let mut chars = ('\u{4e00}'..).take(514);
+    let mut svg = String::from(r#"<svg xmlns="http://www.w3.org/2000/svg"><g id="art">"#);
+    for i in 0..512 {
+        let group: String = chars.by_ref().take(if i == 0 { 2 } else { 1 }).collect();
+        svg.push_str(&format!(
+            r#"<g data-char="{group}" data-width="400"><rect x="30" width="200" height="500"/></g>"#
+        ));
+    }
+    let last = chars.next().unwrap();
+    let mut extra = svg.clone();
+    extra.push_str(&format!(r#"<g data-chars="{last}"/></g></svg>"#));
+    assert!(
+        prepare::membership(&extra)
+            .unwrap_err()
+            .contains("found 513")
+    );
+    svg.push_str("</g></svg>");
+    svg.push_str(&" ".repeat(256 * 1024 - svg.len()));
+    let ok = prepare::membership(&svg).unwrap();
+    assert_eq!(ok.len(), 512);
+    assert_eq!(ok.iter().flat_map(|key| key.chars()).count(), 513);
+    svg.push(' ');
+    let message = prepare::membership(&svg).unwrap_err();
+    assert!(message.contains("262145") && message.contains("262144"));
+}
