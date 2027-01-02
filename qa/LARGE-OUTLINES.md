@@ -48,6 +48,11 @@ and 151,995 bytes. All seven labels pass and all 8,944 pairs survive
 another pack and reopen. The added drawings are synthetic coverage
 controls. Their visual design still needs review.
 
+The seven labels exercise 33 drawing groups. Of the 568 mappings, 405
+are private-use characters. The synthetic Ұ and Ү share identical artwork. Use
+this sheet to measure scale. Assess legibility separately with distinct
+letterforms and native readers.
+
 ## 2. Draw a base once and keep its accents editable
 
 [Mark attachment and canonical substitutions](../outlines/#combine-marks-on-the-baseline) handle shaped text. The [existing substitution](../crates/glyphry/src/outline/attachment/recompose.rs) requires the destination drawing. Test creating a directly mapped **á** from an existing **a**, an acute and a placement, with no copied paths or generator rerun.
@@ -293,6 +298,54 @@ the already agreed VC yields no new change. The kit preserves the
 compiled pairs. The separately saved recipe still carries the reason
 VO belongs to the hand edit. A kit that preserves that ownership remains
 open.
+
+### Two edits from the kit alone
+
+> Soften the shared corner and loosen the spacing before round letters.
+> Keep my wider A in both alphabets, my special zero and the pairs I
+> adjusted by hand. Show me which labels still fit.
+
+**Why combine these edits?** At [`45149247`](https://github.com/uburuntu/beck-type/commit/4514924711105079a1f89035877d5a1323b6470a619dd12451ccd96cef694ebc), an [advance change](../crates/glyphry/src/outline/edit.rs)
+updates the individual page. A later [sheet edit](../crates/glyphry/src/outline/sheet.rs)
+touching that page appears to require reconciliation. With a broken
+drawing, the [incomplete sketch](../crates/glyphry/src/outline/sketch.rs)
+reads successful panels from the sheet. The [browser proof](../crates/glyphry/src/outline/sketch/desk.rs)
+may label an obsolete width or zero as kept. Test both paths through the CLI.
+
+An isolated check with the [writer](../crates/glyphry/src/outline/serialize.py)
+and HarfBuzz 14.5 at 50 px put both `AV AV` and `АВ АВ` at 105.81 px
+before the width edit and 109.81 px after it. The `00 00` control stayed
+at 107 px. An obsolete width would make the first two labels appear to
+fit the 108 px box in the [width replay](revise_draft.py).
+
+**Give each recipient only the latest kit and the request.** Keep the
+original generator, conversation, separate recipe and expected results
+out of reach. Use synthetic artwork. Record any information the recipient
+had to guess or reconstruct.
+
+1. Start with a sheet where A and А share a drawing and another drawing
+   uses the same corner. Widen the group from 480 to 520 and hand-edit a
+   zero that began on the sheet. Set VC and VO to −30 in the same class,
+   propose a class change, then pin VO at −30. The earlier proposal must
+   respect the new decision or stop safely even if the TTF stays identical.
+   Pack the accepted project.
+2. Ask the first recipient for the edit above, with a class value of −24.
+   One corner edit should reach both drawings. Make the width and affected
+   labels easy to find. Break an unrelated Latin B in the draft. Check the
+   embedded trial font and the visible proof. Show the accepted width and
+   zero or explicitly mark them unavailable. Never substitute the old B.
+   Leave accepted files intact and offer no applicable patch while B is broken.
+3. Repair B. Compare the complete preview, applied TTF and reopened export
+   byte for byte. Give a second recipient the new kit. Ask for another
+   corner adjustment and a class value of −18. Keep both pairs in the
+   class throughout. Without naming the exception in either brief, verify
+   VC follows −30 → −24 → −18 and VO stays at −30. Check the shared
+   corner again, both 520-unit advances and the custom zero after reopening.
+4. At each handoff, verify actual font selection and line breaks in the
+   target layout. Include an unfamiliar accented name in typed and
+   decomposed forms. Report what changed, what survived and any manual
+   reconciliation. Distinguish a scripted replay from an independent
+   recipient trial.
 
 ## One skeleton with two pens
 
