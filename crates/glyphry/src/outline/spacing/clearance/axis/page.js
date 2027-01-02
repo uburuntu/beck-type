@@ -7,6 +7,7 @@ const {
   concerns,
   controls,
   interior_only,
+  within_one_unit,
   checked,
   min_gap,
   units_per_em: em,
@@ -35,7 +36,8 @@ $("summary").textContent =
   concerns.length +
   " for review · " +
   interior_only +
-  " only between the endpoints";
+  " only between the endpoints" +
+  (within_one_unit ? " · " + within_one_unit.toLocaleString() + " short by at most one unit" : "");
 const filters = [
   [controls.length ? "All measured" : "All for review", () => true],
   ...(controls.length
@@ -44,12 +46,10 @@ const filters = [
         ["Clear throughout", (p) => p.readings.every((r) => !r.concern)],
       ]
     : []),
+  ["Contact risk or >1 unit short", (p) => ["contact_risk", "tight"].includes(p.priority)],
   ["Only between endpoints", (p) => p.interior_only],
-  ["Touch or overlap", (p) => p.readings.some((r) => r.relation !== "separate")],
-  [
-    "Within 1 unit of target",
-    (p) => worst(p).relation === "separate" && Math.abs(min_gap - worst(p).gap) <= 1,
-  ],
+  ["Possible contact", (p) => p.priority === "contact_risk"],
+  ["Short by at most 1 unit", (p) => p.priority === "within_one_unit"],
 ];
 for (const [i, [name, matches]] of filters.entries()) {
   const count = pairs.filter(matches).length;
@@ -77,7 +77,7 @@ function list() {
     const note = document.createElement("span");
     note.textContent = summary(worst(p));
     if (p.interior_only) note.textContent += " · mid";
-    if (!p.readings.some((r) => r.concern)) note.textContent += " · clear";
+    if (p.priority === "clear") note.textContent += " · clear";
     b.append(title, note);
     return b;
   });
@@ -272,11 +272,13 @@ function show(index) {
     (item.drop_from_ends > 0.005
       ? " · " + fmt(item.drop_from_ends) + " units below the tighter endpoint."
       : ".") +
-    (item.interior_only
-      ? " Both endpoints pass. Inspect the shapes between them."
-      : item.readings.some((r) => r.concern)
-        ? " Check the endpoints and the surrounding text."
-        : " Clear at every sampled location.");
+    (item.priority === "within_one_unit"
+      ? " Within one unit of the target. Check rounding before editing."
+      : item.interior_only
+        ? " Both endpoints pass. Inspect the shapes between them."
+        : item.readings.some((r) => r.concern)
+          ? " Check the endpoints and the surrounding text."
+          : " Clear at every sampled location.");
 }
 $("prev").onclick = () => select(selected - 1);
 $("next").onclick = () => select(selected + 1);

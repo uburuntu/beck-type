@@ -1067,8 +1067,10 @@ To review an exported single-axis TrueType family
     glyphry clearance Cuts/Variable.ttf --samples focus.json --min-gap 36 --proof detail.html
 
 Scan the endpoints, default and quartiles, plus the standard weight or
-optical size cuts in range. The report lists concerns with both endpoints
-clear first. Click a pair for enlarged contours and a gap chart. The
+optical size cuts in range. The report lists possible contact first, then
+gaps more than one unit short and finally smaller deficits. Within each
+group, pairs with clear endpoints come first. The within_one_unit count
+is included in concerns. Click a pair for enlarged contours and a gap chart. The
 dashed line marks your target. Use the slider to inspect each location.
 
 Then focus on a few strings like ["TO","AA","ST"]. This also measures

@@ -23,13 +23,27 @@ pub struct Report {
     pub checked: usize,
     pub clear_by_bounds: usize,
     pub interior_only: usize,
+    pub within_one_unit: usize,
     pub concerns: Vec<Pair>,
     /// Explicitly requested pairs that pass at every sampled location.
     pub controls: Vec<Pair>,
 }
 
+/// Triage only. A smaller shortfall remains a concern, even when
+/// coordinate rounding alone could account for the difference.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Priority {
+    ContactRisk,
+    Tight,
+    WithinOneUnit,
+    Clear,
+}
+
 #[derive(Serialize)]
 pub struct Pair {
+    pub priority: Priority,
+    pub minimum: f64,
     pub pair: String,
     pub interior_only: bool,
     pub tightest: f32,
@@ -261,6 +275,7 @@ fn review(
         checked: 0,
         clear_by_bounds: 0,
         interior_only: 0,
+        within_one_unit: 0,
         concerns: vec![],
         controls: vec![],
     };
@@ -314,12 +329,27 @@ fn review(
                 .reading
                 .gap
                 .min(readings[readings.len() - 1].reading.gap);
+            let priority = if !flagged {
+                Priority::Clear
+            } else if readings
+                .iter()
+                .any(|s| s.reading.relation != distance::Relation::Separate)
+            {
+                Priority::ContactRisk
+            } else if f64::from(min_gap) - worst.reading.gap <= 1. + distance::TOUCH {
+                report.within_one_unit += 1;
+                Priority::WithinOneUnit
+            } else {
+                Priority::Tight
+            };
             let output = if flagged {
                 &mut report.concerns
             } else {
                 &mut report.controls
             };
             output.push(Pair {
+                priority,
+                minimum: worst.reading.gap,
                 drop_from_ends: (ends - worst.reading.gap).max(0.),
                 pair,
                 interior_only,
@@ -329,8 +359,10 @@ fn review(
         }
     }
     report.concerns.sort_by(|a, b| {
-        b.interior_only
-            .cmp(&a.interior_only)
+        a.priority
+            .cmp(&b.priority)
+            .then_with(|| b.interior_only.cmp(&a.interior_only))
+            .then_with(|| a.minimum.total_cmp(&b.minimum))
             .then_with(|| b.drop_from_ends.total_cmp(&a.drop_from_ends))
     });
     let html = page.then(|| page::render(&report, &cuts)).transpose()?;

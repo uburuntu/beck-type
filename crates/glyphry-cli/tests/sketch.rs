@@ -2600,6 +2600,15 @@ fn axis_clearance_finds_interior_gaps_and_keeps_passing_controls() {
     assert_eq!(all["clear_by_bounds"], 3);
     assert_eq!(all["interior_only"], 1);
     assert_eq!(all["concerns"][0]["pair"], "TA");
+    assert_eq!(all["concerns"][0]["priority"], "tight");
+    assert_eq!(all["within_one_unit"], 0);
+    let close = check(
+        dir,
+        &["clearance", font, "--all-pairs", "--min-gap", "56"],
+        0,
+    );
+    assert_eq!(close["within_one_unit"], 1);
+    assert_eq!(close["concerns"][0]["priority"], "within_one_unit");
     assert_eq!(all["locations"].as_array().unwrap().len(), 7);
     let samples = dir.join("pairs");
     fs::write(&samples, r#"["TA TT","TA"]"#).unwrap();
@@ -2623,6 +2632,7 @@ fn axis_clearance_finds_interior_gaps_and_keeps_passing_controls() {
     assert!(row["readings"][0].get("concern").is_none());
     assert!(row["readings"][300].get("concern").is_none());
     assert_eq!(focused["controls"][0]["pair"], "TT");
+    assert_eq!(focused["controls"][0]["priority"], "clear");
     assert!(
         (focused["controls"][0]["readings"][150]["gap"]
             .as_f64()

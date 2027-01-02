@@ -552,8 +552,9 @@ printf '%s\n' '["TO","OT","ST"]' > Watch.json
 glyphry clearance Cuts/Variable.ttf --samples Watch.json --min-gap 36 --proof Watch.html
 ```
 
-Review the listed pairs, drag the slider or click the gap chart. The
-detail shows the closest points on the shaped outlines. The broad scan
+Start with possible contact and gaps more than a unit short. Filter
+smaller shortfalls separately to check for rounding. Both remain in the
+report. Drag the slider or click the gap chart. The detail shows the closest points on the shaped outlines. The broad scan
 checks endpoints, default, quartiles and standard cuts. Pass a JSON
 array of strings to track up to 16 distinct adjacent pairs at every
 integer location, including ones that pass. Both modes isolate pairs,
