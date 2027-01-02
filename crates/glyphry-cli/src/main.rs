@@ -45,6 +45,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
+  strokes FONT [FONT ...] --letters SDOH [--proof NEW.html]
   distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
   tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
@@ -164,6 +165,33 @@ fn sample_bytes(file: &str) -> Result<Vec<u8>, String> {
         .read_to_end(&mut data)
         .map_err(|_| "cannot read samples")?;
     Ok(data)
+}
+
+fn strokes(args: &[&str]) -> Result<Value, String> {
+    let n = args.iter().take_while(|s| !s.starts_with("--")).count();
+    if !(1..=6).contains(&n) {
+        return Err("choose one to six fonts".into());
+    }
+    let (files, flags) = args.split_at(n);
+    let (letters, proof) = match flags {
+        ["--letters", letters] => (*letters, None),
+        ["--letters", letters, "--proof", path] | ["--proof", path, "--letters", letters]
+            if path.ends_with(".html") =>
+        {
+            (*letters, Some(Path::new(path)))
+        }
+        _ => return Err("choose --letters SDOH and optionally --proof NEW.html".into()),
+    };
+    let data = files
+        .iter()
+        .map(|s| read(s))
+        .collect::<Result<Vec<_>, _>>()?;
+    let fonts = data.iter().map(Vec::as_slice).collect::<Vec<_>>();
+    let result = glyphry::compare::strokes::measure(&fonts, letters, proof.is_some())?;
+    if let (Some(dest), Some(html)) = (proof, result.html) {
+        sketch::save(dest, html.as_bytes(), false)?;
+    }
+    Ok(result.report)
 }
 
 fn distinguish(file: &str, args: &[&str]) -> Result<Value, String> {
@@ -520,7 +548,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
         ["describe"] => Ok(json!({"protocol":1,"cli":VERSION,"sdk":glyphry::VERSION,
             "skill":{"name":"glyphry","version":SKILL_VERSION},
             "handoffs":glyphry::outline::handoff::FORMATS,
-            "commands":["describe","doctor","guide","skill","show","audition","tally","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","masters","ufo","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
+            "commands":["describe","doctor","guide","skill","show","audition","tally","strokes","distinguish","check","compare","compare-text","init","studio","proof","paths","redraw","build","pack","unpack","inspect","icons","sheet","sketch","board","prepare","propose","kern","spacing","optical","bearings","clearance","derive","accents","anchors","masters","ufo","weights","sizes","repeat","sweep","detail","attach","compose","preview","apply","web-plan","web","web-update","web-review","web-original","web-check"],
             "usage":HELP,"walkthrough":"glyphry guide","dependencies":"glyphry doctor"})),
         ["skill", parent] => export_skill(Path::new(parent)),
         ["doctor"] => Ok(glyphry::doctor()),
@@ -711,6 +739,7 @@ fn run(args: &[&str]) -> Result<Value, String> {
                 samples.as_deref(),
             )
         }
+        ["strokes", args @ ..] => strokes(args),
         ["distinguish", file, flags @ ..] => distinguish(file, flags),
         ["optical", dir, flags @ ..] => optical::run(Path::new(dir), flags),
         ["sweep", dir, dest, flags @ ..] => sketch::sweep(Path::new(dir), Path::new(dest), flags),
@@ -1116,6 +1145,7 @@ fn command_help(name: &str) -> Option<String> {
         "repeat" => "# Give repeated letters alternatives",
         "attach" => "# Place combining marks",
         "audition" | "tally" => "# Run a reading trial",
+        "strokes" => "# Compare stroke widths",
         "distinguish" => "# Compare lookalikes",
         "optical" => "# Optical spacing",
         "sketch" => "# Sketch a sheet",

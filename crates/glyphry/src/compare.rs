@@ -3,6 +3,7 @@
 pub mod audition;
 pub mod distinguish;
 pub mod review;
+pub mod strokes;
 pub mod tally;
 mod text;
 use crate::{digest, label::LineMetrics, path::Path, sfnt, web::codes};

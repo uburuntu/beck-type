@@ -642,6 +642,36 @@ Transcriptions distinguish exact text, equivalent Unicode spellings and
 other differences. Case and spaces count. misses maps each sample number
 to the number of differing readings. Free text stays out of the summary.
 
+# Compare stroke widths
+
+    glyphry strokes Regular.ttf Medium.ttf Semibold.ttf Bold.ttf --letters SDOH --proof sections.html
+
+Choose one to six exported fonts and one to 24 distinct characters.
+The SDK reads the directly mapped outlines at the default location.
+Use separate static cuts to compare weights. The JSON reports three
+attempts on each segment at parameter values 0.25, 0.5 and 0.75.
+
+Open the private page offline. Choose an edge near the detail in
+question. A dot marks the departure and a line follows its inward
+normal to the first exit from the ink. Compare to H or another
+reference in the same font. Choose a reference stroke away from joins.
+Use the arrow keys on a drawing to step through the sampled locations.
+Save comparison downloads another HTML file with those sections pinned.
+It includes outlines and font names. Keep it private.
+
+Matching edges use the same segment count, starting and opposing
+segment numbers and departure parameter. Check their positions visually.
+Turning off linking lets you adjust each drawing independently. An edge
+at a different index in another font may have the same visual role.
+
+The JSON reports from and to in font units with y increasing upwards.
+units is the distance. per_thousand normalizes it to a 1,000-unit em.
+angle is the departure tangent in degrees modulo 180. divergence measures
+the smaller angle between the two tangents. A covered edge, a cusp or
+an ambiguous opposite vertex can leave a skipped sample. The distance
+through a junction may span several strokes. Check both endpoints and
+the actual text before treating a difference as a problem.
+
 # Compare lookalikes
 
 Use audition to find exact matches in a list of words. To inspect

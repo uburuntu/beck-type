@@ -16,6 +16,7 @@ other="$trial/tools/bin/python"
 "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
 "$other" -B outlines/stave/reopen.py "$trial"
 python3 -B outlines/stave/check.py "$trial"
+python3 -B outlines/stave/strokes.py "$trial"
 # Optional on Linux with Inkscape and Poppler
 python3 -B outlines/stave/print_test.py "$trial"
 ```
@@ -68,6 +69,32 @@ O varies its inner cut with weight. D is about 19% thinner there than O
 in Regular and about 8% thicker in Bold. Compare S, D, O and H together
 and in words before changing anything. These ratios describe this design.
 They are not universal targets for diagonal strokes.
+
+### Reopen the measurements
+
+[The replay](strokes.py) draws the sections on the exported cuts, downloads
+Strokes.html and reopens the comparison. A separate FontTools calculation
+intersects the normal through the midpoint of each selected edge with the
+opposite line. Both endpoints agree with the SDK within 0.000001 font unit
+on all 16 sections, including the H stem. Its width matches D’s stem in
+every cut. The S diagonal goes from 1.71 times that width to 1.30 times.
+
+For a fresh comparison with no pinned selections, run
+
+```sh
+glyphry strokes "$trial/Cuts/Regular.ttf" "$trial/Cuts/Medium.ttf" \
+  "$trial/Cuts/Semibold.ttf" "$trial/Cuts/Bold.ttf" --letters SDOH \
+  --proof balance.html
+```
+
+In Regular, choose the inner edge of the lower-right cuts in D and O.
+Choose the inside left edge of H **above** the crossbar. Select H as
+the reference. Check the corresponding sections in every cut before
+saving a comparison. The midpoint of H’s outer left edge measures a
+stem in Regular. In the other cuts the line runs along the crossbar to
+the far side. The linked comparison leaves these three cells blank
+because the opposite segment has changed. A shared segment number alone
+cannot establish a visual correspondence.
 
 ## What survived
 

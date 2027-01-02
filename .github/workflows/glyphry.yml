@@ -312,6 +312,7 @@ jobs:
           "$other" -m pip install fontmake==3.12.2 fonttools==4.61.1 ufoLib2==0.19.1
           "$other" -B outlines/stave/reopen.py "$trial"
           python3 -B outlines/stave/check.py "$trial"
+          python3 -B outlines/stave/strokes.py "$trial"
       - name: Fit two mixed-case Selvedge masters and verify the interpolated pairs
         run: |
           trial="$RUNNER_TEMP/selvedge"

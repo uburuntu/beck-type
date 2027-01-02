@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none';script-src 'unsafe-inline'; style-src 'unsafe-inline';base-uri 'none';form-action 'none'"
+  />
+  <title>Glyphry · Stroke widths</title>
+  <script type="application/json" id="data">
+    @@DATA@@
+  </script>
+  <style>
+    :root {
+      --ink: #152f30;
+      --paper: #f9f8f3;
+      --dim: #576963;
+      --rule: #d0d8cf;
+      --accent: #bd3d1c;
+      font:
+        15px/1.5 system-ui,
+        sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      accent-color: var(--ink);
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body,
+    h1,
+    p {
+      margin: 0;
+    }
+    header {
+      border-bottom: 1px solid var(--rule);
+    }
+    main,
+    header > div {
+      margin: auto;
+      width: min(94%, 1420px);
+    }
+    header > div,
+    .line,
+    label {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    header > div {
+      padding: 14px 0;
+      justify-content: space-between;
+    }
+    b {
+      font:
+        600 24px/1 Georgia,
+        serif;
+      letter-spacing: -1px;
+      border-right: 1px solid #b5bbb0;
+      padding-right: 15px;
+      margin-right: 5px;
+    }
+    button,
+    select {
+      color: inherit;
+      font: inherit;
+      background: transparent;
+      cursor: pointer;
+      border: 1px solid #a8b6b1;
+      padding: 6px 12px;
+      border-radius: 6px;
+    }
+    button:hover,
+    select:hover {
+      background: #e8ece4;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 3px solid #3b8898;
+      outline-offset: 2px;
+    }
+    #save {
+      background: var(--ink);
+      color: white;
+      font-weight: 550;
+    }
+    h1 {
+      margin-top: 16px;
+      font:
+        normal clamp(34px, 4.2vw, 52px) / 1.15 Georgia,
+        serif;
+      letter-spacing: -0.035em;
+    }
+    p {
+      color: var(--dim);
+      max-width: 92ch;
+      margin: 8px 0;
+    }
+    #settings {
+      margin: 17px 0;
+      gap: 14px 24px;
+    }
+    label {
+      gap: 6px;
+      cursor: pointer;
+    }
+    input {
+      margin: 0;
+    }
+    #viewport {
+      overflow: auto;
+      max-height: 86vh;
+      border-block: 1px solid var(--rule);
+      background: white;
+    }
+    #grid {
+      display: grid;
+      grid-template-columns: 58px repeat(var(--n), minmax(189px, 1fr));
+      min-width: 100%;
+    }
+    .name,
+    .initial,
+    .top {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #eaeee5;
+      z-index: 1;
+      position: sticky;
+      font-size: 14px;
+    }
+    .name,
+    .top {
+      top: 0;
+      padding: 9px;
+      color: var(--ink);
+      border-bottom: 1px solid var(--rule);
+      font-weight: 580;
+      gap: 6px;
+      flex-wrap: wrap;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    .top {
+      left: 0;
+      z-index: 3;
+    }
+    .name {
+      z-index: 2;
+      border-left: 1px solid var(--rule);
+    }
+    .name span,
+    .initial span,
+    .tag {
+      font: 12px/1.5 monospace;
+      letter-spacing: 0.03em;
+      color: var(--dim);
+    }
+    .initial {
+      left: 0;
+      flex-direction: column;
+      border-bottom: 1px solid var(--rule);
+      gap: 4px;
+      font:
+        26px Georgia,
+        serif;
+    }
+    .initial span {
+      font-size: 10px;
+    }
+    .cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 0;
+      border-left: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      border-radius: 0;
+      padding: 6px;
+      background: white;
+      gap: 4px;
+      container-type: inline-size;
+      cursor: crosshair;
+    }
+    .cell:hover,
+    .cell:focus-visible {
+      background: #f2f5ee;
+    }
+    .cell:focus-visible {
+      outline-offset: -3px;
+    }
+    .cell svg {
+      flex: 1;
+      min-width: 0;
+      height: clamp(142px, 16vh, 220px);
+      max-width: 242px;
+      display: block;
+      overflow: visible;
+    }
+    .cell .read {
+      min-width: 78px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 4px;
+      flex-direction: column;
+      font-variant-numeric: tabular-nums;
+    }
+    .value {
+      font-size: 23px;
+      font-weight: 540;
+      line-height: 1.05;
+      letter-spacing: -0.04em;
+    }
+    .ratio {
+      color: #9a3d21;
+      font-weight: 600;
+    }
+    .read small {
+      color: var(--dim);
+    }
+    #info {
+      padding: 10px 0;
+      min-height: 46px;
+      font-variant-numeric: tabular-nums;
+    }
+    details {
+      padding: 12px 0 36px;
+      border-top: 1px solid var(--rule);
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+    }
+    @container (max-width:210px) {
+      .cell .read {
+        min-width: 61px;
+      }
+      .value {
+        font-size: 18px;
+      }
+      .cell small,
+      .ratio {
+        font-size: 11px;
+      }
+    }
+    @media (max-width: 740px) {
+      :root {
+        font-size: 14px;
+      }
+      #grid {
+        grid-template-columns: 46px repeat(var(--n), minmax(140px, 1fr));
+      }
+      .cell {
+        flex-direction: column;
+        padding: 7px 2px;
+        gap: 4px;
+      }
+      .cell svg {
+        width: 100%;
+        height: 144px;
+        flex: none;
+      }
+      .cell .read {
+        align-items: center;
+        flex-direction: row;
+        justify-content: center;
+        flex-wrap: wrap;
+        max-width: 100%;
+        gap: 4px;
+      }
+      .cell .read .tag {
+        display: none;
+      }
+      .name,
+      .name span {
+        font-size: 12px;
+        line-height: 1.2;
+      }
+      #settings {
+        gap: 10px 18px;
+      }
+      header > div {
+        padding: 10px 0;
+      }
+      .initial {
+        font-size: 20px;
+      }
+      .initial span {
+        font-size: 9px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <div class="line"><b>Glyphry</b> Drawing review</div>
+      <div class="line"><button id="reset">Reset</button><button id="save">Save comparison</button></div>
+    </div>
+  </header>
+  <main>
+    <h1>Stroke widths</h1>
+    <p>
+      Choose an edge to measure across the ink. Select a reference letter to compare the sections within
+      each font.
+    </p>
+    <div class="line" id="settings">
+      <label
+        >Compare to
+        <select id="reference">
+          <option value="">None</option>
+        </select></label
+      >
+      <label><input type="checkbox" id="link" checked />Link matching edges</label>
+      <label><input type="checkbox" id="marks" checked />Show sections</label>
+      <label><input type="checkbox" id="em" checked />Scale to 1,000 units per em</label>
+    </div>
+    <div id="viewport"><div id="grid"></div></div>
+    <div id="info" role="status">
+      Use the arrow keys on a drawing to step through sections. On narrow screens, scroll across the fonts.
+    </div>
+    <details>
+      <summary>How to read these numbers</summary>
+      <p>
+        The orange line starts at the dot and runs perpendicular to the contour until it leaves the ink. The
+        two outlines can meet the line at different angles. Check both ends, especially at a corner, a taper
+        or a junction.
+      </p>
+      <p>
+        Each contour segment is sampled at one quarter, one half and three quarters of its parameter range.
+        Covered edges and ambiguous endpoints can leave gaps. A measurement through a junction can span
+        several strokes.
+      </p>
+      <p>
+        Linking follows the same pair of numbered segments and starting parameter where available. Check
+        that the edges correspond visually. An unmatched section is blank. Uncheck linking to adjust
+        individual drawings.
+      </p>
+      <p>
+        A ratio of 1.20× means the selected section is 20% wider than the reference section in that font.
+        Values describe the exported shapes at their default settings. Optical weight also depends on
+        direction, neighbors, size and rendering.
+      </p>
+      <p>
+        Save comparison downloads a private copy with these selections and outlines. The original files stay
+        unchanged.
+      </p>
+    </details>
+  </main>
+  <script>
+    "use strict";
+    const $ = (s) => document.getElementById(s);
+    const { fonts, art, names, letters } = JSON.parse($("data").textContent);
+    const grid = $("grid"),
+      ref = $("reference");
+    function el(tag, cls, text) {
+      const node = document.createElement(tag);
+      node.className = cls;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+    function shape(tag, attrs) {
+      const s = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+      return s;
+    }
+    const round = (n) => Number(n.toFixed(1)).toLocaleString("en", { minimumFractionDigits: 1 });
+    function center(g) {
+      const [l, b, r, t] = g.bounds;
+      let best = -1,
+        err = Infinity;
+      g.sections.forEach((d, i) => {
+        const cost =
+          Math.hypot(d.from[0] + d.to[0] - l - r, d.from[1] + d.to[1] - b - t) +
+          d.units * 0.8 +
+          d.divergence * 4 +
+          Math.abs(0.5 - d.t) * (t - b);
+        if (cost < err) {
+          best = i;
+          err = cost;
+        }
+      });
+      return best;
+    }
+    const initial = () => fonts.map((f) => f.glyphs.map(center));
+    let picks = initial(),
+      cells = [],
+      active = null;
+    grid.style.setProperty("--n", fonts.length);
+    grid.append(el("div", "top", ""));
+    fonts.forEach((font, i) => {
+      const box = el("div", "name", names[i]);
+      box.append(el("span", "tag", font.weight));
+      grid.append(box);
+    });
+    const extent = fonts.flatMap((f) =>
+      f.glyphs.map((g) => g.bounds.map((n) => (n * 1000) / f.units_per_em)),
+    );
+    const low = Math.min(...extent.map((r) => r[1])) - 60,
+      high = Math.max(...extent.map((r) => r[3])) + 60;
+    const wide = Math.max(...extent.map((r) => r[2] - r[0])) + 120;
+    letters.forEach((letter, j) => {
+      const opt = el("option", "", letter);
+      opt.value = j;
+      ref.append(opt);
+      const lead = el("div", "initial", letter);
+      lead.append(el("span", "", fonts[0].glyphs[j].code));
+      grid.append(lead);
+      fonts.forEach((font, i) => {
+        const g = font.glyphs[j],
+          [l, b, r, t] = g.bounds;
+        const scale = font.units_per_em / 1000;
+        const box = [(l + r - wide * scale) / 2, -high * scale, wide * scale, (high - low) * scale];
+        const button = el("button", "cell");
+        const svg = shape("svg", { viewBox: box.join(" "), "aria-hidden": "true" });
+        const group = shape("g", { transform: "scale(1 -1)" });
+        const overlay = shape("g", {});
+        group.append(shape("path", { d: art[i][j], fill: "#142e30" }), overlay);
+        svg.append(group);
+        const read = el("span", "read");
+        const cell = { i, j, g, svg, button, read, overlay, scale };
+        button.append(svg, read);
+        grid.append(button);
+        cells.push(cell);
+        button.onfocus = () => explain(cell);
+        button.onclick = (ev) => {
+          if (!g.sections.length) return;
+          if (!ev.detail || !svg.contains(ev.target)) {
+            step(cell, 1);
+            return;
+          }
+          const p = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(group.getScreenCTM().inverse());
+          const dist = (d) => Math.hypot(p.x - d.from[0], p.y - d.from[1]);
+          let k = 0;
+          g.sections.forEach((d, n) => {
+            if (dist(d) < dist(g.sections[k])) k = n;
+          });
+          select(cell, k);
+        };
+        button.onkeydown = (e) => {
+          const dir = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+          if (dir) {
+            e.preventDefault();
+            step(cell, dir);
+          }
+        };
+      });
+    });
+    function step(cell, dir) {
+      const { i, j, g } = cell,
+        n = g.sections.length;
+      if (n) select(cell, (picks[i][j] + dir + n) % n);
+    }
+    function select(cell, k) {
+      const { i, j, g } = cell,
+        choice = g.sections[k];
+      picks[i][j] = k;
+      if ($("link").checked)
+        fonts.forEach((font, a) => {
+          const peer = font.glyphs[j];
+          picks[a][j] =
+            peer.segments === g.segments
+              ? peer.sections.findIndex(
+                  (d) => d.segment === choice.segment && d.t === choice.t && d.opposite === choice.opposite,
+                )
+              : -1;
+        });
+      render();
+      explain(cell);
+    }
+    function explain(cell) {
+      active = cell;
+      const { i, j, g } = cell,
+        d = g.sections[picks[i][j]];
+      const pair = (a) => a.map(round).join(", ");
+      $("info").textContent =
+        names[i] +
+        " · " +
+        letters[j] +
+        " · " +
+        (d
+          ? "Edge " +
+            d.segment +
+            " at " +
+            d.t +
+            " → " +
+            d.opposite +
+            " · (" +
+            pair(d.from) +
+            ") to (" +
+            pair(d.to) +
+            ") · " +
+            round(d.units) +
+            " font units · " +
+            round(d.divergence) +
+            "° between edges"
+          : "No matching section") +
+        " · " +
+        g.skipped +
+        " skipped";
+    }
+    function render() {
+      for (const cell of cells) {
+        const { i, j, g, button, overlay, read, scale } = cell;
+        const d = g.sections[picks[i][j]];
+        overlay.replaceChildren();
+        read.replaceChildren();
+        const label = letters[j] + " · " + names[i];
+        if (!d) {
+          read.append(el("small", "", "No match"));
+          button.setAttribute("aria-label", label + " · No match");
+          continue;
+        }
+        const value = round($("em").checked ? d.per_thousand : d.units);
+        button.setAttribute("aria-label", label + " · " + value + " units");
+        if ($("marks").checked) {
+          const [x1, y1] = d.from,
+            [x2, y2] = d.to;
+          for (const [width, stroke] of [
+            [18, "#fffcf6"],
+            [9, "#db491c"],
+          ]) {
+            overlay.append(
+              shape("line", {
+                x1,
+                y1,
+                x2,
+                y2,
+                stroke,
+                "stroke-width": scale * width,
+                "stroke-linecap": "round",
+              }),
+            );
+          }
+          overlay.append(
+            shape("circle", {
+              cx: x1,
+              cy: y1,
+              r: scale * 16,
+              fill: "#db491c",
+              stroke: "white",
+              "stroke-width": scale * 5,
+            }),
+          );
+        }
+        read.append(el("span", "value", value), el("span", "tag", "units"));
+        if (ref.value !== "") {
+          const k = Number(ref.value),
+            base = fonts[i].glyphs[k].sections[picks[i][k]];
+          if (base)
+            read.append(el("span", "ratio", k === j ? "Ref" : (d.units / base.units).toFixed(2) + "×"));
+        }
+      }
+      if (active) explain(active);
+    }
+    for (const id of ["em", "marks", "reference"]) $(id).onchange = render;
+    $("reset").onclick = () => {
+      picks = initial();
+      ref.value = "";
+      for (const id of ["em", "link", "marks"]) $(id).checked = true;
+      render();
+    };
+    $("save").onclick = () => {
+      const doc = document.documentElement.cloneNode(true);
+      doc.querySelector("#grid").replaceChildren();
+      doc.querySelector("#reference").replaceChildren(el("option", "", "None"));
+      doc.querySelector("#reference option").value = "";
+      doc.querySelector("#info").textContent = "Saved comparison. Choose a section to see its coordinates.";
+      doc.dataset.view = JSON.stringify({
+        picks,
+        ref: ref.value,
+        em: $("em").checked,
+        link: $("link").checked,
+        marks: $("marks").checked,
+      });
+      const a = el("a", "");
+      a.href = URL.createObjectURL(new Blob(["<!doctype html>\n", doc.outerHTML], { type: "text/html" }));
+      a.download = "Stroke comparison.html";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    };
+    if (document.documentElement.dataset.view) {
+      const prev = JSON.parse(document.documentElement.dataset.view);
+      picks = prev.picks;
+      ref.value = prev.ref;
+      for (const id of ["em", "link", "marks"]) $(id).checked = prev[id];
+    }
+    render();
+  </script>
+</html>
