@@ -333,3 +333,7 @@ jobs:
         run: |
           python3 -B outlines/sorrel/replay.py "$RUNNER_TEMP/sorrel"
           python3 -B outlines/sorrel/read.py "$RUNNER_TEMP/sorrel"
+      - name: Shorten four tips in the returned UFO and prove the variable spacing in fontmake
+        run: |
+          "$RUNNER_TEMP/fontmake/bin/python" -B outlines/selvedge/fork.py "$RUNNER_TEMP/revised"
+          python3 -B outlines/selvedge/verify_fork.py "$RUNNER_TEMP/revised"

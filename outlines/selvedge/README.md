@@ -115,3 +115,26 @@ exports and independent instances of the variable at 400, 475, 500, 550,
 The two reopened masters also clear the original pair floor. Equal positions
 in a shaped line leave browser layout and the appearance of the new detail
 at reading size to review.
+
+## Keep editing in another tool
+
+After the phone revision, try the [Designspace fork](fork.py) with
+ufoLib2 0.19.1, fontmake 3.12.2 and FontTools 4.61.1 in a separate
+environment. Use the normal trial environment for verification.
+
+```sh
+"$other" -B outlines/selvedge/fork.py "$trial-revised"
+python3 -B outlines/selvedge/verify_fork.py "$trial-revised"
+```
+
+Here `other` points to the separate Python executable. Open Fork.html
+to see the effect of shortening the tip in Bold by 24 units. Regular
+keeps its point at x = 492. At 550 the tip passes from 500 to 488.
+The original handoff and SVGs stay untouched. To continue from the
+shorter cut, keep Independent/Family.designspace and its two UFOs.
+
+At each of seven settings, [the comparison](verify_fork.py) checks
+all 148 mappings before editing, four tip positions after rounding,
+208 protected labels and 21,904 ordered pairs in HarfBuzz. The rebuilt
+font uses two GPOS lookups where the original uses one. The positions
+still agree. This test does not require identical binary packaging.
