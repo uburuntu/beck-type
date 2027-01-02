@@ -223,3 +223,11 @@ digit. All 24 other readings matched. Of 48 word comparisons 34 tied.
 The middle column received 11 of the 14 outright choices. Check the
 rotations before drawing conclusions. A human reading and actual use
 remain open.
+
+## Enlarge the half
+
+One reviewer found ½ small in all three faces. Try the [UFO export](../#edit-a-static-master-elsewhere)
+on the reopened Reader project. The [independent edit](fraction.py) uses
+ufoLib2 on a separate copy. It lowers the base of the 1, shortens its
+foot, broadens the upright, steepens the slash and raises the 2. Compare
+the two fonts at 17 px and enlarged before accepting a change.

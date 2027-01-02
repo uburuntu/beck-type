@@ -399,6 +399,32 @@ Check for `glyphry-masters/1` in `glyphry describe`. Keep both tools on compatib
 
 [Browser checks](check_family_kit.py) exercise both file types on Selvedge, Stave with tabular alternates and Drowse with an optical size axis. The corresponding [failure tests](../crates/glyphry/src/outline/handoff/tests.rs) cover an altered second master, incorrect intermediate digest, altered specimen data and opt-in decisions.
 
+### Edit a static master elsewhere
+
+Use the source directory or a project reopened from a pack. With a new
+destination, run the following commands. The second needs fontmake in a
+separate environment. Supply your own labels as a JSON string array.
+
+```sh
+glyphry ufo type Editor
+fontmake -u Editor/Regular.ufo -o ttf --keep-overlaps --output-path Editor/Control.ttf
+glyphry compare Editor/Original.ttf Editor/Control.ttf
+glyphry compare-text Editor/Original.ttf Editor/Control.ttf --samples labels.json
+```
+
+Keep the rights notice and Original.ttf with the editable UFO 3 master.
+The compiler reopens a fresh build of the accepted source. A stale TTF in
+the input directory has no effect. The [fork](../crates/glyphry/src/outline/weights/UFO.md)
+keeps quadratic contours, advances, kerning, anchors and repeat alternates.
+Characters that shared a page now have separate glyphs. Subsequent edits
+in one project leave the other alone. Continue with the SVG project if
+you want to keep editing shared constructions or the lint policy.
+
+The ufo2ft setting in lib.plist keeps an intervening combining mark from
+being skipped for kerning. Check text with real mark stacks, repeat runs
+and multiple scripts after an editor change. Other compilers may interpret
+the source differently. See the [independent build](sorrel/#enlarge-the-half).
+
 ## Extend a drawing
 
 In a working copy of a master, append new characters to the original

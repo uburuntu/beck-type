@@ -1,4 +1,4 @@
-"""Serialize two approved quadratic masters as a Designspace fork and a variable font."""
+"""Serialize approved quadratic masters as a UFO fork or a variable family."""
 
 import json
 import sys
@@ -89,7 +89,7 @@ def figures(font):
     return feature
 
 
-def export_ufo(path, font, family, style, pairs, positions, feature):
+def export_ufo(path, font, family, style, pairs, positions, feature, repeats=()):
     cmap = {chr(c): n for c, n in font.getBestCmap().items()}
     codes = {n: [ord(c)] for c, n in cmap.items()}
     anchors = {}
@@ -98,6 +98,18 @@ def export_ufo(path, font, family, style, pairs, positions, feature):
         host = cmap[rule["on"]]
         anchors.setdefault(mark, {})["_" + mark] = rule["anchor"]
         anchors.setdefault(host, {})[mark] = rule["at"]
+    alternates = {c: cmap[c] + ".repeat" for c in repeats}
+    if alternates:
+        feature += "feature calt {\n"
+        for c, alternate in alternates.items():
+            glyph = cmap[c]
+            feature += f"    sub {glyph} {glyph}' by {alternate};\n"
+        feature += "} calt;\n"
+    kerning = {}
+    for (a, b), value in pairs.items():
+        for left in [cmap[a]] + ([alternates[a]] if a in alternates else []):
+            for right in [cmap[b]] + ([alternates[b]] if b in alternates else []):
+                kerning[left, right] = value
     os2 = font["OS/2"]
     info = SimpleNamespace(
         familyName=family,
@@ -113,14 +125,26 @@ def export_ufo(path, font, family, style, pairs, positions, feature):
         openTypeOS2TypoAscender=os2.sTypoAscender,
         openTypeOS2TypoDescender=os2.sTypoDescender,
         openTypeOS2TypoLineGap=0,
+        openTypeOS2WinAscent=os2.usWinAscent,
+        openTypeOS2WinDescent=os2.usWinDescent,
         openTypeHheaAscender=os2.sTypoAscender,
         openTypeHheaDescender=os2.sTypoDescender,
         openTypeHheaLineGap=0,
     )
     with UFOWriter(path, formatVersion=3) as writer:
         writer.writeInfo(info)
-        writer.writeLib({"public.glyphOrder": font.getGlyphOrder()})
-        writer.writeKerning({(cmap[a], cmap[b]): v for (a, b), v in pairs.items()})
+        lib = {"public.glyphOrder": font.getGlyphOrder()}
+        if positions and pairs:
+            # Keep kerning adjacent, like serialize.py. Otherwise the default
+            # ufo2ft kern writer skips the acute in ко́т and kerns от across it.
+            lib["com.github.googlei18n.ufo2ft.featureWriters"] = [
+                {"class": "CursFeatureWriter"},
+                {"class": "KernFeatureWriter", "options": {"ignoreMarks": False}},
+                {"class": "MarkFeatureWriter"},
+                {"class": "GdefFeatureWriter"},
+            ]
+        writer.writeLib(lib)
+        writer.writeKerning(kerning)
         # ufo2ft may create a latn script for kerning. Without explicit
         # language systems it would leave anchor lookups only in DFLT.
         systems = "".join(
@@ -151,7 +175,21 @@ def export_ufo(path, font, family, style, pairs, positions, feature):
 
 
 def main():
-    root, family, tag, cuts, masters, tnum = json.load(sys.stdin.buffer)
+    request = json.load(sys.stdin.buffer)
+    if isinstance(request, dict):
+        root = Path(request["root"]).resolve()
+        with TTFont(root / "Original.ttf", recalcTimestamp=False) as font:
+            export_ufo(
+                root / "Regular.ufo",
+                font,
+                request["family"],
+                "Regular",
+                *request["master"],
+                "",
+                request["repeats"],
+            )
+        return
+    root, family, tag, cuts, masters, tnum = request
     root = Path(root).resolve()
     src = root / "Sources"
     src.mkdir()

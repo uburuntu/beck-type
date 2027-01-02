@@ -952,6 +952,33 @@ fn repeat_checks_the_pair_after_an_alternate_and_can_travel_with_kerning() {
     );
     fs::write(root.join("changes"), change.to_string()).unwrap();
     check(root, &["apply", "letters", "changes"], 0);
+    let fork = check(root, &["ufo", "letters", "Independent"], 0);
+    assert_eq!(fork["repeats"], 1);
+    assert_eq!(fork["pairs"], 1);
+    let get = |name| fs::read(root.join(name)).unwrap();
+    assert_eq!(get("Independent/Original.ttf"), get("letters/Signal.ttf"));
+    assert_eq!(get("Independent/RIGHTS.txt"), get("letters/RIGHTS.txt"));
+    let features = get("Independent/Regular.ufo/features.fea");
+    assert!(
+        String::from_utf8(features)
+            .unwrap()
+            .contains("u00041.repeat")
+    );
+    let pairs = get("Independent/Regular.ufo/kerning.plist");
+    assert_eq!(
+        String::from_utf8(pairs)
+            .unwrap()
+            .matches("<integer>-180</integer>")
+            .count(),
+        4
+    );
+    fs::write(root.join("Independent/Regular.ufo/features.fea"), "edited").unwrap();
+    assert!(
+        !cli(root, &["ufo", "letters", "Independent"])
+            .status
+            .success()
+    );
+    assert_eq!(get("Independent/Regular.ufo/features.fea"), b"edited");
     let read = |flag| {
         check(
             root,
@@ -2156,4 +2183,20 @@ fn grouped_kerning_covers_pending_pages_then_respects_a_hand_edit() {
         after["kern"],
         json!({"TH":-17,"OH":-12,"ОН":-12,"TO":-12,"OO":-12})
     );
+}
+
+#[test]
+fn ufo_fork_never_stages_a_broken_drawing_or_stale_notice() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    check(root, &["init", "letters", "Signal", "--outline"], 0);
+    let notice = root.join("letters/RIGHTS.txt");
+    let saved = fs::read(&notice).unwrap();
+    fs::write(&notice, "changed").unwrap();
+    assert!(!cli(root, &["ufo", "letters", "Fork"]).status.success());
+    assert!(!root.join("Fork").exists());
+    fs::write(notice, saved).unwrap();
+    fs::write(root.join("letters/art/A.svg"), "not an SVG").unwrap();
+    assert!(!cli(root, &["ufo", "letters", "Fork"]).status.success());
+    assert!(!root.join("Fork").exists());
 }

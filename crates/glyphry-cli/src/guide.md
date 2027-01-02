@@ -1332,6 +1332,30 @@ mappings, composites and their components, substitution outputs and
 unsupported rendering or point references. It leaves existing kerning
 and shape substitutions in place. Check the result in context.
 
+# Edit a static UFO
+
+    glyphry ufo type NewCopy
+
+Use this for one accepted outline project. Choose a new folder. Keep
+Original.ttf and the accompanying rights notice with Regular.ufo.
+Open this independent snapshot in a UFO 3 editor. It contains quadratic
+outlines, character mappings, advances, kerning, anchors and contextual
+repeats. Each shared drawing becomes separate glyphs. The original
+project keeps its SVG construction and review policy.
+
+Rebuild an untouched control first. Supply your own JSON string array
+as labels.json. With fontmake installed in a separate environment, run
+these commands in NewCopy.
+
+    fontmake -u Regular.ufo -o ttf --keep-overlaps --output-path Control.ttf
+    glyphry compare Original.ttf Control.ttf
+    glyphry compare-text Original.ttf Control.ttf --samples labels.json
+
+Use fresh output names after edits. Compilers can change positioning,
+especially around combining marks. Check actual shaping and rendering.
+Edits in the UFO stay independent of the Glyphry project. Use pack to
+keep editing the original construction or weights for a family.
+
 # Interpolate a family
 
 Check two sheets before applying either of them. Use a project with

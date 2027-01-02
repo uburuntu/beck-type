@@ -84,6 +84,52 @@ impl<'a> Master<'a> {
     }
 }
 
+/// Stage a conventional single-master fork alongside the verified TTF.
+/// The independent UFO uses compiled quadratic contours, without SVG construction.
+pub fn export_ufo(dir: &Path, dest: &Path) -> Check<Value> {
+    let m = Master::load(dir)?;
+    let mut result = Value::Null;
+    crate::start_project(dest, &m.p.family, |root| {
+        let notice = m.p.notice_name();
+        let rights = read(dir, notice)?;
+        if digest(&rights) != m.p.notice_sha256 {
+            return Err("rights changed during UFO export".into());
+        }
+        let bytes = compile_drawings(&m.p, m.design(), &m.art)?;
+        write(root, notice, &rights)?;
+        write(root, "Original.ttf", &bytes)?;
+        let repeats: Vec<_> = m.design().repeats.iter().flat_map(|r| r.0.keys()).collect();
+        let input = json!({
+            "root":root.to_str().ok_or("use a UTF-8 destination")?,
+            "family":m.p.family, "master":m.data(), "repeats":repeats
+        });
+        let error = python(
+            include_str!("weights/build.py"),
+            &serde_json::to_vec(&input).unwrap(),
+        )?;
+        if !error.is_empty() {
+            return Err(format!(
+                "FontTools could not write the UFO. {}",
+                crate::parse::<String>(&error, "UFO report")?
+            ));
+        }
+        result = json!({"family":m.p.family, "draft":m.p.draft, "notice":notice,
+            "source_sha256":m.src.fingerprint, "mapping_count":m.art.len(),
+            "pairs":m.pairs().len(), "anchors":m.design().attachments.len(),
+            "repeats":repeats.len(), "sha256":{"Original.ttf":digest(&bytes)},
+            "editable_fork":"Regular.ufo"});
+        write(
+            root,
+            "report.json",
+            &serde_json::to_vec_pretty(&result).unwrap(),
+        )?;
+        write(root, "README.md", include_bytes!("weights/UFO.md"))?;
+        m.src.confirm(dir, &m.p)?;
+        Ok("Open Regular.ufo")
+    })?;
+    Ok(result)
+}
+
 // One master may need no adjustment at all. Supply the implicit zero
 // only to the staging compiler, after validating both complete projects.
 // This keeps GPOS, the Designspace fork and the cut checks on the same
