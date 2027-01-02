@@ -356,9 +356,9 @@ and widening the two A mappings again. The four concrete kerning values
 left one choice to guess. The recipient moved both VC and VO to −24.
 They also had to invent sample labels and a target measure.
 
-The [combined replay](combined_handoff.py) now carries the accepted
-520-unit advance into a changed corner when the local page changed only
-its advance. An unchanged panel uses its accepted local drawing. The
+The [combined replay](combined_handoff.py) runs in Glyphry CI. It carries
+the accepted 520-unit advance into a changed corner when the local page
+changed only its advance. An unchanged panel uses its accepted local drawing. The
 incomplete proof leaves out B and lists a conflicting local panel if it
 cannot safely combine both edits. A second control changes the sheet's
 zero against the accepted custom zero. It leaves both B and 0 out of

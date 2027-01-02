@@ -102,6 +102,10 @@ jobs:
           python3 arcade/family_studio_test.py
           python3 arcade/studio_draft_test.py
           python3 arcade/derive_studio_test.py
+      - name: Reopen two multilingual edits and keep accepted artwork, widths and spacing
+        run: |
+          export PATH="$PWD/target/debug:$PATH"
+          python3 -B qa/combined_handoff.py "$RUNNER_TEMP/combined-handoff"
       - name: Fit two alphabets on toy tags and issue tickets in both Unicode forms
         run: |
           export PATH="$PWD/target/debug:$PATH"
