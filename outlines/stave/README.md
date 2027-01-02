@@ -154,3 +154,52 @@ An issue at an endpoint includes the contour, command and local position
 where the command lists first diverged. Examine nearby points too. All
 41 Stave characters besides space passed this check. The [browser
 replay](check.py) tried each at five positions at phone and desktop widths.
+
+## Check the gap between named weights
+
+TO in TOWERS passes a 36-unit test in both masters. The bevel on O
+approaches the crossbar of T as weight increases. The closest points
+move as both outlines and the pair adjustment change. Read the enlarged
+detail and the word before deciding whether to change it.
+
+```sh
+glyphry clearance "$trial/Cuts/Variable.ttf" --all-pairs --min-gap 36 --proof All.html
+printf '%s\n' '["TO","ST","AA"]' > focus.json
+glyphry clearance "$trial/Cuts/Variable.ttf" --samples focus.json --min-gap 36 --proof Close.html
+python3 -B outlines/stave/clearance.py "$trial" "$trial/Review"
+```
+
+The seven-location scan of 1,600 pairs flagged six just in the interior.
+Five, including AA, dipped by less than one unit. TO measured 47.38
+in Regular and 38 in Bold. At 625 it measured 35.11. Focusing on TO
+at every integer setting found a tighter point.
+
+| Bold TO | Smallest sampled gap | Weight | Integer weights below 36 |
+|---|---:|---:|---:|
+| −24, original | 33.90 | 610 | 104 |
+| −21 | 35.78 | 622 | 2 |
+| −20 | 36.46 | 599 | 0 |
+
+The [replay](clearance.py) edits copies. Moving Bold TO by three units
+passed the original scan but still missed at 609 and 622. The four-unit
+change preserved all seven control curves at 301 locations, including
+the slight dip in AA. HarfBuzz found no other pair changes across 1,600
+ordered pairs at seven weights and all four static cuts. Regular stayed
+byte-identical. This is an experimental threshold. It says little about
+the optical balance of TOWERS or what happens at fractional weights.
+
+For an independent check with HarfBuzz, FontTools and Shapely
+
+```sh
+for stage in Original PlusThree PlusFour; do
+  dir="$trial/Review/$stage"
+  uv run --script qa/axis.py "$dir/Cuts/Variable.ttf" "$dir/Focus.json"
+done
+```
+
+The first implementation truncated normalized coordinates. At weight
+450 this shifted the second origin of AT by one unit. Clearance now
+uses the same axis mapping as label inspection. All 7,224 placed pairs
+matched HarfBuzz origins. Gap differences stayed below 0.001 units
+using HarfBuzz contours and 0.003 using FontTools contours. The
+[check](../../qa/axis.py) assumes simple nonintersecting contours.

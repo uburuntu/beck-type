@@ -319,6 +319,7 @@ jobs:
           "$other" -B outlines/stave/reopen.py "$trial"
           python3 -B outlines/stave/check.py "$trial"
           python3 -B outlines/stave/strokes.py "$trial"
+          python3 -B outlines/stave/clearance.py "$trial" "$trial/Review"
       - name: Fit two mixed-case Selvedge masters and verify the interpolated pairs
         run: |
           trial="$RUNNER_TEMP/selvedge"
