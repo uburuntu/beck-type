@@ -394,6 +394,35 @@ nine examples each. They include invented names and controls without
 either character. A correct transcription is evidence about one spelling,
 size and reader. It cannot establish native fluency or general readability.
 
+### What the readers actually copied
+
+Three fresh agents each read one unlabeled 17 px sheet without the key,
+a list of alternatives or an opportunity to enlarge the image. The table
+counts exact strings, with nine per cell. No reader skipped a string.
+Each string appeared in each version for a different reader. The version
+names below identify the digit design even on lines without that digit.
+
+| Context | Round | Flat | Descending |
+|---|---:|---:|---:|
+| Code containing З | 0 | 0 | 0 |
+| Code containing З and 3 | 0 | 0 | 0 |
+| Ordinary name | 6 | 5 | 8 |
+| Ordinary quantity | 9 | 5 | 0 |
+| Digit in a name | 1 | 1 | 0 |
+| Letter in a quantity | 0 | 0 | 0 |
+| Neither character | 9 | 9 | 9 |
+| Total out of 63 | 25 | 20 | 17 |
+
+All replies preserved string lengths. Across rotations the readers copied
+89 of 108 uppercase З as 3. Of 27 actual threes per design, they read
+19 rounded, 10 flat and zero descending ones as digits. They read 26
+descending figures as lowercase з. The 27 correct controls and 54 missed
+mixed codes show how strongly the result depends on the sample set.
+Even the identical names varied across readers. The earlier short strings
+were much easier. Keep the dropping numeral as a failure control. For a
+new design try changing the letter as well as the numeral, with a visible
+reference alphabet for unfamiliar forms. Test human reading separately.
+
 ## A Vietnamese cookbook chapter
 
 Before the new creator saw the brief, we set aside twenty synthetic names
