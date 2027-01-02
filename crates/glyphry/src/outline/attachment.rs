@@ -2,6 +2,8 @@
 //! Coordinates are in font units, y up. No user-supplied feature code
 //! crosses the serialization boundary.
 mod inventory;
+mod mixed;
+pub use mixed::{Mixed, Variant};
 mod recompose;
 use super::{Drawing, Item, Source, edit, manifest, source::Design, spacing};
 use crate::{Project, parse, project};

@@ -460,3 +460,33 @@ and the three special spaces. The revised font adds 4,183 pairs. Keep
 the native-language judgment open. Check partially composed input
 separately. Chromium substituted another font in 28 of 116 extra
 spellings including ă followed by U+0323.
+
+### Handle partly composed input
+
+Try the [alternate spellings](mixed.py) on the reopened chapter.
+
+```sh
+python3 -B outlines/sorrel/mixed.py "$chapter" "$mixed"
+glyphry attach "$chapter/Returned" --samples "$mixed/forms.json"
+```
+
+The 146 ordinary letters and tone combinations all worked. The SDK
+found 116 other spellings, including a vowel already bearing a tone
+followed by U+031B. Those same 28 gaps appeared independently in
+HarfBuzz, FreeType and Chromium. Chromium used Liberation Serif for
+the whole cluster on this machine.
+
+We reused the horn and dot below in two new panels and applied the
+[canonical pairs](../#compose-an-intermediate-spelling) in `mixed.recipe`.
+With `ccmp` disabled the font supplies every drawing, yet 24 spellings
+still differ in layout. With it enabled all 116 match their NFC glyphs,
+positions and pixels in the two renderers. The 360 earlier mappings,
+157 protected labels and 2,000 recipe lines kept their metrics. Compare
+Before.html, Disabled.html and After.html. Composed.html is a separate
+editable follow-up to the creator's handoff.
+
+We exported the static UFO and used the included fontmake instructions
+with `--keep-overlaps`. All 116 spellings and 2,000 label placements
+survived. The default overlap filter rejected quadratic segments on !.
+These checks cover this input set and the specified shapers. They cannot
+establish arbitrary Vietnamese mark support or native reading quality.

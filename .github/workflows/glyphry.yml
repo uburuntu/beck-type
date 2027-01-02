@@ -346,6 +346,8 @@ jobs:
           python3 -B outlines/sorrel/read.py "$RUNNER_TEMP/sorrel"
       - name: Reopen Sorrel with 102 Vietnamese additions and check 1000 unseen labels at 17 px
         run: python3 -B outlines/sorrel/chapter.py "$RUNNER_TEMP/sorrel" "$RUNNER_TEMP/chapter"
+      - name: Probe partially composed forms and verify the same 116 spellings with real rendering
+        run: python3 -B outlines/sorrel/mixed.py "$RUNNER_TEMP/chapter" "$RUNNER_TEMP/mixed"
       - name: Isolate one numeral and balance 63 literal readings across three drawings
         run: python3 -B outlines/sorrel/context.py "$RUNNER_TEMP/sorrel" "$RUNNER_TEMP/recognition"
       - name: Transfer reviewed spacing to unseen pairs within and across scripts

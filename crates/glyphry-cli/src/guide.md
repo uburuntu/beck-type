@@ -542,6 +542,12 @@ works. Draw all three characters and ask for the canonical pair.
 
     {"compose":["ă\u0323"]}
 
+Find such pairs in the mixed section of attach --samples. It tests
+alternate orders and intermediate forms of mapped letters with more
+than one mark. Check issues and draw any missing components in draw.
+Review mixed.recipe separately from draft. It includes the previously
+accepted substitutions too. Recheck the words with neighbours.
+
 Give this recipe to attach. Each two-character string must have a
 single NFC letter. Glyphry derives that output, sets the mark advance
 to zero and checks the exported substitution against the target.

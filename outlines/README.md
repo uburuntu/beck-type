@@ -409,6 +409,16 @@ letters, combining marks and final letters.
 {"compose":["ó\u031b","ă\u0323"]}
 ```
 
+Use `glyphry attach type --samples words.json` to find candidates. Its
+`mixed` report tries alternate canonical decompositions of each mapped
+NFC letter with two or three marks in the supplied words, including
+intermediate letters and alternate mark orders. It checks each spelling
+in isolation, skipping NFC and NFD themselves. Compare the reported
+forms and their original one-based labels. Check `mixed.draw` and supply
+any missing components before trying `mixed.recipe`. The recipe
+includes earlier substitutions. It covers only two-character candidates.
+[Recheck whole words](sorrel/#handle-partly-composed-input) after export.
+
 The complete list replaces any previous canonical pairs. Omit it to keep
 the list or supply an empty array to clear it. The SDK only accepts a
 Latin, Greek or Cyrillic letter plus a nonspacing mark that normalize

@@ -52,7 +52,7 @@ fn variants(c: char) -> BTreeSet<String> {
     variants
 }
 
-fn decompositions(c: char) -> BTreeSet<String> {
+pub(super) fn decompositions(c: char) -> BTreeSet<String> {
     let mut options = BTreeSet::new();
     let mut decomposed: Vec<_> = std::iter::once(c).nfd().collect();
     if !(2..=4).contains(&decomposed.len())

@@ -34,6 +34,7 @@ pub struct Inventory {
     pub unchecked_marks: Vec<usize>,
     pub review_marks: Vec<usize>,
     pub pairs: Vec<Pair>,
+    pub mixed: super::Mixed,
     /// Editable starting points, never a verified patch. Omit combinations
     /// which look clear or already have an explicit position.
     pub draft: Extension,
@@ -101,6 +102,7 @@ pub fn inventory(dir: &Path, samples: &[u8], pending: Option<&[u8]>) -> Check<In
             shift: 0,
         })
         .collect();
+    let mixed = super::mixed::probe(&source.design, &font, samples)?;
     source.confirm(dir, &project)?;
     Ok(Inventory {
         source_sha256: source.fingerprint,
@@ -113,6 +115,7 @@ pub fn inventory(dir: &Path, samples: &[u8], pending: Option<&[u8]>) -> Check<In
         unchecked_marks: report.unchecked_marks,
         review_marks: report.review_marks,
         pairs,
+        mixed,
         draft: Extension {
             extend,
             compose: None,

@@ -871,6 +871,28 @@ fn compose_a_mixed_spelling_only_by_explicit_canonical_pair() {
     let art = check(dir, &["propose", "face", "--sheet", "page.svg"], 0);
     fs::write(dir.join("art"), art.to_string()).unwrap();
     let args = ["attach", "face", "rules", "--review", "art"];
+    // The input never uses the intermediate ă. Detect the mismatch
+    // once, retain its word numbers and include staged drawings.
+    fs::write(dir.join("words"), json!(["ặặ", "a", "ặ"]).to_string()).unwrap();
+    let probe = ["attach", "face", "--samples", "words"];
+    let inventory = check(dir, &[&probe[..], &["--review", "art"]].concat(), 0);
+    let mixed = &inventory["mixed"];
+    assert_eq!(mixed["checked"], 3);
+    let entry = mixed["issues"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|v| v["spelling"] == "ặ")
+        .unwrap();
+    assert_eq!(entry["labels"], json!([1, 3]));
+    assert_eq!(entry["missing_ink"], false);
+    assert!(
+        mixed["recipe"]["compose"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("ặ"))
+    );
+
     for (pairs, problem) in [
         (json!(["ă"]), "one letter"),
         (json!(["ăa"]), "single NFC"),
@@ -892,6 +914,14 @@ fn compose_a_mixed_spelling_only_by_explicit_canonical_pair() {
     let inspect =
         |text: &str, opts: &[&str]| check(dir, &[&["inspect", font, text], opts].concat(), 0);
     let one = inspect("ặ", &[]);
+    let after = check(dir, &probe, 0);
+    assert!(
+        after["mixed"]["issues"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|v| v["spelling"] != "ặ")
+    );
     let check_pair = || {
         let pair = inspect("ặ", &[]);
         assert_eq!(pair["glyphs"].as_array().unwrap().len(), 1);
