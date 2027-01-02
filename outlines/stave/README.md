@@ -119,6 +119,25 @@ found no clear preference for D. Both pointed instead to the darker
 join of the Bold R in ORDER. Keep the D adjustments as alternatives
 while reviewing that join in print and at reading size.
 
+### Open the Bold R join
+
+Run `python3 -B outlines/stave/leg.py BASE NEW_DIRECTORY FONTMAKE_PYTHON`
+with the same tools. The [trial](leg.py) moves just the inner point where
+the Bold R leg leaves the bowl. The moderate move is 18 units and the
+more open version moves it 34. At a horizontal section 28 units below
+the bowl, Bold's diagonal measures 127.91 units in the original, 111.72
+in the moderate version and 97.33 in the more open version. The baseline,
+counter and Regular contour stay intact.
+
+The same two readers saw the variants in different orders. Each preferred
+an opened joint in large Bold. One chose the moderate version for its
+steadier leg. The other chose the more open version for the space under
+the bowl. Neither could rank the smaller word samples. The moderate edit
+also rebuilt from the UFOs and printed with the same word boxes as the
+original. Both private kits reopen to identical static and variable
+fonts. Keep the alternatives for a type designer to compare at the
+actual headline size. Look at the small Bold A counter in the same proof.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and
