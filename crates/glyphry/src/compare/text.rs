@@ -94,12 +94,8 @@ pub fn placement(
 ) -> Result<Placement, String> {
     let mut advances = Vec::with_capacity(samples.len());
     let mut changes = Vec::new();
-    let [left, right] = walk(
-        before,
-        after,
-        samples,
-        options,
-        |index, outcome| match outcome {
+    let [left, right] = with_pair(before, after, options, |pair| {
+        walk(pair, samples, |index, outcome| match outcome {
             Outcome::Compared { widths, change } => {
                 advances.push(widths);
                 changes.extend(change);
@@ -111,8 +107,8 @@ pub fn placement(
                     "sample {index} in {side} font is incomplete. Inspect this label"
                 ))
             }
-        },
-    )?;
+        })
+    })?;
     let lines = [left.line_metrics, right.line_metrics];
     Ok(Placement {
         before_sha256: left.sha256,
@@ -142,16 +138,12 @@ pub(super) enum Outcome {
 
 // Prepare both shapers once. Callers choose whether to stop on the first
 // missing drawing or keep checking the other labels in a revision.
-pub(super) fn walk(
+pub(super) fn with_pair<R>(
     before: &[u8],
     after: &[u8],
-    samples: &[impl AsRef<str>],
     options: label::Options<'_>,
-    mut visit: impl FnMut(usize, Outcome) -> Result<(), String>,
-) -> Result<[label::Report; 2], String> {
-    if samples.is_empty() {
-        return Err("expected at least one label".into());
-    }
+    run: impl FnOnce(&[Instance<'_, '_>; 2]) -> Result<R, String>,
+) -> Result<R, String> {
     let old = sfnt(before)?;
     let new = sfnt(after)?;
     let mut a = Face::from_slice(&old, 0).ok_or("invalid baseline")?;
@@ -162,6 +154,17 @@ pub(super) fn walk(
     let a =
         Instance::new(&mut a, before, options.clone()).map_err(|e| format!("before font: {e}"))?;
     let b = Instance::new(&mut b, after, options).map_err(|e| format!("after font: {e}"))?;
+    run(&[a, b])
+}
+
+pub(super) fn walk(
+    [a, b]: &[Instance<'_, '_>; 2],
+    samples: &[impl AsRef<str>],
+    mut visit: impl FnMut(usize, Outcome) -> Result<(), String>,
+) -> Result<[label::Report; 2], String> {
+    if samples.is_empty() {
+        return Err("expected at least one label".into());
+    }
     for (index, sample) in samples.iter().enumerate() {
         let text = sample.as_ref();
         if text.is_empty() {
@@ -172,8 +175,8 @@ pub(super) fn walk(
                 .shape(text)
                 .map_err(|err| format!("sample {index} in {side} font: {err}"))
         };
-        let left = shape("before", &a)?;
-        let right = shape("after", &b)?;
+        let left = shape("before", a)?;
+        let right = shape("after", b)?;
         let incomplete =
             |r: &label::Report| r.shaped_missing || !r.unrendered.is_empty() || r.glyphs.is_empty();
         let (before, after) = (incomplete(&left), incomplete(&right));

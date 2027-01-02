@@ -1108,7 +1108,7 @@ Omitted groups (added, removed, redrawn, metrics) must be empty.
 
 Require the exact drawing, coverage and horizontal metric changes in
 plan.json. Require unchanged line metrics and complete labels with the
-same positions and clusters under default shaping. Pass --samples - for
+same positions and clusters under the selected shaping settings. Pass --samples - for
 a JSON array on stdin. Omit fields that should have no changes.
 
 For a longer foot on 1 with the same advance, an example plan is
@@ -1132,8 +1132,20 @@ A mismatch returns JSON on stdout and exits 1. Compare unexpected and
 missing change sets, wrong_metrics and actual.metric_details. The lists
 incomplete_before, incomplete_after and shifted use zero-based sample
 indices. One missing letter does not suppress other labels. A changed
-kern can move a label even if no direct mapping changed. For alternate
-features or variation settings, also use glyphry compare-text.
+kern can move a label even if no direct mapping changed.
+
+Check a variable font at each weight you intend to protect. A change
+confined to Bold can leave the default drawing intact.
+
+    glyphry check old.ttf new.ttf regular.json --samples words.json --axis wght=400
+    glyphry check old.ttf new.ttf tip.json --samples words.json --axis wght=625 --feature tnum=1 --language vi --proof tip.html
+
+Use the label options after --samples and before --proof. Coordinates
+select the outlines, metrics and labels. Features, language and direction
+apply only to labels. Both files must accept every requested setting.
+Read settings.axes for the resolved coordinates in each variable font.
+Omitting --axis checks each default. A pass covers one location. Use
+separate plans where the expected changes differ.
 
 The optional HTML proof shows original and revised drawings at the
 same origin. Click a join to magnify it. Compare the overlay and both
@@ -1141,7 +1153,7 @@ versions at a reading size. A sample can show new shapes while its
 placement stays identical. The changed samples filter compares visible
 paths and positions, independent of glyph numbering. Samples to check
 lists incomplete or shifted lines. Inspect All characters for controls
-like the custom zero. Drawings are unhinted and use default settings.
+like the custom zero. Drawings are unhinted.
 The proof contains private text and outlines. Keep it local. The JSON
 omits sample text with or without the proof. Above 4096 mappings per
 font or 2048 samples of up to 128 characters, omit --proof.

@@ -191,6 +191,9 @@ impl<'f, 'b> Instance<'f, 'b> {
             settings,
         })
     }
+    pub(crate) fn sha256(&self) -> &str {
+        &self.sha256
+    }
     pub(crate) fn face(&self) -> &ttf_parser::Face<'b> {
         self.face
     }

@@ -1,6 +1,6 @@
-//! Render the same default outlines and shaped origins as the revision
+//! Render the same selected outlines and shaped origins as the revision
 //! check. The private page contains path commands and labels, no binaries.
-use super::{Review, check};
+use super::{Review, check_at};
 use crate::{label, path::Path, sfnt, web::codes};
 use serde::Serialize;
 use serde_json::json;
@@ -34,10 +34,10 @@ struct Side {
     descent: i16,
 }
 
-fn side(bytes: &[u8], samples: &[impl AsRef<str>]) -> Check<Side> {
+fn side(bytes: &[u8], samples: &[impl AsRef<str>], options: label::Options<'_>) -> Check<Side> {
     let data = sfnt(bytes)?;
     let mut face = rustybuzz::Face::from_slice(&data, 0).ok_or("invalid revision font")?;
-    let instance = label::Instance::new(&mut face, bytes, Default::default())?;
+    let instance = label::Instance::new(&mut face, bytes, options)?;
     let font = instance.face();
     let mut letters = BTreeMap::new();
     let mut paths = BTreeMap::new();
@@ -99,7 +99,7 @@ fn side(bytes: &[u8], samples: &[impl AsRef<str>]) -> Check<Side> {
     })
 }
 
-/// Run [check] and make a private HTML comparison, including incomplete
+/// Run [super::check] and make a private HTML comparison, including incomplete
 /// lines, unchanged controls and any missing or unexpected drawings.
 pub fn proof(
     before: &[u8],
@@ -107,12 +107,24 @@ pub fn proof(
     expected: &[u8],
     samples: &[impl AsRef<str>],
 ) -> Check<(Review, String)> {
+    proof_at(before, after, expected, samples, Default::default())
+}
+
+/// Render the direct outlines and shaped samples at the location checked
+/// by [check_at], including nondefault feature choices in the shaped lines.
+pub fn proof_at(
+    before: &[u8],
+    after: &[u8],
+    expected: &[u8],
+    samples: &[impl AsRef<str>],
+    options: label::Options<'_>,
+) -> Check<(Review, String)> {
     if samples.len() > 2048 || samples.iter().any(|s| s.as_ref().chars().count() > 128) {
         return Err("choose up to 2048 samples of at most 128 characters for the proof".into());
     }
-    let report = check(before, after, expected, samples)?;
-    let old = side(before, samples)?;
-    let new = side(after, samples)?;
+    let report = check_at(before, after, expected, samples, options.clone())?;
+    let old = side(before, samples, options.clone())?;
+    let new = side(after, samples, options)?;
     let ink: Vec<_> = old
         .lines
         .iter()

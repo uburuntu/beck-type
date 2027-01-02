@@ -1,11 +1,11 @@
-//! Check an agreed default-instance edit and protected text together.
+//! Check an agreed edit at a single location and protected text together.
 //! Exact metric pairs allow a bearing adjustment without authorizing an
 //! arbitrary change to the advance of the same character.
 
 mod proof;
-use super::{Changes, MetricChange, Report, Sample, fonts, text};
+use super::{Changes, MetricChange, Report, Sample, faces, text};
 use crate::{document::Unique, label, parse};
-pub use proof::proof;
+pub use proof::{proof, proof_at};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -45,7 +45,19 @@ pub struct Shift {
 }
 
 #[derive(Debug, Serialize)]
+pub struct Settings {
+    /// Resolved axes at this location in baseline and candidate order.
+    pub axes: [BTreeMap<String, label::Axis>; 2],
+    pub features: BTreeMap<String, u32>,
+    pub language: Option<String>,
+    pub direction: Option<label::Direction>,
+}
+
+#[derive(Debug, Serialize)]
 pub struct Review {
+    /// Omitted for default shaping of two static fonts.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub settings: Option<Settings>,
     pub matches: bool,
     pub actual: Report,
     pub unexpected: Changes,
@@ -78,19 +90,15 @@ fn extents(face: &ttf_parser::Face<'_>, c: char) -> Extent {
 }
 
 fn bounds_changes(
-    before: &[u8],
-    after: &[u8],
+    old: &ttf_parser::Face<'_>,
+    new: &ttf_parser::Face<'_>,
     redrawn: &BTreeSet<char>,
-) -> Result<BTreeMap<char, BoundsChange>, String> {
-    let a = crate::sfnt(before)?;
-    let b = crate::sfnt(after)?;
-    let old = ttf_parser::Face::parse(&a, 0).map_err(|_| "invalid baseline")?;
-    let new = ttf_parser::Face::parse(&b, 0).map_err(|_| "invalid candidate")?;
+) -> BTreeMap<char, BoundsChange> {
     let mut changed = BTreeMap::new();
     // Identical path commands imply identical extrema. Only common
     // mappings whose commands actually changed need a second pass.
     for &c in redrawn {
-        let pair = [extents(&old, c), extents(&new, c)];
+        let pair = [extents(old, c), extents(new, c)];
         let different = match pair {
             [Some(a), Some(b)] => a.iter().zip(b).any(|(l, r)| (l - r).abs() > 1e-7),
             [None, None] => false,
@@ -100,7 +108,7 @@ fn bounds_changes(
             changed.insert(c, pair);
         }
     }
-    Ok(changed)
+    changed
 }
 
 /// Compare exact expected drawings, coverage and horizontal metrics. Require
@@ -114,6 +122,31 @@ pub fn check(
     after: &[u8],
     expected: &[u8],
     samples: &[impl AsRef<str>],
+) -> Result<Review, String> {
+    check_at(before, after, expected, samples, Default::default())
+}
+
+/// Apply the same settings in both fonts. Coordinates control outlines,
+/// metrics and shaped labels. Features and language affect the labels only.
+/// The result covers this location alone.
+pub fn check_at(
+    before: &[u8],
+    after: &[u8],
+    expected: &[u8],
+    samples: &[impl AsRef<str>],
+    options: label::Options<'_>,
+) -> Result<Review, String> {
+    let direction = options.direction;
+    text::with_pair(before, after, options, |pair| {
+        evaluate(pair, expected, samples, direction)
+    })
+}
+
+fn evaluate(
+    pair: &[label::Instance<'_, '_>; 2],
+    expected: &[u8],
+    samples: &[impl AsRef<str>],
+    direction: Option<label::Direction>,
 ) -> Result<Review, String> {
     let plan: Expected = parse(expected, "revision expectations")?;
     if plan.version != 1 {
@@ -133,8 +166,15 @@ pub fn check(
             return Err("an added or removed character cannot have another expected change".into());
         }
     }
-    let actual = fonts(before, after)?;
+    let [before, after] = pair.each_ref().map(|instance| instance.face());
+    let actual = faces(
+        before,
+        after,
+        pair[0].sha256().to_owned(),
+        pair[1].sha256().to_owned(),
+    )?;
     let mut report = Review {
+        settings: None,
         matches: false,
         missing: delta(&wanted, &actual.changes),
         unexpected: delta(&actual.changes, &wanted),
@@ -151,43 +191,49 @@ pub fn check(
             .collect(),
         changed_ink_bounds: plan
             .preserve_ink_bounds
-            .then(|| bounds_changes(before, after, &actual.changes.redrawn))
-            .transpose()?,
+            .then(|| bounds_changes(before, after, &actual.changes.redrawn)),
         actual,
         checked: samples.len(),
         incomplete_before: Vec::new(),
         incomplete_after: Vec::new(),
         shifted: Vec::new(),
     };
-    text::walk(
-        before,
-        after,
-        samples,
-        label::Options::default(),
-        |index, outcome| {
-            match outcome {
-                text::Outcome::Incomplete { before, after } => {
-                    if before {
-                        report.incomplete_before.push(index);
-                    }
-                    if after {
-                        report.incomplete_after.push(index);
-                    }
+    let [a, b] = text::walk(pair, samples, |index, outcome| {
+        match outcome {
+            text::Outcome::Incomplete { before, after } => {
+                if before {
+                    report.incomplete_before.push(index);
                 }
-                text::Outcome::Compared {
-                    widths,
-                    change: Some(sample),
-                } => {
-                    report.shifted.push(Shift {
-                        advances: widths,
-                        sample,
-                    });
+                if after {
+                    report.incomplete_after.push(index);
                 }
-                text::Outcome::Compared { change: None, .. } => (),
             }
-            Ok(())
-        },
-    )?;
+            text::Outcome::Compared {
+                widths,
+                change: Some(sample),
+            } => {
+                report.shifted.push(Shift {
+                    advances: widths,
+                    sample,
+                });
+            }
+            text::Outcome::Compared { change: None, .. } => (),
+        }
+        Ok(())
+    })?;
+    if !a.axes.is_empty()
+        || !b.axes.is_empty()
+        || !a.features.is_empty()
+        || a.language.is_some()
+        || direction.is_some()
+    {
+        report.settings = Some(Settings {
+            axes: [a.axes, b.axes],
+            features: a.features,
+            language: a.language,
+            direction,
+        });
+    }
     report.matches = report.actual.changes == wanted
         && report.wrong_metrics.is_empty()
         && report

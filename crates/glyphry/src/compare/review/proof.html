@@ -77,6 +77,7 @@ footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; ov
   <div><h1>What changed?</h1><p id="summary" class="muted"></p></div>
   <strong id="status" class="stamp"></strong>
 </div>
+<p id="instance" class="small muted" hidden></p>
 <p id="line-alert" class="warn" hidden>Vertical line metrics changed. Compare the ascent, descent and line gap in the report.</p>
 <div class="row between controls">
   <div class="row">
@@ -116,13 +117,24 @@ footer { border-top:1px solid var(--rule); margin-top:26px; padding-top:14px; ov
 </section>
 </main>
 <footer class="small muted"><p id="hash"></p>
-<p>Local SVG outlines at default settings. Compare the actual font in your target application for hinting and rasterization. Sample numbers start at zero.</p></footer>
+<p>Local SVG outlines at the reviewed settings. Compare the actual font in your target application for hinting and rasterization. Sample numbers start at zero.</p></footer>
 <script id="data" type="application/json">@@DATA@@</script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const {report,sides,samples,ink,failed}=JSON.parse($('data').textContent);
 const actual=report.actual;
+if(report.settings){
+  const {axes,features,language,direction}=report.settings;
+  const [before,after]=axes.map(side=>Object.entries(side).map(([tag,a])=>tag+' '+a.value).join(', ')||'Static');
+  const parts=[];
+  if(axes.some(a=>Object.keys(a).length)){
+    parts.push('One location only',before===after?before:before+' → '+after);
+  }
+  parts.push(language,direction,...Object.entries(features).map(([tag,n])=>tag+'='+n));
+  $('instance').textContent=parts.filter(Boolean).join(' · ');
+  $('instance').hidden=false;
+}
 const ns='http://www.w3.org/2000/svg';
 function node(name,attrs={}) {
   const el=document.createElementNS(ns,name);

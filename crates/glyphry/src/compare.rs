@@ -1,4 +1,4 @@
-//! Compare direct default-instance artwork and metrics by Unicode scalar.
+//! Compare directly mapped artwork and metrics by Unicode scalar.
 //! Does not compare shaping, instructions, names or unencoded alternates.
 pub mod audition;
 pub mod distinguish;
@@ -52,11 +52,20 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
     let b_data = sfnt(after)?;
     let a = Face::parse(&a_data, 0).map_err(|_| "invalid baseline")?;
     let b = Face::parse(&b_data, 0).map_err(|_| "invalid candidate")?;
+    faces(&a, &b, digest(before), digest(after))
+}
+
+fn faces(
+    a: &Face<'_>,
+    b: &Face<'_>,
+    before_sha256: String,
+    after_sha256: String,
+) -> Result<Report, String> {
     if a.units_per_em() != b.units_per_em() {
         return Err("different units per em".into());
     }
-    let left = codes(&a)?;
-    let right = codes(&b)?;
+    let left = codes(a)?;
+    let right = codes(b)?;
     if left.is_empty() || right.is_empty() {
         return Err("expected mapped characters".into());
     }
@@ -99,11 +108,11 @@ pub fn fonts(before: &[u8], after: &[u8]) -> Result<Report, String> {
             _ => return Err("unresolved mapping".into()),
         }
     }
-    let lines = [LineMetrics::read(&a), LineMetrics::read(&b)];
+    let lines = [LineMetrics::read(a), LineMetrics::read(b)];
     Ok(Report {
         line_metrics: (lines[0] != lines[1]).then_some(lines),
-        before_sha256: digest(before),
-        after_sha256: digest(after),
+        before_sha256,
+        after_sha256,
         unchanged,
         changes,
         metric_details,

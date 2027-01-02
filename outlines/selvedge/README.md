@@ -265,3 +265,26 @@ offline and compare the three pages of Catalogue-vi.pdf. Each of the
 three PDFs embedded just the four Selvedge cuts in a local Poppler check.
 The text is a synthetic editorial proof. Native reading, translation
 quality and suitability for a real collection need independent review.
+
+## Catch a change away from Regular
+
+After [extending the catalogue](#extend-the-catalogue-to-vietnamese), check
+the two fontmake builds directly. With no axis selected, both files show
+the same drawings. At 625 the point on E moves from 504 to 486. The second
+command should exit 1 and list 15 unexpected redraws.
+
+```sh
+old="$book/Original.ttf"
+new="$book/Short.ttf"
+glyphry check "$old" "$new" "$book/Same.json" --samples "$book/Labels.json"
+glyphry check "$old" "$new" "$book/Same.json" --samples "$book/Labels.json" --axis wght=625
+glyphry check "$old" "$new" "$book/Change.json" --samples "$book/Labels.json" --axis wght=625 --language vi --feature tnum=1 --proof "$book/Tip.html"
+```
+
+The third command checks the intended change. At 475, 500, 550, 600, 625
+and 700 the same fifteen drawings changed without shifting the 137 samples
+or moving the edges of the ink. At 400 the first plan still applies.
+All seven direct comparisons agree with the independently saved instances
+on the changed set. A non-integer point in a variable font can round to a
+whole unit in a saved static cut. Use the direct proof for the exact
+position at the chosen location.

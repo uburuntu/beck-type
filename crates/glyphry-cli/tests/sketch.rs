@@ -2811,3 +2811,81 @@ fn shared_kerning_survives_family_handoff_but_excludes_a_one_master_exception() 
     assert_eq!(position("ÁW"), 420);
     assert!(position("ÁV") < 400);
 }
+
+#[test]
+fn review_detects_a_bold_only_redraw_and_shift_at_the_requested_location() {
+    let root = tempfile::tempdir().unwrap();
+    let dir = root.path();
+    for (style, top, adjustment) in [("one", 90, -30), ("two", 40, -20), ("edit", 60, -40)] {
+        check(dir, &["init", style, "Moving", "--outline", "--empty"], 0);
+        let body = ink("A", 50)
+            .replace("670", "500")
+            .replace(r#"y="20""#, &format!(r#"y="{top}""#));
+        fs::write(dir.join("sheet.svg"), sheet(&(body + &ink("V", 70)))).unwrap();
+        fs::write(dir.join("pairs"), json!({"AV":adjustment}).to_string()).unwrap();
+        let patch = check(
+            dir,
+            &["propose", style, "--sheet", "sheet.svg", "--kern", "pairs"],
+            0,
+        );
+        fs::write(dir.join("patch"), patch.to_string()).unwrap();
+        check(dir, &["apply", style, "patch"], 0);
+    }
+    for (master, out) in [("two", "old"), ("edit", "new")] {
+        check(dir, &["weights", "one", master, out], 0);
+    }
+    let base = [
+        "check",
+        "old/Variable.ttf",
+        "new/Variable.ttf",
+        "plan",
+        "--samples",
+        "lines",
+    ];
+    fs::write(dir.join("lines"), r#"["AVAVA","VV"]"#).unwrap();
+    fs::write(
+        dir.join("plan"),
+        r#"{"version":1,"preserve_ink_bounds":true}"#,
+    )
+    .unwrap();
+    let same = check(dir, &base, 0);
+    assert_eq!(same["settings"]["axes"][0]["wght"]["value"], 400.);
+    assert_eq!(same["actual"]["unchanged"], 3);
+    let at = ["--axis", "wght=550", "--language", "en"];
+    let mismatch = check(
+        dir,
+        &[&base[..], &at, &["--proof", "check.html"]].concat(),
+        1,
+    );
+    assert!(!mismatch.to_string().contains("AVAVA"));
+    assert_eq!(mismatch["unexpected"]["redrawn"], json!(["A"]));
+    assert_eq!(mismatch["settings"]["axes"][1]["wght"]["normalized"], 8192);
+    assert_eq!(mismatch["settings"]["language"], "en");
+    let bounds = &mismatch["changed_ink_bounds"]["A"];
+    assert_eq!(
+        bounds[0][3].as_f64().unwrap() - bounds[1][3].as_f64().unwrap(),
+        10.
+    );
+    let shifted = mismatch["shifted"].as_array().unwrap();
+    assert_eq!(shifted.len(), 1);
+    assert_eq!(shifted[0]["sample"]["index"], 0);
+    let advances = &shifted[0]["advances"];
+    assert_eq!(
+        advances[0].as_i64().unwrap() - advances[1].as_i64().unwrap(),
+        20
+    );
+    let html = fs::read_to_string(dir.join("check.html")).unwrap();
+    assert!(html.contains("AVAVA") && html.contains(r#""ink":[0]"#));
+    fs::write(dir.join("plan"), r#"{"version":1,"redrawn":["A"]}"#).unwrap();
+    let accepted = check(dir, &[&base[..], &at, &["--feature", "kern=0"]].concat(), 0);
+    assert_eq!(accepted["settings"]["features"]["kern"], 0);
+    for flags in [
+        &["--axis", "wght=800"][..],
+        &["--axis", "wght=500", "--axis", "wght=700"],
+        &["--feature", "xxxx=1"],
+    ] {
+        let failure = cli(dir, &[&base[..], flags, &["--proof", "bad.html"]].concat());
+        assert!(!failure.status.success());
+        assert!(!dir.join("bad.html").exists());
+    }
+}

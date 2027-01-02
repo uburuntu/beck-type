@@ -51,7 +51,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   tally REPORT.json REVIEW.json [REVIEW.json ...] [--samples FILE]
   audition FONT [FONT ...] --samples FILE [--language TAG] [--sizes 22,54] [--match-height CHAR] [--measure PX] [--proof NEW.html]
   audition FONT [FONT ...] --samples FILE --proof NEW.png [--sizes 17] [--rotate N] [--match-height CHAR] [--language TAG]
-  check OLD NEW PLAN.json --samples FILE [--proof NEW.html]  Verify a revision and protected labels together
+  check OLD NEW PLAN.json --samples FILE [label options] [--proof NEW.html]  Verify one location and protected labels
   compare OLD NEW [EXPECTED.json]  Check exact drawing and metric changes
   compare-text OLD NEW TEXT         Compare shaped spacing and line metrics
   compare-text OLD NEW --samples FILE.json  Check labels in a JSON array
@@ -1015,13 +1015,18 @@ fn run(args: &[&str]) -> Result<Value, String> {
             let samples = glyphry::label::sample_texts(&sample_bytes(file)?)?;
             let (a, b, expected) = (read(old)?, read(new)?, read(plan)?);
             let result = match rest {
-                [] => review::check(&a, &b, &expected, &samples)?,
-                ["--proof", dest] if Path::new(dest).extension().is_some_and(|e| e == "html") => {
-                    let (result, html) = review::proof(&a, &b, &expected, &samples)?;
+                [settings @ .., "--proof", dest] => {
+                    if !Path::new(dest).extension().is_some_and(|e| e == "html") {
+                        return Err("choose a new HTML file with --proof after --samples".into());
+                    }
+                    let (result, html) =
+                        review::proof_at(&a, &b, &expected, &samples, label_options(settings)?)?;
                     sketch::save(Path::new(dest), html.as_bytes(), false)?;
                     result
                 }
-                _ => return Err("choose a new HTML file with --proof after --samples".into()),
+                settings => {
+                    review::check_at(&a, &b, &expected, &samples, label_options(settings)?)?
+                }
             };
             Ok(json!(result))
         }
