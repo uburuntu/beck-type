@@ -90,6 +90,14 @@ can [change the mark’s advance](../crates/glyphry/src/outline/serialize.py).
 Review drawings, positions and substitutions together. Verify earlier
 mark advances and unrelated labels after apply, reopen and a base edit.
 
+**Keep a word from before the repair.** In a second synthetic control
+each base advanced 480 units and the pair eê had a −5 adjustment. The
+word `eễe` shaped through ê and a tilde at 1,435 units. Adding a directly
+mapped ễ moved the word to 1,440, even though all three spellings agreed
+with each other. An explicit −5 adjustment on eễ restored the original
+width and base origins. Compare before and after in context and let the
+artist decide which pairs to carry over. Preserve hand-set exceptions.
+
 ## 3. Read the usable letters now
 
 Break one group on a revision. The [incomplete sketch](../crates/glyphry/src/outline/sketch.rs) already builds a temporary font in memory. Let the artist explicitly try valid words in a local browser. Verify that the browser uses the trial font. Show every omitted character, affected sample and unavailable layout feature. A previous drawing or system fallback must never make a missing character look successful.
