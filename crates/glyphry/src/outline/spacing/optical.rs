@@ -275,20 +275,19 @@ fn controls(options: &Options<'_>, model: &Model<'_>) -> Check<Option<f64>> {
     }
 }
 
-fn suggestions(
+// Keep the untruncated pair measurements separate from proposal selection.
+// Every mode still checks the final set against adjacent reductions.
+fn measure_pairs(
     model: &Model<'_>,
     art: &BTreeMap<char, Drawing>,
     options: &Options<'_>,
+    mut uses: BTreeMap<String, Use>,
+    tuning: Option<&tuning::Tuning>,
     report: &mut Value,
-) -> Check<BTreeMap<String, Change>> {
+) -> Check<Vec<Suggestion>> {
     let chosen = controls(options, model)?;
-    let tuning = tuning::Tuning::load(options)?;
-    if let Some(settings) = &tuning {
-        report["tuning"] = json!(settings);
-    }
     let layout = model.layout;
     let opening = options.method == Method::OpenTight;
-    let mut uses = uses(layout, options.all_pairs, opening)?;
     let mut inherited = BTreeMap::new();
     if let Some(bytes) = options.inherit {
         inherited = inherit::expand(layout, bytes)?;
@@ -346,7 +345,7 @@ fn suggestions(
             skip("outside_scope");
             continue;
         }
-        let percent = tuning.as_ref().map_or(100, |t| t.strength(item, a, b));
+        let percent = tuning.map_or(100, |t| t.strength(item, a, b));
         if percent == 0 {
             skip("tuning_excluded");
             continue;
@@ -505,7 +504,7 @@ fn suggestions(
             gap_after: round(after),
             minimum,
             adjustment: delta,
-            full_adjustment: tuning.as_ref().map(|_| full),
+            full_adjustment: tuning.map(|_| full),
             limited: if !options.method.uses_target() {
                 delta == -bound
             } else {
@@ -513,6 +512,30 @@ fn suggestions(
             },
         });
     }
+    report["blocked"] = json!(blocked);
+    report["alternatives"] = json!(alternatives);
+    report["checked"] = json!(uses.len());
+    report["skipped"] = json!(skipped);
+    Ok(candidates)
+}
+
+fn suggestions(
+    model: &Model<'_>,
+    art: &BTreeMap<char, Drawing>,
+    options: &Options<'_>,
+    report: &mut Value,
+) -> Check<BTreeMap<String, Change>> {
+    let layout = model.layout;
+    let tuning = tuning::Tuning::load(options)?;
+    if let Some(settings) = &tuning {
+        report["tuning"] = json!(settings);
+    }
+    let uses = uses(
+        layout,
+        options.all_pairs,
+        options.method == Method::OpenTight,
+    )?;
+    let mut candidates = measure_pairs(model, art, options, uses, tuning.as_ref(), report)?;
     // Check the narrowest possible next step, including adjustments
     // already made by the artist. A third letter must never start inside
     // the advance of the first on account of one of these reductions.
@@ -540,7 +563,8 @@ fn suggestions(
         if incoming.get(&a).copied().unwrap_or_default() + reduction >= i32::from(art[&a].width)
             || outgoing.get(&b).copied().unwrap_or_default() + reduction >= i32::from(art[&b].width)
         {
-            skip("narrow_neighbor");
+            let value = &mut report["skipped"]["narrow_neighbor"];
+            *value = json!(value.as_u64().unwrap_or_default() + 1);
             return false;
         }
         true
@@ -574,10 +598,6 @@ fn suggestions(
             )
         })
         .collect();
-    report["blocked"] = json!(blocked);
-    report["alternatives"] = json!(alternatives);
-    report["checked"] = json!(uses.len());
-    report["skipped"] = json!(skipped);
     report["eligible"] = json!(count);
     report["deferred"] = json!(count - candidates.len());
     report["suggestions"] = json!(candidates);
