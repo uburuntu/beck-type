@@ -231,3 +231,26 @@ on the reopened Reader project. The [independent edit](fraction.py) uses
 ufoLib2 on a separate copy. It lowers the base of the 1, shortens its
 foot, broadens the upright, steepens the slash and raises the 2. Compare
 the two fonts at 17 px and enlarged before accepting a change.
+
+[Continuous verification](../check_ufo.py) takes the isolated fontmake
+Python executable, a fresh output directory and the replay directories
+of Sorrel, Drowse repeats and Crema language cards. The comparisons use
+FontTools 4.61.1, fontmake 3.12.2 and ufoLib2 0.19.1.
+
+The untouched rebuilds preserved all 258, 82 and 284 mappings respectively.
+HarfBuzz agreed on glyph IDs, clusters, advances and offsets for all
+153,944 ordered pairs across the three faces. Drowse still alternates
+eight repeated letters. Crema's first rebuild shortened ко́т by 52 units.
+The default ufo2ft kern writer skipped the combining acute and applied
+от across it. The exported writer settings now keep both widths at 1,532.
+Tests include real stacks without precomposed shortcuts.
+
+A first test fed HOOOY and КОООТ to HarfBuzz as one Latin run. It missed
+the Cyrillic kerning in the independent build, which separates lookups
+by script. The replay now uses the SDK's actual script runs for whole
+labels and HarfBuzz for pairs.
+
+Open Sorrel/Half.png in the fresh output. Only ½ changed in Larger.ttf.
+Its advance and all 257 other mappings stayed fixed. HarfBuzz matched
+the 66,564 pairs again, and all 162 labels retained positions. The new
+shape remains a separate design proposal awaiting a reading trial.
