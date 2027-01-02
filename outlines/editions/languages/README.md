@@ -159,3 +159,37 @@ in placement with its canonical forms and stayed inside the line metrics.
 The standalone report flags potential clipping using glyph boxes.
 The browser and FreeType checks inspect real pixels independently.
 Use a single literal label with `glyphry inspect` to see each position.
+
+## Catch a misplaced acute
+
+The previous 1,000 labels passed. In **ἄ** the acute nevertheless sat
+to the right of the breathing at mid-height. The composed and decomposed
+spellings agreed, and both used the wrong position. A missing mark seat
+can leave a complete, apparently supported word.
+
+Run the [wider check](scan.py) after the second set of labels. Pass the
+directory containing Polytonic.html and an unused destination.
+
+```sh
+python3 -B outlines/editions/languages/scan.py "$second" "$check"
+glyphry inspect "$second/final/Crema.ttf" --samples "$check/extended.json" --language el
+```
+
+The check selects the 121 lowercase characters in Greek Extended with
+a nonzero combining class in their canonical decomposition. **65** lack
+coverage. Of the 56 complete spellings, 19 invite review. Fourteen have
+an acute following a breathing. Four put a separate accent on ϊ or ϋ.
+One is ῤ. The last four accented vowels require identifying a precomposed
+base inside a longer sequence.
+
+Open Stacks.html for the control and a study with [seven extra
+placements](positions-el.json). All 287 mappings retained drawings and
+metrics. Only those 19 labels changed position in the 56. All 2,000
+earlier lines from the second trial kept their positions. The replay
+checks 148 measurements per export against HarfBuzz and FontTools.
+Turning off either mark or mkmk triggers a warning on ἶ, ἆ and ὦ.
+
+The study puts the acute above the breathing. A traditional side-by-side
+arrangement could need another drawing and trigger a geometric warning
+even when deliberate. Seek native review before deciding on the design.
+The 65 missing spellings remain outside this study.

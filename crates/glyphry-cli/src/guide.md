@@ -1411,6 +1411,22 @@ Verify clipping and fallback in the target app. Review unchecked_marks
 and review_marks even on a complete font. Try inspect on an individual
 line for the full positioned glyphs.
 
+In a batch the accents list identifies shaped clusters with canonical
+combining marks, including precomposed input. A single_glyph has no
+separately placed mark to measure. An unresolved cluster appears in
+unchecked_marks. For positioned marks, reference and mark are zero-based
+glyph indices. Check vertical_gap and horizontal_overlap between actual
+curve bounds. A positive center_offset puts the mark centre to the right.
+Distances are in font units. The reference is the previous glyph on the
+same side or the base. It need not be the OpenType attachment parent.
+
+The batch checks directly identifiable Latin, Greek and Cyrillic bases
+with marks above or below, including a canonical prefix that shapes as
+one glyph. Nonpositive gaps or overlap go to review_marks alongside
+simple mark warnings. A deliberate side-by-side accent can trigger one.
+Check the actual ink. A clean report cannot establish attachment or legibility.
+Try the same samples with --feature mark=0 or --feature mkmk=0.
+
 The axes map gives the range, default and selected value in design units.
 Use --axis TAG=VALUE once per axis. Set opsz explicitly to compare with
 a fixed optical size. Choose four-byte tags from available_features with

@@ -1,8 +1,10 @@
 //! Review a private set of labels without stopping at the first missing
 //! glyph. Preserve the submitted spelling and check canonical alternatives.
+mod accents;
 use super::{
     Axis, Direction, Glyph, Instance, LineMetrics, MarkReview, Options, Report, sample_texts,
 };
+pub use accents::{Accent, Measurement, Rendering};
 use rustybuzz::Face;
 use serde::Serialize;
 use std::collections::{BTreeMap, BTreeSet};
@@ -44,6 +46,7 @@ pub struct Spelling {
     pub script_conflicts: Vec<usize>,
     pub bidi_controls: Vec<usize>,
     pub mark_review: Vec<MarkReview>,
+    pub accents: Vec<Accent>,
     pub unchecked_marks: Vec<[usize; 2]>,
     pub outside_line: Vec<Overflow>,
     /// Omitted for incomplete shapes. Byte offsets can differ by design.
@@ -63,7 +66,12 @@ fn complete(r: &Report) -> bool {
     !r.shaped_missing && r.unrendered.is_empty()
 }
 
-fn summarize(forms: Vec<&'static str>, r: Report, same_layout: Option<bool>) -> Spelling {
+fn summarize(
+    accents: Vec<Accent>,
+    forms: Vec<&'static str>,
+    r: Report,
+    same_layout: Option<bool>,
+) -> Spelling {
     let bytes = |g: &Glyph| [g.byte, g.byte_end];
     let outside_line = r
         .glyphs
@@ -91,7 +99,12 @@ fn summarize(forms: Vec<&'static str>, r: Report, same_layout: Option<bool>) -> 
         script_conflicts: r.script_conflicts,
         bidi_controls: r.bidi_controls,
         mark_review: r.mark_review,
-        unchecked_marks: r.unchecked_marks,
+        unchecked_marks: accents
+            .iter()
+            .filter(|a| matches!(a.rendering, Rendering::Unresolved))
+            .map(|a| a.bytes)
+            .collect(),
+        accents,
         outside_line,
         same_layout,
     }
@@ -112,16 +125,22 @@ pub(super) fn forms(text: &str) -> Vec<(String, Vec<&'static str>)> {
     group
 }
 
-fn review(instance: &Instance<'_, '_>, text: &str) -> Result<Vec<Spelling>, String> {
+fn review(
+    ink: &mut accents::Ink,
+    instance: &Instance<'_, '_>,
+    text: &str,
+) -> Result<Vec<Spelling>, String> {
     let mut group = Vec::new();
     for (spelling, names) in forms(text) {
-        group.push((names, instance.shape(&spelling)?));
+        let report = instance.shape(&spelling)?;
+        let accents = ink.inspect(instance.face(), &spelling, &report);
+        group.push((names, report, accents));
     }
     let positions = |g: &Glyph| (g.id, g.x, g.advance, g.x_offset, g.y_offset);
-    let (names, input) = group.remove(0);
+    let (names, input, original) = group.remove(0);
     let comparisons = group
         .into_iter()
-        .map(|(forms, other)| {
+        .map(|(forms, other, accents)| {
             let same = (complete(&input) && complete(&other)).then(|| {
                 input.direction == other.direction
                     && input
@@ -130,11 +149,11 @@ fn review(instance: &Instance<'_, '_>, text: &str) -> Result<Vec<Spelling>, Stri
                         .map(positions)
                         .eq(other.glyphs.iter().map(positions))
             });
-            summarize(forms, other, same)
+            summarize(accents, forms, other, same)
         })
         .collect::<Vec<_>>();
     let ready = complete(&input);
-    let mut result = vec![summarize(names, input, ready.then_some(true))];
+    let mut result = vec![summarize(original, names, input, ready.then_some(true))];
     result.extend(comparisons);
     Ok(result)
 }
@@ -168,12 +187,14 @@ pub fn inspect(bytes: &[u8], samples: &[u8], options: Options<'_>) -> Result<Bat
         unchecked_marks: vec![],
         labels: vec![],
     };
+    let mut ink = accents::Ink::default();
     for (i, text) in words.iter().enumerate() {
         let n = i + 1;
         if !(1..=256).contains(&text.chars().count()) {
             return Err(format!("sample {n} needs 1 to 256 characters"));
         }
-        let spellings = review(&instance, text).map_err(|e| format!("sample {n}: {e}"))?;
+        let spellings =
+            review(&mut ink, &instance, text).map_err(|e| format!("sample {n}: {e}"))?;
         batch.spellings += spellings.len();
         if spellings
             .iter()
@@ -187,7 +208,10 @@ pub fn inspect(bytes: &[u8], samples: &[u8], options: Options<'_>) -> Result<Bat
         if spellings.iter().any(|s| !s.outside_line.is_empty()) {
             batch.outside_line.push(n);
         }
-        if spellings.iter().any(|s| !s.mark_review.is_empty()) {
+        if spellings
+            .iter()
+            .any(|s| !s.mark_review.is_empty() || s.accents.iter().any(Accent::needs_review))
+        {
             batch.review_marks.push(n);
         }
         if spellings.iter().any(|s| !s.unchecked_marks.is_empty()) {
@@ -257,13 +281,39 @@ mod tests {
         .unwrap();
         assert_eq!(batch.labels[0].len(), 3);
         assert_eq!(batch.labels[0][0].forms, ["input"]);
-        assert_eq!(batch.labels[0][0].unchecked_marks, [[0, 5]]);
+        let raw = &batch.labels[0][0];
+        assert!(raw.unchecked_marks.is_empty());
+        assert_eq!(raw.accents[0].bytes, [0, 5]);
+        assert_eq!(raw.accents[0].glyphs, [0, 2]);
+        let Rendering::Positioned { measurements } = &raw.accents[0].rendering else {
+            panic!("expected a separate acute")
+        };
+        assert_eq!(measurements.len(), 1);
+        assert_eq!(measurements[0].reference, 0);
+        assert!(measurements[0].above && measurements[0].vertical_gap > 140.);
+        assert!(matches!(
+            batch.labels[1][0].accents[0].rendering,
+            Rendering::SingleGlyph
+        ));
         assert_eq!(batch.labels[0][1].forms, ["nfc"]);
         assert_eq!(batch.labels[0][2].forms, ["nfd"]);
         assert_eq!(batch.axes["wght"].value, 600.);
         assert!(batch.complete);
         assert!(batch.outside_line.contains(&4), "{batch:?}");
         assert!(batch.labels[3][0].outside_line.iter().any(|o| o.above > 0));
+    }
+
+    #[test]
+    fn keep_unsupported_and_broken_clusters_visible() {
+        let sample = json!(["и\u{654}", "Оле\u{301}г"]);
+        let r = inspect(PIP, sample.to_string().as_bytes(), Options::default()).unwrap();
+        assert_eq!(r.unchecked_marks, [1, 2]);
+        assert_eq!(r.labels[0][0].unchecked_marks, [[0, 4]]);
+        assert_eq!(r.labels[1][0].unchecked_marks, [[4, 8]]);
+        let port = include_bytes!("../../../../arcade/port/PortPicnic.ttf");
+        let r = inspect(port, sample.to_string().as_bytes(), Options::default()).unwrap();
+        assert!(r.review_marks.contains(&2));
+        assert!(r.labels[1][0].accents[0].needs_review());
     }
 
     #[test]
