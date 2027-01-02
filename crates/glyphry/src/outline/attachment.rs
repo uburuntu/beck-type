@@ -1,8 +1,10 @@
 //! Position real nonspacing glyphs on letters and on other marks.
 //! Coordinates are in font units, y up. No user-supplied feature code
 //! crosses the serialization boundary.
+mod inventory;
 use super::{Drawing, Item, Source, edit, manifest, source::Design, spacing};
 use crate::{Project, parse, project};
+pub use inventory::{Inventory, Pair, inventory};
 use kurbo::{Shape, Vec2};
 use serde::{Deserialize, Serialize};
 use std::{
@@ -33,20 +35,20 @@ pub struct Change {
     pub attachments: Vec<Position>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Extension {
-    extend: Vec<Group>,
+pub struct Extension {
+    pub extend: Vec<Group>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
-struct Group {
-    on: String,
-    marks: String,
-    gap: u16,
+pub struct Group {
+    pub on: String,
+    pub marks: String,
+    pub gap: u16,
     #[serde(default)]
-    shift: i16,
+    pub shift: i16,
 }
 
 impl Extension {

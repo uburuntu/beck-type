@@ -792,7 +792,38 @@ fn extend_mark_groups_retains_a_hand_anchor_and_rejects_precomposed_shortcuts() 
     let hand = check(dir, &["attach", "face", "recipe", "--review", "art"], 0);
     fs::write(dir.join("edit"), hand.to_string()).unwrap();
     check(dir, &["apply", "face", "edit"], 0);
+    let inventory = ["attach", "face", "--samples", "labels"];
+    fs::write(
+        dir.join("labels"),
+        json!(["x́x́", "ź", "ź", "ó", "β́"]).to_string(),
+    )
+    .unwrap();
+    let report = check(dir, &inventory, 0);
+    assert_eq!(report["incomplete"], json!([5]));
+    assert_eq!(report["review_marks"], json!([2, 3]));
+    // Decompositions and repeated clusters count once per label. The
+    // precomposed ó has no separate acute. Leave the authored x alone.
+    assert_eq!(
+        report["pairs"],
+        json!([
+            {"on":"x","mark":"́","labels":[1],"review":[],"seated":true},
+            {"on":"z","mark":"́","labels":[2,3],"review":[2,3],"seated":false}
+        ])
+    );
+    assert_eq!(report["draft"]["extend"][0]["on"], "z");
     let args = ["attach", "face", "recipe"];
+    fs::write(dir.join("recipe"), report["draft"].to_string()).unwrap();
+    let proposal = check(dir, &args, 0);
+    assert_eq!(proposal[0]["attachments"][0], positions[0]);
+    fs::write(dir.join("extra"), proposal.to_string()).unwrap();
+    let revised = [&inventory[..], &["--review", "extra"]].concat();
+    let staged = check(dir, &revised, 0);
+    assert_eq!(staged["draft"], json!({"extend":[]}));
+    assert_eq!(staged["pairs"][1]["seated"], true);
+    assert_eq!(staged["review_marks"], json!([]));
+    assert_eq!(staged["incomplete"], report["incomplete"]);
+    assert_ne!(staged["font_sha256"], report["font_sha256"]);
+    assert_eq!(check(dir, &inventory, 0), report);
     let put = |group: Value| {
         fs::write(dir.join("recipe"), json!({"extend":[group]}).to_string()).unwrap()
     };
@@ -823,6 +854,8 @@ fn extend_mark_groups_retains_a_hand_anchor_and_rejects_precomposed_shortcuts() 
         check(dir, &["inspect", "face/Morning.ttf", "x́"], 0)["glyphs"][1]["y_offset"],
         190
     );
+    check(dir, &["apply", "face", "extra"], 0);
+    assert!(!cli(dir, &revised).status.success());
 }
 
 #[test]

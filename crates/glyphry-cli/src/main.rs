@@ -44,6 +44,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   repeat DIR CHAR ALT.svg [CHAR ALT.svg ...] [--remove CHAR] [--review PATCH]  Alternate repeated letters
   sweep DIR NEW_DIR --part ID|--group CHARS --attribute NAME --values N,N --samples FILE [--sizes 24,64] [--sheet ART.svg --from BEFORE.svg]
   detail DIR [--review PATCH] [--letters TEXT] [--sizes 16,32,64] [--proof NEW.png]  Find faint details
+  attach DIR --samples FILE [--review PATCH.json]  Group suspect mark placements by drawing
   attach DIR POSITIONS.json [--review PATCH.json]  Place drawn combining marks on letters and marks
   strokes FONT [FONT ...] --letters SDOH [--proof NEW.html]
   distinguish FONT --samples PAIRS.json [--sizes 16,24,44] [--language TAG] [--direction auto|ltr|rtl] [--axis TAG=VALUE] [--feature TAG=N] [--proof NEW.html]
@@ -710,11 +711,23 @@ fn run(args: &[&str]) -> Result<Value, String> {
             Ok(json!(propose(Path::new(dir), edits, pending.as_deref())?))
         }
         ["attach", dir, recipe, flags @ ..] => {
-            let patch = match flags {
+            let (samples, rest) = match (recipe, flags) {
+                (&"--samples", [file, rest @ ..]) => (Some(sample_bytes(file)?), rest),
+                (&"--samples", []) => return Err("invalid_arguments".into()),
+                _ => (None, flags),
+            };
+            let patch = match rest {
                 [] => None,
                 ["--review", file] => Some(read(file)?),
                 _ => return Err("invalid_arguments".into()),
             };
+            if let Some(samples) = samples {
+                return Ok(json!(glyphry::outline::attachment::inventory(
+                    Path::new(dir),
+                    &samples,
+                    patch.as_deref()
+                )?));
+            }
             Ok(json!(glyphry::outline::attachment::propose(
                 Path::new(dir),
                 &read(recipe)?,

@@ -363,7 +363,22 @@ places a circumflex and acute on x without a precomposed glyph.
 The stack must fit the base advance and the line. Compare with the
 OpenType features off and on, then reopen the approved source.
 
+Start from the words that look wrong. Run
+`glyphry attach type --samples words.json` on an outline project.
+Each `pairs` entry identifies two drawings confirmed against the shaped
+glyph IDs, the one-based labels where they appear, which merit review
+and whether this pair already has a position. A mark following another
+above the same letter gets its own entry. Precomposed single glyphs
+never yield a suggestion. Check `incomplete` and `unchecked_marks`
+separately. The inventory reveals characters from your text.
+
 To add placements while keeping earlier decisions, use a group recipe.
+Copy the `draft` object from the report and adjust the starting gap of
+35 units. It includes only unassigned pairs where ink bounds overlap
+vertically or miss horizontally. A valid recipe still needs to pass
+`glyphry attach type positions.json`. This checks actual shapes, line
+height, fit and supported stacks. Add the same `--review art.json` to
+both commands to include pending drawings.
 
 ```json
 {"extend":[

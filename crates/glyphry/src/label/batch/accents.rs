@@ -31,16 +31,26 @@ pub struct Measurement {
     /// reference, independent of which OpenType lookup placed the mark.
     pub reference: usize,
     pub mark: usize,
+    /// Verified scalar mappings for the shaped pair. Internal only, so a
+    /// measurement never puts the pair itself into the inspection report.
+    #[serde(skip)]
+    pub(crate) mapping: (char, char),
     pub above: bool,
     pub vertical_gap: f64,
     pub horizontal_overlap: f64,
     pub center_offset: f64,
 }
 
+impl Measurement {
+    pub(crate) fn needs_review(&self) -> bool {
+        self.vertical_gap <= 0. || self.horizontal_overlap <= 0.
+    }
+}
+
 impl Accent {
     pub(super) fn needs_review(&self) -> bool {
         matches!(&self.rendering,Rendering::Positioned{measurements} if measurements.iter()
-            .any(|m| m.vertical_gap <= 0. || m.horizontal_overlap <= 0.))
+            .any(Measurement::needs_review))
     }
 }
 
@@ -110,6 +120,10 @@ impl Ink {
             measurements.push(Measurement {
                 reference: start + *last,
                 mark: start + i,
+                mapping: (
+                    if *last == 0 { first } else { marks[*last - 1] },
+                    marks[i - 1],
+                ),
                 above,
                 vertical_gap: if above {
                     mark.y0 - reference.y1

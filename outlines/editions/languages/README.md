@@ -191,6 +191,12 @@ an acute following a breathing. Four put a separate accent on ϊ or ϋ.
 One is ῤ. The last four accented vowels require identifying a precomposed
 base inside a longer sequence.
 
+Run `glyphry attach "$second/final" --samples "$check/extended.json"`
+to group the 19 warnings by drawing. The replay discovers the same
+seven combinations as the hand study among 29 pairs. The default draft
+clears all 19 geometric warnings in preview and preserves the 22
+existing placements. We kept the hand-selected gaps in the study.
+
 Open Stacks.html for the control and a study with [seven extra
 placements](positions-el.json). All 287 mappings retained drawings and
 metrics. Only those 19 labels changed position in the 56. All 2,000

@@ -508,6 +508,19 @@ Give the attachment positions in font units, y up from the baseline.
     glyphry attach type positions.json --review art.json > fitted.json
     glyphry sketch type --review fitted.json --samples stacks.json --proof check.png
 
+To find the combinations worth trying, use text from the project.
+
+    glyphry attach type --samples stacks.json --review art.json > inventory.json
+
+Omit --review to check the saved project. Inspect pairs for the host and
+mark actually drawn, whether the design assigns that pair a position,
+and which label numbers warrant review. Keep this report private. Save
+the draft object alone as positions.json if its extend list is nonempty.
+This suggests a 35-unit gap only for suspect, unassigned combinations.
+Adjust it by eye, then use attach with positions.json above to validate
+the proposal. Check incomplete and unchecked_marks separately. A draft
+cannot supply missing artwork or account for every shaped cluster.
+
 To extend the current set, give positions.json one or more groups.
 
     {"extend":[{"on":"ио","marks":"\u0301","gap":55},

@@ -91,6 +91,35 @@ def scan(previous, root, run):
 
     project = root / "study"
     run("unpack", previous / "Polytonic.html", project)
+    # Rediscover the seven hand-selected combinations from shaped text alone.
+    args = ["attach", project, "--samples", root / "extended.json"]
+    inventory = run(*args)
+    assert inventory["review_marks"] == full["review_marks"]
+    assert inventory["incomplete"] == full["incomplete"]
+    assert len(inventory["pairs"]) == 29
+
+    def pairs(groups):
+        return sorted(
+            (on, mark)
+            for group in groups["extend"]
+            for on in group["on"]
+            for mark in group["marks"]
+        )
+
+    approved = pairs(json.loads((HERE / "positions-el.json").read_bytes()))
+    assert len(approved) == 7
+    assert pairs(inventory["draft"]) == approved
+    recipe = root / "draft.json"
+    recipe.write_text(json.dumps(inventory["draft"]))
+    proposal = root / "draft-patch.json"
+    proposal.write_text(json.dumps(run("attach", project, recipe)))
+    staged = run(*args, "--review", proposal)
+    assert not staged["draft"]["extend"] and not staged["review_marks"]
+    assert not staged["outside_line"] and staged["incomplete"] == full["incomplete"]
+    assert all(p["seated"] for p in staged["pairs"])
+    assert run(*args) == inventory
+
+    # Go back to the hand-selected gaps for the final study.
     patch = root / "additional.json"
     patch.write_text(json.dumps(run("attach", project, HERE / "positions-el.json")))
     target = run("preview", project, patch, "--fonts", root / "preview")
