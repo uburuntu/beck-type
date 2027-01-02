@@ -325,6 +325,8 @@ jobs:
           python3 -B outlines/stave/check.py "$trial"
           python3 -B outlines/stave/strokes.py "$trial"
           python3 -B outlines/stave/clearance.py "$trial" "$trial/Review"
+      - name: Reopen Stave for a second edit and rebuild the revised family in fontmake
+        run: python3 -B outlines/stave/revision.py "$RUNNER_TEMP/stave" "$RUNNER_TEMP/stave-revision" "$RUNNER_TEMP/fontmake/bin/python"
       - name: Fit two mixed-case Selvedge masters and verify the interpolated pairs
         run: |
           trial="$RUNNER_TEMP/selvedge"

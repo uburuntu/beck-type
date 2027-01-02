@@ -153,6 +153,27 @@ horizontal positions from 10 to 32 px at the eight tested sizes. At
 current shape in the print comparison while a type designer judges the
 three headline options and tries a revision in a publication.
 
+### Keep the opened R through a spacing revision
+
+Use the moderate opening for the private publication candidate. It
+resolves the crowded join while retaining more of the Bold diagonal
+than the larger opening. Reopen that kit and change just Bold TO from
+−24 to −20. The earlier spacing trial found two tight intermediate
+settings after a three-unit move. The four-unit move clears 36 units at
+every integer setting from 400 to 700.
+
+```sh
+python3 -B outlines/stave/revision.py "$trial" "$trial/Publication" "$other"
+```
+
+Pass `--kit` with an existing moderate handoff to start from that file.
+`Stave-Review.html` carries the two editable masters, four static cuts
+and the continuous axis. The replay checks all saved outline pages,
+1,600 ordered pairs and the five font digests through the second handoff.
+A separate edit to the Bold UFO kerning file reproduces the new TO and
+all other mapped outlines, approved pairs, mark placements and tabular
+figures at seven weights with fontmake.
+
 ## What survived
 
 The SDK checks every mapped outline at 400, 475, 500, 550, 600, 625 and
