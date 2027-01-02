@@ -13,6 +13,7 @@ pub(super) enum Rule {
     AbruptTerminal,
     TerminalDistribution,
     EdgeProjection,
+    RoundedTurn,
     HiddenLayer,
     LowerBarSpread,
     DetachedFoot,

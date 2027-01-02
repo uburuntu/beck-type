@@ -13,6 +13,7 @@ pub(super) fn rows(proof: &Proof, room: u32) -> Vec<Vec<usize>> {
     for kind in [
         Rule::DetachedFoot,
         Rule::NarrowOpening,
+        Rule::RoundedTurn,
         Rule::CrowdedAccent,
         Rule::FusedAccent,
         Rule::TerminalDistribution,
@@ -106,6 +107,7 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
         Rule::NarrowOpening => "CHECK OPEN COUNTER   /   GAP IN FONT UNITS",
         Rule::TerminalDistribution => return distribution(paper, proof, first, y),
         Rule::AbruptTerminal => "CHECK FINISH   /   TURN AT JOIN",
+        Rule::RoundedTurn => "CHECK QUADRATIC JOIN   /   TURN AFTER ROUNDING",
         Rule::HiddenLayer => "CHECK MISSING DETAIL   /   COVERED SHAPE IN RED",
         _ => "CHECK STRAIGHT EDGE   /   PROJECTION IN FONT UNITS",
     };
@@ -139,7 +141,9 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
             Rule::FusedAccent => "JOINED".into(),
             Rule::DetachedFoot => "DETACHED".into(),
             Rule::NarrowOpening | Rule::CrowdedAccent => format!("{:.2} GAP", number("gap")),
-            Rule::AbruptTerminal => format!("{:.0} DEG", number("turn_degrees")),
+            Rule::AbruptTerminal | Rule::RoundedTurn => {
+                format!("{:.0} DEG", number("turn_degrees"))
+            }
             Rule::HiddenLayer => format!("{:.0}/100 VISIBLE", number("exposed_fraction") * 100.),
             _ => format!("+{:.1}", number("excess")),
         };

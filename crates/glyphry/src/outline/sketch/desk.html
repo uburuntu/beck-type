@@ -533,6 +533,7 @@
       terminal_distribution: "Inconsistent endings",
       hidden_layer: "Hidden detail",
       edge_projection: "Edge projection",
+      rounded_turn: "Turn after rounding",
       lower_bar_spread: "Uneven lower bars",
       narrow_opening: "Narrow opening",
       crowded_accent: "Crowded accent",
@@ -653,6 +654,7 @@
       if (m.peer) peers("Compare with", [m.peer]);
       $("stats").textContent = {
         abrupt_terminal: () => round(m.turn_degrees) + "° border turn",
+        rounded_turn: () => round(m.source_degrees) + "° before rounding · " + round(m.turn_degrees) + "° in the font",
         edge_projection: () => unit(m.excess) + " beyond the edge",
         hidden_layer: () =>
           round(m.exposed_fraction * 100) +

@@ -1,8 +1,9 @@
 //! Preserve the fractional implied midpoints between consecutive TrueType
 //! controls. Rounding each such midpoint separately changes the drawing.
 use super::{Page, contours};
-use kurbo::{BezPath, CubicBez, PathEl, Point, QuadSpline, Shape};
+use kurbo::{BezPath, CubicBez, ParamCurve, PathEl, PathSeg, Point, QuadSpline, Shape};
 use serde::Serialize;
+use std::collections::BTreeMap;
 use svgtypes::{PathSegment as Raw, SimplePathSegment as Segment};
 
 type Coord = [i16; 2];
@@ -17,6 +18,52 @@ pub(crate) struct Drawing {
     pub contours: Vec<Pen>,
     #[serde(skip)]
     pub paths: Vec<BezPath>,
+    #[serde(skip)]
+    pub round_turns: Vec<RoundedTurn>,
+}
+
+#[derive(Clone)]
+pub(crate) struct RoundedTurn {
+    pub at: Point,
+    pub source_degrees: f64,
+    pub turn_degrees: f64,
+}
+
+fn quadratic_joins(path: &BezPath) -> impl Iterator<Item = [Point; 3]> + '_ {
+    let mut before = path.segments().last();
+    path.segments().filter_map(move |after| {
+        let previous = before.replace(after)?;
+        let (PathSeg::Quad(a), PathSeg::Quad(b)) = (previous, after) else {
+            return None;
+        };
+        (a.end() == b.start()).then_some([a.p1, a.p2, b.p1])
+    })
+}
+
+fn turn([before, at, after]: [Point; 3]) -> Option<f64> {
+    let a = at - before;
+    let b = after - at;
+    (a.hypot() > 1e-8 && b.hypot() > 1e-8).then(|| a.cross(b).atan2(a.dot(b)).abs().to_degrees())
+}
+
+fn rounded_turns(source: &BezPath, output: &BezPath) -> Vec<RoundedTurn> {
+    // Compare matching explicit quadratic joins. The two rounded control
+    // points identify the same join even when the contour starts there.
+    // A TrueType implied midpoint that survives conversion stays smooth.
+    let smooth: BTreeMap<_, _> = quadratic_joins(source)
+        .filter_map(|pts| turn(pts).filter(|&n| n <= 0.5).map(|n| (pts.map(round), n)))
+        .collect();
+    quadratic_joins(output)
+        .filter_map(|pts| {
+            let &source_degrees = smooth.get(&pts.map(round))?;
+            let turn_degrees = turn(pts).filter(|&n| n >= 12.)?;
+            Some(RoundedTurn {
+                at: pts[1],
+                source_degrees,
+                turn_degrees,
+            })
+        })
+        .collect()
 }
 
 /// Measure in local SVG coordinates at both the raw and final ink stages.
@@ -276,6 +323,11 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
     if before != after {
         return Err("contour nesting changed after rounding".into());
     }
+    let round_turns = exact
+        .iter()
+        .zip(&paths)
+        .flat_map(|(a, b)| rounded_turns(a, b))
+        .collect();
     check_bounds(*page, width, &exact)?;
     for (i, info) in before.into_iter().enumerate() {
         if info.reverse {
@@ -298,5 +350,6 @@ pub(super) fn parse(page: &Page, width: u16, d: &str, even_odd: bool) -> Result<
         left,
         contours: pens,
         paths,
+        round_turns,
     })
 }

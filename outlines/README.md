@@ -172,6 +172,7 @@ finding indices that fit in the PNG. Read the JSON for the rest.
 | `detached_foot` | A small separate shape and a taller body rest on the same baseline. Inspect where the diagonal or stem should meet the red foot. |
 | `crowded_accent` | In a letter with a combining mark in its canonical decomposition, a detached shape above or below the body comes within 12 units of another exterior. Inspect both ends of the measured gap. |
 | `fused_accent` | A letter decomposes to two marks above. Two separately named parts became one upper contour. Inspect both in the [Selvedge trial](selvedge/#separate-the-tilde-from-the-roof). |
+| `rounded_turn` | A smooth join between quadratics gained a turn of at least 12° in the exported contours. Compare the magnified point with the source before deciding whether to adjust the controls. |
 | `narrow_opening` | A gap of at most 12 units opens into a large counter. Check the enlarged gap at the join and at the intended reading size. |
 
 The [break checks](../crates/glyphry/src/outline/sketch/joins/breaks.rs)

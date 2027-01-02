@@ -81,6 +81,85 @@ fn tight_accents_use_curve_distance_without_flagging_every_dot() {
 }
 
 #[test]
+fn trace_a_rounded_join_in_a_sheet_and_a_loose_page() {
+    let root = project();
+    let dir = root.path();
+    let svg = include_str!("../../../qa/join-controls.svg");
+    fs::write(dir.join("joins.svg"), svg).unwrap();
+    let args = [
+        "sketch",
+        "face",
+        "joins.svg",
+        "--strict",
+        "--patch",
+        "edit.json",
+        "--refresh",
+        "joins.png",
+    ];
+    let review = check(dir, &args, 1);
+    assert_eq!(review["complete"], true);
+    assert!(!dir.join("edit.json").exists());
+    assert!(dir.join("joins.png").exists());
+    let findings = review["outline_review"]["findings"].as_array().unwrap();
+    assert_eq!(findings.len(), 4);
+    for (f, c) in findings.iter().zip(["R", "Я"]) {
+        assert_eq!(f["kind"], "rounded_turn");
+        assert_eq!(f["group"], c);
+        assert_eq!(f["svg_bounds"], json!([194., 394., 206., 406.]));
+        let m = &f["measurement"];
+        assert_eq!(m["point"], json!([200., 300.]));
+        assert!(m["source_degrees"].as_f64().unwrap() < 0.001);
+        assert!((14.03..14.04).contains(&m["turn_degrees"].as_f64().unwrap()));
+    }
+    assert_eq!(findings[2]["kind"], "edge_projection");
+    assert_eq!(findings[2]["measurement"]["excess"], 6.);
+    assert_eq!(findings[3]["kind"], "narrow_opening");
+    assert!((4.86..4.88).contains(&findings[3]["measurement"]["gap"].as_f64().unwrap()));
+
+    let page = r#"<svg xmlns="http://www.w3.org/2000/svg" width="400" height="800" viewBox="0 -50 400 800">
+        <path d="M100 440 Q197 400 200 399.571428571429 Q204 399 300 440 L300 580 L100 580 Z"/></svg>"#;
+    fs::write(dir.join("loose.svg"), page).unwrap();
+    let loose = check(dir, &["propose", "face", "--add", "R", "loose.svg"], 0);
+    fs::write(dir.join("loose.json"), loose.to_string()).unwrap();
+    let audit = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "--review",
+            "loose.json",
+            "--proof",
+            "loose.html",
+            "--strict",
+        ],
+        1,
+    );
+    let loose = audit["outline_review"]["findings"].as_array().unwrap();
+    assert_eq!(loose.len(), 1);
+    for key in ["group", "kind", "svg_bounds"] {
+        assert_eq!(loose[0][key], findings[0][key]);
+    }
+    assert_eq!(
+        loose[0]["measurement"]["turn_degrees"],
+        findings[0]["measurement"]["turn_degrees"]
+    );
+    let decision = &review["lint"]["diagnostics"][0];
+    let policy = json!({"version":1,"exceptions":[{
+        "rule":"rounded_turn","group":"R","fingerprint":decision["fingerprint"],
+        "reason":"Keep this ridge for the synthetic control"
+    }]});
+    fs::write(dir.join("face/lint.json"), policy.to_string()).unwrap();
+    fs::write(dir.join("joins.svg"), svg.replace("M120 390", "M119 390")).unwrap();
+    let retained = check(dir, &args, 1);
+    assert_eq!(retained["lint"]["accepted"], 1);
+    let repaired = svg.replacen("Q197 400 200 399.571428571429", "Q196 400 200 399.5", 1);
+    fs::write(dir.join("joins.svg"), repaired).unwrap();
+    let retired = check(dir, &args, 1);
+    assert_eq!(retired["lint"]["unused_exceptions"], json!([0]));
+    assert_eq!(retired["outline_review"]["findings"][0]["group"], "Я");
+}
+
+#[test]
 fn strict_review_catches_a_severed_leg_and_an_almost_closed_counter() {
     let root = project();
     let dir = root.path();

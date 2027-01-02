@@ -125,6 +125,20 @@ fn turn(path: &BezPath, d: &Drawing) -> f64 {
     worst
 }
 
+fn exported_turns(group: &str, drawing: &Drawing, out: &mut Vec<Finding>) {
+    for turn in &drawing.round_turns {
+        let p = turn.at;
+        let r = Rect::new(p.x - 6., p.y - 6., p.x + 6., p.y + 6.);
+        out.push(Finding::new(
+            group,
+            Rule::RoundedTurn,
+            r,
+            json!({"point":[p.x,p.y],"source_degrees":turn.source_degrees,"turn_degrees":turn.turn_degrees}),
+            "Inspect the tangent in the exported outline. Review this join at reading size before adjusting its control points",
+        ));
+    }
+}
+
 struct Instance {
     group: String,
     part: String,
@@ -288,6 +302,7 @@ pub(super) fn inspect(
         let d = &master;
         seen.extend(group.chars());
         edges::check(&group, d, &mut audit.findings);
+        exported_turns(&group, d, &mut audit.findings);
         breaks::check(&group, d, cap, &mut audit, &mut scan);
         audit.truncated |= panel.truncated;
         let segments = d.paths.iter().map(|p| p.elements().len()).sum::<usize>();
@@ -358,6 +373,7 @@ pub(super) fn inspect(
     for (&c, d) in art {
         if !seen.contains(&c) {
             edges::check(&c.to_string(), d, &mut audit.findings);
+            exported_turns(&c.to_string(), d, &mut audit.findings);
             breaks::check(&c.to_string(), d, cap, &mut audit, &mut scan);
         }
     }

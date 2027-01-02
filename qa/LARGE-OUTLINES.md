@@ -191,6 +191,36 @@ size and rebuild time on identical inputs. Preserve intended corners,
 counters and topology. Keep the original strokes editable and show any
 change to accepted ink for review. A quieter scan alone proves little.
 
+### Three joins through the CLI
+
+The [synthetic sheet](join-controls.svg) puts a 6-unit bar projection on
+D and leaves the end of a single 9 stroke just short of its own stem.
+The first can be measured from the two painted parts. After stroke
+expansion the 9 has a roughly 5-unit opening into its counter. Strict
+sketch shows a 6-unit projection and a 4.87-unit gap in the candidate.
+
+R and Я develop the 14.04° turn when their smooth quadratic joins are
+rounded. One join is at the contour closure. The same turn occurs on a
+loose page and in the TrueType file reopened with FontTools. The new
+`rounded_turn` check compares adjacent quadratics at the same point and
+controls before and after rounding. It reports the coordinates and both
+angles in the private proof. The deliberate turn in ß, the implied
+midpoint in S and the short serifs on I stay clear. Fresh Crema and
+Lintel sketches had no rounding findings. The [CLI test](../crates/glyphry-cli/tests/sketch.rs)
+exercises a blocked proposal and a review decision retained through an
+unrelated edit.
+
+In a trial using the same sheet, two source edits restored a 0° tangent.
+An explicit join at (200, 300) with controls at (196, 300) and (204, 300)
+kept seven points in R and the total font at 1,724 bytes. Retaining the
+implied midpoint at (200, 300.5) kept six points and saved four bytes.
+Against the original unrounded quadratics, maximum sampled point travel
+at matching curve parameters was 0.429 units for the rounded control,
+0.636 for the explicit repair and 0.500 for the implied repair. Proposal
+and preview took 0.24–0.35 s in these single runs. A designer can compare
+either repair before changing the source. Curve fitting and rounding of
+other command types still need independent controls.
+
 ## Change an accepted draft
 
 Try an intentional advance change on a shared Latin and Cyrillic group.

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+ <g data-char="R" data-width="400"><path d="M100 440 Q197 400 200 399.571428571429 Q204 399 300 440 L300 580 L100 580 Z"/></g>
+ <g data-char="Я" data-width="400"><path d="M200 399.571428571429 Q204 399 300 440 L300 580 L100 580 L100 440 Q197 400 200 399.571428571429 Z"/></g>
+ <g data-char="ß" data-width="400"><path d="M100 440 Q197 400 200 400 Q204 399 300 440 L300 580 L100 580 Z"/></g>
+ <g data-char="S" data-width="400"><path d="M100 440 Q196 400 200 399.5 Q204 399 300 440 L300 580 L100 580 Z"/></g>
+ <g data-char="D" data-width="400"><path d="M90 400 H215 Q270 400 270 490 V550 Q270 630 215 630 H90 Z"/><rect x="128" y="394" width="42" height="38"/></g>
+ <g data-char="9" data-width="400"><path fill="none" stroke="black" stroke-width="38" stroke-linecap="butt" stroke-linejoin="round" d="M220 650 Q285 600 285 545 L285 440 Q285 375 220 365 Q130 355 116 430 Q100 517 185 530 L261 530"/></g>
+ <g data-char="I" data-width="400"><path d="M120 390H213V405H177V620H213V639H120V620H156V405H120Z"/></g>
+</svg>
