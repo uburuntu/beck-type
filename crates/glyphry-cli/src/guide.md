@@ -1003,6 +1003,16 @@ candidate for relation, gap and any concern. The left and right points
 use the first origin, positive y up. For overlap they indicate shared ink.
 Distant overhangs appear if they make contact in either version.
 
+With a patch, concern_changes counts occurrences introduced, worsened,
+remaining and resolved. Check each pair's change. A narrowing short gap,
+a widening gap in an intentional join, or a change from short gap to
+touch or overlap counts as worse. So does contact becoming overlap.
+Remaining includes improvements that still miss the goal and uncertain
+changes in contact. Compare current and candidate to see the details.
+The SVG prioritizes new or worse concerns over inherited ones. With
+additions the comparison already includes their unadjusted drawings.
+Always check total concerns and score movement as well.
+
 Review concerns and protected_scores_moved for the candidate, or the
 current project if no patch was supplied. Counts are advisory and leave
 the command successful. Add --proof NEW.svg to see one detail per label,

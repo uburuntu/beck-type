@@ -230,6 +230,7 @@ fn curved_gap_and_intentional_overlaps_survive_a_second_review() {
     let labels = read(&root, "labels.json").unwrap();
     let report = clearance(&dir, &labels, None).unwrap();
     assert_eq!(report.concerns, 1);
+    assert!(report.concern_changes.is_none());
     assert_eq!(report.lines[0].pairs[0].current.concern, Some(Overlap));
     for (n, gap, problem) in [(-142, 2.847, Some(TooClose)), (-89, 46.085, None)] {
         let patch = proposal(&dir, json!({"TO":n}).to_string().as_bytes());
@@ -250,6 +251,17 @@ fn curved_gap_and_intentional_overlaps_survive_a_second_review() {
     let patch = proposal(&dir, br#"{"TO":-89,"OO":null}"#);
     let r = clearance(&dir, &labels, Some(&patch)).unwrap();
     assert_eq!(r.concerns, 1);
+    // A scalar issue count alone hides the regression.
+    let totals = r.concern_changes.unwrap();
+    assert_eq!((totals.introduced, totals.resolved), (1, 1));
+    assert_eq!(
+        r.lines[0].pairs[0].change,
+        Some(clearance::Change::Resolved)
+    );
+    assert_eq!(
+        r.lines[0].pairs[1].change,
+        Some(clearance::Change::Introduced)
+    );
     assert_eq!(
         r.lines[0].pairs[1].candidate.unwrap().concern,
         Some(OpenedJoin)

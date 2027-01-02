@@ -253,6 +253,8 @@ jobs:
         run: python3 -B outlines/editions/replay.py "$RUNNER_TEMP/editions"
       - name: Review every join and reopen an exception after a changed drawing
         run: python3 -B outlines/editions/review.py "$RUNNER_TEMP/editions"
+      - name: Check Crema downstrokes against a longer turn that crowded 18 pairs
+        run: python3 -B outlines/editions/turn.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/turn"
       - name: Verify an intended change and catch independent regressions together
         run: python3 -B outlines/editions/regression.py "$RUNNER_TEMP/editions/Lintel"
       - name: Report the intended Lintel revision without posting samples

@@ -1,6 +1,6 @@
 //! A portable comparison. The text and the close-up refer to exactly the
 //! same path definitions. A common scale keeps both versions comparable.
-use super::{Concern, Line, Pair, Reader, Reading, Relation, Review};
+use super::{Change, Concern, Line, Pair, Reader, Reading, Relation, Review};
 use kurbo::{Rect, Shape, Vec2};
 use std::fmt::Write;
 
@@ -113,7 +113,13 @@ impl Run<'_> {
             "No adjacent ink".into()
         };
         let guard = if !line.guard {
-            ""
+            match focus.and_then(|p| p.change).filter(|_| self.id == 'b') {
+                Some(Change::Introduced) => "New",
+                Some(Change::Worsened) => "Worse",
+                Some(Change::Resolved) => "Resolved",
+                Some(Change::Remaining) => "Still open",
+                None => "",
+            }
         } else if self.id == 'b' && line.score_moved {
             "Score moved"
         } else {
@@ -153,15 +159,28 @@ fn describe(pair: &Pair, r: Reading, minimum: u16) -> String {
     format!("{key}  ·  {detail}")
 }
 
-// Prefer a current concern in the proposed version, then a resolved one.
-// Otherwise prioritize the changed letter or adjustment, then tight fits.
+// Review regressions before inherited issues, then fixes. Use the same
+// order to choose the pair within a line and the twelve lines in a proof.
+fn priority(p: &Pair) -> u8 {
+    let active = p.candidate.unwrap_or(p.current);
+    let offset = if matches!(p.change, Some(Change::Introduced | Change::Worsened)) {
+        0
+    } else {
+        2
+    };
+    match active.concern {
+        Some(Concern::Overlap | Concern::Touch | Concern::Uncertain) => offset,
+        Some(_) => offset + 1,
+        None if p.change == Some(Change::Resolved) => 4,
+        None => 5,
+    }
+}
+
 fn focus<'a>(review: &Review, line: &'a Line) -> Option<&'a Pair> {
     let rank = |p: &Pair| {
         let r = p.candidate.unwrap_or(p.current);
-        if r.concern.is_some() {
-            0
-        } else if p.current.concern.is_some() {
-            1
+        if p.change.is_some() || r.concern.is_some() {
+            priority(p)
         } else if r.origin_delta != p.current.origin_delta
             || review.after.as_ref().is_some_and(|(after, _)| {
                 p.pair
@@ -169,11 +188,11 @@ fn focus<'a>(review: &Review, line: &'a Line) -> Option<&'a Pair> {
                     .any(|c| after.ink[&c].paths != review.before.ink[&c].paths)
             })
         {
-            2
+            5
         } else if p.join {
-            4
+            7
         } else {
-            3
+            6
         }
     };
     line.pairs.iter().min_by(|a, b| {
@@ -199,16 +218,11 @@ pub(super) fn render(review: &Review) -> String {
                 .iter()
                 .map(|pair| {
                     let active = pair.candidate.unwrap_or(pair.current);
-                    let rank = match active.concern {
-                        Some(Concern::Overlap | Concern::Touch | Concern::Uncertain) => 1,
-                        Some(_) => 2,
-                        None if pair.current.concern.is_some() => 3,
-                        None => 4,
-                    };
+                    let rank = priority(pair) + 1;
                     (rank, (active.gap * 1000.).round() as u64)
                 })
                 .min()
-                .unwrap_or((5, 0))
+                .unwrap_or((7, 0))
         });
         if long {
             // A repeated problem in a common pair should not hide the rest.
@@ -262,6 +276,14 @@ pub(super) fn render(review: &Review) -> String {
         define('b', after);
     }
     let mut summary = format!("{} to review", report.concerns);
+    if let Some(changes) = &report.concern_changes {
+        write!(
+            summary,
+            " · {} new · {} worse · {} resolved",
+            changes.introduced, changes.worsened, changes.resolved
+        )
+        .unwrap();
+    }
     if report.lines.iter().any(|l| l.guard) {
         let n = report.protected_scores_moved;
         let scores = if n == 1 { "score" } else { "scores" };

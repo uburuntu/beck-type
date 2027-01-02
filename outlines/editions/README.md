@@ -190,3 +190,37 @@ Freeze the method and the three proposals. Next try the same 100 new [English](m
 Both methods removed all 99 gaps over 150 in the new copy. The hand controls are sparse. Many ordinary pairs therefore reward a method that leaves the initial fit untouched. Neither this measure nor the cutoffs establish a reader preference. Use the music-en.html and music-ru.html sheets for a separate reading trial with fresh readers.
 
 Twenty gaps below 44 units remain across the new settings. For the complete alphabets, the separate opening pass still needs to widen 57 pairs in Crema and 309 in Lintel. Applying those proposals in preview clears both full scans. Shoal starts clear. These extra corrections are excluded from the comparison.
+
+## Finish the stroke on both sides
+
+The owner saw little tails glued to unrelated letters. A fresh designer
+agent received only the original Crema handoff and the installed tool
+and skill from 17f36d3. The first useful visual proof took 46 seconds.
+The designer reviewed eleven corners and one inconsistent distribution,
+then reopened a private study after 5 min 28 s. The [replay](turn.py)
+preserves the original and reproduces two of the proposed endings.
+
+The designer kept a slight turn where a second downstroke closes a
+deep lower bowl or cup. Both edges of that stroke turn before the lift
+in Latin a, d and u and Cyrillic а. Eight other letters return to plain
+ends. The gesture is about one pixel beyond the plain stem at 22 px.
+The unrelated notch in ж stays. This is one interpretation of the brief.
+The original edition has not changed.
+
+```sh
+python3 -B outlines/editions/turn.py "$editions" "$turn"
+```
+
+Both versions cleared strict outline review. The longer taper left
+34.13 units in uX and 34.55 in uA. Open Taper-gaps.svg to see them
+first. Of 15,337 ordered pairs at a 45-unit minimum, 84 had a concern
+before the edit. Both proposals removed ten. The taper introduced 18
+and the shorter turn introduced none. The 74 remaining concerns in
+Turn-gaps.svg all existed before the change.
+
+Open Labels.html to see 140 further labels using 20 phrases and seven
+quantities. All placements survived the short turn. Exactly 12 drawings
+changed. All 1,192 kerning settings stayed intact. The smallest right
+bearing increased from 7 to 16 units. The designer preferred the
+shorter turn after comparing it with a plain ending. A clean outline
+check alone could not pick the preferred design.

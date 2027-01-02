@@ -54,8 +54,63 @@ impl Reading {
     }
 }
 
+/// Change in a pair occurrence relative to the actual comparison font.
+/// No severity is inferred between uncertain and known contact.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum Change {
+    Introduced,
+    Worsened,
+    Remaining,
+    Resolved,
+}
+
+#[derive(Debug, Default, Serialize)]
+pub struct Changes {
+    pub introduced: usize,
+    pub worsened: usize,
+    /// Includes improvements still short of the requested minimum.
+    pub remaining: usize,
+    pub resolved: usize,
+}
+
+impl Changes {
+    fn record(&mut self, old: Reading, new: Reading) -> Option<Change> {
+        use Concern::*;
+        match (old.concern, new.concern) {
+            (None, None) => None,
+            (None, Some(_)) => {
+                self.introduced += 1;
+                Some(Change::Introduced)
+            }
+            (Some(_), None) => {
+                self.resolved += 1;
+                Some(Change::Resolved)
+            }
+            (Some(a), Some(b)) => {
+                let worse = match (a, b) {
+                    (TooClose, Touch | Overlap) | (Touch, Overlap) => true,
+                    // A closed gap and an opened join need opposite corrections.
+                    (TooClose, TooClose) => old.gap - new.gap > 1e-5,
+                    (OpenedJoin, OpenedJoin) => new.gap - old.gap > 1e-5,
+                    _ => false,
+                };
+                if worse {
+                    self.worsened += 1;
+                    Some(Change::Worsened)
+                } else {
+                    self.remaining += 1;
+                    Some(Change::Remaining)
+                }
+            }
+        }
+    }
+}
+
 #[derive(Debug, Serialize)]
 pub struct Pair {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub change: Option<Change>,
     pub pair: String,
     /// Zero-based character positions. A distant overhang can hit a
     /// non-neighbor. That case also appears when one revision clears it.
@@ -91,6 +146,8 @@ pub struct Report {
     pub candidate_sha256: Option<String>,
     pub units_per_em: u16,
     pub concerns: usize,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub concern_changes: Option<Changes>,
     pub protected_scores_moved: usize,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub coverage: Option<Coverage>,
@@ -290,6 +347,7 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
     };
     let mut lines = Vec::new();
     let mut concerns = 0;
+    let mut concern_changes = patch.map(|_| Changes::default());
     let mut protected_scores_moved = 0;
     for (index, label) in layout.labels.iter().enumerate() {
         let chars: Vec<_> = label.text.chars().collect();
@@ -336,7 +394,11 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
                     continue;
                 }
                 concerns += usize::from(active.concern.is_some());
+                let change = concern_changes
+                    .as_mut()
+                    .and_then(|totals| totals.record(current, active));
                 pairs.push(Pair {
+                    change,
                     pair,
                     at: [i, j],
                     join,
@@ -362,6 +424,7 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
         candidate_sha256: after.as_ref().map(|(digest, _, _)| digest.clone()),
         units_per_em: 1000,
         concerns,
+        concern_changes,
         protected_scores_moved,
         coverage,
         lines,
@@ -373,4 +436,61 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
         before,
         after: after.map(|(_, reader, origins)| (reader, origins)),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn distinguish_narrowing_gaps_from_widening_joins() {
+        use Change::*;
+        use Concern::*;
+        let mut totals = Changes::default();
+        let reading = |relation, gap, join| {
+            Reading {
+                origin_delta: 0,
+                relation,
+                gap,
+                left: [0., 0.],
+                right: [0., 0.],
+                concern: None,
+            }
+            .assess(45, join)
+        };
+        let gap = |n| reading(Relation::Separate, n, false);
+        let join = |n| reading(Relation::Separate, n, true);
+        let touch = reading(Relation::Touch, 0., false);
+        let overlap = reading(Relation::Overlap, 0., false);
+        let uncertain = reading(Relation::Uncertain, 0., false);
+        assert_eq!(totals.record(gap(80.), gap(50.)), None);
+        assert_eq!(totals.record(gap(80.), gap(35.)), Some(Introduced));
+        for (a, b) in [
+            (gap(40.), gap(35.)),
+            (join(35.), join(40.)),
+            (gap(10.), touch),
+            (touch, overlap),
+        ] {
+            assert_eq!(totals.record(a, b), Some(Worsened));
+            assert_eq!(totals.record(b, a), Some(Remaining));
+        }
+        assert_eq!(totals.record(uncertain, touch), Some(Remaining));
+        assert_eq!(totals.record(uncertain, uncertain), Some(Remaining));
+        assert_eq!(totals.record(gap(40.), gap(40. - 1e-7)), Some(Remaining));
+        assert_eq!(totals.record(uncertain, gap(45.)), Some(Resolved));
+        assert_eq!(
+            totals.record(join(1.), reading(Relation::Touch, 0., true)),
+            Some(Resolved)
+        );
+        assert_eq!(
+            (
+                totals.introduced,
+                totals.worsened,
+                totals.remaining,
+                totals.resolved
+            ),
+            (1, 4, 7, 2)
+        );
+        assert!(matches!(gap(1.).concern, Some(TooClose)));
+    }
 }
