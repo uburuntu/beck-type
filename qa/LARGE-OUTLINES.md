@@ -360,7 +360,9 @@ The [combined replay](combined_handoff.py) now carries the accepted
 520-unit advance into a changed corner when the local page changed only
 its advance. An unchanged panel uses its accepted local drawing. The
 incomplete proof leaves out B and lists a conflicting local panel if it
-cannot safely combine both edits. At 50 px in Chromium, the two A labels
+cannot safely combine both edits. A second control changes the sheet's
+zero against the accepted custom zero. It leaves both B and 0 out of
+the repertoire and the embedded font. At 50 px in Chromium, the two A labels
 wrap in the 108 px box and the zero label fits. The trial uses the
 embedded font. Repairing B and reopening the approved kit preserves
 the zero and reaches A, А and M in a single shared edit.

@@ -89,17 +89,14 @@ pub(super) fn render(
     }
     let styles = 1 + u32::from(plain.is_some() || before.is_some() || repeat);
     let line_height = sizes.iter().map(|px| rows(*px) * styles).sum::<u32>() + 20;
-    let mut chars: Vec<_> = panels
-        .iter()
-        .flat_map(|p| p.group.chars().map(|c| (c, p.page.is_ok())))
-        .collect();
-    let listed: std::collections::BTreeSet<_> = chars.iter().map(|(c, _)| *c).collect();
+    let mut chars: Vec<_> = panels.iter().flat_map(|p| p.group.chars()).collect();
+    let listed: std::collections::BTreeSet<_> = chars.iter().copied().collect();
     chars.extend(
         proof
             .art
             .keys()
             .filter(|&&c| !c.is_whitespace() && !listed.contains(&c))
-            .map(|&c| (c, true)),
+            .copied(),
     );
     let grid_height = TILE * (chars.len() as u32).div_ceil(COLUMNS);
     let reviewing = !matches!(report["status"].as_str(), Some("unchanged" | "spacing"));
@@ -365,9 +362,11 @@ pub(super) fn render(
     }
     y += 42;
     let scale = (64.0f32 / 1000.).min(62. / depth);
-    for (i, (c, ok)) in chars.into_iter().enumerate() {
+    for (i, c) in chars.into_iter().enumerate() {
         let x = MARGIN + i as u32 % COLUMNS * TILE;
         let top = y + i as u32 / COLUMNS * TILE;
+        let drawing = proof.art.get(&c);
+        let ok = drawing.is_some();
         paper.block(
             x,
             top,
@@ -382,8 +381,7 @@ pub(super) fn render(
             1,
             if ok { NOTE } else { RED },
         );
-        if ok {
-            let d = &proof.art[&c];
+        if let Some(d) = drawing {
             let s = scale.min((TILE - 10) as f32 / f32::from(d.width));
             let left = x as f32 + (TILE as f32 - f32::from(d.width) * s) * 0.5;
             let baseline = top as f32 + 54. + (ascent - depth / 2.) * s;

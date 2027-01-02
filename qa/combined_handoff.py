@@ -129,6 +129,15 @@ def trial(root):
     assert [s["advance"] for s in broken["samples"]["lines"][:3]] == [2196, 2196, 2140]
     raw = embedded(root / "broken.html")
     browser(root / "broken.html")
+    # This zero paints successfully but conflicts with the hand-edited
+    # page. The repertoire grid must omit it as well as the broken B.
+    assert bad.count("Q417 135 417 390") == 1
+    (root / "conflicting.svg").write_text(bad.replace("Q417 135 417 390", "Q415 135 417 390"))
+    conflict = run(root, "sketch", "recipient", "conflicting.svg", *flags,
+                   "--proof", "conflicting.html", "--patch", "conflicting.json", status=1)
+    assert conflict["omitted"] == ["B", "0"] and not (root / "conflicting.json").exists()
+    assert any(issue["stage"] == "local" and issue["group"] == "0" for issue in conflict["issues"])
+    assert "0" not in embedded(root / "conflicting.html")["coverage"]
     report = run(root, "sketch", "recipient", "next.svg", *flags, "--proof", "trial.html", "--patch", "edit.json", "--kern", "first-fit.json")
     assert snapshot(root / "recipient") == accepted
     built = run(root, "apply", "recipient", "edit.json")
