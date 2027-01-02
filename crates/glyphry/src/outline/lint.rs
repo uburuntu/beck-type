@@ -17,6 +17,7 @@ pub(super) enum Rule {
     LowerBarSpread,
     DetachedFoot,
     NarrowOpening,
+    CrowdedAccent,
 }
 
 #[derive(Deserialize)]

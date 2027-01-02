@@ -535,6 +535,7 @@
       edge_projection: "Edge projection",
       lower_bar_spread: "Uneven lower bars",
       narrow_opening: "Narrow opening",
+      crowded_accent: "Crowded accent",
       detached_foot: "Detached foot",
     };
     let current = 0,
@@ -660,6 +661,7 @@
           m.peer,
         terminal_distribution: () => m.with.length + " with · " + m.without.length + " without",
         narrow_opening: () => unit(m.gap) + " apart",
+        crowded_accent: () => unit(m.gap) + " apart",
         detached_foot: () => unit(m.piece_width) + " wide",
       }[item.rule]();
     }

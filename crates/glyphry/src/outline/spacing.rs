@@ -258,3 +258,16 @@ pub(super) fn detached(left: &super::Drawing, right: &super::Drawing, offset: ku
     distance::measure(&left.paths, &right.paths, offset)
         .is_some_and(|(r, _)| r == Relation::Separate)
 }
+
+/// Reuse pair clearance on two disjoint contour boundaries in one glyph.
+pub(super) fn contour_gap(
+    left: &kurbo::BezPath,
+    right: &kurbo::BezPath,
+) -> Option<(f64, kurbo::Point, kurbo::Point)> {
+    let (_, gap) = distance::measure(
+        std::slice::from_ref(left),
+        std::slice::from_ref(right),
+        kurbo::Vec2::ZERO,
+    )?;
+    Some((gap.distance, gap.left, gap.right))
+}

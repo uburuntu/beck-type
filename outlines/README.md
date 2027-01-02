@@ -105,6 +105,7 @@ finding indices that fit in the PNG. Read the JSON for the rest.
 | `hidden_layer` | Under 10% of a shared shape’s sampled edge survives where at least half is visible in another group. Red marks the source shape over the result. |
 | `edge_projection` | A straight edge leaves its line by 1–24 units toward the outside and returns within 100 units. Look for a protruding cap or bowl. |
 | `detached_foot` | A small separate shape and a taller body rest on the same baseline. Inspect where the diagonal or stem should meet the red foot. |
+| `crowded_accent` | In a letter with a combining mark in its canonical decomposition, a detached shape above or below the body comes within 12 units of another exterior. Inspect both ends of the measured gap. |
 | `narrow_opening` | A gap of at most 12 units opens into a large counter. Check the enlarged gap at the join and at the intended reading size. |
 
 The [break checks](../crates/glyphry/src/outline/sketch/joins/breaks.rs)

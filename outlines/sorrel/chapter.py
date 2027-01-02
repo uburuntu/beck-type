@@ -39,6 +39,22 @@ def replay(base, root):
             root / f"{name}.json",
             run("propose", project, "--sheet", page, "--from", old, "--kern", pairs),
         )
+        audit = run(
+            "sketch",
+            project,
+            "--review",
+            proposal,
+            "--strict",
+            "--proof",
+            root / f"{name}-review.html",
+            status=int(early),
+        )
+        findings = audit["outline_review"]["findings"]
+        assert all(item["kind"] == "crowded_accent" for item in findings)
+        observed = {
+            item["group"]: round(item["measurement"]["gap"], 2) for item in findings
+        }
+        assert observed == ({"Ẵ": 4.17, "Ắ": 8.43, "Ằ": 9.36} if early else {})
         target = root / name
         preview = run("preview", project, proposal, "--fonts", target)
         font = target / "Sorrel.ttf"

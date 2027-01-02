@@ -37,6 +37,50 @@ fn sheet(body: &str) -> String {
 }
 
 #[test]
+fn tight_accents_use_curve_distance_without_flagging_every_dot() {
+    let root = project();
+    let dir = root.path();
+    let mut body = String::new();
+    for (c, y) in [('Á', 128), ('É', 127), ('i', 135), ('!', 135)] {
+        body.push_str(&format!(
+            r#"<g data-chars="{c}" data-width="500">
+            <rect x="90" y="180" width="300" height="490"/>
+            <circle cx="240" cy="{y}" r="40"/></g>"#
+        ));
+    }
+    body.push_str(
+        r#"<g data-chars="Ạ" data-width="500">
+        <rect x="90" y="100" width="300" height="410"/>
+        <circle cx="235" cy="560" r="40"/></g>
+        <g data-chars="Ẵ" data-width="500">
+        <rect x="90" y="220" width="300" height="450"/>
+        <circle cx="180" cy="100" r="40"/><circle cx="266" cy="100" r="40"/></g>"#,
+    );
+    fs::write(dir.join("art.svg"), sheet(&body)).unwrap();
+    let check_sheet = |name: &str, status| {
+        check(
+            dir,
+            &["sketch", "face", "art.svg", "--proof", name, "--strict"],
+            status,
+        )
+    };
+    let report = check_sheet("tight.html", 1);
+    let rows = report["outline_review"]["findings"].as_array().unwrap();
+    assert_eq!(rows.len(), 3);
+    for (c, expected) in [("Á", 12.), ("Ạ", 10.), ("Ẵ", 6.)] {
+        let item = rows.iter().find(|r| r["group"] == c).unwrap();
+        assert_eq!(item["kind"], "crowded_accent");
+        assert!((item["measurement"]["gap"].as_f64().unwrap() - expected).abs() < 1e-5);
+    }
+    let after = body
+        .replace("cy=\"128\"", "cy=\"120\"")
+        .replace("cy=\"560\"", "cy=\"580\"")
+        .replace("cx=\"266\"", "cx=\"286\"");
+    fs::write(dir.join("art.svg"), sheet(&after)).unwrap();
+    assert_eq!(check_sheet("clean.png", 0)["lint"]["warnings"], 0);
+}
+
+#[test]
 fn strict_review_catches_a_severed_leg_and_an_almost_closed_counter() {
     let root = project();
     let dir = root.path();

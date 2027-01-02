@@ -437,8 +437,17 @@ and final additions. Use the directory from the original Sorrel replay.
 python3 -B outlines/sorrel/chapter.py "$trial" "$chapter"
 ```
 
-Open First.png and Revised.png. The first strict proof passed. FreeType
-nevertheless placed ink beyond a [tight line crop](../../qa/TYPE-DESIGN.md#check-a-tight-line-crop).
+Open First-review.html and Revised-review.html. The creator's first
+strict proof passed on db64351. The new `crowded_accent` rule measures
+gaps of 4.17, 8.43 and 9.36 units inside Ẵ, Ắ and Ằ. These are rounded
+quadratic outlines. The creator independently estimated 4.26, 8.44 and
+9.36 by sampling curves. Strict review now holds the first proposal and
+passes the revision. Ten comparison builds raised no new warnings.
+They covered Crema before and after its language extension, Lintel,
+Cotyl, Sorrel before the extension and after the spelling repair,
+Shoal, both Selvedge masters and Puffin Pocket.
+
+Open First.png and Revised.png to compare actual pixels. FreeType placed ink beyond a [tight line crop](../../qa/TYPE-DESIGN.md#check-a-tight-line-crop).
 We told the creator about the 17 px risk and withheld the actual
 1,000 labels. The revision moved capital tones to the side, reshaped
 the breve and made room below ỵ. Here are the affected label counts.

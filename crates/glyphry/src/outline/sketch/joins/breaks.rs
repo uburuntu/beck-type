@@ -1,5 +1,4 @@
-//! Two failure modes from the first Selvedge drawings. The font can be
-//! valid in both cases. Test the composed, rounded ink in font coordinates.
+//! Failure modes from Selvedge and Sorrel. Test the composed, rounded ink in font coordinates.
 use super::{Drawing, Finding, Rule, json};
 use kurbo::{BezPath, Line, ParamCurve, ParamCurveArea, ParamCurveNearest, Rect, Shape};
 
@@ -113,6 +112,74 @@ fn mouth(
     Ok(issue)
 }
 
+/// A composed letter may have two nearby marks inside the same glyph.
+/// Compare separate exterior contours, never opposite sides of a counter.
+fn accent(
+    group: &str,
+    parts: &[&BezPath],
+    cap: f64,
+    budget: &mut usize,
+) -> Result<Option<Finding>, ()> {
+    use unicode_normalization::{UnicodeNormalization, char::canonical_combining_class};
+    const LIMIT: f64 = 12.;
+    if parts.len() < 2 {
+        return Ok(None);
+    }
+    let mut sides = [false; 2];
+    for c in group.nfd() {
+        match canonical_combining_class(c) {
+            220 => sides[0] = true,
+            230 => sides[1] = true,
+            _ => {}
+        }
+    }
+    if !sides.contains(&true) {
+        return Ok(None);
+    }
+    let bounds: Vec<_> = parts.iter().map(|p| p.bounding_box()).collect();
+    let body = bounds
+        .iter()
+        .max_by(|a, b| a.height().total_cmp(&b.height()))
+        .unwrap();
+    let small_mark = |r: Rect| {
+        r.height() < body.height() * 0.55
+            && r.height() < cap * 0.5
+            && ((sides[1] && r.y0 >= body.y1 - cap * 0.03)
+                || (sides[0] && r.y1 <= body.y0 + cap * 0.03))
+    };
+    let mut closest = LIMIT;
+    let mut issue = None;
+    for (i, &left) in parts.iter().enumerate() {
+        for (j, &right) in parts[..i].iter().enumerate() {
+            if !(small_mark(bounds[i]) || small_mark(bounds[j]))
+                || bounds[i]
+                    .inflate(LIMIT + 0.01, LIMIT + 0.01)
+                    .intersect(bounds[j])
+                    .area()
+                    <= 0.
+            {
+                continue;
+            }
+            let work = left.elements().len().saturating_mul(right.elements().len());
+            *budget = budget.checked_sub(work).ok_or(())?;
+            let (gap, a, b) = crate::outline::spacing::contour_gap(left, right).ok_or(())?;
+            if gap <= 0. || gap > closest {
+                continue;
+            }
+            closest = gap;
+            let span = (gap * 5.).max(32.);
+            issue = Some(Finding::new(
+                group,
+                Rule::CrowdedAccent,
+                Rect::from_center_size(a.midpoint(b), (span, span)),
+                json!({"gap":gap,"from":[a.x,a.y],"to":[b.x,b.y]}),
+                "A detached accent nearly touches another contour. Check the letter at reading size and try shifting the mark or shortening its neighbour",
+            ));
+        }
+    }
+    Ok(issue)
+}
+
 pub(super) fn check(
     group: &str,
     d: &Drawing,
@@ -126,6 +193,10 @@ pub(super) fn check(
     // geometry::parse has already normalized TrueType outer windings.
     let parts: Vec<_> = d.paths.iter().filter(|p| p.area() < 0.).collect();
     audit.findings.extend(foot(group, &parts, cap.into()));
+    match accent(group, &parts, cap.into(), budget) {
+        Ok(issue) => audit.findings.extend(issue),
+        Err(()) => audit.truncated = true,
+    }
     for part in parts {
         match mouth(group, d, part, cap.into(), budget) {
             Ok(issue) => audit.findings.extend(issue),

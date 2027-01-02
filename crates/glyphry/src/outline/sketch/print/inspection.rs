@@ -13,6 +13,7 @@ pub(super) fn rows(proof: &Proof, room: u32) -> Vec<Vec<usize>> {
     for kind in [
         Rule::DetachedFoot,
         Rule::NarrowOpening,
+        Rule::CrowdedAccent,
         Rule::TerminalDistribution,
         Rule::HiddenLayer,
         Rule::AbruptTerminal,
@@ -99,6 +100,7 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
     let first = &proof.audit.findings[row[0]];
     let title = match first.kind {
         Rule::DetachedFoot => "CHECK DETACHED FOOT   /   SEPARATE PIECE IN RED",
+        Rule::CrowdedAccent => "CHECK ACCENT   /   GAP IN FONT UNITS",
         Rule::NarrowOpening => "CHECK OPEN COUNTER   /   GAP IN FONT UNITS",
         Rule::TerminalDistribution => return distribution(paper, proof, first, y),
         Rule::AbruptTerminal => "CHECK FINISH   /   TURN AT JOIN",
@@ -133,7 +135,7 @@ pub(super) fn draw(paper: &mut Paper, proof: &Proof, row: &[usize], y: u32) {
         let number = |k: &str| f.measurement[k].as_f64().unwrap();
         let label = match f.kind {
             Rule::DetachedFoot => "DETACHED".into(),
-            Rule::NarrowOpening => format!("{:.2} GAP", number("gap")),
+            Rule::NarrowOpening | Rule::CrowdedAccent => format!("{:.2} GAP", number("gap")),
             Rule::AbruptTerminal => format!("{:.0} DEG", number("turn_degrees")),
             Rule::HiddenLayer => format!("{:.0}/100 VISIBLE", number("exposed_fraction") * 100.),
             _ => format!("+{:.1}", number("excess")),
