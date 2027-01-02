@@ -1030,6 +1030,22 @@ follow the [Seed Library handoff](../arcade/seed/night/). See
 
 ## Revise more than one page
 
+To change only the advance of a mapped drawing, use `glyphry redraw`
+with one member of the group. In a copy of its SVG, set the `width` and
+the width in `viewBox` to the new advance while keeping the path at its
+original origin. Name the whole group in the proposal.
+
+```sh
+glyphry redraw lamps A current.svg
+glyphry propose lamps --advance AА wider.svg > advance.json
+glyphry sheet lamps advance.json --samples names.json --proof width.html
+```
+
+The sheet proof compares old and new advances and lets you try the names
+in context. Existing pairs stay accepted unless you include a `--kern`
+file. Tabular figures and attached marks keep their widths. Apply the
+proposal after checking the line breaks at the intended size.
+
 Repeat the group and filename for each page. Each group may appear once.
 All edits use the same snapshot. The SDK stages the font, drawings and
 originals before installation and attempts to roll back changes on an

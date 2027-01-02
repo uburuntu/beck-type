@@ -119,8 +119,8 @@ pub(crate) fn build(dir: &Path, p: &Project) -> Result<Value, String> {
 mod edit;
 mod manifest;
 pub use edit::{
-    Addition, Detached, Item, Page as Redraw, Proposal, Request, Share, propose, propose_many,
-    propose_set, redraw,
+    Addition, Advance, Detached, Item, Page as Redraw, Proposal, Request, Share, propose,
+    propose_advance, propose_many, propose_set, redraw,
 };
 pub(crate) use edit::{apply_locked, preview};
 

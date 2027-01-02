@@ -26,7 +26,7 @@ pub struct Proposal {
 }
 
 impl Source {
-    fn target(&self, group: &str, svg: &str) -> Result<String, String> {
+    fn drawing_name(&self, group: &str) -> Result<&str, String> {
         let groups = &self.design.drawings.0;
         let Some(name) = groups.get(group) else {
             let candidates: Vec<_> = groups
@@ -52,11 +52,16 @@ impl Source {
                 ),
             });
         };
+        Ok(name)
+    }
+
+    fn target(&self, group: &str, svg: &str) -> Result<String, String> {
+        let name = self.drawing_name(group)?;
         self.check_width(name, svg, group)?;
         if self.files[name] == svg {
             return Err("the proposed SVG matches the existing drawing".into());
         }
-        Ok(name.clone())
+        Ok(name.to_owned())
     }
     fn check_width(&self, name: &str, svg: &str, group: &str) -> Result<(), String> {
         if self.design.drawing(group, &self.files[name])?.width
@@ -68,6 +73,67 @@ impl Source {
         }
         Ok(())
     }
+}
+
+/// An advance-only change to a complete drawing group.
+#[derive(Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct Advance {
+    pub source_sha256: String,
+    pub group: String,
+    pub before_advance: u16,
+    pub after_advance: u16,
+    pub svg: String,
+}
+
+fn advance_widths(
+    source: &Source,
+    project: &Project,
+    group: &str,
+    name: &str,
+    svg: &str,
+) -> Result<(u16, u16), String> {
+    if group
+        .chars()
+        .any(|c| project.tabular.contains(c) || source.design.attached(c))
+    {
+        return Err("keep fixed-width figures and attached marks at their current advances".into());
+    }
+    let before = source.design.drawing(group, &source.files[name])?;
+    let after = source.design.drawing(group, svg)?;
+    if before.contours != after.contours {
+        return Err("an advance-only proposal must keep the outline and its origin".into());
+    }
+    if before.width == after.width {
+        return Err("the proposed advance matches the current drawing".into());
+    }
+    Ok((before.width, after.width))
+}
+
+/// Approve a right-sidebearing change without redrawing or splitting a group.
+pub fn propose_advance(
+    dir: &Path,
+    group: &str,
+    bytes: &[u8],
+    kerning: Option<&[u8]>,
+) -> Result<Vec<Item>, String> {
+    let project = project(dir)?;
+    let source = Source::load(dir, &project)?;
+    let svg = std::str::from_utf8(bytes).map_err(|_| "expected UTF-8 SVG data")?;
+    let name = source.drawing_name(group)?;
+    let (before_advance, after_advance) = advance_widths(&source, &project, group, name, svg)?;
+    let mut items = vec![Item::Advance(Advance {
+        source_sha256: source.fingerprint.clone(),
+        group: group.into(),
+        before_advance,
+        after_advance,
+        svg: svg.into(),
+    })];
+    if let Some(data) = kerning {
+        items.push(Item::Spacing(spacing::capture(&source, data)?));
+    }
+    Plan::new(dir, &project, source, &items)?.preview(dir, &project)?;
+    Ok(items)
 }
 
 /// Check the replacement and capture the source state without writing a file.
@@ -124,6 +190,7 @@ pub enum Request<'a> {
 #[serde(untagged)]
 pub enum Item {
     Drawing(Proposal),
+    Advance(Advance),
     Detach(Detached),
     Addition(Addition),
     Share(Share),
@@ -373,6 +440,26 @@ impl Plan {
                         source.target(&patch.group, &patch.svg)?
                     };
                     let old = source.files.insert(name.clone(), patch.svg.clone());
+                    originals.insert(name, old);
+                }
+                Item::Advance(change) => {
+                    if change.source_sha256 != source.fingerprint {
+                        return Err(
+                            "conflict: outline inputs changed since the advance proposal".into(),
+                        );
+                    }
+                    if !change.group.chars().all(|c| edited.insert(c)) {
+                        return Err("duplicate SVG edit".into());
+                    }
+                    let name = source.drawing_name(&change.group)?.to_owned();
+                    let widths = advance_widths(&source, p, &change.group, &name, &change.svg)?;
+                    if widths != (change.before_advance, change.after_advance) {
+                        return Err(
+                            "advance proposal does not match the original and revised page widths"
+                                .into(),
+                        );
+                    }
+                    let old = source.files.insert(name.clone(), change.svg.clone());
                     originals.insert(name, old);
                 }
                 Item::Detach(change) => {

@@ -152,8 +152,14 @@ The 512-group capacity proof showed all 512 drawings on 43 overview
 pages at a 390 px viewport, including the group with 65 mappings. The
 overview shows up to 12 drawings at 250 px per page. The drawing detail
 still opens a single group with all its mappings and metrics. The test
-used synthetic rectangles. Scanning hundreds of complex drawings and a
-private WOFF2 round trip remain open.
+used synthetic rectangles. Scanning hundreds of complex drawings remains
+open.
+
+A private FontTools round trip compressed the complete Accent Relay
+control from 2,232 TTF bytes to 952 WOFF2 bytes. The decoded character
+map, outlines, advances and HarfBuzz positions matched. Chromium 151
+used the WOFF2 face for all six accented spellings and the figure
+control. The local conversion kept the draft notice with the font.
 
 ## Inspect the exported contours
 
@@ -251,6 +257,25 @@ the old rule. Matching numbers alone cannot establish ownership. For
 older kits without rule history, offer an explicit review before adopting
 existing pairs. Test conflicting and convergent edits, rejection with
 no partial changes, then pack, reopen and revise the rule again.
+
+Run `python3 -B qa/revise_draft.py NEW_DIRECTORY` to replay the shared
+Latin A and Cyrillic А advance from 480 to 520 units. The ordinary redraw
+rejects the wider page. The scoped advance proposal shows both widths in
+the browser proof, preserves the contours, and refuses a tabular zero,
+a changed drawing, an altered width in the patch and a stale copy. In
+Chromium at 50 px, both two-word labels wrap from one line to two at
+108 px. The protected zero line still fits and all pair values survive
+this edit and the handoff.
+
+The original recipe gives VC, VO and VQ −30 each. VO is an explicit
+exception at the same value as the class. After reopening, a changed
+class rule stops first at VC and then at VO until the recipient states
+their intent. An explicit VC of −24, a kept VO and a removal of VQ replay
+exactly. The next recipient adds Q again with the new value of −24 and
+the already agreed VC yields no new change. The kit preserves the
+compiled pairs. The separately saved recipe still carries the reason
+VO belongs to the hand edit. A kit that preserves that ownership remains
+open.
 
 ## One skeleton with two pens
 

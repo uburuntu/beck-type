@@ -82,6 +82,7 @@ const HELP: &str = "Usage: glyphry COMMAND
   propose DIR --icons LIST.json    Add or revise named private-use drawings
   propose DIR CHAR ROWS.json       Propose adding or revising a tile as JSON
   propose DIR GROUP NEW.svg [GROUP NEW.svg ...] [--kern FILE]  Review SVG edits
+  propose DIR --advance GROUP NEW.svg [--kern FILE]  Review an advance-only edit
   propose DIR --add GROUP NEW.svg [--add GROUP NEW.svg ...] [--tabular CHARS] [--kern FILE]  Extend an outline
   propose DIR --share GROUP NEW_CHARS [--tabular CHARS] [--kern FILE]  Extend a loose drawing
   propose DIR --detach CHAR NEW.svg [--kern FILE]  Give one shared character its own page
@@ -410,6 +411,14 @@ fn outline_proposal(dir: &Path, args: &[&str]) -> Result<Value, String> {
         [rest @ .., "--kern", file] => (rest, Some(read(file)?)),
         other => (other, None),
     };
+    if let ["--advance", key, svg] = args {
+        return Ok(json!(outline::propose_advance(
+            dir,
+            &group(key)?,
+            &read(svg)?,
+            values.as_deref(),
+        )?));
+    }
     if let ["--sheet", file, flags @ ..] = args {
         let mut flags = flags;
         let data = read(file)?;
