@@ -424,3 +424,39 @@ one pass. Replaying that original combined master kept all 258 earlier
 mappings including the custom zero. Packing, reopening and exporting the
 sheet recovered every byte. All 360 mapped drawings and metrics agreed
 with the split export. Check kerning and shaped words separately.
+
+### Reopen and fit the chapter
+
+A separate creator used the private wheel at db64351, the installed
+skill and Reader.html alone. The first line took 1 min 43 s. All 102
+additions exported in 2 min 37 s. A shared revision exported after
+5 min 17 s. The [drawing program](vowels.py) reproduces the initial
+and final additions. Use the directory from the original Sorrel replay.
+
+```sh
+python3 -B outlines/sorrel/chapter.py "$trial" "$chapter"
+```
+
+Open First.png and Revised.png. The first strict proof passed. FreeType
+nevertheless placed ink beyond a [tight line crop](../../qa/TYPE-DESIGN.md#check-a-tight-line-crop).
+We told the creator about the 17 px risk and withheld the actual
+1,000 labels. The revision moved capital tones to the side, reshaped
+the breve and made room below ỵ. Here are the affected label counts.
+
+| Version | 16 px | 17 px | 18 px | 24 px | 32 px |
+|---|---:|---:|---:|---:|---:|
+| First | 573 | 50 | 462 | 0 | 0 |
+| Revised | 573 | 0 | 430 | 0 | 0 |
+
+At 17 px Chromium and FreeType rendered all labels within the box
+after revision. Both spellings matched within each renderer. The worst
+advance error against HarfBuzz was under 0.096 px. The inherited Å
+still extends a pixel high on its own. It was outside the brief.
+
+Both exports match the creator's split files byte for byte. Combined.html
+regenerates 337 groups from one sheet and retains the independent zero.
+Both versions preserved 157 earlier labels, all 2,055 pair adjustments
+and the three special spaces. The revised font adds 4,183 pairs. Keep
+the native-language judgment open. Check partially composed input
+separately. Chromium substituted another font in 28 of 116 extra
+spellings including ă followed by U+0323.

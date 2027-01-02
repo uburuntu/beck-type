@@ -177,6 +177,30 @@ auxiliary ones without changing any of the coverage counts. Ten of the
 128 drawn Vietnamese entries in Crema still prompted a mark review.
 Use real words and keep native review separate.
 
+### Check a tight line crop
+
+Use [linebox.py](linebox.py) with a local Glyphry CLI, a TTF and the same
+private samples as `inspect`. Include sizes just above and below the
+intended size. A font can fit at 17 and still lose ink at 16 and 18.
+
+```sh
+uv run --script qa/linebox.py Sorrel.ttf labels.json vi 16 17 18 24 32 --proof fit.png > fit.json
+```
+
+FreeType through Pillow and Raqm draws each sample with an integer
+baseline. Round the ascent and depth from the inspected font up to
+whole pixels separately. For each complete label compare that cell with
+the ink in the input, NFC and NFD. The report ranks the worst spelling
+per label by rows beyond the cell, maximum coverage from 1 to 255 and
+then pixel count. The optional image enlarges the actual pixels near the
+strongest loss. Only the image contains rendered copy. Check the lists
+of incomplete samples and empty renderings separately.
+
+A tight bitmap crop simulates a constrained use such as a label atlas.
+A browser line with room above it might keep the same ink. Recheck
+the final app and leave room around the baseline when possible. Keep
+these measurements specific to the renderer, version, size and text.
+
 ### Lookalikes at reading size
 
 Use the [Shoal comparison](../outlines/shoal/#see-the-strokes-that-differ) after freezing a drawing. Select short pairs from the actual brief. Keep the spelling, language and intended sizes. Put these pairs in a JSON array and compare both individual characters and unfamiliar words.
