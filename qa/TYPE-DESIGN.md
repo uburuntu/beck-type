@@ -31,7 +31,7 @@ For the quick pass, aim for one invocation per sheet revision and zero custom bu
 
 The [Cotyl trial](../outlines/cotyl/) separates time to first picture (54 s with a missing d), full export (6 min 50 s) and independently reopened kit (3 min 58 s from a different agent’s start). The second agent’s control and revised labels matched in a canvas proof. Actual packet DOM ranges moved by up to 3 px with hinting. Keep application CSS, wrapping, columns and fallback in the test.
 
-Repeat the workflow on less decorative mixed-case lettering. The title exercise alone cannot establish paragraph quality.
+The [cookbook trial](../outlines/sorrel/#compare-with-a-conventional-build) compares the same paragraph brief with FontTools directly. Both agents reached phone proofs in under eight minutes. Compare the actual results with [anonymous reading samples](../outlines/sorrel/#read-the-frozen-fonts).
 
 ## Optical spacing
 

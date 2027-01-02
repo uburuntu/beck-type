@@ -147,3 +147,79 @@ not establish which letters must always share an edge.
 Try changing the cap A adjustment before T on a fresh copy. To keep a
 local decision on ÀT, list it in keep. An existing conflicting value
 makes the SDK stop and identify the rule and pair before writing a patch.
+
+## Compare with a conventional build
+
+A second fresh agent got the same brief, model, 27-minute limit, empty
+work directory and local Python tools. This time the agent used FontTools
+directly without Glyphry or the skill. Neither trial had network access
+to look for extra packages. The trials ran one after the other. Elapsed
+times come from creator records and include looking at proofs.
+
+| Checkpoint | Sorrel with Glyphry | Kovrik with FontTools |
+|---|---:|---:|
+| First image | 0:49 | 0:59 |
+| Basic font | 6:34 | 6:28 |
+| Bilingual phone view | 7:51 | 7:49 |
+| Shared revision | 13:21 | 10:28 |
+| Revised handoff | 13:57 | 14:48 |
+| Finished checks and notes | 17:51 | 17:13 |
+
+Kovrik's first basic font lacked ½. The next had 228 mappings at
+6:50. The final has 285, including selected fractions, and 711 pairs.
+A fresh build from the supplied UFO using the creator’s own compiler
+matched the TTF byte for byte (a37416313fa). Between the first complete
+draft and final, Glyphry counted 57 additions and 157 redraws, an
+adjustment to Ф metrics and no change to the independent zero.
+
+The creator implemented overlap removal with FontTools intersections,
+winding and splitting. Coincident edges in д and л broke the first pass.
+The creator also wrote a UFO exporter and compiler and separate proof,
+spacing and validation helpers. Sorrel needed its own group expansion
+and proof helpers. A typical connected FontTools workflow could install
+additional packages. Different designs, drawing orders and coverage
+make this one pair of trials a poor basis for any speed claim.
+
+## Read the frozen fonts
+
+[Generate](reader.py) the sheets privately with the original two final
+TTFs, Noto Sans Regular 2.004 and the Sorrel and [Cotyl](../cotyl/)
+spacing directories. The conventional font is a private trial artifact.
+The script checks the font digests of the compared treatments against
+the reports and the PostScript names actually selected by Chromium.
+The first 27 strings have no recipe context. Recipe 1 uses 17 px,
+recipe 2 matches the outline height of x to Sorrel's 8.755 px.
+Each font appears once in each column per sheet. The word sheets
+compare three distinct layouts of identical drawings per row at
+17 px for Sorrel and 22 px for Cotyl. Sampling just words that change
+overrepresents the effect of spacing on running text.
+
+```sh
+python3 -B outlines/sorrel/reader.py review Sorrel.ttf Kovrik-Regular.ttf NotoSans-Regular.ttf sorrel-spacing cotyl-spacing 1741 --rotate 0
+```
+
+Give the reader only the seven PNGs in images. Keep key.json separate.
+Ask for literal readings of codes.png first, then preferences for warm,
+readable cookbook text in each passage and even spacing per word. Allow
+ties. Save codes.json as an object keyed by 1A through 9C. In choices.json
+use the other six sheet basenames without extensions as keys. Each value
+is one string with A, B, C or = per row in order. Put both in review.
+
+```sh
+python3 -B outlines/sorrel/results.py review
+```
+
+For two more independent sessions, generate new directories with rotations
+1 and 2 and pass all three directories to [the scorer](results.py).
+These rotate the fonts, keeping strings fixed so each face sees each
+challenge. Blindness here means withholding identities, prior reviews
+and keys. Similar agents can share perceptual biases.
+
+The first agent chose Kovrik in all six comparisons, citing darkness,
+roundness, the foot on l and line breaks. Sorrel stranded 18 at the end
+of a line. All three left “serving” alone in one passage. The reader
+missed all three strings mixing З and 3, including the revised Sorrel
+digit. All 24 other readings matched. Of 48 word comparisons 34 tied.
+The middle column received 11 of the 14 outright choices. Check the
+rotations before drawing conclusions. A human reading and actual use
+remain open.
