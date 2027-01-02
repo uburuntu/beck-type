@@ -544,6 +544,27 @@ figures out of kerning pairs. To share artwork across characters, use one
 key like `"OО"` for that drawing. Both characters get individual mappings.
 Use the full key in a proposal. To let them diverge, [detach one member](#give-one-character-its-own-page).
 
+### Set space widths
+
+Keep the number and unit together in a recipe with a no-break space
+(U+00A0) or a narrow no-break space (U+202F). The application controls
+line breaking. A matching blank in the font gives the separator its
+designed width. Edit these fields of a copy of `outline.json` before building.
+
+```json
+{
+  "space": 254,
+  "spaces": {"\u00a0": 254, "\u202f": 140, "\u2007": 560}
+}
+```
+
+The ordinary space is always present. The optional map adds other Unicode
+space separators with integer widths from 1 through 4,000. This example
+sets the figure space (U+2007) as wide as a fixed digit. These blanks
+take no SVG pages and cannot take kerning pairs. They count toward coverage
+and preserve positions in a label. A clearance scan skips the blanks.
+Use the same characters in both masters when varying the widths.
+
 **Scope.** One static Regular TTF. Each page has whole pixel dimensions and
 a matching viewBox starting at x=0 and the project's `page.top`. Use one
 solid path, optionally with `fill-rule="evenodd"`. Lines, quadratic and

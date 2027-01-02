@@ -153,7 +153,7 @@ fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool, range: Range) -> Check
         let issue = match (a.art.get(&c), b.art.get(&c)) {
             (None, _) => Some(format!("missing in {first}")),
             (_, None) => Some(format!("missing in {last}")),
-            (Some(l), Some(r)) if c != ' ' => mismatch(l, r),
+            (Some(l), Some(r)) if !c.is_whitespace() => mismatch(l, r),
             _ => None,
         };
         if let Some(problem) = issue {

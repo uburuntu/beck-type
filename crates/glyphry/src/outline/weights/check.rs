@@ -110,7 +110,7 @@ pub(super) fn cut(
                 c as u32
             ));
         }
-        if c != ' ' {
+        if !c.is_whitespace() {
             let page = a.design().page;
             let orientation = contours::validate(&ink, false).map_err(|e| {
                 format!(

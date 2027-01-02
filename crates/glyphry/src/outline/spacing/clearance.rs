@@ -113,7 +113,7 @@ impl Reader {
         let face = Face::parse(font, 0).map_err(|_| "invalid spacing font")?;
         let mut ink = BTreeMap::new();
         for c in layout.labels.iter().flat_map(|l| l.text.chars()) {
-            if c == ' ' || ink.contains_key(&c) {
+            if c.is_whitespace() || ink.contains_key(&c) {
                 continue;
             }
             let id = face.glyph_index(c).ok_or("missing spacing glyph")?;
@@ -297,7 +297,7 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
         let mut pairs = Vec::new();
         let mut score_moved = false;
         for (i, &a) in chars.iter().enumerate() {
-            if a == ' ' {
+            if a.is_whitespace() {
                 continue;
             }
             if layout.scores.contains(a)
@@ -308,7 +308,7 @@ fn review(dir: &Path, selection: Selection<'_>, patch: Option<&[u8]>) -> Result<
                 score_moved = true;
             }
             for (j, &b) in chars.iter().enumerate().skip(i + 1) {
-                if b == ' ' {
+                if b.is_whitespace() {
                     continue;
                 }
                 let dx = positions[j] - positions[i];

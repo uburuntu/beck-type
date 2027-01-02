@@ -152,7 +152,7 @@ fn inspect(
     let keys = a
         .keys()
         .chain(b.keys())
-        .filter(|&&c| c != ' ')
+        .filter(|&&c| !c.is_whitespace())
         .copied()
         .collect::<BTreeSet<_>>();
     for &c in &keys {

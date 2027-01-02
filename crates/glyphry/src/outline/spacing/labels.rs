@@ -107,7 +107,7 @@ fn labels(
         let c = advance
             .keys()
             .copied()
-            .find(|&c| c != ' ' && !tabular.contains(c))
+            .find(|&c| !c.is_whitespace() && !tabular.contains(c))
             .or_else(|| scores.chars().next())
             .ok_or("no supported characters for the spacing page")?;
         result.push(Label {
@@ -178,7 +178,7 @@ fn check(
     let mut seen = BTreeSet::new();
     for pair in &item.joins {
         if pair.chars().count() != 2
-            || pair.contains(' ')
+            || pair.contains(char::is_whitespace)
             || !text.contains(pair)
             || !seen.insert(pair)
         {
@@ -245,7 +245,7 @@ impl Layout {
             .0
             .keys()
             .flat_map(|g| g.chars())
-            .chain([' '])
+            .chain(source.design.space_widths().map(|(c, _)| c))
         {
             if let Some(s) = script(c) {
                 let id = face.glyph_index(c).ok_or("missing glyph in spacing font")?;

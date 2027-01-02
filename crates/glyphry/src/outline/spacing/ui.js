@@ -89,7 +89,7 @@ function pairs(text) {
     const a = chars[i - 1],
       b = chars[i],
       key = a + b;
-    if (key.includes(" ")) continue;
+    if (/\s/u.test(key)) continue;
     choices.add(key);
   }
   return [...choices];

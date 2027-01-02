@@ -14,7 +14,12 @@ struct Run<'a> {
 impl Run<'_> {
     fn bounds(&self) -> Rect {
         let mut bounds = Rect::ZERO;
-        for (i, c) in self.chars.iter().enumerate().filter(|(_, c)| **c != ' ') {
+        for (i, c) in self
+            .chars
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| !c.is_whitespace())
+        {
             for path in &self.ink.ink[c].paths {
                 bounds = bounds.union(path.bounding_box() + Vec2::new(self.origins[i] as f64, 0.));
             }
@@ -23,7 +28,7 @@ impl Run<'_> {
     }
     fn draw(&self, svg: &mut String, at: Option<[usize; 2]>, detail: bool) {
         for (i, c) in self.chars.iter().enumerate() {
-            if *c == ' ' {
+            if c.is_whitespace() {
                 continue;
             }
             let color = match at {

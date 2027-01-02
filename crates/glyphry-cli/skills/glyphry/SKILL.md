@@ -43,6 +43,8 @@ glyphry sketch type art.svg --samples words.json --sizes 24,64 --proof desk.png 
 
 Open desk.png. Review coverage, counters, baseline, joins, spacing and every flagged group. On failure read the JSON from stdout as well as errors on stderr. Use `--refresh desk.png` and a fresh patch name for the next attempt. A partial proof cannot be applied. For a shared decoration, repeat with `--hide PART` to see what survives in each letter.
 
+Set ordinary space with `--space` at initialization. For nonbreaking quantities, add `"spaces":{"\u00a0":254,"\u202f":140}` to `outline.json` with the widths you want. Leave these blanks off the SVG sheet.
+
 Use `glyphry bearings --help` to change margins before accepting the first sheet. Inspect `glyphry optical --help` for reversible pair edits, `glyphry clearance --help` for collisions and `glyphry audition --help` for reading trials. Compare against manual decisions on new words. For confusable letters, figures or short strings, use `glyphry distinguish --help` to compare the actual pixels. Check skipped pairs and inspect the differences at reading size. Check fixed figures and intentional joins. Run `sketch --strict` for sign-off. Resolve warnings or record deliberate exceptions with specific visual reasons as described in `glyphry sketch --help`. Review `complete` for the build, `lint.blocked` for strict checks and `samples.complete` for the supplied labels. Read `samples.incomplete` for unsupported lines beyond the picture. Check `image.clipped` for cropped samples.
 
 After accepting the drawing and its proof, apply exactly the reviewed patch. Make a private editable handoff for outline projects.

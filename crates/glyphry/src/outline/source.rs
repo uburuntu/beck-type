@@ -17,6 +17,7 @@ pub(super) struct Design {
     descent: Option<i16>,
     pub cap_height: u16,
     pub space: u16,
+    spaces: Option<Unique<char, u16>>,
     pub drawings: Unique<String, String>,
     pub kern: Option<Unique<String, i16>>,
     #[serde(default)]
@@ -61,7 +62,19 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
                 .into(),
         );
     }
-    let mut seen = BTreeSet::from([' ']);
+    let mut seen = BTreeSet::new();
+    for (c, width) in spec.space_widths() {
+        use unicode_properties::{GeneralCategory, UnicodeGeneralCategory};
+        if c.general_category() != GeneralCategory::SpaceSeparator
+            || !seen.insert(c)
+            || !(1..=4000).contains(&width)
+        {
+            return Err(format!(
+                "check U+{:04X} in spaces. Use a Unicode space separator with advance 1..4000. Set U+0020 separately in space",
+                c as u32
+            ));
+        }
+    }
     let mut paths = BTreeSet::new();
     if spec.sheet.is_some() {
         paths.insert(sheet::FILE.to_owned());
@@ -93,7 +106,9 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
     if let Some(kern) = &spec.kern {
         for (pair, &delta) in &kern.0 {
             if pair.chars().count() != 2
-                || pair.chars().any(|c| !seen.contains(&c) || c == ' ')
+                || pair
+                    .chars()
+                    .any(|c| !seen.contains(&c) || c.is_whitespace())
                 || !(-1000..=1000).contains(&delta)
                 || delta == 0
             {
@@ -112,6 +127,28 @@ fn check(spec: &Design, p: &Project) -> Result<(), String> {
 }
 
 impl Design {
+    pub(super) fn space_widths(&self) -> impl Iterator<Item = (char, u16)> + '_ {
+        std::iter::once((' ', self.space)).chain(
+            self.spaces
+                .iter()
+                .flat_map(|s| s.0.iter().map(|(&c, &w)| (c, w))),
+        )
+    }
+
+    pub(super) fn blanks(&self) -> BTreeMap<char, Drawing> {
+        self.space_widths()
+            .map(|(c, width)| {
+                (
+                    c,
+                    Drawing {
+                        width,
+                        ..Default::default()
+                    },
+                )
+            })
+            .collect()
+    }
+
     // Reserve the full page depth even before a low letter is added. These
     // values are stable across revisions, independent of the current ink.
     pub fn descent(&self) -> i16 {
@@ -191,20 +228,14 @@ impl Source {
             .keys()
             .map(|s| s.chars().count())
             .sum::<usize>()
-            + 1
+            + self.design.space_widths().count()
     }
 
     pub fn drawings(&self) -> Result<BTreeMap<char, Drawing>, String> {
         if self.design.drawings.0.is_empty() {
             return Err("empty outline project. Start with glyphry propose DIR --add GROUP NEW.svg and preview the resulting patch before applying it".into());
         }
-        let mut art = BTreeMap::from([(
-            ' ',
-            Drawing {
-                width: self.design.space,
-                ..Default::default()
-            },
-        )]);
+        let mut art = self.design.blanks();
         for (chars, file) in &self.design.drawings.0 {
             let tile = self
                 .design

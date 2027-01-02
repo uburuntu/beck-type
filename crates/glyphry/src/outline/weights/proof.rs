@@ -8,7 +8,7 @@ pub(super) fn labels(master: &Master<'_>, samples: Option<&[u8]>) -> Check<Vec<S
         master
             .art
             .keys()
-            .filter(|&&c| c != ' ')
+            .filter(|&&c| !c.is_whitespace())
             .copied()
             .collect::<Vec<_>>()
             .chunks(20)

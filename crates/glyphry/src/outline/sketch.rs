@@ -136,7 +136,7 @@ fn scratch_pairs(
     for (pair, change) in patch.edits {
         let mut chars = pair.chars();
         let reason = match (chars.next(), chars.next(), chars.next()) {
-            (Some(a), Some(b), None) if ![a, b].contains(&' ') => {
+            (Some(a), Some(b), None) if !a.is_whitespace() && !b.is_whitespace() => {
                 if !art.contains_key(&a) || !art.contains_key(&b) {
                     Some("both drawings must be present")
                 } else if change.before == change.after {
@@ -174,13 +174,7 @@ fn scratch(
     // Work only from the successful panels. In particular, never disguise a
     // failed redraw by silently substituting its last accepted shape.
     let mut design = Design::load(&source.manifest, project)?;
-    let mut art = Art::from([(
-        ' ',
-        Drawing {
-            width: design.space,
-            ..Default::default()
-        },
-    )]);
+    let mut art = design.blanks();
     for panel in panels {
         if let Ok(page) = &panel.page {
             let drawing = svg::parse(&design.page, &page.svg)?;

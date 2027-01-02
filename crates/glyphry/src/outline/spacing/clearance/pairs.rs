@@ -25,7 +25,7 @@ struct Sides {
 fn bearings(bytes: &[u8], layout: &Layout) -> Result<BTreeMap<char, Sides>, String> {
     let face = Face::parse(bytes, 0).map_err(|_| "invalid spacing font")?;
     let mut result = BTreeMap::new();
-    for &c in layout.advance.keys().filter(|&&c| c != ' ') {
+    for &c in layout.advance.keys().filter(|&&c| !c.is_whitespace()) {
         let id = face.glyph_index(c).ok_or("missing spacing glyph")?;
         let bbox = face.glyph_bounding_box(id).ok_or("missing spacing ink")?;
         let width = face

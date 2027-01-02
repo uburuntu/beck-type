@@ -101,7 +101,7 @@ fn uses(layout: &Layout, all: bool) -> Check<BTreeMap<String, Use>> {
     let mut use_map = BTreeMap::<String, Use>::new();
     for label in &layout.labels {
         for (a, b) in label.text.chars().zip(label.text.chars().skip(1)) {
-            if a == ' ' || b == ' ' {
+            if a.is_whitespace() || b.is_whitespace() {
                 continue;
             }
             let pair = format!("{a}{b}");

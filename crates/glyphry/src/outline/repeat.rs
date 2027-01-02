@@ -202,8 +202,8 @@ pub(super) fn verify(d: &Design, art: &Art, alts: &Art, bytes: &[u8]) -> Check<(
                 ));
             }
             if let Some(left) = prior
-                && c != ' '
-                && left != ' '
+                && !c.is_whitespace()
+                && !left.is_whitespace()
             {
                 let prev = &on.glyph_infos()[i - 1];
                 let previous = if prev.glyph_id == u32::from(face.glyph_index(left).unwrap().0) {

@@ -1900,3 +1900,142 @@ fn family_stages_zero_only_for_missing_pairs_in_either_direction() {
         json!({"first":["AV","VA"], "second":[]})
     );
 }
+
+#[test]
+fn spaces_have_widths_but_no_pages_or_pairs() {
+    let home = project();
+    let dir = home.path();
+    let file = dir.join("face/outline.json");
+    let original = fs::read_to_string(&file).unwrap();
+    let add = |spaces: &str| original.replacen('{', &format!("{{\"spaces\":{{{spaces}}},"), 1);
+    for bad in [
+        r#"" ":220"#,
+        r#""\t":220"#,
+        r#""\u2028":220"#,
+        r#""\u200b":220"#,
+        r#""A":220"#,
+        r#""\u2009":0"#,
+        r#""\u2009":4001"#,
+        r#""\u00a0":220,"\u00a0":120"#,
+    ] {
+        fs::write(&file, add(bad)).unwrap();
+        let status = cli(dir, &["board", "face", "--sheet", "bad.svg"]);
+        assert!(!status.status.success());
+        assert!(
+            String::from_utf8(status.stderr)
+                .unwrap()
+                .contains(if bad.contains(',') {
+                    "invalid outline.json"
+                } else {
+                    "spaces"
+                }),
+            "{bad}"
+        );
+    }
+    let valid = add(r#""\u00a0":220,"\u202f":120,"\u2007":420"#);
+    fs::write(&file, &valid).unwrap();
+    fs::write(dir.join("a.svg"), sheet(&ink("Ag", 60))).unwrap();
+    fs::write(
+        dir.join("samples.json"),
+        r#"["AA\u00a0g","A\u202fg","A\u2007gA"]"#,
+    )
+    .unwrap();
+    let proof = check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "a.svg",
+            "--samples",
+            "samples.json",
+            "--proof",
+            "a.png",
+            "--patch",
+            "edit.json",
+        ],
+        0,
+    );
+    assert_eq!(proof["samples"]["complete"], true);
+    check(dir, &["apply", "face", "edit.json"], 0);
+    let saved = fs::read_to_string(&file).unwrap();
+    fs::write(&file, saved.replacen('{', r#"{"kern":{"A\u00a0":-30},"#, 1)).unwrap();
+    assert!(!cli(dir, &["build", "face"]).status.success());
+    fs::write(&file, &saved).unwrap();
+    let all = check(
+        dir,
+        &["clearance", "face", "--all-pairs", "--min-gap", "44"],
+        0,
+    );
+    assert_eq!(all["coverage"]["checked"], 4);
+    let a = check(
+        dir,
+        &[
+            "optical",
+            "face",
+            "--samples",
+            "samples.json",
+            "--target",
+            "90",
+        ],
+        0,
+    );
+    assert_eq!(a["checked"], 2);
+    check(
+        dir,
+        &[
+            "clearance",
+            "face",
+            "--samples",
+            "samples.json",
+            "--proof",
+            "check.svg",
+        ],
+        0,
+    );
+    check(
+        dir,
+        &["spacing", "face", "--samples", "samples.json", "fit.html"],
+        0,
+    );
+    let packed = check(dir, &["pack", "face", "send.html"], 0);
+    assert_eq!(packed["characters"], 6);
+    let reopened = check(dir, &["unpack", "send.html", "copy"], 0);
+    assert_eq!(reopened["sha256"], packed["sha256"]);
+    for (c, width) in [
+        (' ', 220),
+        ('\u{a0}', 220),
+        ('\u{202f}', 120),
+        ('\u{2007}', 420),
+    ] {
+        let shaped = check(dir, &["inspect", "copy/Morning.ttf", &format!("A{c}g")], 0);
+        let blank = &shaped["glyphs"][1];
+        assert_eq!(blank["advance"], width);
+        assert!(blank.get("ink").is_none());
+        assert_eq!(shaped["glyphs"][2]["x"], 420 + width);
+    }
+    fs::write(&file, saved.replace(r#""\u202f":120"#, r#""\u202f":180"#)).unwrap();
+    fs::write(
+        dir.join("b.svg"),
+        sheet(&ink("Ag", 40)).replace("300", "340"),
+    )
+    .unwrap();
+    check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "b.svg",
+            "--from",
+            "a.svg",
+            "--proof",
+            "b.png",
+            "--patch",
+            "bold.json",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "bold.json"], 0);
+    check(dir, &["weights", "copy", "face", "Cuts"], 0);
+    let shaped = check(dir, &["inspect", "Cuts/Medium.ttf", "A\u{202f}g"], 0);
+    assert_eq!(shaped["glyphs"][1]["advance"], 140);
+}

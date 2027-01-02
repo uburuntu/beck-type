@@ -198,7 +198,7 @@ pub(super) fn render(
         proof
             .art
             .keys()
-            .filter(|&&c| c != ' ' && !listed.contains(&c))
+            .filter(|&&c| !c.is_whitespace() && !listed.contains(&c))
             .map(|&c| (c, true)),
     );
     let grid_height = TILE * (chars.len() as u32).div_ceil(COLUMNS);

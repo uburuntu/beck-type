@@ -287,6 +287,12 @@ fn scan(
     let mut seen = BTreeSet::new();
     for (group, parent) in layers(root)? {
         let chars = field(group, "data-chars", "data-char")?;
+        if let Some(c) = chars.chars().find(|c| c.is_whitespace() && !c.is_control()) {
+            return Err(format!(
+                "U+{:04X} has no drawing. Set space for U+0020 or add a space separator with its advance to spaces in outline.json",
+                c as u32
+            ));
+        }
         if chars.is_empty()
             || !chars
                 .chars()

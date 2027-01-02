@@ -115,7 +115,7 @@ fn ink(
 ) -> Result<BTreeMap<char, Contours>, String> {
     let face = Face::parse(bytes, 0).map_err(|_| "invalid spacing font")?;
     let mut result = BTreeMap::new();
-    for c in characters.filter(|&c| c != ' ') {
+    for c in characters.filter(|&c| !c.is_whitespace()) {
         let id = face.glyph_index(c).ok_or("missing spacing glyph")?;
         let mut contours = vec![];
         for path in outline::paths(&face, id) {
