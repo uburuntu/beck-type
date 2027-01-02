@@ -98,3 +98,46 @@ has no declared placement. The sample report includes unverified_marks
 with the byte range and mark code. A shaper's ability to put ink on a
 page cannot verify an attachment. The synthetic samples exercise selected
 sequences only. This extension leaves the original stroke endings alone.
+
+## Read a second thousand labels
+
+Run the [second trial](second.py) after study.py, using the same cards
+directory as above and a new destination.
+
+```sh
+python3 -B outlines/editions/languages/second.py cards second
+```
+
+The later editor starts with accented.html. Three [mark panels](breathings.svg.inc)
+supply the Greek smooth and rough breathings and perispomeni. A short
+[recipe](breathings.json) puts each breathing 41 units above the letter
+and leaves 30 units before the next mark. The existing 284 mappings stay
+unchanged. Polytonic.html reopens to the identical TTF. Inspect Reading.png
+at 20, 42 and 80 px. In ἶ and ἷ the same narrow iota carries three glyphs
+including two zero-advance marks. Disabling either mark or mkmk changes
+the positions. This is selected coverage. The engine also allows some
+combinations that would be inappropriate in written Greek.
+
+The second set of labels is a synthetic cross product. Each script group
+has ten first entries and 25 second entries. The strings are separate
+from the fitting and [proof copy](breathing-samples.json). They are now
+regression samples. Several words recur within a group. The labels do
+not represent 1,000 different people or 1,000 independent readings.
+
+| Sample group | NFC differs from NFD | Largest Chromium error in px | Largest FreeType error in px |
+|---|---:|---:|---:|
+| Latin transliteration | 250 | 0.0160 | 0.0677 |
+| Russian | 130 | 0.0162 | 0.0569 |
+| Greek | 250 | 0.0159 | 0.0330 |
+| Vietnamese | 234 | 0.0159 | 0.0435 |
+
+Both renderers used the same versions and 32 px setting as the first
+trial. Width differences from HarfBuzz are rounded up. In each renderer
+the two spellings produced identical pixels without clipping. Chromium
+selected only Crema on 2,000 lines and a fallback on the @ control.
+
+Open Signs.html for [14 comparisons](nearby.json) at four sizes and four
+horizontal phases. Only Latin p and Cyrillic р remained identical. At
+17 px, ἆ and ἇ shared up to 97.1% of their ink. Most of that ink belongs
+to the same base letter. Review the breathing itself at reading size.
+No native speakers have verified these spellings or judged the design.

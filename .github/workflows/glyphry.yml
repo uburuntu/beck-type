@@ -298,6 +298,8 @@ jobs:
           python3 -B outlines/editions/print.py "$RUNNER_TEMP/editions"
       - name: Set 1000 synthetic name cards in Chromium and FreeType
         run: python3 -B outlines/editions/languages/study.py "$RUNNER_TEMP/editions" "$RUNNER_TEMP/cards"
+      - name: Reopen the extended font and read another thousand labels with mark stacks
+        run: python3 -B outlines/editions/languages/second.py "$RUNNER_TEMP/cards" "$RUNNER_TEMP/second"
       - name: Interpolate Stave and reopen the Designspace in fontmake
         run: |
           trial="$RUNNER_TEMP/stave"

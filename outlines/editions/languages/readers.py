@@ -8,10 +8,9 @@ from unicodedata import normalize
 
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
+from names import CARDS, cards
 from PIL import Image, ImageDraw, ImageFont, features
 from playwright.sync_api import sync_playwright
-
-from names import CARDS, cards
 
 PX = 32
 BORDER = 6
@@ -113,7 +112,7 @@ def browser_read(browser, html, box, expected):
     return error
 
 
-def read(root, run):
+def read(root, run, *, collections=None):
     assert features.check("raqm")
     path = root / "final" / "Crema.ttf"
     font = hb.Font(hb.Face(path.read_bytes()))
@@ -135,9 +134,9 @@ def read(root, run):
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         stats["chromium"] = browser.version
-        for lang in CARDS:
-            words = cards(lang)
-            if lang == "vi":
+        for lang in CARDS if collections is None else collections:
+            words = cards(lang) if collections is None else collections[lang]
+            if lang == "vi" and collections is None:
                 words += ["VIỆT", "MỘC", "Việt", "Mộc"]
             lines = [normalize(form, s) for s in words for form in ("NFC", "NFD")]
             sample = root / f"{lang}.json"
