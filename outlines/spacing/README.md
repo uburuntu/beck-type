@@ -42,12 +42,32 @@ exact value to set a wider range. Press **B** to check the original.
 
 The HTML contains the font and your examples. Keep it private. The
 download includes the source digest and the previous and proposed values
-of changed pairs. Sample text, pins and Undo history stay in the browser.
+of changed pairs. It omits sample text, pins and Undo history.
 To resume with new examples before applying, run
 
 ```sh
 glyphry spacing puzzle pairs.patch --samples outlines/spacing/labels.json again.html
 ```
+
+## Save examples for optical fitting
+
+Open **Review pins** under the previews. Compare the separate Latin
+and Cyrillic rows. Remove any choices you would prefer to reconsider.
+**Save tuning file** downloads the listed pairs and values, including
+deliberate zeroes. The list excludes guarded pairs, deliberate joins
+and punctuation. Keep this separate file private too. Individual pairs
+can reveal parts of a label.
+
+[Calibrate spacing](../#calibrate-spacing-from-reviewed-pairs) with
+`--tuning fit.json`. For edits awaiting approval include the patch with
+`--review pairs.patch`. The optional `expected` array records one signed
+value per pair in the same order. The SDK stops if a value differs. It
+cannot tell whether the shapes, target or minimum gap have changed.
+Read new words before accepting any suggestions.
+
+The [browser test](replay.py) exports six choices including two zeroes,
+keeps a seventh guarded pin out and checks the same fit before and
+after applying the patch. Omitting the pending edits fails.
 
 ## Check the actual game
 

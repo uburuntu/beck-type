@@ -58,9 +58,10 @@ if (pages.length || master) {
           : "Replace the drawing for " + titleOf(d.group) + ".",
     )
     .join(" ");
-  if (master) $("artReview").textContent = "Save the editable master. " + $("artReview").textContent;
+  if (master)
+    $("artReview").textContent = "Save the editable master. " + $("artReview").textContent;
   $("privacy").textContent =
-    "The patch includes the proposed SVG artwork, pair edits and source fingerprint. Labels and pins stay in this session.";
+    "The patch includes the proposed SVG artwork, pair edits and source fingerprint. It omits labels and pins.";
   $("before").title = "Toggle original artwork and spacing (B)";
   if (model.added) {
     $("before").querySelector("span").textContent = "Base";
@@ -254,9 +255,7 @@ function ensureSelected() {
       choices.find((key) => edits.has(key)) ||
       choices.find((key) => assess(key).state === "review") ||
       choices.find((key) =>
-        pages.some((d) =>
-          Array.from(d.group || d.detach || d.add).some((c) => key.includes(c)),
-        ),
+        pages.some((d) => Array.from(d.group || d.detach || d.add).some((c) => key.includes(c))),
       ) ||
       choices.find((key) => source(key)) ||
       choices.find((k) => !fixed(k)) ||
@@ -577,6 +576,69 @@ function renderList() {
     $("reviewNote").textContent += " Outside these labels: " + missing.join(", ") + ".";
   $("reviewNote").classList.toggle("warn", !!fail || !!missing.length);
   $("download").disabled = Boolean(fail) || !countChanges();
+  renderPins(fail);
+}
+// A separate, opt-in file for optical --tuning. A natural zero means
+// "leave this pair alone" even though it has no entry in the patch.
+function examples() {
+  const excluded = new Set(labels.flatMap((l) => (l.guard ? pairs(l.text) : l.joins)));
+  return [...pins]
+    .filter((key) => {
+      const [a, b] = key;
+      return (
+        /^\p{Alphabetic}{2}$/u.test(key) &&
+        model.scripts[a] === model.scripts[b] &&
+        !excluded.has(key) &&
+        !fixed(key)
+      );
+    })
+    .sort();
+}
+function renderPins(fail) {
+  $("tuning").hidden = !pins.size;
+  if (!pins.size) return;
+  const keys = examples(),
+    count = keys.length;
+  $("pinSummary").textContent =
+    "Review pins · " + count + (count === 1 ? " spacing example" : " spacing examples");
+  const groups = new Map();
+  for (const key of keys) {
+    const script = scope(key);
+    if (!groups.has(script)) {
+      const row = tag("div");
+      row.append(tag("strong", script));
+      groups.set(script, row);
+    }
+    const btn = tag("button", key + "  " + fmt(value(key)) + "  ×", "mono");
+    btn.title = "Unpin " + key + " · " + scope(key) + " · " + Array.from(key, code).join(" ");
+    btn.setAttribute("aria-label", btn.title + " · " + fmt(value(key)));
+    btn.onclick = () => {
+      remember(key, "pin");
+      pins.delete(key);
+      render();
+      (pins.size ? $("pinSummary") : $("pin")).focus();
+    };
+    groups.get(script).append(btn);
+  }
+  $("examples").replaceChildren(...groups.values());
+  $("excluded").hidden = count === pins.size;
+  $("excluded").textContent =
+    pins.size -
+    count +
+    " omitted. Choose letters from one script outside guarded labels and intentional joins.";
+  const issue = fail
+    ? "Restore protected positions first."
+    : !$("err").hidden
+      ? "Fix the label above first."
+      : count < 3
+        ? "Pin at least three eligible pairs to save."
+        : count > 2048
+          ? "Keep up to 2,048 examples."
+          : "";
+  $("saveTuning").disabled = !!issue;
+  $("fitHelp").textContent =
+    issue ||
+    "Fitting needs three measurable examples with the same initial case and direction of change. Check tuning.groups in the report.";
 }
 function render() {
   renderHero();
@@ -693,16 +755,28 @@ function patch() {
     });
   return output.length === 1 ? output[0] : output;
 }
-$("download").onclick = () => {
-  if (!countChanges() || labels.some((l) => l.guard && measure(l.text).moved)) return;
+function saveJson(kind, data) {
   const a = tag("a");
   a.download =
-    model.name.replaceAll(" ", "") + "." + model.source_sha256.slice(0, 8) + ".spacing.json";
+    model.name.replaceAll(" ", "") + "." + model.source_sha256.slice(0, 8) + "." + kind + ".json";
   a.href = URL.createObjectURL(
-    new Blob([JSON.stringify(patch(), null, 2) + "\n"], { type: "application/json" }),
+    new Blob([JSON.stringify(data, null, 2) + "\n"], { type: "application/json" }),
   );
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+$("saveTuning").onclick = () => {
+  const keys = examples();
+  saveJson("tuning", {
+    version: 2,
+    reviewed_pairs: keys,
+    expected: keys.map(value),
+    skip_unseen_lower_to_upper: $("skipTransitions").checked,
+  });
+};
+$("download").onclick = () => {
+  if (!countChanges() || labels.some((l) => l.guard && measure(l.text).moved)) return;
+  saveJson("spacing", patch());
   $("dialog").close();
 };
 window.addEventListener("keydown", (e) => {

@@ -2331,8 +2331,31 @@ fn a_reviewed_zero_teaches_the_fit_without_becoming_an_edit() {
     };
     // All three have two 40-unit sides, hence a full opening of 100.
     // Two approved +40 choices and one deliberate zero give a median +40.
-    tune(json!(["HH", "НН", "HL"]));
+    let pinned = |values: Value| {
+        fs::write(
+            dir.join("lesson"),
+            json!({
+                "version":2, "reviewed_pairs":["HH","НН","HL"], "expected":values
+            })
+            .to_string(),
+        )
+        .unwrap();
+    };
+    for wrong in [
+        json!([]),
+        json!([40, 40]),
+        json!([40, 40, 1]),
+        json!([0, 40, 0]),
+    ] {
+        pinned(wrong);
+        let output = cli(dir, &[&flags[..], &["--patch", "bad"]].concat());
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(!dir.join("bad").exists());
+    }
+    pinned(json!([40, 40, 0]));
     let report = check(dir, &[&flags[..], &["--patch", "calibrated"]].concat(), 0);
+    tune(json!(["HH", "НН", "HL"]));
+    assert_eq!(check(dir, &flags, 0)["tuning"], report["tuning"]);
     let group = &report["tuning"]["groups"]["capital_open"];
     assert_eq!(group["examples"], 3);
     assert_eq!(group["percent"], 40);

@@ -20,7 +20,10 @@ EDITED = {"AY": -130, "TA": -125, "ТА": -125, "УД": -110}
 def open_page(browser, path, errors):
     page = browser.new_page(viewport={"width": 1320, "height": 920}, offline=True)
     page.on("pageerror", lambda e: errors.append(str(e)))
-    page.on("request", lambda req: errors.append(req.url) if req.url.startswith("http") else None)
+    page.on(
+        "request",
+        lambda req: errors.append(req.url) if req.url.startswith("http") else None,
+    )
     page.set_content(path.read_text(encoding="utf-8"))
     page.evaluate("document.fonts.ready")
     assert page.evaluate('document.fonts.check("16px Proof")')
@@ -43,8 +46,10 @@ def review(page, dest, proofs):
         if proofs:
             page.screenshot(path=proofs / f"{name}.png", full_page=name != "guard")
 
+    assert not page.is_visible("#tuning")
     set_pair(page, "TA", -125)
     page.click("#pin")
+    assert page.is_disabled("#saveTuning")
     page.click('#pairs [data-key="RT"]')
     page.click("#pin")
     choose(page, 2)
@@ -63,17 +68,43 @@ def review(page, dest, proofs):
     assert page.is_disabled("#exact") and page.input_value("#exact") == "-125"
     page.fill("#sample", "КАРТА abc")
     assert page.is_visible("#err") and page.is_disabled("#review")
+    assert page.is_disabled("#saveTuning")
     page.fill("#sample", "КАРТА 04")
     choose(page, 7)
     assert page.is_visible("#sample[readonly]")
     set_pair(page, "TI", -65)
     assert page.text_content("#guardSummary") == "1 of 2 scores fixed"
+    assert page.is_disabled("#saveTuning")
     page.click("#review")
     assert page.is_disabled("#download")
     shot("guard")
     page.click("#cancel")
     page.click("#undo")
     assert page.text_content("#guardSummary") == "2 of 2 scores fixed"
+    # A pin in a guarded label has no vote even if its spacing stays put.
+    page.click('#pairs [data-key="TI"]')
+    page.click("#pin")
+    page.click("#pinSummary")
+    assert page.text_content("#excluded").startswith("1 omitted")
+    assert page.locator("#examples button").count() == 6
+    assert page.locator("#examples strong").all_text_contents() == ["Latin", "Cyrillic"]
+    page.click('#examples button[title^="Unpin TA "]')
+    assert page.locator("#examples button").count() == 5
+    page.click("#undo")
+    page.set_viewport_size({"width": 360, "height": 820})
+    assert page.evaluate("document.documentElement.scrollWidth") == 360
+    shot("choices")
+    with page.expect_download() as info:
+        page.click("#saveTuning")
+    info.value.save_as(dest.with_name("fit.json"))
+    assert json.loads(dest.with_name("fit.json").read_bytes()) == {
+        "version": 2,
+        "reviewed_pairs": ["AY", "RT", "TA", "РТ", "ТА", "УД"],
+        "expected": [-130, 0, -125, 0, -125, -110],
+        "skip_unseen_lower_to_upper": True,
+    }
+    page.set_viewport_size({"width": 1320, "height": 920})
+    page.click("#pinSummary")
     choose(page, 1)
     page.click('#pairs [data-key="TA"]')
     assert page.is_disabled("#exact")
@@ -235,12 +266,36 @@ def replay(binary, root, browser, proofs):
     page = open_page(browser, html, errors)
     patch = root / "pairs.patch"
     review(page, patch, proofs)
+    fit = [
+        "optical",
+        project,
+        "--samples",
+        LABELS,
+        "--target",
+        "70",
+        "--threshold",
+        "1",
+        "--tuning",
+        root / "fit.json",
+    ]
+    stale = subprocess.run([binary, *fit], capture_output=True)
+    assert stale.returncode == 1 and b"--review" in stale.stdout + stale.stderr, stale
+    fit_report = run(*fit, "--review", patch)
+    assert fit_report["tuning"]["reviewed"] == 6
     values = root / "edits.json"
     values.write_text(json.dumps(EDITED))
     assert run("kern", project, values) == json.loads(patch.read_bytes())
     # Reopen a saved proposal with one of its four edits outside the new samples.
     other = root / "other.html"
-    run("spacing", project, patch, "--samples", "-", other, stdin=b'["START","PLAY AGAIN?"]')
+    run(
+        "spacing",
+        project,
+        patch,
+        "--samples",
+        "-",
+        other,
+        stdin=b'["START","PLAY AGAIN?"]',
+    )
     resumed = open_page(browser, other, errors)
     assert resumed.input_value("#exact") == "-125"
     resumed.click("#review")
@@ -258,6 +313,7 @@ def replay(binary, root, browser, proofs):
     assert candidate["sha256"] == accepted["sha256"] == run("build", project)["sha256"]
     assert font.read_bytes() == (trial / font.name).read_bytes()
     assert json.loads(source.read_bytes())["kern"] == EDITED
+    assert run(*fit)["tuning"] == fit_report["tuning"]
     direct = run("compare", old, font)
     assert direct["unchanged"] == 117 and not any(direct["changes"].values())
     native(page, font.read_bytes())

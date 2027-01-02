@@ -886,7 +886,19 @@ to keep it fixed in this session. B shows the original spacing. Guarded
 labels protect digit and tabular character positions. The page blocks
 a download while any protected position moves. Save a patch with Review
 edits. The patch keeps proposed SVGs, changed pairs and the original
-fingerprint. Your labels and pins stay in the editor.
+fingerprint. It omits labels and pins.
+
+For optional optical fitting, open Review pins under the previews.
+Save tuning file records the eligible letter pairs and their values
+separately, including pinned zeroes. It skips intentional joins and
+pairs in protected labels. Save changed spacing with Review edits too.
+
+    glyphry optical puzzle --samples labels.json --review edits.json --tuning fit.json --all-pairs
+
+The tuning file lists the expected values in reviewed_pairs order.
+The CLI checks these against the proposed or applied kerning and stops
+on a mismatch. Omit --review once you have applied the patch. Check
+the lettering again after any redraw. The values only check spacing.
 
 With new drawings, B shows Base. This is the old artwork and spacing
 with the new pages at their natural widths. It lets you test labels

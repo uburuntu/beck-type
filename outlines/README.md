@@ -324,7 +324,9 @@ still use at most 64 design samples.
 
 ### Calibrate spacing from reviewed pairs
 
-Save a list of deliberate choices in fit.json. Include pairs that you
+Open **Review pins** in the [spacing editor](spacing/#save-examples-for-optical-fitting)
+and save the tuning file as fit.json. Or write a list of deliberate
+choices like the one below. Include pairs that you
 decided to leave at zero. Every listed pair remains protected. A pair
 absent from the project counts as zero, so check spelling and include
 any pending values with `--review`.

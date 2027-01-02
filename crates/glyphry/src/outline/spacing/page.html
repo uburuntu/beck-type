@@ -113,7 +113,14 @@ td{font-size:13px}
 #compare.dark :is(th,.mono,.bare){color:#cccde4}
 #compare.dark tbody tr{border-color:#ffffff24}
 #compare.dark .bare:hover{background:#ffffff20}
-#guard{margin-top:18px;padding:21px 24px}
+#tuning summary{cursor:pointer;font-size:16px;font-weight:650}
+#tuning small,#tuning p{display:block;margin-top:10px;max-width:72ch}
+#examples div,#saveChoices{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+#examples strong{min-width:5em;font-size:13px}
+#examples button{padding:0 12px;background:var(--lav);border-color:#ddd8fc}
+#saveChoices{justify-content:space-between}
+#saveChoices input{accent-color:var(--purple)}
+#guard,#tuning{margin-top:18px;padding:21px 24px}
 #guard .viewport{overflow:auto}
 #guard td,#guard th{padding:11px 14px 11px 0}
 #guard tbody tr.active{background:#efedff}
@@ -156,7 +163,7 @@ main,.bar{padding:0 12px}main{margin-top:13px}.workspace{grid-template-columns:m
 #context{font-size:13px}
 #compare{grid-column:1;grid-row:3;padding:14px}
 #compare th:nth-child(1){min-width:43px}
-#guard{padding:15px;margin-top:12px}
+#guard,#tuning{padding:15px;margin-top:12px}
 #guard .summary{align-items:start;flex-direction:column;gap:7px}
 #guard td,#guard th{padding-right:9px}
 .tfoot{align-items:flex-start;flex-direction:column;gap:4px}
@@ -265,18 +272,30 @@ dialog .bare{font-size:12px;padding:0}
  </div>
  <hr>
  <div id="context"><p id="touch"></p><p id="impact" aria-live="polite"></p></div>
- <div id="hold"><button id="pin"></button><p>Pins hold a choice while this page stays open.</p></div>
+ <div id="hold"><button id="pin"></button><p>Pin to lock this choice. Review pins below.</p></div>
 </section>
 <section class="panel" id="compare">
- <div class="spread top"><h2>At play size</h2><button id="theme" aria-pressed="false" class="bare"><svg><circle cx="12" cy="12" r="8"/><path d="M12 4A8 8 0 0 1 12 20Z" fill="currentColor"/></svg><span>Dark proof</span></button></div>
+ <div class="spread top"><h2>Reading sizes</h2><button id="theme" aria-pressed="false" class="bare"><svg><circle cx="12" cy="12" r="8"/><path d="M12 4A8 8 0 0 1 12 20Z" fill="currentColor"/></svg><span>Dark proof</span></button></div>
  <div class="viewport">
-  <table aria-label="Compare labels at actual game sizes">
+  <table aria-label="Compare labels at reading sizes">
    <thead><tr><th>Size</th><th>Original</th><th>Edited</th><th>Δ width</th></tr></thead>
    <tbody id="sizes"></tbody>
   </table>
  </div>
 </section>
 </div>
+<details class="panel" id="tuning" hidden>
+ <summary id="pinSummary"></summary>
+ <p>Use these choices as examples for optical spacing. Zero keeps the natural spacing. Select a pair below to unpin it.</p>
+ <div id="examples"></div>
+ <small id="excluded"></small>
+ <div id="saveChoices">
+  <label><input id="skipTransitions" type="checkbox" checked> Skip unseen lowercase to uppercase pairs</label>
+  <button id="saveTuning" disabled>Save tuning file</button>
+ </div>
+ <small id="fitHelp" role="status"></small>
+ <small>This separate file lists the pairs shown above and their values. Save your edits as a patch too. Run <code>glyphry optical</code> with <code>--tuning</code> and include a pending patch with <code>--review</code>.</small>
+</details>
 <section class="panel" id="guard">
  <div class="spread summary"><div><h2>All labels</h2><small id="guardHelp">Open a label to edit it. Score checks use the original digit positions.</small></div><span id="guardSummary"></span></div>
  <div class="viewport">
@@ -286,12 +305,12 @@ dialog .bare{font-size:12px;padding:0}
   </table>
  </div>
 </section>
-<div class="tfoot"><span>Private draft · Distribution rights unverified</span><span>1,000 units per em · Labels and pins stay on this page</span></div>
+<div class="tfoot"><span>Private draft · Distribution rights unverified</span><span>1,000 units per em · Spacing patches omit labels and pins</span></div>
 </main>
 <dialog id="dialog" aria-labelledby="dialogTitle">
  <h2 id="dialogTitle">Review edits</h2>
  <p id="artReview" hidden></p>
- <p id="privacy">Only changed pairs and the source fingerprint go into the patch. Labels and pins stay in this session.</p>
+ <p id="privacy">Only changed pairs and the source fingerprint go into the patch. It omits labels and pins.</p>
  <section id="pairChanges"><table><thead><tr><th>Pair</th><th>Script</th><th>Before</th><th>After</th><th></th></tr></thead><tbody id="changes"></tbody></table></section>
  <p id="reviewNote"></p>
  <footer><button id="cancel">Back</button><button id="download" class="primary">Save patch</button></footer>

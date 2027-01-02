@@ -27,6 +27,7 @@ pub(super) struct Manual {
 struct Reviewed {
     version: u8,
     reviewed_pairs: Vec<String>,
+    expected: Option<Vec<i16>>,
     #[serde(default)]
     skip_unseen_lower_to_upper: bool,
 }
@@ -118,6 +119,14 @@ impl Tuning {
                 if r.version != 2 || !(3..=2048).contains(&r.reviewed_pairs.len()) {
                     return Err("choose tuning version 2 and 3 to 2048 reviewed pairs".into());
                 }
+                if r.expected
+                    .as_ref()
+                    .is_some_and(|v| v.len() != r.reviewed_pairs.len())
+                {
+                    return Err(
+                        "expected needs one kerning value per reviewed pair, in order".into(),
+                    );
+                }
                 let mut controls = BTreeMap::new();
                 for (index, pair) in r.reviewed_pairs.iter().enumerate() {
                     let invalid = || {
@@ -134,6 +143,14 @@ impl Tuning {
                         || controls.contains_key(pair)
                     {
                         return Err(invalid());
+                    }
+                    if let Some(expected) = &r.expected
+                        && expected[index]
+                            != model.layout.pairs.get(pair).copied().unwrap_or_default()
+                    {
+                        return Err(format!(
+                            "reviewed_pairs[{index}] differs from the pinned value. Include the spacing patch with --review or verify current kerning"
+                        ));
                     }
                     controls.insert(pair.clone(), uses.get(pair).cloned().unwrap_or_default());
                 }
