@@ -718,7 +718,10 @@ threshold can remain as drawn. After accepting a fit, scan it separately.
     glyphry clearance type open.json --all-pairs --min-gap 44
 
 This second proposal only increases separation. It includes single-unit
-corrections. Inspect deferred for edits beyond the limit. Joins, previous
+corrections and checks punctuation as well as letters. A low underscore
+may have no horizontal samples in common with its neighbour. In this
+case the optical fields are null. The two gaps still use actual curves.
+Inspect deferred for edits beyond the limit. Joins, previous
 choices and other skipped pairs stay protected. Resolve deliberate contact
 or an existing value in the editor. A scan with zero unresolved concerns
 is stronger evidence than an empty proposal.

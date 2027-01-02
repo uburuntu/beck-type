@@ -65,8 +65,7 @@ pub(super) fn select(
         let mut clear_by_bounds = 0;
         for (&a, first) in &before {
             for (&b, second) in &before {
-                let (left, right) = (layout.scripts[&a], layout.scripts[&b]);
-                if left != right && left != "Symbols" && right != "Symbols" {
+                if !layout.comparable(a, b) {
                     continue;
                 }
                 checked += 1;

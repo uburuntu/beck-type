@@ -2039,3 +2039,61 @@ fn spaces_have_widths_but_no_pages_or_pairs() {
     let shaped = check(dir, &["inspect", "Cuts/Medium.ttf", "A\u{202f}g"], 0);
     assert_eq!(shaped["glyphs"][1]["advance"], 140);
 }
+
+#[test]
+fn open_below_the_baseline_without_inventing_an_optical_measure() {
+    let home = project();
+    let dir = home.path();
+    let body = r#"
+    <g data-chars="_" data-width="420"><rect x="60" y="720" width="354" height="24"/></g>
+    <g data-chars="j" data-width="420"><path d="M260 200H360V744H14V678H260Z"/></g>
+    <g data-chars="0" data-width="420"><rect x="14" y="30" width="345" height="714"/></g>"#;
+    fs::write(dir.join("sheet.svg"), sheet(body)).unwrap();
+    check(
+        dir,
+        &[
+            "sketch",
+            "face",
+            "sheet.svg",
+            "--proof",
+            "first.png",
+            "--patch",
+            "first.json",
+        ],
+        0,
+    );
+    check(dir, &["apply", "face", "first.json"], 0);
+    let base = [
+        "optical",
+        "face",
+        "--all-pairs",
+        "--min-gap",
+        "30",
+        "--open-tight",
+    ];
+    let a = check(dir, &[&base[..], &["--patch", "wider.json"]].concat(), 0);
+    assert_eq!(a["checked"], 9);
+    assert_eq!(a["proposed"], 1);
+    let pair = &a["suggestions"][0];
+    assert_eq!(pair["pair"], "_j");
+    assert_eq!(pair["adjustment"], 10);
+    assert_eq!(pair["gap_after"], 30.);
+    assert_eq!(pair["optical_before"], Value::Null);
+    assert_eq!(pair["optical_after"], Value::Null);
+    for text in [
+        r#"[{"text":"_j0","guard":true}]"#,
+        r#"[{"text":"_j","joins":["_j"]}]"#,
+    ] {
+        fs::write(dir.join("words"), text).unwrap();
+        let r = check(dir, &[&base[..], &["--samples", "words"]].concat(), 0);
+        assert_eq!(r["proposed"], 0);
+    }
+    check(dir, &["apply", "face", "wider.json"], 0);
+    let review = check(
+        dir,
+        &["clearance", "face", "--all-pairs", "--min-gap", "30"],
+        0,
+    );
+    assert_eq!(review["concerns"], 1); // _0 remains protected.
+    assert_eq!(check(dir, &base, 0)["proposed"], 0);
+}

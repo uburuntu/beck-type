@@ -97,7 +97,7 @@ struct Use {
     protected: bool,
 }
 
-fn uses(layout: &Layout, all: bool) -> Check<BTreeMap<String, Use>> {
+fn uses(layout: &Layout, all: bool, opening: bool) -> Check<BTreeMap<String, Use>> {
     let mut use_map = BTreeMap::<String, Use>::new();
     for label in &layout.labels {
         for (a, b) in label.text.chars().zip(label.text.chars().skip(1)) {
@@ -116,14 +116,14 @@ fn uses(layout: &Layout, all: bool) -> Check<BTreeMap<String, Use>> {
         let alphabet: Vec<_> = layout
             .scripts
             .iter()
-            .filter(|(c, _)| c.is_alphabetic())
+            .filter(|(c, _)| c.is_alphabetic() || opening && !c.is_whitespace())
             .collect();
         if alphabet.len() > 512 {
-            return Err("choose a sample list above 512 letters".into());
+            return Err("choose a sample list above 512 spacing characters".into());
         }
         for &(a, left) in &alphabet {
             for &(b, right) in &alphabet {
-                if left == right {
+                if left == right || opening && layout.comparable(*a, *b) {
                     use_map.entry(format!("{a}{b}")).or_default();
                 }
             }
@@ -190,8 +190,8 @@ struct Suggestion {
     occurrences: usize,
     reference: &'static str,
     target: f64,
-    optical_before: f64,
-    optical_after: f64,
+    optical_before: Option<f64>,
+    optical_after: Option<f64>,
     gap_before: f64,
     gap_after: f64,
     minimum: u16,
@@ -287,7 +287,8 @@ fn suggestions(
         report["tuning"] = json!(settings);
     }
     let layout = model.layout;
-    let mut uses = uses(layout, options.all_pairs)?;
+    let opening = options.method == Method::OpenTight;
+    let mut uses = uses(layout, options.all_pairs, opening)?;
     let mut inherited = BTreeMap::new();
     if let Some(bytes) = options.inherit {
         inherited = inherit::expand(layout, bytes)?;
@@ -301,6 +302,22 @@ fn suggestions(
     let mut alternatives = vec![];
     let mut skipped = BTreeMap::new();
     let mut skip = |reason: &'static str| *skipped.entry(reason).or_insert(0usize) += 1;
+    // Control points bound a quadratic, including its off-curve extrema.
+    // Skip only openings already certain to clear the requested floor.
+    let mut right_bounds = BTreeMap::new();
+    if opening {
+        for (&c, d) in art {
+            let edge = d
+                .contours
+                .iter()
+                .flatten()
+                .flatten()
+                .map(|p| p[0])
+                .max()
+                .unwrap_or(0);
+            right_bounds.insert(c, i32::from(d.width) - i32::from(edge));
+        }
+    }
     let mut candidates = vec![];
     for (pair, item) in &uses {
         let (a, b) = two(pair)?;
@@ -320,7 +337,12 @@ fn suggestions(
             skip("existing");
             continue;
         }
-        if !a.is_alphabetic() || !b.is_alphabetic() || layout.scripts[&a] != layout.scripts[&b] {
+        let eligible = if opening {
+            layout.comparable(a, b)
+        } else {
+            a.is_alphabetic() && b.is_alphabetic() && layout.scripts[&a] == layout.scripts[&b]
+        };
+        if !eligible {
             skip("outside_scope");
             continue;
         }
@@ -329,26 +351,35 @@ fn suggestions(
             skip("tuning_excluded");
             continue;
         }
-        let Some((optical, horizontal)) = model
+        let minimum = options.min_gap.max(item.min_gap);
+        let (left, right) = (&art[&a], &art[&b]);
+        if opening && right_bounds[&a] + i32::from(right.left) >= i32::from(minimum) {
+            skip("already_clear");
+            continue;
+        }
+        let separation = model
             .profiles
             .get(&a)
-            .and_then(|p| p.separation(model.profiles.get(&b)?, model.cap))
-        else {
+            .and_then(|p| p.separation(model.profiles.get(&b)?, model.cap));
+        let donor = inherited.get(pair);
+        // Punctuation can sit entirely below the baseline. Opening uses
+        // actual curves even when there are no rows to compare.
+        let (desired, target, reference) = if opening {
+            (0, f64::from(minimum), "minimum_gap")
+        } else if let Some((optical, _)) = separation {
+            let (target, reference) = match donor {
+                Some(key) => (optical + f64::from(layout.pairs[key]), "inherited"),
+                None => model.target(a, chosen),
+            };
+            ((target - optical).round() as i16, target, reference)
+        } else {
             skip("insufficient_rows");
             continue;
         };
-        let donor = inherited.get(pair);
-        let (target, reference) = match donor {
-            Some(key) => (optical + f64::from(layout.pairs[key]), "inherited"),
-            None => model.target(a, chosen),
-        };
-        let desired = (target - optical).round() as i16;
-        let minimum = options.min_gap.max(item.min_gap);
         if options.method.uses_target() && desired.unsigned_abs() < options.threshold {
             skip("within_threshold");
             continue;
         }
-        let (left, right) = (&art[&a], &art[&b]);
         let Some(before) = clearance(left, right, 0)? else {
             skip("contact");
             continue;
@@ -379,7 +410,9 @@ fn suggestions(
         let bound = (i32::from(left.width) * 45 / 100).min(260) as i16;
         // Do not tuck a disconnected detail through its neighbour.
         // On every observed row leave room for the full clearance.
-        let floor = (f64::from(minimum) - horizontal - 1e-8).ceil() as i16;
+        let floor = separation.map_or(0, |(_, horizontal)| {
+            (f64::from(minimum) - horizontal - 1e-8).ceil() as i16
+        });
         if floor > 260 {
             skip("no_safe_fit");
             continue;
@@ -443,9 +476,11 @@ fn suggestions(
             }
             (part, gap)
         };
-        let after_optical = optical + f64::from(delta);
+        let optical = separation.map(|(gap, _)| gap);
+        let after_optical = optical.map(|gap| gap + f64::from(delta));
         if options.method.uses_target()
-            && (after_optical - target).abs() >= (optical - target).abs()
+            && let Some((start, end)) = optical.zip(after_optical)
+            && (end - target).abs() >= (start - target).abs()
         {
             skip("clearance_conflict");
             continue;
@@ -465,7 +500,7 @@ fn suggestions(
                 target
             },
             optical_before: optical,
-            optical_after: round(after_optical),
+            optical_after: after_optical.map(round),
             gap_before: round(before),
             gap_after: round(after),
             minimum,

@@ -230,6 +230,12 @@ pub(super) struct Layout {
 }
 
 impl Layout {
+    /// A common symbol can be kerned with a letter on either side.
+    pub(super) fn comparable(&self, a: char, b: char) -> bool {
+        let (left, right) = (self.scripts[&a], self.scripts[&b]);
+        left == right || left == "Symbols" || right == "Symbols"
+    }
+
     pub fn load(
         source: &Source,
         p: &Project,

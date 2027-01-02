@@ -124,3 +124,11 @@ looking at the key. Preferences are still open.
 All automatic versions left a 25.68-unit gap in _j. The tuning also
 excludes unseen lowercase to uppercase pairs. Twenty-nine of those fell
 below 30. A clean sample cannot replace a separate full scan.
+
+The separate opening pass in the replay keeps the six comparisons
+unchanged. It now includes punctuation even where the optical profile
+has no common rows. The _j proposal adds five units, bringing the closest
+curves to 30.03. All 30 proposed changes together cleared the 49,600-pair
+scan on the preview font. The [small regression](../../crates/glyphry-cli/tests/sketch.rs)
+keeps a deliberate _j join and a protected score untouched. The same
+drawing next to a digit still needs a manual decision.

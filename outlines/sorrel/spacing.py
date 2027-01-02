@@ -73,6 +73,23 @@ def measure(folder, words, manual):
     }
 
 
+def open_tight(root):
+    # Leave the six blinded treatments untouched.
+    source = root / "tuned"
+    patch = root / "open.json"
+    args = ["--all-pairs", "--min-gap", "30"]
+    before = run("optical", source, *args, "--open-tight", "--patch", patch)
+    assert before["checked"] == 49600
+    assert before["proposed"] == 30 and not before["deferred"]
+    findings = {row["pair"]: row for row in before["suggestions"]}
+    assert findings["_j"]["adjustment"] == 5
+    assert all(row["adjustment"] > 0 for row in findings.values())
+    after = run("clearance", source, patch, *args)
+    assert not after["concerns"]
+    assert after["candidate_sha256"] == before["candidate_sha256"]
+    write(root / "opened.json", before)
+
+
 def main(source, root):
     root.mkdir()
     batches = {
@@ -101,6 +118,7 @@ def main(source, root):
     assert stats["designer"]["examples"] == [0, -122, -75, -75]
     assert not stats["designer"]["all_under_30"]
     assert stats["tuned"]["all_under_30"] == 30
+    open_tight(root)
     write(root / "results.json", stats)
     for lang, batch in batches.items():
         report = run(
