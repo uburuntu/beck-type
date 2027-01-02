@@ -23,12 +23,26 @@ pub(super) fn labels(master: &Master<'_>, samples: Option<&[u8]>) -> Check<Vec<S
     {
         return Err("choose 1 to 32 single-line samples of up to 128 characters".into());
     }
-    for c in labels.iter().flat_map(|s| s.chars()) {
-        if !master.art.contains_key(&c) {
-            return Err(format!("unmapped sample U+{:04X}", c as u32));
+    Ok(labels)
+}
+
+// The actual shaped run can cover a spelling that needs a mark
+// missing from the cmap. Keep the proof's input text intact.
+pub(super) fn check_labels(instance: &label::Instance<'_, '_>, samples: &[String]) -> Check<()> {
+    for (i, text) in samples.iter().enumerate() {
+        let report = instance.shape(text)?;
+        if report.shaped_missing
+            || !report.unrendered.is_empty()
+            || !report.covered_blanks.is_empty()
+        {
+            let codes = report.missing_direct;
+            return Err(format!(
+                "sample {} needs ink after shaping. Inspect the line and unmapped characters {codes:?}",
+                i + 1
+            ));
         }
     }
-    Ok(labels)
+    Ok(())
 }
 
 pub(super) fn write_html(

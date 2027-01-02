@@ -558,7 +558,9 @@ to preserve them, or supply an empty list to remove them. A recipe
 can also extend positions for other combinations. Never assign both
 a position and substitution to the same pair. Try inspect with and
 without --feature ccmp=0. Check normal words and the target app too.
-Use this on static outlines. A static UFO retains the rules.
+For families, use the same pairs on both masters in any order. The UFOs
+keep them too. Every static cut and sampled location must reproduce
+the final drawing and advance, including when you export with --tnum.
 
 For exact positions supply a list instead. This one puts a circumflex
 on x and an acute on top.
@@ -1649,7 +1651,9 @@ is no endpoint approximation or automatic contour reordering.
 
 Named icons are
 unsupported. The optional --tnum builds centered alternates for ASCII 0–9.
-Use up to 32 mapped sample strings. Open weights.html offline. Move the
+Use up to 32 sample strings. Glyphry checks for missing ink after shaping
+each line at every tested location. A decomposed spelling can work even
+if an individual mark has no direct mapping. Open weights.html offline. Move the
 slider and switch the lower proofs between static cuts and the variable.
 For an editable handoff of the pair, see glyphry pack --help.
 

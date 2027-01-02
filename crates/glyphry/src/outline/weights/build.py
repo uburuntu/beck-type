@@ -84,12 +84,25 @@ def figures(font):
         code.append(f"    sub {n} by {alt};")
     font.setGlyphOrder(glyf.glyphOrder)
     code.append("} tnum;")
-    feature = "\n".join(code) + "\n"
-    addOpenTypeFeaturesFromString(font, feature, tables=["GSUB"])
-    return feature
+    return "\n".join(code) + "\n"
 
 
-def export_ufo(path, font, family, style, pairs, positions, feature, repeats=(), compositions=None):
+def canonical(font, compositions):
+    if not compositions:
+        return ""
+    cmap = font.getBestCmap()
+    lines = ["feature ccmp {"]
+    for (base, mark), target in compositions.items():
+        lines.append(f"    sub {cmap[ord(base)]} {cmap[ord(mark)]} by {cmap[ord(target)]};")
+    return "\n".join(lines + ["} ccmp;", ""])
+
+
+SYSTEMS = "".join(
+    f"languagesystem {tag} dflt;\n" for tag in ("DFLT", "latn", "cyrl", "grek")
+)
+
+
+def export_ufo(path, font, family, style, pairs, positions, feature, repeats=()):
     cmap = {chr(c): n for c, n in font.getBestCmap().items()}
     codes = {n: [ord(c)] for c, n in cmap.items()}
     anchors = {}
@@ -99,11 +112,6 @@ def export_ufo(path, font, family, style, pairs, positions, feature, repeats=(),
         anchors.setdefault(mark, {})["_" + mark] = rule["anchor"]
         anchors.setdefault(host, {})[mark] = rule["at"]
     alternates = {c: cmap[c] + ".repeat" for c in repeats}
-    if compositions:
-        feature += "feature ccmp {\n"
-        for (base, mark), target in compositions.items():
-            feature += f"    sub {cmap[base]} {cmap[mark]} by {cmap[target]};\n"
-        feature += "} ccmp;\n"
     if alternates:
         feature += "feature calt {\n"
         for c, alternate in alternates.items():
@@ -152,10 +160,7 @@ def export_ufo(path, font, family, style, pairs, positions, feature, repeats=(),
         writer.writeKerning(kerning)
         # ufo2ft may create a latn script for kerning. Without explicit
         # language systems it would leave anchor lookups only in DFLT.
-        systems = "".join(
-            f"languagesystem {tag} dflt;\n" for tag in ("DFLT", "latn", "cyrl", "grek")
-        )
-        writer.writeFeatures(systems + feature)
+        writer.writeFeatures(SYSTEMS + feature)
         glyphs = writer.getGlyphSet()
         for name in font.getGlyphOrder():
             data = SimpleNamespace(
@@ -190,12 +195,11 @@ def main():
                 request["family"],
                 "Regular",
                 *request["master"],
-                "",
+                canonical(font, request["compositions"]),
                 request["repeats"],
-                request["compositions"],
             )
         return
-    root, family, tag, cuts, masters, tnum = request
+    root, family, tag, cuts, masters, tnum, compositions = request
     root = Path(root).resolve()
     src = root / "Sources"
     src.mkdir()
@@ -213,7 +217,13 @@ def main():
         with TTFont(tmp, recalcTimestamp=False, lazy=False) as font:
             names(font, family, style, weight if tag == "wght" else 400)
             class_pairs(font)
-            feature = figures(font) if tnum else ""
+            feature = canonical(font, compositions)
+            if tnum:
+                # Compiling the GSUB table replaces prior substitutions.
+                # Include both features and preserve legacy tnum-only builds.
+                feature += figures(font)
+                code = (SYSTEMS if compositions else "") + feature
+                addOpenTypeFeaturesFromString(font, code, tables=["GSUB"])
             export_ufo(path, font, family, style, pairs or {}, positions, feature)
             doc.addSourceDescriptor(
                 name=style,

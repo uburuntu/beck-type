@@ -2,9 +2,10 @@
 //! points must match exactly. Allow one unit for intermediate rounding.
 use super::Range;
 use super::{BTreeMap, Check, DIGITS, Drawing, Master, contours, paths};
+use crate::label;
 use crate::outline::{attachment, geometry};
 use kurbo::{BezPath, PathEl, Point};
-use rustybuzz::{Face, Feature, UnicodeBuffer, Variation};
+use rustybuzz::{Face, Feature, UnicodeBuffer};
 use ttf_parser::{GlyphId, Tag};
 
 struct Location {
@@ -45,9 +46,9 @@ impl Location {
 }
 
 pub(super) fn cut(
-    a: &Master<'_>,
-    b: &Master<'_>,
+    [a, b]: [&Master<'_>; 2],
     data: &[u8],
+    samples: &[String],
     coordinate: u16,
     tnum: bool,
     variable: bool,
@@ -68,6 +69,8 @@ pub(super) fn cut(
     } else {
         coordinate
     };
+    let mut settings = label::Options::default();
+    let name = tag.to_string();
     if variable {
         let axes = face.variation_axes();
         let axis = axes.get(0).ok_or("missing variation axis")?;
@@ -77,13 +80,13 @@ pub(super) fn cut(
         {
             return Err("wrong axis range".into());
         }
-        face.set_variations(&[Variation {
-            tag,
-            value: f32::from(coordinate),
-        }]);
+        settings.axes.push((&name, f32::from(coordinate)));
     } else if face.weight().to_number() != expected {
         return Err("wrong static weight".into());
     }
+    let instance = label::Instance::new(&mut face, data, settings)?;
+    a.design().verify_compositions(&instance)?;
+    super::proof::check_labels(&instance, samples)?;
     let loc = Location {
         t: f64::from(coordinate - lo) / f64::from(hi - lo),
         tolerance: if coordinate == lo || coordinate == hi {

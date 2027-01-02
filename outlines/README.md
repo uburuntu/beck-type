@@ -427,8 +427,13 @@ to one NFC letter. Each mark has zero advance. Each substitution must
 reproduce the target when shaped. Compare the actual words with
 `glyphry inspect` and with the feature disabled using `--feature ccmp=0`.
 A combining mark can be positioned on another base, but each combination
-must use one method. A static UFO keeps the substitutions. Family export
-rejects them until both masters and the interpolated fonts can be verified.
+must use one method. A static UFO keeps the substitutions.
+For a family, use the same set in both masters. The exporter checks each
+pair against its NFC drawing at every sampled location and in each static
+font. Both UFOs carry the rules alongside any tabular alternates. Include
+partially composed spellings in the family samples. The exporter checks
+the actual shaped lines, so an absent direct mapping can pass if the
+result has the required ink.
 
 ## Hand off an outline
 

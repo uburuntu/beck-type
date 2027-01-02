@@ -2646,3 +2646,92 @@ fn axis_clearance_finds_interior_gaps_and_keeps_passing_controls() {
             .success()
     );
 }
+
+#[test]
+fn family_preserves_mixed_spellings_with_and_without_tabular_figures() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let accept = |dir: &str, patch: &Value| {
+        fs::write(root.join("proposed"), patch.to_string()).unwrap();
+        check(root, &["apply", dir, "proposed"], 0);
+    };
+    for (dir, x) in [("light", 60), ("dark", 35)] {
+        check(root, &["init", dir, "Chapters", "--outline", "--empty"], 0);
+        let body = format!(
+            r#"<g data-chars="aă" data-width="500"><rect x="{x}" y="350" width="350" height="350"/></g>
+        <g data-chars="ặ" data-width="535"><rect x="{x}" y="220" width="350" height="480"/></g>
+        <g data-chars="&#x323;" data-width="200"><circle cx="95" cy="390" r="20"/></g>"#
+        ) + &ink("0123456789", 55);
+        fs::write(root.join("art.svg"), sheet(&body)).unwrap();
+        let art = check(root, &["propose", dir, "--sheet", "art.svg"], 0);
+        accept(dir, &art);
+    }
+    let add = |dir: &str| {
+        fs::write(root.join("rules"), json!({"compose":["ặ"]}).to_string()).unwrap();
+        accept(dir, &check(root, &["attach", dir, "rules"], 0));
+    };
+    add("light");
+    let fail = cli(root, &["weights", "light", "dark", "missing", "--tnum"]);
+    assert!(!fail.status.success());
+    assert!(String::from_utf8_lossy(&fail.stderr).contains("Bold needs U+0103 U+0323"));
+    assert!(!root.join("missing").exists());
+    add("dark");
+    let compare = |file: &str, options: &[&str]| {
+        let inspect = |word: &str, extra: &[&str]| {
+            check(
+                root,
+                &[&["inspect", file, word], options, extra].concat(),
+                0,
+            )
+        };
+        let actual = inspect("ặ", &[]);
+        let expected = inspect("ặ", &[]);
+        for key in ["id", "advance", "ink"] {
+            assert_eq!(actual["glyphs"][0][key], expected["glyphs"][0][key]);
+        }
+        assert_eq!(actual["glyphs"].as_array().unwrap().len(), 1);
+        let off = inspect("ặ", &["--feature", "ccmp=0"]);
+        assert_eq!(off["glyphs"].as_array().unwrap().len(), 2);
+        assert_eq!(off["glyphs"][1]["advance"], 0);
+    };
+    let words = root.join("samples");
+    fs::write(&words, json!(["ặ", "ă", "ệ"]).to_string()).unwrap();
+    let args = [
+        "weights",
+        "light",
+        "dark",
+        "cuts",
+        "--samples",
+        "samples",
+        "--tnum",
+    ];
+    let missing = cli(root, &args);
+    assert!(!missing.status.success());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("sample 3"));
+    assert!(!root.join("cuts").exists());
+    fs::write(&words, json!(["ặ", "ă"]).to_string()).unwrap();
+    let report = check(root, &args, 0);
+    assert!(
+        fs::read_to_string(root.join("cuts/weights.html"))
+            .unwrap()
+            .contains("ă")
+    );
+    assert_eq!(report["compositions"], 1);
+    for style in ["Regular", "Medium", "Semibold", "Bold"] {
+        compare(&format!("cuts/{style}.ttf"), &["--feature", "tnum=1"]);
+    }
+    for w in ["400", "475", "500", "550", "600", "625", "700"] {
+        compare(
+            "cuts/Variable.ttf",
+            &["--axis", &format!("wght={w}"), "--feature", "tnum=1"],
+        );
+    }
+    for style in ["Regular", "Bold"] {
+        let features =
+            fs::read_to_string(root.join(format!("cuts/Sources/{style}.ufo/features.fea")))
+                .unwrap();
+        assert!(features.contains("feature tnum") && features.contains("feature ccmp"));
+    }
+    check(root, &["sizes", "light", "dark", "sizes"], 0);
+    compare("sizes/Variable.ttf", &["--axis", "opsz=27"]);
+}

@@ -98,7 +98,11 @@ fn compile_drawings(
     .unwrap();
     let bytes = python(include_str!("outline/serialize.py"), &payload)?;
     verify::check(p, d, art, &bytes)?;
-    d.verify_compositions(&bytes)?;
+    if !d.compositions.is_empty() {
+        let mut face = rustybuzz::Face::from_slice(&bytes, 0).ok_or("invalid composition font")?;
+        let instance = crate::label::Instance::new(&mut face, &bytes, Default::default())?;
+        d.verify_compositions(&instance)?;
+    }
     repeat::verify(d, art, &repeats, &bytes)?;
     Ok(bytes)
 }

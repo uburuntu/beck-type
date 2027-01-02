@@ -184,8 +184,19 @@ fn compatible(a: &Master<'_>, b: &Master<'_>, tnum: bool, range: Range) -> Check
     {
         return Err("use a static export for contextual repeat drawings".into());
     }
-    if !x.compositions.is_empty() || !y.compositions.is_empty() {
-        return Err("use a static export for canonical compositions".into());
+    let (left, right) = (x.substitutions(), y.substitutions());
+    for (pairs, other, missing) in [(&left, &right, last), (&right, &left, first)] {
+        if let Some((raw, target)) = pairs.iter().find(|(key, _)| !other.contains_key(*key)) {
+            let codes = raw
+                .chars()
+                .map(|c| format!("U+{:04X}", c as u32))
+                .collect::<Vec<_>>()
+                .join(" ");
+            return Err(format!(
+                "match canonical compositions on both masters. {missing} needs {codes} for U+{:04X}",
+                *target as u32
+            ));
+        }
     }
     if x.icons.is_some() || y.icons.is_some() {
         return Err("named icons cannot be preserved in this family export".into());
@@ -317,6 +328,7 @@ pub(super) fn interpolate(
             range.cuts,
             [a.data(), b.data()],
             tnum,
+            a.design().substitutions(),
         ))
         .unwrap();
         let error = python(include_str!("weights/build.py"), &input)?;
@@ -329,13 +341,18 @@ pub(super) fn interpolate(
         let variable = read(root, "Variable.ttf")?;
         let mut files = BTreeMap::new();
         files.insert("Variable.ttf".to_owned(), digest(&variable));
+        let requested = if samples.is_some() {
+            labels.as_slice()
+        } else {
+            &[]
+        };
         for w in range.test {
-            check::cut(&a, &b, &variable, w, tnum, true, range)
+            check::cut([&a, &b], &variable, requested, w, tnum, true, range)
                 .map_err(|e| format!("{axis} {w}: {e}"))?;
             if let Some((_, style)) = range.cuts.iter().find(|(n, _)| *n == w) {
                 let name = format!("{style}.ttf");
                 let bytes = read(root, &name)?;
-                check::cut(&a, &b, &bytes, w, tnum, false, range)
+                check::cut([&a, &b], &bytes, requested, w, tnum, false, range)
                     .map_err(|e| format!("{style}: {e}"))?;
                 files.insert(name, digest(&bytes));
             }
@@ -347,6 +364,7 @@ pub(super) fn interpolate(
             (if optical {"text_sha256"} else {"regular_sha256"}):a.src.fingerprint,
             (if optical {"display_sha256"} else {"bold_sha256"}):b.src.fingerprint,
             "mapping_count":a.art.len(),"pairs":a.pairs().len(),"anchors":a.design().attachments.len(),
+            "compositions":a.design().compositions.len(),
             "tnum":tnum,(if optical {"checked_sizes"} else {"checked_weights"}):range.test,"static":range.cuts,"sha256":files,"proof":page,
             "editable_fork":"Sources/Family.designspace"});
         if let Some(implicit) = zeros {

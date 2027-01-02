@@ -71,12 +71,10 @@ impl Design {
             .collect()
     }
 
-    pub(in crate::outline) fn verify_compositions(&self, bytes: &[u8]) -> Check<()> {
-        if self.compositions.is_empty() {
-            return Ok(());
-        }
-        let mut face = rustybuzz::Face::from_slice(bytes, 0).ok_or("invalid composition font")?;
-        let instance = label::Instance::new(&mut face, bytes, Default::default())?;
+    pub(in crate::outline) fn verify_compositions(
+        &self,
+        instance: &label::Instance<'_, '_>,
+    ) -> Check<()> {
         for (raw, target) in self.substitutions() {
             let one = instance.shape(&target.to_string())?;
             let shaped = instance.shape(raw)?;
