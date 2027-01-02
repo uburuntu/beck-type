@@ -322,6 +322,37 @@ Declared joins stay intentional. JSON includes all occurrences. Above
 one-based label numbers. An optical proposal and the interactive editor
 still use at most 64 design samples.
 
+### Calibrate spacing from reviewed pairs
+
+Save a list of deliberate choices in fit.json. Include pairs that you
+decided to leave at zero. Every listed pair remains protected. A pair
+absent from the project counts as zero, so check spelling and include
+any pending values with `--review`.
+
+```json
+{"version":2,"reviewed_pairs":["To","Ta","Te","Го","Гр","oo","on","nn"],"skip_unseen_lower_to_upper":true}
+```
+
+```sh
+glyphry optical type --samples practice.json --review edits.json --all-pairs --tuning fit.json --proof try.png --patch try.json
+```
+
+The [SDK](../crates/glyphry/src/outline/spacing/optical/tuning.rs)
+measures potential changes with the same target, minimum and threshold as
+an ordinary optical pass. List 3 to 2,048 distinct pairs of same-script
+letters. Separate opening from tightening and distinguish a lowercase
+first letter from other letters. Each eligible pair counts once. A group
+needs at least three measurable suggestions. Groups without enough
+evidence stay unchanged. Inspect `tuning.groups` and `tuning.skipped`.
+
+For each group the SDK tries 0 through 100 percent of each safe proposal,
+rounds to whole units and discards changes below the threshold. It picks
+the smallest percentage minimizing absolute error against the reviewed
+values. The error in the report is this estimate on the examples.
+Each actual proposal must pass the clearance checks again, which can
+require a larger opening. Check the [two-design trial](sorrel/#transfer-spacing-across-scripts)
+before applying a setting learned on one script to another.
+
 ## Combine marks on the baseline
 
 Use `glyphry attach --help` for a conditional proposal with zero-advance

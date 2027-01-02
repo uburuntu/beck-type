@@ -338,6 +338,8 @@ jobs:
         run: |
           python3 -B outlines/sorrel/replay.py "$RUNNER_TEMP/sorrel"
           python3 -B outlines/sorrel/read.py "$RUNNER_TEMP/sorrel"
+      - name: Transfer reviewed spacing to unseen pairs within and across scripts
+        run: python3 -B outlines/calibrate.py "$RUNNER_TEMP/cotyl" "$RUNNER_TEMP/sorrel" "$RUNNER_TEMP/calibrated"
       - name: Rebuild three static UFOs and edit a fraction with an independent compiler
         run: |
           python3 -B outlines/check_ufo.py "$RUNNER_TEMP/fontmake/bin/python" "$RUNNER_TEMP/editor" \

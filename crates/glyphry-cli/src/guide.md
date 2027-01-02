@@ -789,6 +789,22 @@ unseen lowercase-to-uppercase transitions. Named words like McKay
 keep the sampled setting. Use optical or restrained fitting. Review
 selection for the eligible and selected counts in each group.
 
+For a fit based on your own choices, list the pairs you have actually
+reviewed in a version 2 file. Use the current project settings, or
+include --review edits.json to use proposed spacing before applying it.
+
+    {"version":2,"reviewed_pairs":["To","Ta","Te","Го","Гр","oo","on","nn"],"skip_unseen_lower_to_upper":true}
+
+Each listed pair stays fixed, including deliberate zeroes. A missing
+kerning entry counts as zero. Choose 3 to 2048 distinct same-script
+letter pairs. Check the four tuning.groups in the report. The SDK
+estimates how strongly to open and tighten, separately for lowercase
+and other initial letters, from examples that would receive a suggestion.
+A group with fewer than three such examples gets no automatic changes.
+The fit stops if every group lacks examples. Check skipped counts,
+minimum gaps, targets and the threshold. Use examples from both scripts
+before trusting a transfer. Keep another set of words for reading.
+
 Compare full_adjustment with adjustment. The threshold applies again
 after scaling. The actual curves are checked again, so an opening may
 need to be larger than the scaled amount to respect minimum clearance.

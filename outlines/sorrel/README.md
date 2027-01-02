@@ -295,3 +295,68 @@ Open Sorrel/Half.png in the fresh output. Only ½ changed in Larger.ttf.
 Its advance and all 257 other mappings stayed fixed. HarfBuzz matched
 the 66,564 pairs again, and all 162 labels retained positions. The new
 shape remains a separate design proposal awaiting a reading trial.
+
+## Transfer spacing across scripts
+
+Use the initial projects from [the packet](../cotyl/) and the cookbook,
+a fresh destination and the same command as the typography job.
+
+```sh
+python3 -B outlines/calibrate.py cotyl sorrel calibrated
+```
+
+The [experiment](../calibrate.py) starts with the accepted outlines,
+Cotyl’s 95 earlier manual settings and no Sorrel kerning. It measures
+the same practice text and uses the artist’s final choice for each
+pair that received a suggestion, including a deliberate zero when
+there was no adjustment. This reconstructs decisions from a finished
+font. Neither creator used the new tool during the original trial.
+
+The [calibrated pass](../#calibrate-spacing-from-reviewed-pairs) uses
+a list of 64 pairs in Cotyl and 137 in Sorrel. The percentages learned
+for opening and tightening differ substantially.
+
+| Face | Capital tighten | Capital open | Lowercase tighten | Lowercase open |
+|---|---:|---:|---:|---:|
+| Cotyl | 53 | 67 | 52 | 66 |
+| Sorrel | 55 | 20 | 54 | 35 |
+
+All three proposal methods receive the same pending nonzero settings.
+Only the calibrated version also protects the reviewed zeroes. Measure
+the result on the earlier 200 unfamiliar words per design, excluding
+**every pair present in practice text or initial settings**. Count each
+remaining occurrence, summing absolute differences in units from the
+designer’s choice. Lower is closer. The fixed percentages are those
+in the original tuning files.
+
+| Face | Occurrences | Start | Full | Fixed percentages | Calibrated |
+|---|---:|---:|---:|---:|---:|
+| Cotyl | 774 | 2,280 | 6,568 | 1,119 | 879 |
+| Sorrel | 702 | 2,018 | 9,837 | 3,837 | 838 |
+
+Counting distinct pairs once gave the same ordering on 410 Cotyl and
+391 Sorrel pairs. All advances and outlines matched. The 19,705-pair
+Cotyl scan met the 40-unit minimum. The 49,600-pair Sorrel scan found
+31 gaps below 30. A separate opening pass on a copy cleared the scan
+without changing a reviewed pair. Explore Read.html in each folder for
+the original comparisons before opening those gaps.
+
+### What happens with one script
+
+Keep only the examples from one language. Compare against the other
+100 words with the same initial settings. Exclude all initially set
+pairs. No words are supplied during the fit, so the fixed recipe now
+uses 55 percent throughout, except skipped lowercase to uppercase pairs.
+
+| Face | Examples → target | Occurrences | Start | Fixed | Calibrated |
+|---|---|---:|---:|---:|---:|
+| Cotyl | 33 English → Russian | 535 | 1,728 | 756 | 1,320 |
+| Cotyl | 31 Russian → English | 558 | 836 | 522 | 289 |
+| Sorrel | 62 English → Russian | 553 | 2,000 | 2,447 | 945 |
+| Sorrel | 75 Russian → English | 696 | 2,102 | 3,216 | 766 |
+
+The English examples in Cotyl gave zero strength to lowercase tightening.
+The Russian ones gave it 52 percent. Keep both options available and
+review each script before accepting the result. The designs and their
+spacing had already informed this experiment. Agreement with these two
+artists cannot establish preference or predict how a new face will read.

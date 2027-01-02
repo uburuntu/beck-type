@@ -2301,3 +2301,79 @@ fn ufo_fork_never_stages_a_broken_drawing_or_stale_notice() {
     assert!(!cli(root, &["ufo", "letters", "Fork"]).status.success());
     assert!(!root.join("Fork").exists());
 }
+
+#[test]
+fn a_reviewed_zero_teaches_the_fit_without_becoming_an_edit() {
+    let root = optical_project();
+    let dir = root.path();
+    fs::write(dir.join("choices"), r#"{"HH":40,"НН":40}"#).unwrap();
+    let proposal = check(dir, &["kern", "face", "choices"], 0);
+    fs::write(dir.join("values"), proposal.to_string()).unwrap();
+    let flags = [
+        "optical",
+        "face",
+        "--review",
+        "values",
+        "--target",
+        "180",
+        "--tuning",
+        "lesson",
+        "--all-pairs",
+        "--threshold",
+        "1",
+    ];
+    let tune = |list: Value| {
+        fs::write(
+            dir.join("lesson"),
+            json!({"version":2,"reviewed_pairs":list}).to_string(),
+        )
+        .unwrap()
+    };
+    // All three have two 40-unit sides, hence a full opening of 100.
+    // Two approved +40 choices and one deliberate zero give a median +40.
+    tune(json!(["HH", "НН", "HL"]));
+    let report = check(dir, &[&flags[..], &["--patch", "calibrated"]].concat(), 0);
+    let group = &report["tuning"]["groups"]["capital_open"];
+    assert_eq!(group["examples"], 3);
+    assert_eq!(group["percent"], 40);
+    assert_eq!(
+        group["absolute_error"],
+        json!({"plain":80,"full":220,"fitted":40})
+    );
+    assert_eq!(
+        report["tuning"]["groups"]["lowercase_open"]["insufficient"],
+        true
+    );
+    let rows = report["suggestions"].as_array().unwrap();
+    assert!(
+        rows.iter()
+            .any(|r| r["pair"] == "LH" && r["adjustment"] == 31)
+    );
+    assert!(rows.iter().all(|r| r["adjustment"].as_i64().unwrap() > 0));
+    assert!(
+        rows.iter()
+            .all(|r| !["HH", "НН", "HL", "TL"].contains(&r["pair"].as_str().unwrap()))
+    );
+    assert_eq!(report["skipped"]["reviewed"], 3);
+
+    for bad in [
+        json!(["HH", "HH", "НН"]),
+        json!(["HH", "НН", "HX"]),
+        json!(["HH", "НН", "HН"]),
+        json!(["HH", "НН", "H0"]),
+        json!(["HH", "НН", "LT"]),
+    ] {
+        tune(bad);
+        let output = cli(dir, &[&flags[..], &["--patch", "bad"]].concat());
+        assert_eq!(output.status.code(), Some(1), "{output:?}");
+        assert!(!dir.join("bad").exists());
+    }
+
+    check(dir, &["apply", "face", "calibrated"], 0);
+    let accepted: Value =
+        serde_json::from_slice(&fs::read(dir.join("face/outline.json")).unwrap()).unwrap();
+    assert_eq!(accepted["kern"]["TL"], -10);
+    assert_eq!(accepted["kern"]["HH"], 40);
+    assert_eq!(accepted["kern"]["НН"], 40);
+    assert!(accepted["kern"].get("HL").is_none());
+}

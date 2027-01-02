@@ -45,8 +45,8 @@ pub struct Options<'a> {
     /// Optionally carry an unapproved outline proposal through the fit.
     pub review: Option<&'a [u8]>,
     pub all_pairs: bool,
-    /// Version 1 optical tuning. Distinguish pairs in the sample from
-    /// unseen pairs in an all-pair fit.
+    /// Version 1 sets sample and unseen percentages. Version 2 calibrates
+    /// strengths from the accepted spacing of explicitly reviewed pairs.
     pub tuning: Option<&'a [u8]>,
     /// Expand accepted pairs by left and right side classes instead of fitting.
     pub inherit: Option<&'a [u8]>,
@@ -89,7 +89,7 @@ pub struct Advice {
     pub png: Option<Vec<u8>>,
 }
 
-#[derive(Default)]
+#[derive(Default, Clone)]
 struct Use {
     occurrences: usize,
     min_gap: u16,
@@ -282,10 +282,14 @@ fn measure_pairs(
     art: &BTreeMap<char, Drawing>,
     options: &Options<'_>,
     mut uses: BTreeMap<String, Use>,
-    tuning: Option<&tuning::Tuning>,
+    pass: tuning::Pass<'_>,
     report: &mut Value,
 ) -> Check<Vec<Suggestion>> {
     let chosen = controls(options, model)?;
+    let tuning = match pass {
+        tuning::Pass::Measure => None,
+        tuning::Pass::Propose(t) => t,
+    };
     let layout = model.layout;
     let opening = options.method == Method::OpenTight;
     let mut inherited = BTreeMap::new();
@@ -332,7 +336,11 @@ fn measure_pairs(
             skip("figures");
             continue;
         }
-        if layout.pairs.contains_key(pair) {
+        if tuning.is_some_and(|t| t.reviewed(pair)) {
+            skip("reviewed");
+            continue;
+        }
+        if matches!(pass, tuning::Pass::Propose(_)) && layout.pairs.contains_key(pair) {
             skip("existing");
             continue;
         }
@@ -345,8 +353,9 @@ fn measure_pairs(
             skip("outside_scope");
             continue;
         }
-        let percent = tuning.map_or(100, |t| t.strength(item, a, b));
-        if percent == 0 {
+        if let Some(t @ tuning::Tuning::Manual(_)) = tuning
+            && t.strength(item, a, b, 0) == 0
+        {
             skip("tuning_excluded");
             continue;
         }
@@ -454,10 +463,15 @@ fn measure_pairs(
         // Scale the safe adjustment, not the unconstrained target. The
         // requested floor still applies, including to partial openings.
         let full = delta;
+        let percent = tuning.map_or(100, |t| t.strength(item, a, b, full));
+        if percent == 0 {
+            skip("tuning_excluded");
+            continue;
+        }
         let (delta, after) = if percent == 100 {
             (delta, after)
         } else {
-            let scaled = (f64::from(full) * f64::from(percent) / 100.).round() as i16;
+            let scaled = tuning::scaled(full, percent);
             if scaled.unsigned_abs() < options.threshold {
                 skip("below_tuned_threshold");
                 continue;
@@ -526,16 +540,20 @@ fn suggestions(
     report: &mut Value,
 ) -> Check<BTreeMap<String, Change>> {
     let layout = model.layout;
-    let tuning = tuning::Tuning::load(options)?;
-    if let Some(settings) = &tuning {
-        report["tuning"] = json!(settings);
-    }
     let uses = uses(
         layout,
         options.all_pairs,
         options.method == Method::OpenTight,
     )?;
-    let mut candidates = measure_pairs(model, art, options, uses, tuning.as_ref(), report)?;
+    let tuning = tuning::Tuning::load(options, model, art, &uses, report)?;
+    let mut candidates = measure_pairs(
+        model,
+        art,
+        options,
+        uses,
+        tuning::Pass::Propose(tuning.as_ref()),
+        report,
+    )?;
     // Check the narrowest possible next step, including adjustments
     // already made by the artist. A third letter must never start inside
     // the advance of the first on account of one of these reductions.
@@ -554,21 +572,19 @@ fn suggestions(
         let later = outgoing.entry(a).or_default();
         *later = (*later).max(overrun);
     }
+    let before_neighbors = candidates.len();
     candidates.retain(|s| {
         if s.adjustment >= 0 {
             return true;
         }
         let (a, b) = two(&s.pair).unwrap();
         let reduction = -i32::from(s.adjustment);
-        if incoming.get(&a).copied().unwrap_or_default() + reduction >= i32::from(art[&a].width)
-            || outgoing.get(&b).copied().unwrap_or_default() + reduction >= i32::from(art[&b].width)
-        {
-            let value = &mut report["skipped"]["narrow_neighbor"];
-            *value = json!(value.as_u64().unwrap_or_default() + 1);
-            return false;
-        }
-        true
+        incoming.get(&a).copied().unwrap_or_default() + reduction < i32::from(art[&a].width)
+            && outgoing.get(&b).copied().unwrap_or_default() + reduction < i32::from(art[&b].width)
     });
+    if candidates.len() != before_neighbors {
+        report["skipped"]["narrow_neighbor"] = json!(before_neighbors - candidates.len());
+    }
     // Sampled pairs first, then largest change and frequency. BTreeMap
     // traversal supplies a stable tie break and deterministic cut-off.
     candidates.sort_by_key(|s| {
