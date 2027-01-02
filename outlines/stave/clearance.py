@@ -100,7 +100,7 @@ def visit(directory):
         for width in (360, 1260):
             page = browser.new_page(viewport={"width": width, "height": 925})
             errors = []
-            page.on("pageerror", errors.append)
+            page.on("pageerror", lambda err, log=errors: log.append(str(err)))
             for name, at in [("Original", 610), ("PlusThree", 622), ("PlusFour", 599)]:
                 page.goto((directory / name / "Focus.html").resolve().as_uri())
                 page.locator("#query").fill("TO")
