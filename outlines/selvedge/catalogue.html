@@ -710,6 +710,32 @@
           "g per m2",
           "Private design study. The fabrics and their records are illustrative. Rights to distribute the fonts have not been established.",
         ],
+        vi: [
+          "Bộ sưu tập vải",
+          "In bộ sưu tập",
+          "Mẫu",
+          "Chất liệu",
+          "Kiểu dệt",
+          "Số sợi mỗi cm",
+          "Định lượng",
+          "Sơ đồ",
+          "Lật vải",
+          "Mặt phải",
+          "Mặt trái",
+          "Phóng to",
+          "Xem toàn bộ",
+          "So sánh kiểu chữ",
+          "Đầu nét",
+          "Loe",
+          "Con thoi",
+          "Mũi ngắn",
+          "Phông chữ",
+          "Tĩnh",
+          "Biến thiên",
+          "Tiêu đề",
+          "g trên m2",
+          "Bản thử nghiệm riêng. Các mẫu vải và thông số chỉ dùng để minh họa. Quyền phân phối phông chữ chưa được xác nhận.",
+        ],
         ru: [
           "Коллекция тканей",
           "Печать коллекции",
@@ -739,7 +765,13 @@
       };
       const $ = (s) => document.querySelector(s);
       const all = (s) => Array.from(document.querySelectorAll(s));
-      let lang = "en",
+      if (collection.every((f) => f.vi)) {
+        const option = document.createElement("button");
+        option.value = option.lang = "vi";
+        option.textContent = "VI";
+        $("#lang").append(option);
+      }
+      let lang = collection[0].vi ? "vi" : "en",
         index = 0;
       const version = $("#version"),
         kind = $("#kind"),
@@ -787,7 +819,9 @@
       function display() {
         const t = words[lang];
         document.documentElement.lang = lang;
+        document.title = "Selvedge · " + t[0];
         $("#series").textContent = t[0];
+        $("output").textContent = lang === "vi" ? "EÊỆ" : "EF ЕЁ";
         $("#print").title = t[1];
         $("#print").setAttribute("aria-label", t[1]);
         $("nav").setAttribute("aria-label", t[0]);
@@ -836,7 +870,7 @@
             image.src = f.photos[side[i]];
             image.alt = name + " / " + t[9 + side[i]];
             find("figcaption span").textContent =
-              t[9 + side[i]] + "  ·  " + f.size.join(" × ") + (lang === "en" ? " cm" : " см");
+              t[9 + side[i]] + "  ·  " + f.size.join(" × ") + (lang === "ru" ? " см" : " cm");
             find(".colophon span").textContent = find("figcaption span").textContent;
             find(".diagram").innerHTML =
               diagram(f, side[i]) + '<div class="small">' + t[7] + " " + f.repeat + " × " + f.repeat + "</div>";

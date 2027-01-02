@@ -3,6 +3,7 @@
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 from ufoLib2 import Font
@@ -10,13 +11,21 @@ from ufoLib2 import Font
 
 def shorten(path):
     with Font.open(path, lazy=False) as font:
-        for letter in "EFЕЁ":
-            g = next(g for g in font if g.unicode == ord(letter))
+        changed = set()
+        for g in font:
+            if g.unicode is None:
+                continue
+            letter = chr(g.unicode)
+            if unicodedata.normalize("NFD", letter)[0] not in "EFЕ":
+                continue
+            changed.add(letter)
             points = [
                 p for c in g.contours for p in c.points if (p.x, p.y) == (508, 363)
             ]
             assert len(points) == 1 and points[0].type == "line"
             points[0].x -= 24
+        assert set("EFЕЁ") <= changed
+        assert len(changed) in (4, 15)
         font.save(path, overwrite=True)
 
 

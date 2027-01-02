@@ -218,3 +218,50 @@ for the three heavier settings and shifted some word edges by up to
 Use one set at a time in production. This tests one Linux print pipeline.
 It leaves physical printing, other desktops and independent professional
 review open.
+
+## Extend the catalogue to Vietnamese
+
+Begin with both versions from the [phone revision](#pass-on-a-change-across-the-family).
+Use the same separate Python interpreter for fontmake as in the
+[Designspace fork](#keep-editing-in-another-tool).
+
+```sh
+book="$trial-vietnamese"
+python3 -B outlines/selvedge/edition.py "$trial-revised" "$book"
+"$other" -B outlines/selvedge/fork.py "$book"
+python3 -B outlines/selvedge/verify_edition.py "$trial-revised" "$book"
+python3 -B outlines/selvedge/catalogue.py "$book"
+python3 -B outlines/selvedge/visit.py "$book"
+```
+
+The [new sheet](accents.py) reuses the actual letter bodies. It gives
+lowercase tone marks room above the breve and circumflex. Capitals set
+the two marks beside each other. The dot below is a small diamond.
+Reopened.html carries the revised drawing and all 284 mappings. Try
+typing Nhành thông, Đà Nẵng and MẪU VẢI. The inventory needed 24 extra
+composition rules for 116 mixed spellings. Disabling ccmp in HarfBuzz
+broke equivalence for 24 of them.
+
+Compare First/Gaps.html and Reopened/Gaps.html. The first version passed
+strict sketch review. It still missed the 44-unit pair floor 83 times in
+Regular and 14 times in Bold. GĐ fell to 32. Moving the bars on Đ and đ
+and narrowing the accents on I and i cleared all 54,409 tested pairs at
+both ends. Of 1,060 flagged pairs across the first variable, 79 missed
+by more than a unit. All 1,003 remaining flags in the revision have minima
+above 43.66. Treat them as small shortfalls. The [fit](edition.py) retains
+every earlier pair and the independent inventory zero.
+
+[Verification](verify_edition.py) compares the four static cuts and seven
+variable instances against each earlier version. All 148 old mappings
+survived each extension. In Letters.html the shuttle reached E, F, Е, Ё
+and eleven new relatives. Fork.html shows the effect of shortening the
+point in Bold. At 400 the independent edit leaves all 284 mappings alone.
+At the other six weights exactly those 15 change. The HarfBuzz positions
+for all 80,656 ordered pairs agree in the two revisions and both fontmake
+builds at all seven weights.
+
+The third language adds 174 layouts for 522 in total. Check Catalogue.html
+offline and compare the three pages of Catalogue-vi.pdf. Each of the
+three PDFs embedded just the four Selvedge cuts in a local Poppler check.
+The text is a synthetic editorial proof. Native reading, translation
+quality and suitability for a real collection need independent review.

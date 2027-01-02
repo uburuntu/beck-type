@@ -102,7 +102,9 @@ def visit(browser, root, width):
     errors = []
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.goto((root / "Catalogue.html").as_uri())
-    for lang in ["en", "ru"]:
+    for lang in page.locator("#lang button").evaluate_all(
+        "buttons=>buttons.map(b=>b.value)"
+    ):
         page.locator(f"#lang button[value={lang}]").click()
         for i in range(3):
             page.locator("nav button").nth(i).click()

@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+from accents import forms
+from fontTools.ttLib import TTFont
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
@@ -36,10 +38,37 @@ def swatches(browser):
     return result
 
 
+VIETNAMESE = [
+    [
+        "Nhành thông",
+        "Lanh",
+        "Xương cá",
+        "Sợi lanh màu đỏ gạch đan xen với sợi chưa nhuộm. Cứ mười hai sợi dọc, đường chéo lại đổi hướng. Hai đường màu lam đánh dấu chỗ hoa văn lặp lại.",
+    ],
+    [
+        "Cửa sông",
+        "Bông",
+        "Dệt trơn",
+        "Hai sắc chàm tạo thành những ô vuông nhỏ. Sợi mộc đi thành từng đôi. Lần theo đường màu nâu đỏ qua ô sẫm nhất để thấy cách các sợi đan xen.",
+    ],
+    [
+        "Đồng nội",
+        "Len",
+        "Vân thoi",
+        "Bốn sợi nổi, bốn sợi chìm. Các đường chéo đổi hướng theo cả chiều dọc và chiều ngang, khép lại thành hình thoi. Lật tấm vải để thấy hoa văn màu vàng ở mặt trái.",
+    ],
+]
+
+
 def main(root):
     with sync_playwright() as p:
         browser = p.chromium.launch()
-        textiles = json.dumps(swatches(browser), ensure_ascii=False)
+        plates = swatches(browser)
+        with TTFont(root / "Reopened/Cuts/Variable.ttf") as font:
+            if (set(forms()) | set("Đđ")) <= set(map(chr, font.getBestCmap())):
+                for plate, copy in zip(plates, VIETNAMESE, strict=True):
+                    plate["vi"] = copy
+        textiles = json.dumps(plates, ensure_ascii=False)
         browser.close()
     text = (HERE / "catalogue.html").read_text()
     out = root / "Catalogue.html"
